@@ -16,9 +16,14 @@ This checkout is the Laravel backend project. It currently includes:
 - Candidate application history, controlled withdrawal, and private PDF resume attachments
 - Queued employer and candidate application lifecycle notifications
 - Employer-owned interview scheduling with candidate confirmation, rescheduling, cancellation, completion, and overlap prevention
+- Recruiter workspace permissions, applicant assignments, side-by-side candidate comparisons, and application inboxes
+- Candidate self-service booking from published interview options and versioned interview scorecards
+- Recruiter offer drafts with approval or return, followed by role-assigned onboarding tasks after acceptance
+- Hiring-stage duration reports and employer appeals of moderation decisions
 - Queued interview invitations and lifecycle notifications
 - Admin-only platform analytics with compact metrics, six-month growth, recent activity, and latest-user summaries
 - Admin user directory management with role updates, account suspension (`suspended_at`), and `EnsureNotSuspended` middleware
+- Immutable admin audit history for role changes, suspensions, and reactivations, recorded atomically with each user update
 - In-app notification center database channels and endpoints (`GET /notifications`, `PATCH /notifications/{notification}/read`, `POST /notifications/read-all`)
 - Search input wildcard escaping (`LikeQuery::escape`) across listings, applications, and admin user directory
 - Auth rate limiting with 429 responses (`throttle:login` at 5 attempts/min per email+IP, `throttle:register` at 5 attempts/min per IP)
@@ -173,6 +178,8 @@ SearchJobListingsRequest
 
 `AppServiceProvider` is the backend composition root. Replace an infrastructure implementation there without changing a use case or domain entity.
 
+See `docs/ARCHITECTURE.md` for a file-level reference: the entity lifecycles and their guards, the five application ports, the DTO and exception conventions, and the boundary checks that enforce all of it.
+
 ## API Base URL
 
 The API prefix is configured in `bootstrap/app.php`:
@@ -188,6 +195,10 @@ http://localhost:8000/api/v1
 ```
 
 ## Authentication Endpoints
+
+Account registration and email changes enqueue a verification message. Request a fresh message with authenticated `POST /api/v1/auth/email-verification`. Candidates verify before submitting applications and employers verify before publishing listings. Existing unverified accounts can sign in and resend from their workspace.
+
+`POST /api/v1/auth/forgot-password` returns a generic response at every account status. `POST /api/v1/auth/reset-password` consumes the emailed token and invalidates the account's database sessions and API tokens. The email links use the configured `FRONTEND_URL`. The Docker development queue worker delivers them to Mailpit.
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
@@ -211,9 +222,11 @@ Then send credentials to `/api/v1/auth/login` with cookies enabled from the Next
 | Method | Endpoint | Auth | Description |
 | --- | --- | --- | --- |
 | GET | `/api/v1/admin/dashboard` | Admin | Return compact platform metrics, user distribution, six UTC growth buckets, recent activity, and latest users |
+| GET | `/api/v1/admin/audit-entries` | Admin | Paginate/filter immutable admin action history by actor/target search and action type |
 | GET | `/api/v1/admin/users` | Admin | Paginate and filter the platform user directory by `search`, `role`, `status`, `page`, and `perPage` |
+| PATCH | `/api/v1/admin/users/{user}` | Admin | Change a user's role or suspension state and write the corresponding audit entry in the same database transaction |
 
-The analytics response excludes passwords, tokens, database internals, and full model payloads. Counts and trends are calculated server-side; a `null` `changePercent` means the current comparison period has data while the previous period was zero. Latest-user status is limited to `verified` or `unverified`, matching the current database capability.
+The analytics response excludes passwords, tokens, database internals, and full model payloads. Counts and trends are calculated server-side; a `null` `changePercent` means the current comparison period has data while the previous period was zero. Audit rows retain actor and target name/email snapshots while nullable user foreign keys use `nullOnDelete`, so history remains intelligible after account deletion.
 
 ## Job Listing Endpoints
 
@@ -233,16 +246,25 @@ The analytics response excludes passwords, tokens, database internals, and full 
 | POST | `/api/v1/job-listings/{id}/applications` | Jobseeker | Apply once to a published listing |
 | GET | `/api/v1/jobseeker/applications` | Jobseeker | List the signed-in candidate's application history and counts (supports `search` and `jobListingId`) |
 | PATCH | `/api/v1/jobseeker/applications/{id}/withdraw` | Applicant | Withdraw an active application |
+| GET | `/api/v1/job-applications/{id}` | Applicant or owner employer | Read application details, next action, and paginated timeline |
+| PATCH | `/api/v1/jobseeker/applications/{id}/offers/{offer}` | Applicant | Accept or decline the current job offer |
+| GET | `/api/v1/job-applications/{id}/offers` | Applicant or owner employer | List paginated offer versions, newest first |
 | GET | `/api/v1/employer/job-listings/{id}/applications` | Owner employer | Review paginated applications, keyword search (`search`), and status counts |
 | PATCH | `/api/v1/employer/applications/{id}/status` | Owner employer | Move an application through the hiring lifecycle |
+| POST | `/api/v1/employer/applications/{id}/offers` | Owner employer | Send an offer to a shortlisted applicant |
+| PATCH | `/api/v1/employer/applications/{id}/offers/{offer}/revoke` | Owner employer | Withdraw the current pending offer |
 | GET | `/api/v1/job-applications/{id}/resume` | Applicant or owner employer | Download an attached private resume |
 | POST | `/api/v1/employer/applications/{id}/interviews` | Owner employer | Schedule a shortlisted candidate |
 | GET | `/api/v1/employer/interviews` | Employer | List the signed-in employer's interviews with unfiltered status counts |
 | PATCH | `/api/v1/employer/interviews/{id}/reschedule` | Owner employer | Replace the schedule and require confirmation again |
 | PATCH | `/api/v1/employer/interviews/{id}/cancel` | Owner employer | Cancel an active interview |
 | PATCH | `/api/v1/employer/interviews/{id}/complete` | Owner employer | Complete a confirmed interview after its end time |
+| PATCH | `/api/v1/employer/interviews/{id}/no-show` | Owner employer | Record a no-show for a confirmed interview at or after its end time |
 | GET | `/api/v1/jobseeker/interviews` | Jobseeker | List the signed-in candidate's interviews with unfiltered status counts |
 | PATCH | `/api/v1/jobseeker/interviews/{id}/confirm` | Candidate | Confirm a scheduled interview |
+| PATCH | `/api/v1/jobseeker/interviews/{id}/decline` | Candidate | Decline an upcoming interview and release the reserved time |
+| POST | `/api/v1/jobseeker/interviews/{id}/reschedule-requests` | Candidate | Propose a different future time |
+| PATCH | `/api/v1/employer/interviews/{id}/reschedule-requests/{requestId}` | Owner employer | Accept or reject the current proposal |
 
 Search query parameters are `keyword`, `location`, `employmentTypes[]`, `salaryCap`, `category`, `sort`, `page`, and `perPage`. `sort` accepts `newest` or `salary_desc`; `perPage` is capped at 50.
 
@@ -271,7 +293,13 @@ coverLetter: I have five years of experience building reliable backend services 
 resume: candidate-resume.pdf (optional, PDF only, maximum 5 MB)
 ```
 
-The cover letter must contain 50–5,000 characters. Resume bytes are stored on Laravel's private local disk; API payloads expose only availability, original name, and size. A jobseeker can apply only once to a published listing. Candidate and employer application queries accept `status`, `page`, and `perPage`; `status` accepts `submitted`, `reviewing`, `shortlisted`, `rejected`, `hired`, or `withdrawn`. Employers cannot set `withdrawn` directly.
+The cover letter must contain 50–5,000 characters. Resume bytes are stored on Laravel's private local disk; API payloads expose only availability, original name, and size. A jobseeker can apply only once to a published listing. Candidate and employer application queries accept `status`, `page`, and `perPage`; `status` accepts `submitted`, `reviewing`, `shortlisted`, `rejected`, `hired`, or `withdrawn`. The applicant withdraws their application or becomes hired by accepting an offer.
+
+An employer can send one pending offer per shortlisted application with `terms` of up to 3,000 characters. `expiresAt` accepts a future ISO 8601 timestamp with an explicit offset and defaults to seven days from sending. At that instant a pending offer becomes `expired`. The applicant replies with `decision: accept` or `decision: decline` for the current pending offer ID. Acceptance marks the application `hired` and cancels its scheduled and confirmed interviews in the same transaction. Declining, expiry, or employer withdrawal retains the shortlist and allows an employer to issue new terms. Rejecting or withdrawing the application cancels its pending offer.
+
+Both participants can read each offer version in history with its own terms, status, and timestamps. Previously stored offers migrate without a deadline. The older schema stored one offer per application, so the migration copies the last available version. Email and in-app notices announce sending, decisions, and employer withdrawal. Participants read the full terms in their authenticated application pages.
+
+Application detail lists recruitment events from newest to oldest in pages of 10. It includes application status changes, interview lifecycle events, and offer milestones. The next action identifies its participant and includes an interview time or an offer deadline when relevant. Installations with older applications backfill only milestones supported by their recorded timestamps. The endpoint is private and can be read by the applicant and the owner employer.
 
 Status updates use:
 
@@ -281,11 +309,51 @@ Status updates use:
 }
 ```
 
-Employer transitions are `submitted → reviewing|shortlisted|rejected`, `reviewing → shortlisted|rejected`, and `shortlisted → hired|rejected`. Candidates can withdraw from `submitted`, `reviewing`, or `shortlisted`. `hired`, `rejected`, and `withdrawn` are terminal.
+Employer transitions are `submitted → reviewing|shortlisted|rejected`, `reviewing → shortlisted|rejected`, and `shortlisted → rejected`. Candidates can withdraw from `submitted`, `reviewing`, or `shortlisted`. Accepting an offer moves the application from `shortlisted` to `hired`. `hired`, `rejected`, and `withdrawn` are terminal.
+
+Employer listing writes accept an optional `hiringTarget` of one or more openings. Existing listings and a target of `null` have no limit. An update that omits the field keeps the current target. Employer list and detail responses return the target and `hiredCount`. Setting a published listing's target to the current number of hires closes it immediately. The final accepted offer and automatic closure commit together. When all openings are filled, new applications and offers are blocked, and candidates with pending offers can still decline them.
+
+Signed-in jobseekers can send one confidential report per available listing through `POST /api/v1/job-listings/{id}/reports`. The report stores the title and description that were visible at submission. Moderators use `/api/v1/admin/job-listing-reports` to review reports and record a dismissal, hide, or restoration with a reason. Each decision is retained with the administrator and time. A hidden listing is unavailable in public search, saved jobs, and new applications. Restoration preserves the employer's publication status, and existing applications remain accessible to their participants.
+
+Candidates manage named search filters through `/api/v1/jobseeker/saved-searches`. Digests are opt-in and appear in Notifications when new public listings match. The `scheduler` Compose service runs the digest command at 08:00 Asia/Bangkok. Each search can produce one digest per day, and a unique delivery record prevents the same listing from being included again for that search. The command checks undelivered listings since opt-in so the next run can pick up matches after downtime. To run it manually, use `docker compose exec scheduler php artisan jobs:saved-search-digests`.
 
 Submitting and withdrawing notify the listing's employer. Employer status changes notify the candidate. These notifications implement Laravel's queued notification contract and are processed by the `queue-worker` Compose service.
 
+New application, interview, and offer notifications link to the related application in both the notification center and email. Email links use `FRONTEND_URL`. The frontend retains the destination through sign-in, and the application API checks that the signed-in viewer is the applicant or the listing owner. Previously stored notifications continue to use their saved destinations.
+
+### Inspect and retry notification deliveries
+
+Laravel queues mail and in-app delivery separately. The Redis worker makes up to three attempts, with 15- and 60-second spacing for application notifications. A terminal failure records a `notification.delivery_failed` warning with the queue UUID, notification class, exception type, and queue name. Use the failed UUID to replay the failed job after the underlying service recovers.
+
+```sh
+docker compose logs queue-worker
+docker compose exec queue-worker php artisan queue:failed
+docker compose exec queue-worker php artisan queue:retry <failed-job-uuid>
+```
+
+Replayed in-app jobs reuse the original notification ID and preserve its read time. A mail retry sends the email channel again. If the mail server accepted a message before the worker lost its acknowledgement, the mail server can receive a second copy.
+
+Public search, detail, bookmarking, and applications require a published listing owned by an active employer. Suspending an employer hides its published listings until the account is reactivated. Publication status and application history are retained.
+
+## Recruiting Workflow Endpoints
+
+Paths in this table are relative to `/api/v1`. See the OpenAPI contract for request fields and response schemas.
+
+| Workflow | Endpoints |
+| --- | --- |
+| Interview time options and booking | `GET /job-applications/{jobApplication}/times`, `POST /job-applications/{jobApplication}/times`, `POST /job-applications/{jobApplication}/times/{choice}` |
+| Interview rubric and scores | `GET /employer/interviews/{interview}/scorecard`, `POST /employer/interviews/{interview}/scorecard/rubric`, `POST /employer/interviews/{interview}/scorecard` |
+| Offer approval | `GET /employer/applications/{jobApplication}/approval`, `POST /employer/applications/{jobApplication}/approval`, `POST /employer/applications/{jobApplication}/approval/{approval}` |
+| Onboarding after acceptance | `GET /job-applications/{jobApplication}/onboarding`, `POST /job-applications/{jobApplication}/onboarding/{task}` |
+| Applicant comparison and stage durations | `GET /employer/job-listings/{jobListing}/comparison`, `GET /employer/job-listings/stage-durations` |
+| Moderation appeals | `GET /employer/job-listings/appeals`, `POST /employer/job-listings/appeals/{decision}`, `GET /admin/moderation-appeals`, `POST /admin/moderation-appeals/{decision}` |
+| Application inbox | `GET /job-applications/inbox` |
+
+These routes require Sanctum authentication. Recruiting workspace permissions apply to the relevant listing or application actions, and the moderation controllers enforce the roles allowed to submit or resolve appeals.
+
 ## Interview Scheduling Contract
+
+Schedule and reschedule requests normalize timestamps with offsets to UTC before checking conflicts or storing the slot. Withdrawal, rejection, and job offer acceptance cancel the application's scheduled and confirmed interviews in the same transaction. The participants receive cancellation notifications, and completed interviews remain in history.
 
 Only a shortlisted application can be scheduled. Schedule and reschedule requests use an ISO 8601 instant plus the candidate-facing IANA timezone:
 
@@ -299,13 +367,15 @@ Only a shortlisted application can be scheduled. Schedule and reschedule request
 }
 ```
 
-`durationMinutes` accepts 15–480, `location` is limited to 255 characters, and `notes` is optional with a 2,000-character limit. Listing endpoints accept `status`, `page`, and `perPage`; status is `scheduled`, `confirmed`, `cancelled`, or `completed`. Their payload includes `items`, `pagination`, and unfiltered `counts` (`total`, `scheduled`, `confirmed`, `cancelled`, `completed`) for the signed-in participant.
+`durationMinutes` accepts 15–480, `location` is limited to 255 characters, and `notes` is optional with a 2,000-character limit. Listing endpoints accept `status`, `page`, and `perPage`. Status accepts `scheduled`, `confirmed`, `cancelled`, `completed`, `declined`, and `no_show`. The list includes `items`, `pagination`, and unfiltered counts per status plus `total` for the signed-in participant.
 
 The response is an explicit resource rather than an Eloquent model. It contains `jobApplicationId`, compact job/employer/candidate objects, UTC `scheduledAt` and `endsAt`, the original IANA `timezone`, location, notes, status, lifecycle timestamps, and audit timestamps. Passwords, model internals, and tokens are never returned.
 
 Employer and candidate active schedules are protected with half-open overlap rules: an existing interval conflicts when `existingStart < requestedEnd` and `existingEnd > requestedStart`. Back-to-back interviews are allowed. Participant rows are locked in a stable order when the interview is created to close the concurrent scheduling race. MySQL cannot express this cross-row time-range rule as a normal constraint, so the application and repository enforce it transactionally.
 
-Lifecycle rules are `scheduled → confirmed → completed`, while `scheduled` and `confirmed` can be cancelled. Rescheduling an active interview returns it to `scheduled` so the candidate must confirm the new time. Completing before the scheduled end is rejected. Every state-changing endpoint is owner/participant scoped and queues the relevant mail notification.
+At or after the scheduled end, the owner employer can mark a confirmed interview `completed` or `no_show`. For a no-show the API records `noShowAt`, updates the schedule for both parties, and notifies the candidate. The application retains its current stage. Repeating the no-show request returns the same recorded time. Scheduled and confirmed interviews can be cancelled or rescheduled. Rescheduling returns the interview to `scheduled` for fresh candidate confirmation.
+
+Candidates can decline an upcoming interview or submit one pending reschedule request at a time. Declining releases the slot and keeps the original job application active. The optional `rescheduleProposal` includes the most recent request ID, `scheduledAt`, IANA `timezone`, optional `reason` (up to 1,000 characters), `status`, and request and resolution timestamps. The employer submits `decision` as `accept` or `reject`. The interview keeps its original slot while the request is pending or rejected. Acceptance checks both calendars transactionally and returns the interview to `scheduled` for a fresh confirmation. Both parties can see the decision in their interview schedule.
 
 ## OpenAPI Contract
 
@@ -472,7 +542,7 @@ Current tests cover:
 - Jobseeker application submission, duplicate prevention, employer ownership, applicant filtering/counts, and status transitions
 - Candidate history, withdrawal authorization/lifecycle, private resume validation/download, and notification dispatch
 - Interview role/ownership boundaries, validation, compact response contract, overlap handling, lifecycle transitions, pagination, and queued notification dispatch
-- Admin authorization, aggregate calculations, compact response shape, sensitive-field exclusion, and six-month growth buckets
+- Admin authorization, aggregate calculations, compact response shape, sensitive-field exclusion, six-month growth buckets, atomic audit recording, audit search/filtering, and snapshot retention after account deletion
 
 Tests use the committed, non-secret `.env.testing` file and the in-memory SQLite connection configured in `phpunit.xml`; they do not require a developer `.env` or silently skip when MySQL is unavailable. Architecture tests enforce the inward dependency rule.
 
@@ -500,4 +570,4 @@ Suggested frontend page locations:
 
 ## Current Limitations
 
-This backend currently implements authentication, account profile and password updates, admin dashboard analytics, paginated admin user directory search and management (role changes and account suspension), in-app notifications, the job-listing lifecycle, jobseeker saved jobs, candidate application history with keyword search, optional private PDF resumes, controlled withdrawals, employer listing and applicant review with keyword search, interview scheduling with status summaries, and queued lifecycle notifications. Destructive account deletion and external OAuth providers are not implemented yet.
+This backend currently implements authentication, account profile and password updates, admin dashboard analytics, paginated admin user directory search and management (role changes and account suspension), immutable admin audit history, in-app notifications, the job-listing lifecycle, jobseeker saved jobs, candidate application history with keyword search, optional private PDF resumes, controlled withdrawals, employer listing and applicant review with keyword search, interview scheduling with status summaries, and queued lifecycle notifications. Destructive account deletion and external OAuth providers are not implemented yet.

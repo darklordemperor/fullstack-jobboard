@@ -2,6 +2,32 @@
 
 Full-stack job board project with a Laravel API backend and a Next.js frontend in one repository.
 
+## Current capabilities
+
+| Role | Workflows |
+| --- | --- |
+| Visitor | Browse published jobs and company profiles. Sign in or register and return to the selected listing. |
+| Jobseeker | Bookmark jobs, save searches, manage resumes and a career profile, review and submit an application, message recruiters, reserve or respond to interviews, and accept or decline offers. |
+| Employer and recruiter | Manage listings and recruiting workspaces, review and compare applicants, assign recruiters, schedule interviews and score candidates, approve offers, and track hiring stages. |
+| Admin | Review platform analytics and audit history, manage user accounts, monitor background jobs, and handle listing moderation and appeals. |
+
+After offer acceptance, the candidate and employer can track their assigned onboarding tasks from the application detail page.
+
+## Verification progress
+
+Local verification recorded on 7 December 2026.
+
+| Check | Verified result |
+| --- | --- |
+| Frontend Vitest · Node.js 20.20.2 | 679 tests passed across 52 files. Line coverage **89.51%** (3,236/3,615), branch coverage **80.85%** (2,729/3,375). |
+| SonarQube frontend | **91.1%** line coverage and **80.9%** branch coverage. SonarQube and Vitest counted the same 3,375 branches and used different executable-line totals. |
+| SonarQube project Quality Gate | Passed with zero new violations. The project scan imported the frontend LCOV and reused the PHP Clover report from the earlier audit. The frontend coverage minimums are enforced in Vitest. |
+| Playwright · Laravel and SQLite | **39/39** repository tests passed. A separate audit case verified one application through submission, interview confirmation, offer acceptance, and `Hired` in both dashboards. |
+
+Priority gaps from the December branch review included employer applicant management, wrong-role dashboard redirects, and refreshing application details when an offer changes before the candidate responds.
+
+Store local coverage exports, browser traces, and audit snapshots under the ignored `output/` directory. Playwright reference screenshots under `frontend/e2e/__screenshots__/` are test fixtures and belong in version control. GitHub Actions retains browser failure artifacts for seven days.
+
 ## Project Structure
 
 ```text
@@ -10,7 +36,10 @@ frontend/  Next.js app, dashboard pages, auth UI, API client
 ```
 
 ```text
-jobboard-fullstack/
+fullstack-jobboard/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── backend/
 │   ├── app/
 │   │   ├── Application/
@@ -29,6 +58,7 @@ jobboard-fullstack/
 │   │   ├── Infrastructure/
 │   │   ├── Models/
 │   │   ├── Notifications/
+│   │   ├── Providers/
 │   │   └── Support/
 │   ├── bootstrap/
 │   ├── config/
@@ -36,6 +66,10 @@ jobboard-fullstack/
 │   │   ├── factories/
 │   │   ├── migrations/
 │   │   └── seeders/
+│   ├── docs/
+│   │   └── ARCHITECTURE.md
+│   ├── resources/
+│   │   └── openapi.json
 │   ├── routes/
 │   ├── tests/
 │   ├── composer.json
@@ -55,13 +89,24 @@ jobboard-fullstack/
 │   │   │   ├── interviews/
 │   │   │   ├── admin/
 │   │   │   └── notifications/
+│   │   ├── components/
+│   │   ├── hooks/
 │   │   ├── infrastructure/
+│   │   │   └── http/
+│   │   │       └── generated/
+│   │   ├── lib/
+│   │   ├── store/
+│   │   ├── types/
 │   │   └── proxy.ts
+│   ├── e2e/
 │   ├── next.config.ts
 │   ├── package.json
 │   └── README.md
+├── scripts/
+│   └── test-e2e.sh
 ├── docker-compose.yml
 ├── AGENTS.md
+├── CLAUDE.md
 └── README.md
 ```
 
@@ -77,8 +122,9 @@ flowchart LR
         subgraph Backend["backend/ - Laravel API"]
             Routes["API Routes /api/v1"]
             Sanctum["Sanctum Session Auth"]
-            Controllers["Auth and Job Listing Controllers"]
-            Database["Migrations, Seeders, Models"]
+            Controllers["API Controllers"]
+            UseCases["Application Use Cases"]
+            Database["Eloquent Repositories, Migrations, Models"]
         end
 
         Compose["docker-compose.yml"]
@@ -89,10 +135,11 @@ flowchart LR
     ApiClient -->|"credentials + CSRF"| Routes
     Routes --> Sanctum
     Routes --> Controllers
-    Controllers --> Database
+    Controllers --> UseCases
+    UseCases --> Database
     Compose --> Frontend
     Compose --> Backend
-    Compose --> Services["MySQL, Redis, Mailpit, Queue worker"]
+    Compose --> Services["MySQL, Redis, Mailpit, Queue worker, Scheduler"]
 ```
 
 ## Local Docker Setup
@@ -112,6 +159,7 @@ Services:
 | Frontend | `http://localhost:3000` |
 | Laravel API | `http://localhost:8000` |
 | Queue worker | Background process; no host port |
+| Scheduler | Background process for daily saved-search digests |
 | MySQL | `localhost:3306` |
 | Redis | `localhost:6379` |
 | Mailpit UI | `http://localhost:8025` |
@@ -124,22 +172,33 @@ docker compose --profile test run --rm backend-test
 
 The frontend container talks to the backend through Docker as `http://laravel-api:80`. Browser requests use the public API at `http://localhost:8000`.
 
-Run the isolated Playwright interview workflow without changing development MySQL data:
+Run the Playwright suite against the isolated E2E stack:
 
 ```bash
 bash scripts/test-e2e.sh
 ```
 
-The E2E profile uses dedicated Laravel, Next.js, SQLite-volume, and Playwright services. It verifies job bookmarking, saved-only filtering, application submission, candidate application guard, native confirmation dialogs, shortlisting, interview scheduling, conflict feedback, candidate confirmation, role-aware route guards, live account profile updates, and mobile-width rendering with no retries.
+The E2E profile uses dedicated Laravel, Next.js, SQLite-volume, and Playwright services. It seeds an ended confirmed interview through `BrowserTestSeeder` to verify no-show from both roles and the unchanged application stage. It also covers browsing published jobs, applying, scheduling interviews, handling job offers, and account and admin flows.
+
+Run the MySQL 8.0 concurrency suite with the same Compose configuration as CI. It uses a dedicated project and volume.
+
+```bash
+docker compose -p jobboard-mysql-concurrency -f docker-compose.yml -f docker-compose.mysql-test.yml --profile test run --rm --build --no-deps backend-test composer install --no-interaction --prefer-dist --no-progress
+docker compose -p jobboard-mysql-concurrency -f docker-compose.yml -f docker-compose.mysql-test.yml --profile test run --rm backend-test
+docker compose -p jobboard-mysql-concurrency -f docker-compose.yml -f docker-compose.mysql-test.yml --profile test down --volumes
+```
+
+Two PHP processes use the Laravel API routes simultaneously. MySQL confirms both sessions are blocked by the test's row lock, directly or through another waiting transaction. The test then releases the lock and checks the responses and committed data. The suite covers accepting an offer versus withdrawing the application, overlapping interviews for a shared employer or candidate, and two candidates accepting the final opening.
 
 ## Continuous Integration
 
-`.github/workflows/ci.yml` defines four read-only quality gates:
+`.github/workflows/ci.yml` defines five jobs:
 
 - workflow validation with actionlint;
 - Laravel formatting, clean-architecture boundaries, and the complete Pest suite;
-- generated OpenAPI type drift, frontend dependency audit, lint, typecheck, Vitest suite, and production build;
-- the isolated Docker/Playwright interview journey after the backend and frontend jobs pass.
+- generated OpenAPI type drift, frontend dependency audit, lint, typecheck, Vitest with 80% minimums for both line and branch coverage, and production build;
+- a separate MySQL 8.0 job for concurrent writes in the hiring flow.
+- the isolated Docker/Playwright suite after its prerequisite jobs pass.
 
 Failed browser runs retain their Playwright report, trace, screenshot, and video artifacts for seven days. The same commands can be exercised locally with the backend test profile, the frontend npm scripts, and `bash scripts/test-e2e.sh`.
 
@@ -164,7 +223,7 @@ API routes are prefixed with:
 
 See `backend/README.md` for the backend API details.
 
-The backend uses strict inward dependencies for authentication, job listings, applications, interviews, and admin analytics: HTTP controllers call application use cases, use cases depend on contracts and domain entities, and Laravel/Eloquent, private-file, and queued-notification implementations are injected by the service container.
+The backend uses strict inward dependencies for authentication, job listings, applications, interviews, admin analytics, and immutable admin audit history: HTTP controllers call application use cases, use cases depend on contracts and domain entities, and Laravel/Eloquent, transaction, private-file, and queued-notification implementations are injected by the service container.
 
 ## Frontend
 
@@ -178,4 +237,4 @@ npm run dev
 
 See `frontend/README.md` for frontend-specific notes.
 
-The frontend mirrors that structure per feature with `domain`, `application`, `infrastructure`, `composition`, and `presentation` layers. Authentication, public job browsing, employer job management, candidate application history/withdrawal, applicant review, interview scheduling, admin analytics and user management, and in-app notifications all use generated-contract-aware Laravel adapters.
+The frontend mirrors that structure per feature with `domain`, `application`, `infrastructure`, `composition`, and `presentation` layers. Authentication, public job browsing, employer job management, candidate application history/withdrawal, applicant review, interview scheduling, admin analytics/user management/audit history, and in-app notifications all use generated-contract-aware Laravel adapters.

@@ -7,10 +7,12 @@ RUN apt-get update \
     git \
     nginx \
     unzip \
+    libicu-dev \
     libsqlite3-dev \
     libzip-dev \
     && docker-php-ext-install \
     bcmath \
+    intl \
     pcntl \
     pdo_mysql \
     pdo_sqlite \

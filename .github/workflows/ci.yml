@@ -49,6 +49,33 @@ jobs:
       - name: Run backend test suite
         run: docker compose --profile test run --rm --no-deps backend-test vendor/bin/pest --compact
 
+  mysql-concurrency:
+    name: MySQL concurrency
+    needs: workflow-lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.mysql-test.yml
+      COMPOSE_PROJECT_NAME: jobboard-mysql-concurrency
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build test image and install backend dependencies
+        run: docker compose --profile test run --rm --build --no-deps backend-test composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Verify concurrent writes on MySQL
+        run: docker compose --profile test run --rm backend-test
+
+      - name: Dump MySQL service logs
+        if: failure()
+        run: docker compose --profile test logs --no-color --tail 120 mysql-concurrency-db
+
+      - name: Remove the isolated test database
+        if: always()
+        run: docker compose --profile test down --volumes
+
   frontend:
     name: Frontend
     runs-on: ubuntu-latest
@@ -87,7 +114,7 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Run frontend unit tests
-        run: npm test
+        run: npm run test:coverage
 
       - name: Build frontend
         run: npm run build
@@ -108,7 +135,7 @@ jobs:
       - name: Install backend dependencies
         run: docker compose --profile test run --rm --no-deps backend-test composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Run isolated Playwright journey
+      - name: Run Playwright journeys and role visual comparisons
         run: bash scripts/test-e2e.sh
 
       - name: Dump E2E service logs
