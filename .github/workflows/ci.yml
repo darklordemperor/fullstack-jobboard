@@ -104,8 +104,11 @@ jobs:
           git diff --exit-code -- src/infrastructure/http/generated/openapi.ts
           test -z "$(git status --porcelain --untracked-files=all -- src/infrastructure/http/generated/openapi.ts)"
 
-      - name: Audit dependencies
+      - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=low
+
+      - name: Audit build and test dependencies
+        run: npm audit --include=dev --audit-level=high
 
       - name: Lint frontend
         run: npm run lint

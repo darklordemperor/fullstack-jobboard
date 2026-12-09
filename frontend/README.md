@@ -398,6 +398,8 @@ The applicant loading and offer tests verify that summary cards use placeholders
 
 Playwright and its Docker image are pinned to `1.64.1`; keep those versions aligned when upgrading.
 
+CI fails the production dependency audit on low or higher severity. A separate audit includes build and test dependencies and fails on high or critical findings. Lower-severity development findings appear in the audit output.
+
 Before pushing changes:
 
 ```powershell
