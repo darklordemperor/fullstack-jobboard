@@ -97,6 +97,51 @@ test('stage report separates completed time and current waiting age', function (
         ->assertJsonPath('data.stages.0.medianHours', 4)->assertJsonPath('data.stages.1.waitingMedianHours', 5)->assertJsonPath('data.stages.1.waiting', 1)->assertJsonPath('data.applications.0.id', $app->id);
 });
 
+test('onboarding templates are owner scoped and accepted offers keep their task snapshot', function () {
+    $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-09 20:00:00', 'UTC'));
+    $first = JobApplication::factory()->status(JobApplicationStatus::Shortlisted)->create();
+    $owner = $first->jobListing->employer;
+    $second = JobApplication::factory()->status(JobApplicationStatus::Shortlisted)->create();
+    $second->jobListing->update(['employer_id' => $owner->id]);
+    $template = '/api/v1/employer/onboarding-template';
+    $tasks = [
+        ['title' => 'Send equipment', 'responsible' => 'employer', 'daysAfterAcceptance' => 0],
+        ['title' => 'Book orientation', 'responsible' => 'employer', 'daysAfterAcceptance' => 1],
+        ['title' => 'Confirm address', 'responsible' => 'jobseeker', 'daysAfterAcceptance' => 5],
+    ];
+
+    $accept = function (JobApplication $application) use ($owner): array {
+        Sanctum::actingAs($owner);
+        $offer = $this->postJson("/api/v1/employer/applications/{$application->id}/offers", ['terms' => 'Employment terms'])
+            ->assertCreated()->json('data.offer.id');
+        Sanctum::actingAs($application->applicant);
+        $this->patchJson("/api/v1/jobseeker/applications/{$application->id}/offers/{$offer}", ['decision' => 'accept'])->assertOk();
+
+        return $this->getJson("/api/v1/job-applications/{$application->id}/onboarding")->assertOk()->json('data');
+    };
+
+    $this->getJson($template)->assertUnauthorized();
+    Sanctum::actingAs($owner);
+    $this->getJson($template)->assertOk()->assertJsonCount(2, 'data.tasks');
+    $this->putJson($template, ['tasks' => []])->assertUnprocessable();
+    $this->putJson($template, ['tasks' => $tasks])->assertOk()->assertJsonPath('data.tasks', $tasks);
+    $snapshot = $accept($first);
+    expect(array_column($snapshot, 'title'))->toBe(array_column($tasks, 'title'))
+        ->and(array_column($snapshot, 'dueOn'))->toBe(['2026-12-10', '2026-12-11', '2026-12-15']);
+
+    $this->putJson($template, ['tasks' => $tasks])->assertForbidden();
+    $other = User::factory()->create(['role' => 'employer']);
+    Sanctum::actingAs($other);
+    $this->getJson($template)->assertOk()->assertJsonPath('data.tasks.0.title', 'Send first-day arrangements');
+    $this->putJson($template, ['tasks' => $tasks], ['X-Recruiting-Workspace' => (string) $owner->id])->assertForbidden();
+
+    Sanctum::actingAs($owner);
+    $this->putJson($template, ['tasks' => [$tasks[2]]])->assertOk();
+    expect(array_column($accept($second), 'title'))->toBe(['Confirm address']);
+    Sanctum::actingAs($first->applicant);
+    $this->getJson("/api/v1/job-applications/{$first->id}/onboarding")->assertOk()->assertJsonPath('data', $snapshot);
+});
+
 test('employer appeals are scoped to a decision and admin resolution is audited once', function () {
     $app = JobApplication::factory()->create();
     $admin = User::factory()->create(['role' => 'admin']);

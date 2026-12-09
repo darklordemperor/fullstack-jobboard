@@ -5,6 +5,7 @@ import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import { JobBoardIcon } from "@/components/ui/JobBoardIcon";
 import { recruitingTeam, type RecruitingMember, type RecruitingPermissions, type RecruitingTeam } from "@/features/employer/infrastructure/http/LaravelRecruitingTeamRepository";
 import { useRecruitingWorkspace } from "@/features/employer/presentation/hooks/useRecruitingWorkspace";
+import { OnboardingTemplateEditor } from "@/features/employer/presentation/components/OnboardingTemplateEditor";
 import { selectRecruitingWorkspace, type RecruitingWorkspaceSelection } from "@/infrastructure/http/recruitingWorkspace";
 
 const panelClass = "space-y-3 rounded-xl border border-slate-200 bg-white p-5";
@@ -118,6 +119,7 @@ export default function RecruitingTeamPage() {
             </div>
           ))}
         </section>
+        {!workspace && <OnboardingTemplateEditor />}
         {team === null && !loadFailed ? <p role="status">Loading recruiting team…</p> : null}
         {loadFailed ? (
           <div className={panelClass}>

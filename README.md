@@ -11,7 +11,9 @@ Full-stack job board project with a Laravel API backend and a Next.js frontend i
 | Employer and recruiter | Manage listings and recruiting workspaces, review and compare applicants, assign recruiters, schedule interviews and score candidates, approve offers, and track hiring stages. |
 | Admin | Review platform analytics and audit history, manage user accounts, monitor background jobs, and handle listing moderation and appeals. |
 
-After offer acceptance, the candidate and employer can track their assigned onboarding tasks from the application detail page.
+After offer acceptance, the candidate and employer can track their assigned onboarding tasks from the application detail page. Employers can set the template for future hires in **Recruiting team** and download date-filtered hiring reports for their workspace or a single listing.
+
+Public job pages include canonical links and share metadata. The live `/sitemap.xml` reflects the listings currently accepting applications.
 
 ## Verification progress
 

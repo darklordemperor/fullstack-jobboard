@@ -678,6 +678,49 @@
         }
       }
     },
+    "/job-listings/sitemap": {
+      "get": {
+        "operationId": "listPublicJobSitemapIds",
+        "summary": "List the newest public listing IDs for the sitemap",
+        "responses": {
+          "200": {
+            "description": "Up to 49,998 visible listing IDs",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PublicJobSitemapIdsEnvelope" } } }
+          }
+        }
+      }
+    },
+    "/employer/onboarding-template": {
+      "get": {
+        "operationId": "getOnboardingTemplate",
+        "summary": "Read the employer's onboarding template",
+        "responses": {
+          "200": {
+            "description": "Saved tasks or the workspace defaults",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OnboardingTemplateEnvelope" } } }
+          },
+          "401": { "description": "Authentication required" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "put": {
+        "operationId": "updateOnboardingTemplate",
+        "summary": "Replace tasks for future accepted offers",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OnboardingTemplate" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved template",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OnboardingTemplateEnvelope" } } }
+          },
+          "401": { "description": "Authentication required" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
     "/job-applications/{jobApplication}/onboarding": {
       "get": {
         "operationId": "getOnboardingChecklist",
@@ -3370,6 +3413,37 @@
       }
     },
     "schemas": {
+      "PublicJobSitemapIdsEnvelope": {
+        "type": "object",
+        "required": ["data"],
+        "properties": { "data": { "type": "array", "maxItems": 49998, "items": { "type": "integer" } } }
+      },
+      "OnboardingTemplateEnvelope": {
+        "type": "object",
+        "required": ["data"],
+        "properties": { "data": { "$ref": "#/components/schemas/OnboardingTemplate" } }
+      },
+      "OnboardingTemplate": {
+        "type": "object",
+        "required": ["tasks"],
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["title", "responsible", "daysAfterAcceptance"],
+              "properties": {
+                "title": { "type": "string", "minLength": 1, "maxLength": 255 },
+                "responsible": { "type": "string", "enum": ["employer", "jobseeker"] },
+                "daysAfterAcceptance": { "type": "integer", "minimum": 0, "maximum": 90 }
+              }
+            }
+          }
+        }
+      },
       "AdminActivityType": {
         "type": "string",
         "enum": ["user_registered", "job_published", "application_submitted", "candidate_hired"]

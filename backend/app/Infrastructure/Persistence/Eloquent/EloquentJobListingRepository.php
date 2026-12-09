@@ -50,6 +50,12 @@ final class EloquentJobListingRepository implements JobListingRepository
         );
     }
 
+    public function publishedIds(int $limit): array
+    {
+        return JobListingModel::query()->acceptingApplications()
+            ->orderByDesc('published_at')->orderByDesc('id')->limit($limit)->pluck('id')->all();
+    }
+
     /** @return Builder<JobListingModel> */
     public function matchingPublished(JobListingSearchCriteria $criteria, ?DateTimeImmutable $asOf = null): Builder
     {

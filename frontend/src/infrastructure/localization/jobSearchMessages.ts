@@ -146,6 +146,7 @@ const thaiMessages = {
   "You declined the job offer.": "คุณปฏิเสธข้อเสนองานแล้ว",
   "Your response could not be saved.": "บันทึกคำตอบของคุณไม่ได้",
   "This job offer is no longer awaiting a response.": "ข้อเสนองานนี้ไม่อยู่ในสถานะรอคำตอบแล้ว",
+  "This job offer has expired.": "ข้อเสนองานนี้หมดอายุแล้ว",
   "This application is unavailable.": "ใบสมัครนี้ไม่สามารถเข้าถึงได้",
   "The application could not be loaded.": "โหลดใบสมัครไม่ได้",
   "Open interview schedule": "เปิดตารางสัมภาษณ์",

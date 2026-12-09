@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\JobListingController;
 use App\Http\Controllers\Api\JobListingReportController;
 use App\Http\Controllers\Api\ModerationAppealController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\OnboardingTemplateController;
 use App\Http\Controllers\Api\OpenApiController;
 use App\Http\Controllers\Api\RecruiterNoteController;
 use App\Http\Controllers\Api\RecruitingApplicationController;
@@ -89,6 +90,7 @@ Route::get('/me', [AuthenticatedSessionController::class, 'show'])
     ->middleware('auth:sanctum');
 
 Route::get('/job-listings', [JobListingController::class, 'index']);
+Route::get('/job-listings/sitemap', [JobListingController::class, 'sitemap']);
 Route::get('/companies/{company}', [CompanyProfileController::class, 'show'])->whereNumber('company');
 Route::get('/companies/{company}/logo', [CompanyProfileController::class, 'logo'])
     ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
@@ -187,6 +189,11 @@ Route::prefix('jobseeker/saved-searches')->middleware('auth:sanctum')->group(fun
     Route::post('/', [SavedJobSearchController::class, 'store']);
     Route::patch('/{search}', [SavedJobSearchController::class, 'update'])->whereNumber('search');
     Route::delete('/{search}', [SavedJobSearchController::class, 'destroy'])->whereNumber('search');
+});
+
+Route::middleware('auth:sanctum')->group(function (): void {
+    Route::get('/employer/onboarding-template', [OnboardingTemplateController::class, 'show']);
+    Route::put('/employer/onboarding-template', [OnboardingTemplateController::class, 'update']);
 });
 
 Route::get('/employer/company-profile', [CompanyProfileController::class, 'own'])->middleware('auth:sanctum');

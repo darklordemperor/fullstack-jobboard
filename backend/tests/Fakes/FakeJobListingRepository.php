@@ -24,6 +24,11 @@ final class FakeJobListingRepository implements JobListingRepository
         return new JobListingPage([], 1, $criteria->perPage, 1, 0);
     }
 
+    public function publishedIds(int $limit): array
+    {
+        return array_slice(array_keys(array_filter($this->items, fn (JobListing $listing): bool => $this->findPublishedById($listing->id) !== null)), 0, $limit);
+    }
+
     public function searchByEmployer(
         int $employerId,
         ?JobListingStatus $status,

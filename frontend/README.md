@@ -153,6 +153,8 @@ CHOKIDAR_USEPOLLING=true
 
 `NEXT_PUBLIC_API_URL` is intentionally blank in local env files because Axios uses same-origin relative URLs through Next rewrites. `NEXT_INTERNAL_API_URL` is used by Docker to reach Laravel through the Compose network; if both values are empty, rewrites target `http://localhost:8000`.
 
+Set `JOB_BOARD_SITE_URL` to the public frontend origin when deploying. The default is `http://localhost:3000`. Public job pages use this origin for canonical and share URLs. `/sitemap.xml` lists the home page, job search, and up to 49,998 current public listings. It reads the live public catalog, so closed, unpublished, and past-deadline jobs are excluded.
+
 ## Local Development
 
 Install dependencies:
@@ -197,6 +199,9 @@ The root route redirects to `/jobs`, where visitors can search and share open ro
 - `/employer/jobs/[id]/applicants`: owner-scoped applicant pipeline with search, status filters, private resume download, interview scheduling, and job offers for shortlisted candidates. Employers set response deadlines, withdraw pending offers, and review previous versions.
 - `/employer/applications/[id]`: participant-scoped application detail with cover letter, timeline, next action, resume access, and offer creation when eligible.
 - Application details also support self-service interview booking, offer approval, and onboarding tasks after offer acceptance. The employer applicant pipeline supports recruiter assignment and comparing up to three candidates.
+- In **Recruiting team**, employers can edit the onboarding template for their own workspace. Each task has a title, an employer or candidate assignee, and a due date offset. The template is copied when an offer is accepted.
+- **Download CSV** on the workspace and per-listing hiring reports exports the applied date range, stage counts, conversions, and average time to hire. The per-listing file includes the listing ID.
+- When an offer expires while its confirmation is open, the candidate sees the expiry message in their selected language. The application reloads and removes the response buttons.
 - `/employer/team` manages recruiter invitations and workspace permissions. Hiring reports under `/employer/jobs` show stage durations and conversion.
 - `/employer/moderation-appeals` and `/admin/moderation-appeals` let employers submit appeals and admins resolve them.
 

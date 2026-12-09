@@ -1,14 +1,15 @@
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import PublicJobs from "@/app/jobs/page";
-import PublicJob from "@/app/jobs/[id]/page";
+import PublicJob, { generateMetadata } from "@/app/jobs/[id]/page";
+import sitemap from "@/app/sitemap";
 import Company from "@/app/jobs/companies/[id]/page";
-import { searchPublicJobs, publicCompanyProfiles, getPublicJobListing } from "@/features/jobs/composition/publicJobDependencies";
+import { searchPublicJobs, publicCompanyProfiles, getPublicJobListing, getPublicJobSitemapIds } from "@/features/jobs/composition/publicJobDependencies";
 import { contractResponse } from "./contractResponses";
 
 vi.mock("next/headers", () => ({ cookies: async () => new Map() }));
 vi.mock("@/features/jobs/composition/publicJobDependencies", () => ({
-  searchPublicJobs: { execute: vi.fn() }, publicCompanyProfiles: { getPublic: vi.fn() }, getPublicJobListing: vi.fn(),
+  searchPublicJobs: { execute: vi.fn() }, publicCompanyProfiles: { getPublic: vi.fn() }, getPublicJobListing: vi.fn(), getPublicJobSitemapIds: vi.fn(),
 }));
 
 const params = (id: string, query = {}) => ({ params: Promise.resolve({ id }), searchParams: Promise.resolve(query) });
@@ -42,7 +43,30 @@ it("returns a missing page for removed companies and jobs", async () => {
   vi.mocked(getPublicJobListing).mockResolvedValue(null);
   vi.mocked(publicCompanyProfiles.getPublic).mockResolvedValue(null);
   await expect(PublicJob(params("42"))).rejects.toThrow();
+  await expect(generateMetadata(params("42"))).rejects.toThrow();
   await expect(Company(params("42"))).rejects.toThrow();
+});
+
+it("builds canonical and share metadata from the public listing", async () => {
+  vi.stubEnv("JOB_BOARD_SITE_URL", "https://jobs.example.test");
+  try {
+    vi.mocked(getPublicJobListing).mockResolvedValue({ ...job, description: "  Build tools\nfor employers.  ", status: "published", createdAt: "", updatedAt: "" });
+    const canonical = "https://jobs.example.test/jobs/42";
+    expect(await generateMetadata(params("0042"))).toMatchObject({
+      title: "Engineer at Example | JobBoard", description: "Build tools for employers.",
+      alternates: { canonical }, openGraph: { url: canonical },
+    });
+  } finally { vi.unstubAllEnvs(); }
+});
+
+it("adds the public listing feed to the sitemap", async () => {
+  vi.stubEnv("JOB_BOARD_SITE_URL", "https://jobs.example.test");
+  try {
+    vi.mocked(getPublicJobSitemapIds).mockResolvedValue([42, 43]);
+    expect((await sitemap()).map(({ url }) => url)).toEqual([
+      "https://jobs.example.test/", "https://jobs.example.test/jobs", "https://jobs.example.test/jobs/42", "https://jobs.example.test/jobs/43",
+    ]);
+  } finally { vi.unstubAllEnvs(); }
 });
 
 it("preserves the job destination when signing in to apply", async () => {

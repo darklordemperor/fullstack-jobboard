@@ -213,6 +213,19 @@ test('search escapes wildcards so percent or underscore are treated as literals'
         ->assertJsonPath('data.items.0.title', 'C++ 100% Remote Role');
 });
 
+test('the sitemap feed contains only public listing ids', function () {
+    $older = JobListing::factory()->published()->create(['published_at' => now()->subDay()]);
+    $newer = JobListing::factory()->published()->create(['published_at' => now()]);
+    JobListing::factory()->create();
+    JobListing::factory()->published()->create(['status' => 'closed']);
+    JobListing::factory()->published()->create(['application_deadline' => now('Asia/Bangkok')->subDay()->toDateString()]);
+    JobListing::factory()->published()->create(['moderation_hidden_at' => now()]);
+    $suspended = JobListing::factory()->published()->create();
+    $suspended->employer->update(['suspended_at' => now()]);
+
+    $this->getJson('/api/v1/job-listings/sitemap')->assertOk()->assertJsonPath('data', [$newer->id, $older->id]);
+});
+
 test('public detail returns a published listing and hides drafts', function () {
     $employer = User::factory()->create(['role' => 'employer']);
     $published = JobListing::factory()->for($employer, 'employer')->published()->create();

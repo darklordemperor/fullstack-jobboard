@@ -8,6 +8,7 @@ use App\Application\JobListings\UseCases\GetPublishedJobListing;
 use App\Application\JobListings\UseCases\SearchJobListings;
 use App\Domain\JobListings\Enums\EmploymentType;
 use App\Domain\JobListings\Repositories\CompanyProfileRepository;
+use App\Domain\JobListings\Repositories\JobListingRepository;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\JobListings\SearchJobListingsRequest;
 use App\Http\Resources\JobListingResource;
@@ -21,6 +22,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class JobListingController extends Controller
 {
+    public function sitemap(JobListingRepository $listings): JsonResponse
+    {
+        return ApiResponse::success($listings->publishedIds(49_998));
+    }
+
     public function index(SearchJobListingsRequest $request, SearchJobListings $searchJobListings): JsonResponse
     {
         $employmentTypes = array_map(

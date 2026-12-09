@@ -5,6 +5,7 @@ import { SearchJobs } from "@/features/jobs/application/use-cases/SearchJobs";
 import { LaravelJobRepository } from "@/features/jobs/infrastructure/http/LaravelJobRepository";
 import { LaravelCompanyProfileRepository } from "@/features/jobs/infrastructure/http/LaravelCompanyProfileRepository";
 import { laravelApiUrl } from "@/infrastructure/http/laravelApiUrl";
+import type { components } from "@/infrastructure/http/generated/openapi";
 
 const client = axios.create({
   baseURL: laravelApiUrl(),
@@ -16,6 +17,11 @@ export const publicCompanyProfiles = new LaravelCompanyProfileRepository(client)
 
 const getJobListing = new GetJobListing(repository);
 export const searchPublicJobs = new SearchJobs(repository);
+
+export async function getPublicJobSitemapIds() {
+  const { data } = await client.get<components["schemas"]["PublicJobSitemapIdsEnvelope"]>("/api/v1/job-listings/sitemap");
+  return data.data;
+}
 
 export async function getPublicJobListing(id: number) {
   try {

@@ -23,6 +23,12 @@ test("guests can filter share and open a job, then return to it after signing in
     const response = await mobile.goto(detailUrl);
     expect(response?.status()).toBe(200);
     await expect(mobile.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect(mobile).toHaveTitle(/JobBoard$/);
+    const canonical = await mobile.locator('link[rel="canonical"]').getAttribute("href");
+    expect(new URL(canonical ?? "").pathname).toBe(new URL(detailUrl).pathname);
+    const sitemap = await mobile.request.get("/sitemap.xml");
+    expect(sitemap.ok()).toBe(true);
+    expect(await sitemap.text()).toContain(`<loc>${canonical}</loc>`);
     const width = await mobile.evaluate(() => document.documentElement.scrollWidth);
     expect(width).toBeLessThanOrEqual(390);
   } finally {

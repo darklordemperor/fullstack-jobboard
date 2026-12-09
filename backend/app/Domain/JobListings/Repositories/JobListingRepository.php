@@ -17,6 +17,9 @@ interface JobListingRepository
 {
     public function searchPublished(JobListingSearchCriteria $criteria): JobListingPage;
 
+    /** @return list<int> */
+    public function publishedIds(int $limit): array;
+
     public function searchByEmployer(
         int $employerId,
         ?JobListingStatus $status,

@@ -345,6 +345,7 @@ Paths in this table are relative to `/api/v1`. See the OpenAPI contract for requ
 | Interview rubric and scores | `GET /employer/interviews/{interview}/scorecard`, `POST /employer/interviews/{interview}/scorecard/rubric`, `POST /employer/interviews/{interview}/scorecard` |
 | Offer approval | `GET /employer/applications/{jobApplication}/approval`, `POST /employer/applications/{jobApplication}/approval`, `POST /employer/applications/{jobApplication}/approval/{approval}` |
 | Onboarding after acceptance | `GET /job-applications/{jobApplication}/onboarding`, `POST /job-applications/{jobApplication}/onboarding/{task}` |
+| Employer onboarding template | `GET /employer/onboarding-template`, `PUT /employer/onboarding-template` |
 | Applicant comparison and stage durations | `GET /employer/job-listings/{jobListing}/comparison`, `GET /employer/job-listings/stage-durations` |
 | Moderation appeals | `GET /employer/job-listings/appeals`, `POST /employer/job-listings/appeals/{decision}`, `GET /admin/moderation-appeals`, `POST /admin/moderation-appeals/{decision}` |
 | Application inbox | `GET /job-applications/inbox` |
@@ -376,6 +377,23 @@ Employer and candidate active schedules are protected with half-open overlap rul
 At or after the scheduled end, the owner employer can mark a confirmed interview `completed` or `no_show`. For a no-show the API records `noShowAt`, updates the schedule for both parties, and notifies the candidate. The application retains its current stage. Repeating the no-show request returns the same recorded time. Scheduled and confirmed interviews can be cancelled or rescheduled. Rescheduling returns the interview to `scheduled` for fresh candidate confirmation.
 
 Candidates can decline an upcoming interview or submit one pending reschedule request at a time. Declining releases the slot and keeps the original job application active. The optional `rescheduleProposal` includes the most recent request ID, `scheduledAt`, IANA `timezone`, optional `reason` (up to 1,000 characters), `status`, and request and resolution timestamps. The employer submits `decision` as `accept` or `reject`. The interview keeps its original slot while the request is pending or rejected. Acceptance checks both calendars transactionally and returns the interview to `scheduled` for a fresh confirmation. Both parties can see the decision in their interview schedule.
+
+## Public search benchmark
+
+On 9 December 2026, the public search use case ran against a disposable MySQL 8.0.46 database with 50,012 listings and 32,014 visible results. The fixture included 150 synthetic employers, mixed listing statuses and deadlines, five locations, seven categories, and both common and rare search terms. After `ANALYZE TABLE job_listings, users`, each case ran once to warm up and then 20 times serially. Times cover the Laravel search use case, including the page count and facets.
+
+| Search | Matches | p50 ms | p95 ms |
+| --- | ---: | ---: | ---: |
+| Newest, page 1 | 32,014 | 249 | 359 |
+| `Engineer`, relevance | 8,856 | 254 | 292 |
+| `Telemetry Specialist`, relevance | 329 | 254 | 340 |
+| `Engineer`, Bangkok, full-time, up to THB 75,000, last 30 days | 12 | 266 | 321 |
+| Bangkok, full-time, up to THB 75,000, salary descending | 603 | 176 | 194 |
+| Newest, page 800 | 32,014 | 285 | 359 |
+
+`EXPLAIN ANALYZE` on the emitted count and page SQL showed MySQL walking employers and using `job_listings_employer_id_status_index`, then sorting by date or the relevance expression. The unfiltered page performed 32,014 company-profile lookups in the projection. Every search also queried both facet lists. The measurements identify the cost of scanning broad matches and repeatedly loading facets. Search ranking, filtering, and indexes were kept as measured pending a latency target and real traffic distribution.
+
+The sitemap uses `GET /job-listings/sitemap`, which selects visible IDs in one query using the same eligibility scope as public search. For this fixture it returned all 32,014 IDs in a 185,007-byte JSON response, skipping hundreds of search page, count, and facet requests. Across 20 serial localhost HTTP requests measured with `curl`, the feed took 427 ms p50 and 500 ms p95.
 
 ## OpenAPI Contract
 

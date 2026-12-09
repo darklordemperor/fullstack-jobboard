@@ -46,8 +46,8 @@ final readonly class RespondToJobOffer
             $listing?->ensureHiringOpening();
 
             $updated = $this->applications->save($decision);
-            if ($accepted) {
-                $this->checklist->initialize($applicationId, $offerId, $now);
+            if ($listing !== null) {
+                $this->checklist->initialize($applicationId, $offerId, $listing->employerId, $now);
             }
             if ($listing !== null && $listing->status !== JobListingStatus::Closed && $listing->hiringTarget === $listing->hiredCount + 1) {
                 $this->jobListings->save($listing->close($now));

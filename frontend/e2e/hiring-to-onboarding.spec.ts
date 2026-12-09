@@ -61,6 +61,11 @@ test("shortlisted candidate reserves a slot, accepts an approved offer and compl
       member.getByText("Draft submitted.", { exact: true }),
     ).toBeVisible();
     await signIn(page, "workflow-owner", "/employer/jobs");
+    await page.goto("/employer/team");
+    const template = page.getByRole("region", { name: "Onboarding template" });
+    await template.getByRole("group", { name: "Task 1" }).getByLabel("Title").fill("Send the orientation pack");
+    await template.getByRole("button", { name: "Save template" }).click();
+    await expect(template.getByRole("status")).toHaveText("Onboarding template saved.");
     await page.goto(`/employer/applications/${id}`);
     await page.getByRole("button", { name: "Approve and send" }).click();
     await expect(
@@ -77,6 +82,7 @@ test("shortlisted candidate reserves a slot, accepts an approved offer and compl
     await expect(
       candidate.getByRole("heading", { name: "Onboarding checklist" }),
     ).toBeVisible();
+    await expect(candidate.getByText("Send the orientation pack")).toBeVisible();
     await candidate.getByRole("button", { name: "Mark complete" }).click();
     await expect(candidate.getByText("1 of 2 complete")).toBeVisible();
     await page.reload();

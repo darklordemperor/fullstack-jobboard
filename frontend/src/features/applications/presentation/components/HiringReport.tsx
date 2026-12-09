@@ -27,9 +27,11 @@ const conversions = {
 
 const dateField = "mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-950 focus-visible:outline-2 focus-visible:outline-emerald-700";
 
-function downloadWorkspaceReport(report: WorkspaceHiringFunnel) {
+function downloadHiringReport(report: JobHiringFunnel | WorkspaceHiringFunnel) {
+  const id = "listing" in report ? report.listing.id : null;
   const rows = [
     ["Metric", "Value", "Unit"],
+    ...(id === null ? [] : [["Listing ID", id, ""]]),
     ["From", report.from ?? "", "Asia/Bangkok"],
     ["To", report.to ?? "", "Asia/Bangkok"],
     ...Object.entries(stages).map(([key, label]) => [label, report.stages[key as keyof typeof stages], "applicants"]),
@@ -39,7 +41,7 @@ function downloadWorkspaceReport(report: WorkspaceHiringFunnel) {
   const url = URL.createObjectURL(new Blob([rows.map((row) => row.join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "workspace-hiring-report.csv";
+  link.download = id === null ? "workspace-hiring-report.csv" : `job-${id}-hiring-report.csv`;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -114,8 +116,8 @@ export function HiringReport({ listingId }: { listingId?: number }) {
               setTo("");
               load({});
             }}>{t("All dates")}</button>
-            {aggregate && report && !loading && !error && (
-              <button type="button" onClick={() => downloadWorkspaceReport(report)} className="rounded-md border border-slate-300 px-4 py-2.5 text-sm font-bold text-emerald-800">{t("Download CSV")}</button>
+            {report && !loading && !error && (
+              <button type="button" onClick={() => downloadHiringReport(report)} className="rounded-md border border-slate-300 px-4 py-2.5 text-sm font-bold text-emerald-800">{t("Download CSV")}</button>
             )}
           </div>
         </form>

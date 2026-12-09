@@ -75,3 +75,37 @@ it.each([
   await act(async () => { fireEvent(dialog, new Event("close")); });
   expect(await screen.findByText(notice)).toBeTruthy();
 });
+
+it("refreshes the detail and announces an expiry in Thai when confirmation is already open", async () => {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  let expired = false;
+  const message = "This job offer has expired.";
+  const requests = dashboardApi({
+    failWrites(request) {
+      if (request.method === "patch" && request.url.endsWith(pending.id) && expired) return { message, errors: { offer: [message] } };
+    },
+    respond(request, body) {
+      if (request.url === "/api/v1/job-applications/73") {
+        const detail = (body as { data: JobApplicationDetail }).data;
+        detail.application.status = "shortlisted";
+        detail.application.hiringTargetReached = false;
+        detail.application.offer = expired ? { ...pending, status: "expired", resolvedAt: pending.expiresAt } : pending;
+        detail.nextAction = expired ? { type: "none", actor: "none", relatedAt: null } : { type: "respond_to_offer", actor: "jobseeker", relatedAt: pending.expiresAt };
+      }
+      return body;
+    },
+  });
+  render(<JobSearchLanguageProvider language="th"><JobApplicationDetailView applicationId={73} viewerRole="jobseeker" /></JobSearchLanguageProvider>);
+
+  fireEvent.click(await screen.findByRole("button", { name: "ตอบรับข้อเสนอ" }));
+  const dialog = screen.getByRole<HTMLDialogElement>("dialog", { name: "ตอบรับข้อเสนองานหรือไม่" });
+  expired = true;
+  dialog.open = false;
+  dialog.returnValue = "confirm";
+  await act(async () => { fireEvent(dialog, new Event("close")); });
+
+  expect(await screen.findByText("ข้อเสนองานนี้หมดอายุแล้ว")).toBeTruthy();
+  expect(await screen.findByText("ข้อเสนองานหมดอายุแล้ว")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /ตอบรับข้อเสนอ|ปฏิเสธข้อเสนอ/ })).toBeNull();
+  expect(requests.filter(request => request.url === "/api/v1/job-applications/73")).toHaveLength(2);
+});

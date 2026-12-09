@@ -92,3 +92,37 @@ it.each(["admin/dashboard","employer/jobs/hiring-report"])("exports %s as a CSV 
   expect(create.mock.calls.length).toBe(1);
   await waitFor(() => expect(revoke).toHaveBeenCalledWith("blob:test"), { timeout: 2500 });
 });
+
+it("exports the per-listing report using the applied date range and counts", async () => {
+  const endpoint = "/api/v1/employer/job-listings/42/hiring-report";
+  dashboardApi({ respond(request, body) {
+    if (request.url === endpoint) {
+      const report = (body as { data: { from: string; to: string; listing: { id: number }; stages: { applications: number } } }).data;
+      report.listing.id = 42;
+      report.from = String(request.params.from ?? "");
+      report.to = String(request.params.to ?? "");
+      report.stages.applications = request.params.from ? 7 : 30;
+    }
+    return body;
+  } });
+  const create = vi.fn<(blob: Blob) => string>(() => "blob:listing");
+  Object.defineProperties(URL, { createObjectURL: { configurable: true, value: create }, revokeObjectURL: { configurable: true, value: vi.fn() } });
+  let filename: string | undefined;
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { filename = this.download; });
+  await open("employer/jobs/[id]/hiring-report");
+  await screen.findByRole("button", { name: "Download CSV" });
+  fireEvent.change(screen.getByLabelText("From"), { target: { value: "2026-01-12" } });
+  fireEvent.change(screen.getByLabelText("To"), { target: { value: "2026-01-19" } });
+  fireEvent.click(screen.getByRole("button", { name: "Apply dates" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Download CSV" }));
+
+  expect(filename).toBe("job-42-hiring-report.csv");
+  const csv = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsText(create.mock.calls[0][0]);
+  });
+  expect(csv).toContain("Listing ID,42,");
+  expect(csv).toContain("From,2026-01-12,Asia/Bangkok\r\nTo,2026-01-19,Asia/Bangkok\r\nApplications,7,applicants");
+});

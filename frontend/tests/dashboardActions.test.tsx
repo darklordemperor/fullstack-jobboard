@@ -85,7 +85,8 @@ for (const failWrites of [false, true]) {
     for (const [label, value] of action.fields ?? []) {
       fireEvent.change(await screen.findByLabelText(new RegExp(label)), { target: { value } });
     }
-    const trigger = await screen.findByRole("button", { name: action.button });
+    const trigger = await screen.findByRole<HTMLButtonElement>("button", { name: action.button });
+    await waitFor(() => expect(trigger.disabled).toBe(false));
     await act(async () => { fireEvent.click(trigger); });
     if (action.confirm) {
       const dialog = await screen.findByRole("dialog");

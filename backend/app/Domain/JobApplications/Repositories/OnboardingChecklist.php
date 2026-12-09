@@ -4,7 +4,13 @@ namespace App\Domain\JobApplications\Repositories;
 
 interface OnboardingChecklist
 {
-    public function initialize(int $application, string $offer, \DateTimeImmutable $accepted): void;
+    /** @return list<array{title: string, responsible: 'employer'|'jobseeker', daysAfterAcceptance: int}> */
+    public function template(int $employer): array;
+
+    /** @param list<array{title: string, responsible: 'employer'|'jobseeker', daysAfterAcceptance: int}> $tasks */
+    public function saveTemplate(int $employer, array $tasks): void;
+
+    public function initialize(int $application, string $offer, int $employer, \DateTimeImmutable $accepted): void;
 
     public function items(int $application, string $offer): array;
 
