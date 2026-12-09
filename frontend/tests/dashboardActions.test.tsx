@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ComponentType } from "react";
 import { dashboardApi } from "./dashboardTestApi";
 import { JobApplicationDetailView } from "@/features/applications/presentation/components/JobApplicationDetailView";
 import { InterviewFeedbackPanel } from "@/features/interviews/presentation/components/InterviewFeedbackPanel";
+import type { components } from "@/infrastructure/http/generated/openapi";
 
 const pages = import.meta.glob<{ default: ComponentType }>("../src/app/**/page.tsx");
 vi.mock("next/navigation", () => ({
@@ -96,3 +97,45 @@ for (const failWrites of [false, true]) {
     else expect(screen.queryAllByRole("alert").map(node => node.textContent).filter(Boolean)).toEqual([]);
   });
 }
+
+it("keeps the applicant in the same stage and restores both controls after rejected changes", async () => {
+  const requests = dashboardApi({
+    failWrites: true,
+    respond(request, body) {
+      if (request.url.endsWith("/42/applications")) {
+        const { data } = body as components["schemas"]["JobApplicationCollectionEnvelope"];
+        const [application] = data.items;
+        application.status = "shortlisted";
+        application.applicant.name = "Pending Candidate";
+        if (application.offer) application.offer.expiresAt = new Date(Date.now() + 3_600_000).toISOString();
+        if (request.params.status && request.params.status !== "shortlisted") data.items = [];
+      }
+      return body;
+    },
+  });
+  const { default: Page } = await pages["../src/app/(dashboard)/employer/jobs/[id]/applicants/page.tsx"]();
+  render(<Page />);
+
+  const stage = await screen.findByRole<HTMLSelectElement>("combobox", { name: "Update Pending Candidate application status" });
+  fireEvent.change(stage, { target: { value: "rejected" } });
+  await screen.findByText("The application status could not be updated. Refresh and try again.");
+  expect(stage.disabled).toBe(false);
+  expect(stage.value).toBe("");
+  expect(requests.some(request => request.url.endsWith("/status") && request.method === "patch")).toBe(true);
+
+  const withdraw = screen.getByRole<HTMLButtonElement>("button", { name: "Withdraw offer" });
+  fireEvent.click(withdraw);
+  const dialog = await screen.findByRole<HTMLDialogElement>("dialog");
+  await act(async () => { dialog.close("confirm"); });
+  await screen.findByText("Change rejected");
+  expect(withdraw.disabled).toBe(false);
+  expect(screen.getByRole("heading", { name: "Job offer awaiting response" })).toBeTruthy();
+
+  fireEvent.change(screen.getByRole("combobox", { name: "Filter applications by status" }), { target: { value: "shortlisted" } });
+  await waitFor(() => expect(requests.some(request => request.url.endsWith("/42/applications") && request.params.status === "shortlisted")).toBe(true));
+  fireEvent.click(screen.getByRole("button", { name: "Pipeline view" }));
+  const shortlisted = await screen.findByRole("region", { name: /^Shortlisted$/ });
+  expect(await within(shortlisted).findByRole("link", { name: "Pending Candidate" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Table view" }));
+  expect(await screen.findByRole("combobox", { name: "Update Pending Candidate application status" })).toBeTruthy();
+});

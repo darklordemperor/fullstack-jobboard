@@ -4,7 +4,9 @@ async function signIn(page: Page, email: string, destination: string) {
   await page.goto("/login");
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill("password");
+  const login = page.waitForResponse((response) => new URL(response.url()).pathname === "/api/v1/auth/login");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  expect((await login).ok()).toBe(true);
   await expect(page).toHaveURL(new RegExp(`${destination}$`));
 }
 
@@ -90,11 +92,22 @@ test("employer and candidate manage offer deadlines, withdrawal and revision his
     await employer.reload();
     await expect(applicant.getByRole("heading", { name: "Job offer declined" })).toBeVisible();
     await sendOffer("Second offer to withdraw.");
+    await page.goto(offerPath);
+    await expect(page.getByText("Second offer to withdraw.", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Accept offer", exact: true }).click();
+    const staleOfferDialog = page.getByRole("dialog", { name: "Accept job offer?" });
+    await expect(staleOfferDialog).toBeVisible();
+
     await applicant.getByRole("button", { name: "Withdraw offer" }).click();
     await employer.getByRole("dialog", { name: "Withdraw this job offer?" }).getByRole("button", { name: "Withdraw offer" }).click();
     await expect(applicant.getByRole("heading", { name: "Job offer withdrawn" })).toBeVisible();
     await expect(applicant.getByText("Shortlisted", { exact: true })).toBeVisible();
-    await page.reload();
+
+    await staleOfferDialog.getByRole("button", { name: "Accept offer" }).click();
+    await expect(page.getByRole("alert")).toContainText("This job offer is no longer awaiting a response.");
+    await expect(page.getByRole("heading", { name: "Job offer withdrawn" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^(Accept|Decline) offer$/ })).toHaveCount(0);
+    await page.getByRole("link", { name: "Back to my applications" }).click();
     await expect(application.getByRole("heading", { name: "Job offer withdrawn" })).toBeVisible();
     await expect(application.getByRole("button", { name: "Accept offer" })).toHaveCount(0);
 

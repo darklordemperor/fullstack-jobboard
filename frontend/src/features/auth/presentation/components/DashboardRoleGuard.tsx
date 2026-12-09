@@ -68,14 +68,36 @@ export function DashboardRoleGuard({
 }>) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user } = useAuth({ autoLoad: true });
+  const { user, status, isLoading, loadUser } = useAuth({ autoLoad: true });
   const redirectTarget = resolveUnauthorizedDashboardRedirect(user, pathname);
 
   useEffect(() => {
     if (redirectTarget !== null) {
       router.replace(redirectTarget);
+    } else if (status === "guest") {
+      const next = encodeURIComponent(pathname + window.location.search);
+      router.replace(`/login?next=${next}`);
     }
-  }, [redirectTarget, router]);
+  }, [pathname, redirectTarget, router, status]);
+
+  if (user === null) {
+    if (status === "unavailable") {
+      return (
+        <div className="px-6 py-16 text-center text-slate-700">
+          <p role="alert">Your session could not be checked.</p>
+          <button type="button" onClick={() => void loadUser()} className="mt-3 font-bold text-emerald-700">
+            Try again
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <p role="status" className="px-6 py-16 text-center text-slate-700">
+        {isLoading ? "Checking your session…" : "Redirecting to sign in…"}
+      </p>
+    );
+  }
 
   return (
     <DashboardRoleGuardView redirectTarget={redirectTarget}>
