@@ -102,7 +102,9 @@ test("the last hiring slot closes the public listing and only one competing offe
     await expect(listing.getByText("1 / 1 hired")).toBeVisible();
     await expect(listing.getByText("Closed", { exact: true })).toBeVisible();
     await listing.getByRole("link", { name: /Applicants/ }).click();
-    await page.getByRole("link", { name: "Hiring report" }).click();
+    await expect(page).toHaveURL(`/employer/jobs/${jobId}/applicants`);
+    await page.getByRole("link", { name: "Hiring report", exact: true }).click();
+    await expect(page).toHaveURL(`/employer/jobs/${jobId}/hiring-report`);
     await expect(page.getByRole("heading", { name: "Hiring report" })).toBeVisible();
     const counts = page.getByRole("table");
     const hiredRow = counts.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Hired", exact: true }) });
