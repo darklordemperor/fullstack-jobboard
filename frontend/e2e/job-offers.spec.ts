@@ -104,7 +104,8 @@ test("employer and candidate manage offer deadlines, withdrawal and revision his
     await expect(applicant.getByText("Shortlisted", { exact: true })).toBeVisible();
 
     await staleOfferDialog.getByRole("button", { name: "Accept offer" }).click();
-    await expect(page.getByRole("alert")).toContainText("This job offer is no longer awaiting a response.");
+    const offerError = page.getByRole("alert").filter({ hasText: "This job offer is no longer awaiting a response." });
+    await expect(offerError).toBeVisible();
     await expect(page.getByRole("heading", { name: "Job offer withdrawn" })).toBeVisible();
     await expect(page.getByRole("button", { name: /^(Accept|Decline) offer$/ })).toHaveCount(0);
     await page.getByRole("link", { name: "Back to my applications" }).click();
