@@ -398,6 +398,7 @@ Before pushing changes:
 
 ```powershell
 npm run lint
+npx next typegen
 npx tsc --noEmit
 npm run test:coverage
 npm run build

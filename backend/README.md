@@ -455,7 +455,7 @@ User API resources return:
 
 ## Demo Accounts
 
-After `php artisan migrate:fresh --seed`, the seeder creates:
+After intentionally running `php artisan db:seed --no-interaction` on a local database, the seeder creates:
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -471,11 +471,7 @@ The old `test@example.com` and `jane@example.com` seed users are not part of the
 
 ### With Docker
 
-```bash
-docker compose up -d
-docker compose exec laravel-api php artisan key:generate
-docker compose exec laravel-api php artisan migrate:fresh --seed
-```
+Follow the [root Docker setup instructions](../README.md#local-docker-setup) to configure the environment and start the services. The API applies pending migrations each time it starts. Demo data can be added with `docker compose exec laravel-api php artisan db:seed --no-interaction`.
 
 Services from `docker-compose.yml`:
 
@@ -496,7 +492,7 @@ The `nextjs-app` Docker service is configured at the project root and builds fro
 composer install
 cp .env.example .env
 php artisan key:generate
-php artisan migrate:fresh --seed
+php artisan migrate --no-interaction
 php artisan serve
 ```
 
@@ -505,6 +501,14 @@ If you also need frontend assets for Laravel Vite:
 ```bash
 npm install
 npm run dev
+```
+
+### Reset a disposable demo database
+
+Use this command only when you intend to delete all tables and rebuild the local demo database.
+
+```bash
+docker compose exec laravel-api php artisan migrate:fresh --seed --no-interaction
 ```
 
 ## Testing

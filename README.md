@@ -144,13 +144,20 @@ flowchart LR
 
 ## Local Docker Setup
 
-From the project root:
+From the project root, copy `backend/.env.example` to `backend/.env.docker` if you are setting up a new workspace. Keep the existing file and application key when reusing a database.
 
 ```bash
 docker compose up -d
-docker compose exec laravel-api php artisan key:generate
-docker compose exec laravel-api php artisan migrate:fresh --seed
 ```
+
+The API runs pending migrations on startup. For a new workspace with an empty `APP_KEY`, generate it once and recreate the services that read that environment file.
+
+```bash
+docker compose exec laravel-api php artisan key:generate --env=docker --no-interaction
+docker compose up -d --force-recreate laravel-api queue-worker scheduler
+```
+
+To add demo accounts and listings, run `docker compose exec laravel-api php artisan db:seed --no-interaction`. The [backend setup guide](backend/README.md#reset-a-disposable-demo-database) documents the separate database reset.
 
 Services:
 
@@ -202,6 +209,12 @@ Two PHP processes use the Laravel API routes simultaneously. MySQL confirms both
 
 Failed browser runs retain their Playwright report, trace, screenshot, and video artifacts for seven days. The same commands can be exercised locally with the backend test profile, the frontend npm scripts, and `bash scripts/test-e2e.sh`.
 
+### Reproduce SonarQube verification
+
+From a clean checkout, set `SONAR_HOST_URL` to a SonarQube URL reachable from Docker and set `SONAR_TOKEN` to a token with permission to analyze the project. Run `pwsh -File scripts/sonar-quality.ps1`. Pass `-ProjectKey` for a project other than `dashboard-api`.
+
+The command generates fresh PHP Clover and frontend LCOV reports for the same Git revision, imports them, and waits for the configured quality gate. It records the revision, coverage reports, and scan log under `output/sonar/`. The database used for PHP coverage is isolated in memory.
+
 ## Backend
 
 The Laravel app lives in `backend/`.
@@ -211,7 +224,7 @@ cd backend
 composer install
 cp .env.example .env
 php artisan key:generate
-php artisan migrate:fresh --seed
+php artisan migrate --no-interaction
 php artisan test --compact
 ```
 
