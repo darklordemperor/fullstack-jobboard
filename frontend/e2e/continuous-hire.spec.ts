@@ -13,7 +13,7 @@ async function signIn(page: Page, email: string, landing: string) {
 test("a directly scheduled interview leads to an accepted offer and a hired applicant", async ({ page: employer, browser, baseURL }) => {
   test.setTimeout(150_000);
   const title = `Direct hiring journey ${randomUUID()}`;
-  const candidateEmail = "seeker@jobboard.com";
+  const candidateEmail = "hiring-target-1@jobboard.test";
   const candidate = await browser.newPage({ baseURL });
 
   try {
@@ -64,7 +64,7 @@ test("a directly scheduled interview leads to an accepted offer and a hired appl
 
     await employer.goto(`/employer/applications/${applicationId}`);
     await employer.getByRole("button", { name: "Create job offer" }).click();
-    await employer.getByLabel("Offer terms").fill("Full-time engineer, starting next month.");
+    await employer.getByLabel("Offer terms", { exact: true }).fill("Full-time engineer, starting next month.");
     await employer.getByRole("button", { name: "Send job offer" }).click();
     await expect(employer.getByRole("heading", { name: "Job offer awaiting response" })).toBeVisible();
 

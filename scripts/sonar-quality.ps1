@@ -20,6 +20,7 @@ if (-not $env:SONAR_HOST_URL -or -not $env:SONAR_TOKEN) {
 }
 
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$snapshot = [System.IO.Path]::GetTempFileName()
 Push-Location $repo
 try {
     $commit = Invoke-Checked git @('rev-parse', 'HEAD')
@@ -32,27 +33,29 @@ try {
     $reportPath = "output/sonar/$shortCommit-$timestamp"
     $report = (New-Item -ItemType Directory -Path $reportPath -Force).FullName
     Set-Content -LiteralPath (Join-Path $report 'revision.txt') -Value $commit
-    $composeProject = "jobboard-sonar-$shortCommit"
-    $compose = @('compose', '--project-name', $composeProject, '--profile', 'test')
+    Invoke-Checked git @('-c', 'core.autocrlf=false', 'archive', '--format=tar', "--output=$snapshot", $commit)
+    $coverageImage = 'jobboard-php-coverage'
+    $coverageMounts = @('--volume', "${snapshot}:/snapshot.tar:ro", '--volume', "${report}:/quality", '--workdir', '/workspace')
 
-    Invoke-Checked docker ($compose + @('build', '--build-arg', 'ENABLE_PCOV=1', 'backend-test'))
-    Invoke-Checked docker ($compose + @('run', '--rm', '--no-deps', 'backend-test',
-        'composer', 'install', '--no-interaction', '--prefer-dist', '--no-progress'))
-    Invoke-Checked docker ($compose + @('run', '--rm', '--no-deps', '--volume', "${report}:/quality", 'backend-test',
-        'php', '-d', 'pcov.directory=/var/www/html/app', 'vendor/bin/pest', '--compact',
-        '--coverage-clover', '/quality/backend-clover.raw.xml'))
+    Invoke-Checked docker @('build', '--build-arg', 'ENABLE_PCOV=1', '--tag', $coverageImage, 'backend')
+    Invoke-Checked docker (@('run', '--rm', '--env-file', 'backend/.env.testing') + $coverageMounts + @(
+        $coverageImage, 'sh', '-ec', 'tar -xf /snapshot.tar && cd backend &&
+            composer install --no-interaction --prefer-dist --no-progress &&
+            php -d pcov.directory=/workspace/backend/app vendor/bin/pest --compact --coverage-clover /quality/backend-clover.raw.xml'))
 
     $clover = Get-Content -Raw -LiteralPath (Join-Path $report 'backend-clover.raw.xml')
-    if (-not $clover.Contains('/var/www/html/app/')) {
+    if (-not $clover.Contains('/workspace/backend/app/')) {
         throw 'PHP coverage is missing application source paths.'
     }
-    $clover.Replace('/var/www/html/app/', '/usr/src/backend/app/') |
+    $clover.Replace('/workspace/backend/app/', '/usr/src/backend/app/') |
         Set-Content -NoNewline -LiteralPath (Join-Path $report 'backend-clover.xml')
 
-    $npm = if ($IsWindows) { 'npm.cmd' } else { 'npm' }
-    Invoke-Checked $npm @('--prefix', 'frontend', 'ci')
-    Invoke-Checked $npm @('--prefix', 'frontend', 'run', 'test:coverage')
-    $lcov = Get-Content -LiteralPath 'frontend/coverage/lcov.info'
+    Invoke-Checked docker (@('run', '--rm') + $coverageMounts + @(
+        'node:20.20.2-alpine', 'sh', '-ec', 'tar -xf /snapshot.tar && cd frontend &&
+            npm ci && npm run test:coverage &&
+            cp coverage/lcov.info /quality/frontend-lcov.raw.info &&
+            cp coverage/coverage-summary.json /quality/'))
+    $lcov = Get-Content -LiteralPath (Join-Path $report 'frontend-lcov.raw.info')
     $mappedLcov = foreach ($line in $lcov) {
         if (-not $line.StartsWith('SF:')) {
             $line
@@ -65,7 +68,9 @@ try {
         "SF:$source"
     }
     $mappedLcov | Set-Content -LiteralPath (Join-Path $report 'frontend-lcov.info')
-    Copy-Item -LiteralPath 'frontend/coverage/coverage-summary.json' -Destination $report
+    if ((Invoke-Checked git @('rev-parse', 'HEAD')) -ne $commit -or (Invoke-Checked git @('status', '--porcelain'))) {
+        throw 'The checkout changed during coverage collection.'
+    }
 
     $scanner = @('run', '--rm', '--user', '0:0', '--volume', "${repo}:/usr/src", '--workdir', '/usr/src',
         '--env', 'SONAR_HOST_URL', '--env', 'SONAR_TOKEN', $ScannerImage,
@@ -83,4 +88,5 @@ try {
     }
 } finally {
     Pop-Location
+    Remove-Item -LiteralPath $snapshot
 }

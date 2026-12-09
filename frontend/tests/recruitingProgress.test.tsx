@@ -48,9 +48,10 @@ it("orders waiting stages and paginates applicants within the selected stage", a
   render(<StageDurations query="listing=42" />);
   const buttons = await screen.findAllByRole("button", { name: /waiting/ });
   expect(buttons[0].textContent).toBe("4 waiting");
-  fireEvent.click(buttons[0]); await screen.findByText("Waiting in reviewing");
-  fireEvent.click(screen.getByText("Next"));
+  fireEvent.click(buttons[0]);
+  await screen.findByText("Waiting in reviewing");
+  fireEvent.click(await screen.findByRole("button", { name: "Next" }));
   await waitFor(() => expect(calls.at(-1)?.url).toContain("page=2"));
-  fireEvent.click(screen.getByText("Previous"));
+  fireEvent.click(await screen.findByRole("button", { name: "Previous" }));
   await waitFor(() => expect(calls.at(-1)?.url).toContain("page=1"));
 });
