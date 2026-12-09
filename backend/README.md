@@ -511,6 +511,25 @@ Use this command only when you intend to delete all tables and rebuild the local
 docker compose exec laravel-api php artisan migrate:fresh --seed --no-interaction
 ```
 
+### Back up and restore applications and resumes
+
+Take the MySQL dump and the private-file archive while writes are paused. Stop the API, queue worker, and scheduler on the source project before taking both snapshots. Keep the application key and environment configuration with the recovery instructions and protect the backup files as private candidate data.
+
+Run the commands below from the repository root with distinct Compose project names in `source` and `target`. Restore into an empty, disposable target first.
+
+```bash
+docker compose -p "$source" stop laravel-api queue-worker scheduler
+docker compose -p "$source" exec -T mysql sh -ec 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -u root --single-transaction --no-tablespaces --set-gtid-purged=OFF "$MYSQL_DATABASE"' > database.sql
+docker compose -p "$source" run --rm --no-deps -T laravel-api tar -czf - -C storage/app/private . > private-files.tar.gz
+
+docker compose -p "$target" up -d --wait mysql
+docker compose -p "$target" exec -T mysql sh -ec 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -u root "$MYSQL_DATABASE"' < database.sql
+docker compose -p "$target" run --rm --no-deps -T laravel-api sh -ec 'mkdir -p storage/app/private && tar -xzf - -C storage/app/private' < private-files.tar.gz
+docker compose -p "$target" up -d --wait laravel-api
+```
+
+Give the target Compose project a separate backend mount, including a separate private storage directory, and use separate host ports when both projects run on one machine. After restoration, download a known attachment as the listing owner, compare its checksum with the original, and verify that an unauthorized session cannot download it.
+
 ## Testing
 
 Run the test suite:
@@ -552,6 +571,12 @@ Current tests cover:
 Tests use the committed, non-secret `.env.testing` file and the in-memory SQLite connection configured in `phpunit.xml`; they do not require a developer `.env` or silently skip when MySQL is unavailable. Architecture tests enforce the inward dependency rule.
 
 The separate [MySQL concurrency suite](tests/Integration/JobWorkflowConcurrencyTest.php) exercises simultaneous reservations and competing hiring writes. See the [verification snapshot](../README.md#verification-progress) for results from both suites.
+
+On a disposable Compose project with MySQL, Redis, and Mailpit running, the opt-in [mail delivery smoke test](tests/Integration/RedisMailDeliveryTest.php) starts a separate worker on a unique queue. It verifies successful SMTP delivery and retries a failed mail job by UUID while preserving the in-app notification and its read state.
+
+```bash
+docker compose -p "$project" exec -T -e APP_ENV=testing -e JOBBOARD_REDIS_MAIL_SMOKE=1 laravel-api vendor/bin/pest --configuration phpunit.mysql.xml tests/Integration/RedisMailDeliveryTest.php
+```
 
 ## Frontend Integration Notes
 
