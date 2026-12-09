@@ -12,3 +12,10 @@ export function formatJobDate(value: string, language: JobSearchLanguage, dateOn
     timeZone: dateOnly ? "UTC" : "Asia/Bangkok",
   }).format(new Date(value));
 }
+
+export function jobDateTimeFormatter(language: JobSearchLanguage): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}

@@ -1,5 +1,9 @@
+"use client";
+
 import type { ReactNode } from "react";
 import type { JobOffer } from "@/features/applications/domain/entities/JobApplication";
+import { jobDateTimeFormatter } from "@/infrastructure/localization/jobSearchLanguage";
+import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 
 const statusLabels: Record<JobOffer["status"], string> = {
   pending: "Job offer awaiting response",
@@ -20,20 +24,21 @@ const statusStyles: Record<JobOffer["status"], string> = {
 };
 
 export function JobOfferCard({ offer, children }: { offer: JobOffer; children?: ReactNode }) {
-  const formatter = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+  const t = useJobBoardText();
+  const formatter = jobDateTimeFormatter(useJobSearchLanguage());
 
   return (
     <section className={`min-w-0 rounded-lg border p-4 ${statusStyles[offer.status]}`}>
-      <h2 className="text-sm font-bold text-slate-950">{statusLabels[offer.status]}</h2>
+      <h2 className="text-sm font-bold text-slate-950">{t(statusLabels[offer.status])}</h2>
       <p className="mt-1 text-xs text-slate-600">
-        Sent <time dateTime={offer.sentAt}>{formatter.format(new Date(offer.sentAt))}</time>
+        {t("Sent")} <time dateTime={offer.sentAt}>{formatter.format(new Date(offer.sentAt))}</time>
         {offer.resolvedAt ? (
-          <> · Resolved <time dateTime={offer.resolvedAt}>{formatter.format(new Date(offer.resolvedAt))}</time></>
+          <> · {t("Resolved")} <time dateTime={offer.resolvedAt}>{formatter.format(new Date(offer.resolvedAt))}</time></>
         ) : null}
       </p>
       {offer.expiresAt ? (
         <p className="mt-2 text-sm font-semibold text-slate-800">
-          Response deadline <time dateTime={offer.expiresAt}>{formatter.format(new Date(offer.expiresAt))}</time> ({formatter.resolvedOptions().timeZone})
+          {t("Response deadline")} <time dateTime={offer.expiresAt}>{formatter.format(new Date(offer.expiresAt))}</time> ({formatter.resolvedOptions().timeZone})
         </p>
       ) : null}
       <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-800 [overflow-wrap:anywhere]">{offer.terms}</p>

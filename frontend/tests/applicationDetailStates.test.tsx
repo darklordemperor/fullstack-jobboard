@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, expect, it } from "vitest";
 import type { JobApplicationDetail, JobOffer } from "@/features/applications/domain/entities/JobApplication";
 import { JobApplicationDetailView } from "@/features/applications/presentation/components/JobApplicationDetailView";
+import { JobSearchLanguageProvider } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { dashboardApi } from "./dashboardTestApi";
 
 afterEach(cleanup);
@@ -49,3 +50,28 @@ for (const rejected of [false, true]) {
     await screen.findByText(rejected ? /Change rejected/ : /You accepted|You declined/);
   });
 }
+
+it.each([
+  { language: "en", locale: "en-GB", nextStep: "Next step", action: "Review and respond to the offer", accept: "Accept offer", confirm: "Accept job offer?", notice: "You accepted the job offer." },
+  { language: "th", locale: "th-TH", nextStep: "ขั้นตอนถัดไป", action: "ตรวจสอบและตอบข้อเสนองาน", accept: "ตอบรับข้อเสนอ", confirm: "ตอบรับข้อเสนองานหรือไม่", notice: "คุณตอบรับข้อเสนองานแล้ว" },
+] as const)("renders and responds to an offer in $language", async ({ language, locale, nextStep, action, accept, confirm, notice }) => {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  detailApi("respond_to_offer", "shortlisted", pending);
+  render(
+    <JobSearchLanguageProvider language={language}>
+      <JobApplicationDetailView applicationId={73} viewerRole="jobseeker" />
+    </JobSearchLanguageProvider>,
+  );
+
+  const step = await screen.findByRole("region", { name: nextStep });
+  expect(step.textContent).toContain(action);
+  expect(step.querySelector("time")?.textContent).toBe(
+    new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date("2030-01-01T12:00:00Z")),
+  );
+  fireEvent.click(screen.getByRole("button", { name: accept }));
+  const dialog = screen.getByRole<HTMLDialogElement>("dialog", { name: confirm });
+  dialog.open = false;
+  dialog.returnValue = "confirm";
+  await act(async () => { fireEvent(dialog, new Event("close")); });
+  expect(await screen.findByText(notice)).toBeTruthy();
+});

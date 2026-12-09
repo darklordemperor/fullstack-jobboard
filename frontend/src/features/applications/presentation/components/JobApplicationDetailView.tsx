@@ -1,6 +1,7 @@
 "use client";
 
-import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
+import { jobDateTimeFormatter } from "@/infrastructure/localization/jobSearchLanguage";
+import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
@@ -40,14 +41,13 @@ const actorLabels: Record<JobApplicationDetail["nextAction"]["actor"], string> =
   none: "",
 };
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
-
 export function JobApplicationDetailView({ applicationId, viewerRole, candidateBackHref = "/jobseeker/applications" }: {
   applicationId: number;
   viewerRole: "jobseeker" | "employer";
   candidateBackHref?: string;
 }) {
   const t = useJobBoardText();
+  const dateFormat = jobDateTimeFormatter(useJobSearchLanguage());
   const [detail, setDetail] = useState<JobApplicationDetail | null>(null);
   const [loadError, setLoadError] = useState<{ message: string; retry: boolean } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -114,14 +114,14 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
     <main className="min-h-screen bg-slate-100 px-5 py-8 text-slate-950 sm:px-8">
       <div className="mx-auto max-w-5xl space-y-5">
         <Link href={backHref} className="inline-flex text-sm font-semibold text-emerald-800 hover:underline">
-          {isEmployer ? "Back to applicants" : t("Back to my applications")}
+          {t(isEmployer ? "Back to applicants" : "Back to my applications")}
         </Link>
-        {notice ? <p role={notice.error ? "alert" : "status"} className={`rounded-lg border p-4 text-sm font-semibold ${notice.error ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>{notice.text}</p> : null}
+        {notice ? <p role={notice.error ? "alert" : "status"} className={`rounded-lg border p-4 text-sm font-semibold ${notice.error ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>{t(notice.text)}</p> : null}
         {isLoading ? <p role="status" className="rounded-lg bg-white p-5 text-sm text-slate-600">{t("Loading application…")}</p> : null}
         {!isLoading && loadError ? (
           <div className="rounded-xl border border-rose-200 bg-rose-50 p-5">
             <h1 className="text-xl font-bold text-rose-950">{t("Application unavailable")}</h1>
-            <p role="alert" className="mt-2 text-sm text-rose-800">{loadError.message}</p>
+            <p role="alert" className="mt-2 text-sm text-rose-800">{t(loadError.message)}</p>
             {loadError.retry ? <button type="button" onClick={refresh} className="mt-4 rounded-md border border-rose-200 bg-white px-4 py-2 text-sm font-bold text-rose-900">{t("Try again")}</button> : null}
           </div>
         ) : null}
@@ -134,18 +134,18 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
                 {isEmployer ? <p className="mt-2 text-sm text-slate-600">{application.applicant.name}</p> : null}
                 <p className="mt-2 text-sm text-slate-600">{t("Applied")} <time dateTime={application.appliedAt}>{dateFormat.format(new Date(application.appliedAt))}</time></p>
               </div>
-              <span className="rounded-full bg-emerald-100 px-3 py-1.5 text-sm font-bold text-emerald-900">{applicationStatusLabels[application.status]}</span>
+              <span className="rounded-full bg-emerald-100 px-3 py-1.5 text-sm font-bold text-emerald-900">{t(applicationStatusLabels[application.status])}</span>
             </header>
 
             <section aria-labelledby="application-next-step" className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 sm:p-6">
               <h2 id="application-next-step" className="text-lg font-bold">{t("Next step")}</h2>
               <p className="mt-2 text-sm text-slate-800">
-                {nextAction.actor !== "none" ? <strong>{actorLabels[nextAction.actor]} · </strong> : null}
-                {application.status === "hired" ? "Hiring complete" : noOpenings ? "Hiring target reached" : nextActionLabels[nextAction.type]}
+                {nextAction.actor !== "none" ? <strong>{t(actorLabels[nextAction.actor])} · </strong> : null}
+                {t(application.status === "hired" ? "Hiring complete" : noOpenings ? "Hiring target reached" : nextActionLabels[nextAction.type])}
               </p>
               {nextAction.relatedAt ? (
                 <p className="mt-2 text-sm text-slate-700">
-                  {nextActionDateLabel}{" "}<time dateTime={nextAction.relatedAt}>{dateFormat.format(new Date(nextAction.relatedAt))}</time>
+                  {t(nextActionDateLabel)}{" "}<time dateTime={nextAction.relatedAt}>{dateFormat.format(new Date(nextAction.relatedAt))}</time>
                 </p>
               ) : null}
               {interviewAction ? (
@@ -164,7 +164,7 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
               {application.status === "shortlisted" && <InterviewChoicePanel applicationId={application.id} employer={isEmployer} />}
               <div className="min-w-0 space-y-5">
                 {application.offer || (isEmployer && application.status === "shortlisted") ? (
-                  <section aria-label="Job offer" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                  <section aria-label={t("Job offer")} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                     <JobOfferSection
                       applicationId={application.id}
                       offer={application.offer}
@@ -199,7 +199,7 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
                 ) : null}
                 {application.screeningResponses?.length ? (
                   <section aria-labelledby="submitted-screening-answers" className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                    <h2 id="submitted-screening-answers" className="text-lg font-bold">Screening answers</h2>
+                    <h2 id="submitted-screening-answers" className="text-lg font-bold">{t("Screening answers")}</h2>
                     <ScreeningAnswers responses={application.screeningResponses} />
                   </section>
                 ) : null}
@@ -212,9 +212,10 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
 
       <ConfirmActionDialog
         isOpen={decision !== null}
-        title={decision?.value === "accept" ? "Accept job offer?" : "Decline job offer?"}
-        description={decision?.value === "accept" ? "The employer will be notified and open interviews for this application will be cancelled." : "The employer will be notified. The application will stay shortlisted."}
+        title={t(decision?.value === "accept" ? "Accept job offer?" : "Decline job offer?")}
+        description={t(decision?.value === "accept" ? "The employer will be notified and open interviews for this application will be cancelled." : "The employer will be notified. The application will stay shortlisted.")}
         confirmLabel={decision?.value === "accept" ? t("Accept offer") : t("Decline offer")}
+        cancelLabel={t("Cancel")}
         tone={decision?.value === "accept" ? "primary" : "danger"}
         onCancel={() => setDecision(null)}
         onConfirm={saveDecision}
