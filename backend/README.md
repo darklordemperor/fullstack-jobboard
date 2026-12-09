@@ -546,9 +546,12 @@ Current tests cover:
 - Jobseeker application submission, duplicate prevention, employer ownership, applicant filtering/counts, and status transitions
 - Candidate history, withdrawal authorization/lifecycle, private resume validation/download, and notification dispatch
 - Interview role/ownership boundaries, validation, compact response contract, overlap handling, lifecycle transitions, pagination, and queued notification dispatch
+- [Interview slot reservations](tests/Feature/InterviewChoicesApiTest.php) cover expired choices, employer and candidate overlap, repeat requests that return the original interview, and rejection of a second active booking.
 - Admin authorization, aggregate calculations, compact response shape, sensitive-field exclusion, six-month growth buckets, atomic audit recording, audit search/filtering, and snapshot retention after account deletion
 
 Tests use the committed, non-secret `.env.testing` file and the in-memory SQLite connection configured in `phpunit.xml`; they do not require a developer `.env` or silently skip when MySQL is unavailable. Architecture tests enforce the inward dependency rule.
+
+The separate [MySQL concurrency suite](tests/Integration/JobWorkflowConcurrencyTest.php) exercises simultaneous reservations and competing hiring writes. See the [verification snapshot](../README.md#verification-progress) for results from both suites.
 
 ## Frontend Integration Notes
 

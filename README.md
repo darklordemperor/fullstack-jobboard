@@ -15,18 +15,33 @@ After offer acceptance, the candidate and employer can track their assigned onbo
 
 ## Verification progress
 
-Local verification recorded on 7 December 2026.
+Local verification recorded on 9 December 2026 for `d06c62b` on `jobboard/indexed-backlog`.
 
 | Check | Verified result |
 | --- | --- |
-| Frontend Vitest · Node.js 20.20.2 | 679 tests passed across 52 files. Line coverage **89.51%** (3,236/3,615), branch coverage **80.85%** (2,729/3,375). |
-| SonarQube frontend | **91.1%** line coverage and **80.9%** branch coverage. SonarQube and Vitest counted the same 3,375 branches and used different executable-line totals. |
-| SonarQube project Quality Gate | Passed with zero new violations. The project scan imported the frontend LCOV and reused the PHP Clover report from the earlier audit. The frontend coverage minimums are enforced in Vitest. |
-| Playwright · Laravel and SQLite | **39/39** repository tests passed. A separate audit case verified one application through submission, interview confirmation, offer acceptance, and `Hired` in both dashboards. |
+| Laravel Pest · SQLite | **154 tests passed** with 3,922 assertions. |
+| MySQL 8.0 concurrency | **6 tests passed** with 91 assertions. |
+| Frontend Vitest · Node.js 20.20.2 | **682 tests passed** across 52 files. Line coverage was **89.88%** (3,260/3,627), and branch coverage was **81.07%** (2,746/3,387) in the scan's coverage run. |
+| Playwright · Chromium, Laravel, and SQLite | **44/44 tests passed**, including wrong-role dashboard redirects, a withdrawn offer during confirmation, and the direct-scheduling hiring journey. |
+| SonarQube project Quality Gate | **Passed** after importing fresh PHP Clover and frontend LCOV from `d06c62b`. Vitest enforces the frontend line and branch coverage minimums. |
+| Local CI checks | Workflow lint, PHP formatting, architecture boundaries, OpenAPI type drift, production dependency audit, ESLint, TypeScript, and the Next.js production build passed. |
 
-Priority gaps from the December branch review included employer applicant management, wrong-role dashboard redirects, and refreshing application details when an offer changes before the candidate responds.
+### Completed December backlog
+
+1. Employer applicant totals show a loading indicator and placeholders until the first response arrives. Confirmed zero counts display as zero.
+2. Saved the working changes on a local branch and verified a clean checkout. CI generates Next.js route types before running TypeScript, and the generated OpenAPI file uses LF line endings.
+3. Verified that a candidate responding to a withdrawn offer sees the error and the refreshed offer without reloading.
+4. Dashboard content waits for session verification. Role redirects were verified in the browser for all three account types.
+5. Verified that rejected applicant stage changes and offer withdrawals restore the controls and preserve the applicant's stage in the table and pipeline.
+6. Added Laravel feature coverage for expired interview slots, overlapping employer or candidate schedules, and repeat booking requests.
+7. Promoted the direct-scheduling hiring journey into the regular Playwright suite. The same application reaches `Hired` in both dashboards.
+8. Docker startup applies pending migrations. Demo seeding is explicit, and a disposable MySQL restart preserved an edited record.
+9. Localized application next steps, offer decision dialogs and notices, and timestamps in English and Thai.
+10. Added [same-revision SonarQube verification](#reproduce-sonarqube-verification) with a recorded quality gate.
 
 Store local coverage exports, browser traces, and audit snapshots under the ignored `output/` directory. Playwright reference screenshots under `frontend/e2e/__screenshots__/` are test fixtures and belong in version control. GitHub Actions retains browser failure artifacts for seven days.
+
+The December 9 browser report was written to `output/indexed-browser/final/report/index.html`. The revision, coverage reports, and gate result are in `output/sonar/d06c62b65ce1-20261209-030901/` on the verification machine.
 
 ## Project Structure
 
@@ -195,7 +210,7 @@ docker compose -p jobboard-mysql-concurrency -f docker-compose.yml -f docker-com
 docker compose -p jobboard-mysql-concurrency -f docker-compose.yml -f docker-compose.mysql-test.yml --profile test down --volumes
 ```
 
-Two PHP processes use the Laravel API routes simultaneously. MySQL confirms both sessions are blocked by the test's row lock, directly or through another waiting transaction. The test then releases the lock and checks the responses and committed data. The suite covers accepting an offer versus withdrawing the application, overlapping interviews for a shared employer or candidate, and two candidates accepting the final opening.
+Two PHP processes use the Laravel API routes simultaneously. MySQL confirms both sessions are blocked by the test's row lock, directly or through another waiting transaction. The test then releases the lock and checks the responses and committed data. The suite covers competing reservations for the last published interview slot, simultaneous offer approvals, offer acceptance versus application withdrawal, overlapping interviews, and competing acceptances for the final opening.
 
 ## Continuous Integration
 

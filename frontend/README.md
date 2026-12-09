@@ -97,6 +97,8 @@ On a browser reload, the `GetCurrentUser` use case calls `GET /api/v1/auth/me` t
 
 Protected routes are guarded in `src/proxy.ts` by checking for the Laravel session cookie, `job_board_session`. Unauthenticated requests to `/admin/*`, `/dashboard/*`, `/employer/*`, or `/jobseeker/*` are redirected to `/login?next=...`.
 
+The dashboard role guard waits for the session lookup before rendering page content. It redirects signed-in users to their own workspace when they open a route for another role, and offers a retry if the session check is temporarily unavailable.
+
 Next.js rewrites are configured in `next.config.ts`:
 
 - `/api/:path*` -> `${NEXT_INTERNAL_API_URL || NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api/:path*`
@@ -391,6 +393,8 @@ bash scripts/test-e2e.sh
 ```
 
 The Playwright suite covers role entry and responsive layouts, candidate applications, applicant pipelines, interview scheduling, offers, onboarding, delegated recruiting, and moderation. The E2E stack runs Next.js, Laravel, and Mailpit with an isolated SQLite database. Results are written under `frontend/playwright-report/` and `frontend/test-results/`, with traces, screenshots, and video retained for failures.
+
+The applicant loading and offer tests verify that summary cards use placeholders until counts arrive and that a withdrawn offer refreshes on the candidate's application detail page after a stale response attempt. In the [direct-scheduling journey](e2e/continuous-hire.spec.ts), the candidate views the offer in English and Thai before accepting it. Both dashboards then show the candidate as hired.
 
 Playwright and its Docker image are pinned to `1.64.1`; keep those versions aligned when upgrading.
 
