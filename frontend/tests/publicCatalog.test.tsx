@@ -64,7 +64,7 @@ it("adds the public listing feed to the sitemap", async () => {
   try {
     vi.mocked(getPublicJobSitemapIds).mockResolvedValue([42, 43]);
     expect((await sitemap()).map(({ url }) => url)).toEqual([
-      "https://jobs.example.test/", "https://jobs.example.test/jobs", "https://jobs.example.test/jobs/42", "https://jobs.example.test/jobs/43",
+      "https://jobs.example.test/jobs", "https://jobs.example.test/jobs/42", "https://jobs.example.test/jobs/43",
     ]);
   } finally { vi.unstubAllEnvs(); }
 });

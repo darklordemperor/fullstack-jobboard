@@ -153,7 +153,7 @@ CHOKIDAR_USEPOLLING=true
 
 `NEXT_PUBLIC_API_URL` is intentionally blank in local env files because Axios uses same-origin relative URLs through Next rewrites. `NEXT_INTERNAL_API_URL` is used by Docker to reach Laravel through the Compose network; if both values are empty, rewrites target `http://localhost:8000`.
 
-Set `JOB_BOARD_SITE_URL` to the public frontend origin when deploying. The default is `http://localhost:3000`. Public job pages use this origin for canonical and share URLs. `/sitemap.xml` lists the home page, job search, and up to 49,998 current public listings. It reads the live public catalog, so closed, unpublished, and past-deadline jobs are excluded.
+Set `JOB_BOARD_SITE_URL` to the public frontend origin when deploying. The default is `http://localhost:3000`. Public job pages use this origin for canonical and share URLs. `/sitemap.xml` lists job search and up to 49,998 current public listings. It reads the live public catalog, so closed, unpublished, and past-deadline jobs are excluded.
 
 ## Local Development
 

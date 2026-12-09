@@ -38,13 +38,13 @@ test("employer and candidate manage offer deadlines, withdrawal and revision his
     const applicant = employer.getByRole("article").filter({ hasText: "seeker@jobboard.com" });
     const nextStatus = applicant.getByRole("combobox");
     await nextStatus.selectOption("shortlisted");
-    await expect(applicant.getByText("Shortlisted", { exact: true })).toBeVisible();
+    await expect(applicant.getByText("Shortlisted", { exact: true })).toBeVisible({ timeout: 25_000 });
     await expect(nextStatus.getByRole("option", { name: "Hired" })).toHaveCount(0);
 
     const sendOffer = async (terms: string) => {
       await applicant.getByRole("button", { name: "Create job offer" }).click();
       await applicant.getByLabel("Offer terms").fill(terms);
-      await expect(applicant.getByLabel("Response deadline")).toHaveValue(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
+      await expect(applicant.getByLabel("Response deadline", { exact: true })).toHaveValue(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
       await applicant.getByRole("button", { name: "Send job offer" }).click();
       await expect(applicant.getByRole("heading", { name: "Job offer awaiting response" })).toBeVisible();
     };

@@ -11,7 +11,7 @@ import { publicJobUrl } from "@/features/jobs/presentation/publicJobUrl";
 export const dynamic = "force-dynamic";
 
 const getListing = cache(async (id: string) => {
-  const jobId = /^\d+$/.test(id) ? Number(id) : NaN;
+  const jobId = /^\d+$/.test(id) ? Number(id) : Number.NaN;
   if (!Number.isSafeInteger(jobId) || jobId < 1) notFound();
 
   const listing = await getPublicJobListing(jobId);

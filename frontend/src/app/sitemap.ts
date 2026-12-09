@@ -6,5 +6,5 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const ids = await getPublicJobSitemapIds();
-  return ["/", "/jobs", ...ids.map((id) => `/jobs/${id}`)].map((path) => ({ url: publicJobUrl(path) }));
+  return ["/jobs", ...ids.map((id) => `/jobs/${id}`)].map((path) => ({ url: publicJobUrl(path) }));
 }
