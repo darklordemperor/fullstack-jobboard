@@ -170,7 +170,7 @@ test('only the owner employer can move applications through allowed statuses', f
     $this->patchJson("/api/v1/employer/applications/{$application->id}/status", [
         'status' => JobApplicationStatus::Hired->value,
     ])->assertUnprocessable()
-        ->assertJsonPath('errors.status.0', 'Application cannot move from reviewing to hired.');
+        ->assertJsonValidationErrors('status');
 
     $this->patchJson("/api/v1/employer/applications/{$application->id}/status", [
         'status' => 'unknown',

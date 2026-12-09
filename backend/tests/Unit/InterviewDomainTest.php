@@ -78,3 +78,15 @@ test('terminal interviews cannot be changed again', function () {
         ->and(fn () => $cancelled->cancel(new DateTimeImmutable))
         ->toThrow(DomainException::class, 'Only an active interview can be cancelled.');
 });
+
+test('new and revised schedules require a future start and a duration within the inclusive limits', function () {
+    $now = new DateTimeImmutable('2026-11-02T03:00:00+00:00');
+    $future = $now->modify('+1 second');
+
+    expect(fn () => Interview::validateSchedule($now, 15, $now))->toThrow(DomainException::class, 'Interview time must be in the future.')
+        ->and(fn () => Interview::validateSchedule($future, 14, $now))->toThrow(DomainException::class, 'Interview duration must be between 15 and 480 minutes.')
+        ->and(fn () => Interview::validateSchedule($future, 481, $now))->toThrow(DomainException::class, 'Interview duration must be between 15 and 480 minutes.');
+
+    Interview::validateSchedule($future, 15, $now);
+    Interview::validateSchedule($future, 480, $now);
+});

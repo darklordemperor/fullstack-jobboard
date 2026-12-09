@@ -1,0 +1,7 @@
+nextjs-portal {
+  display: none !important;
+}
+
+.recharts-xAxis-tick-labels {
+  visibility: hidden !important;
+}

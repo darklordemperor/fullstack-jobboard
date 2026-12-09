@@ -8,3 +8,7 @@ const repository = new LaravelNotificationRepository();
 export const listNotifications = new ListNotifications(repository);
 export const markNotificationAsRead = new MarkNotificationAsRead(repository);
 export const markAllNotificationsAsRead = new MarkAllNotificationsAsRead(repository);
+export const notificationPreferences = {
+  get: repository.getPreferences.bind(repository),
+  update: repository.updatePreferences.bind(repository),
+};

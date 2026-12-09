@@ -2,6 +2,7 @@ import axios from "axios";
 import type {
   EmployerJobInput,
   EmployerJobListFilters,
+  UpdateEmployerJobInput,
 } from "@/features/employer/application/dto/EmployerJobInput";
 import { EmployerJobRequestError } from "@/features/employer/application/errors/EmployerJobRequestError";
 import type { EmployerJobRepository } from "@/features/employer/application/ports/EmployerJobRepository";
@@ -19,6 +20,7 @@ type JobListingSummaryDto = components["schemas"]["EmployerJobListingSummary"];
 type JobListingEnvelope = components["schemas"]["JobListingEnvelope"];
 type JobListingPageEnvelope = components["schemas"]["EmployerJobListingCollectionEnvelope"];
 type JobListingWriteRequest = components["schemas"]["JobListingWriteRequest"];
+type JobListingUpdateRequest = operations["updateJobListing"]["requestBody"]["content"]["application/json"];
 type JobListingQuery = NonNullable<operations["listEmployerJobListings"]["parameters"]["query"]>;
 
 export class LaravelEmployerJobRepository implements EmployerJobRepository {
@@ -60,14 +62,21 @@ export class LaravelEmployerJobRepository implements EmployerJobRepository {
     });
   }
 
-  async update(id: number, data: EmployerJobInput): Promise<EmployerJobListingDetails> {
+  async update(id: number, data: UpdateEmployerJobInput): Promise<EmployerJobListingDetails> {
     return this.mutate(async () => {
-      const payload: JobListingWriteRequest = data;
+      const payload: JobListingUpdateRequest = data;
       const response = await apiClient.put<JobListingEnvelope>(
         `/api/v1/employer/job-listings/${id}`,
         payload,
       );
 
+      return this.toDetails(response.data.data);
+    });
+  }
+
+  async duplicate(id: number): Promise<EmployerJobListingDetails> {
+    return this.mutate(async () => {
+      const response = await apiClient.post<JobListingEnvelope>(`/api/v1/employer/job-listings/${id}/duplicate`);
       return this.toDetails(response.data.data);
     });
   }
@@ -110,6 +119,9 @@ export class LaravelEmployerJobRepository implements EmployerJobRepository {
       status: listing.status,
       applicationsCount: listing.applicationsCount,
       shortlistedCount: listing.shortlistedCount,
+      hiringTarget: listing.hiringTarget,
+      hiredCount: listing.hiredCount,
+      moderationHidden: listing.moderationHidden,
       publishedAt: listing.publishedAt,
       updatedAt: listing.updatedAt,
     };
@@ -129,6 +141,12 @@ export class LaravelEmployerJobRepository implements EmployerJobRepository {
       employerId: listing.employerId,
       employerName: listing.employerName,
       description: listing.description,
+      ...(listing.applicationDeadline ? { applicationDeadline: listing.applicationDeadline } : {}),
+      ...(listing.screeningQuestions ? { screeningQuestions: listing.screeningQuestions } : {}),
+      hiringTarget: listing.hiringTarget ?? null,
+      hiredCount: listing.hiredCount ?? 0,
+      moderationHidden: listing.moderationHidden ?? false,
+      ...(listing.moderation ? { moderation: listing.moderation } : {}),
       createdAt: listing.createdAt,
     };
   }

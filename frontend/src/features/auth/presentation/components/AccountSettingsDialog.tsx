@@ -1,5 +1,6 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useEffect, useId, useRef, useState } from "react";
 import { isPointerOutsideDialogRect } from "@/components/ui/ConfirmActionDialog";
 import type { UpdateProfileData } from "@/features/auth/application/dto/AuthCredentials";
@@ -62,15 +63,16 @@ export function AccountSettingsDialogForm({
   onSubmit,
   onClose,
 }: AccountSettingsDialogFormProps) {
+  const t = useJobBoardText();
   return (
     <div className="p-6 text-left text-slate-950">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 id={titleId} className="text-lg font-bold text-slate-950">
-            Account settings
+            {t("Account settings")}
           </h2>
           <p id={descriptionId} className="mt-1 text-sm text-slate-600">
-            Update your display name, email address, or account password.
+            {t("Update your display name, email address, or account password.")}
           </p>
         </div>
         <button
@@ -78,7 +80,7 @@ export function AccountSettingsDialogForm({
           onClick={onClose}
           className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-600 transition hover:bg-slate-100"
         >
-          Close
+          {t("Close")}
         </button>
       </div>
 
@@ -161,7 +163,7 @@ export function AccountSettingsDialogForm({
               htmlFor="account-current-password"
               className="block text-xs font-semibold text-slate-700"
             >
-              Current password
+              {t("Current password")}
             </label>
             <input
               id="account-current-password"
@@ -187,7 +189,7 @@ export function AccountSettingsDialogForm({
                 htmlFor="account-new-password"
                 className="block text-xs font-semibold text-slate-700"
               >
-                New password
+                {t("New password")}
               </label>
               <input
                 id="account-new-password"
@@ -212,7 +214,7 @@ export function AccountSettingsDialogForm({
                 htmlFor="account-confirm-password"
                 className="block text-xs font-semibold text-slate-700"
               >
-                Confirm new password
+                {t("Confirm new password")}
               </label>
               <input
                 id="account-confirm-password"
@@ -235,7 +237,7 @@ export function AccountSettingsDialogForm({
             onClick={onClose}
             className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="submit"

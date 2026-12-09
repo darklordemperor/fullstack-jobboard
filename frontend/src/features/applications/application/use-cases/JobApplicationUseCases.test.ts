@@ -14,10 +14,12 @@ import type {
 const application: JobApplication = {
   id: 3,
   jobListing: { id: 7, title: "Backend Engineer" },
+  hiringTargetReached: false,
   applicant: { id: 8, name: "Jane Candidate", email: "jane@example.com" },
   coverLetter: "I have relevant experience building reliable backend services and working across product teams.",
   resume: { available: true, originalName: "jane-resume.pdf", size: 2048 },
   status: "submitted",
+  offer: null,
   statusChangedAt: "2026-10-29T00:00:00.000000Z",
   withdrawnAt: null,
   appliedAt: "2026-10-29T00:00:00.000000Z",
@@ -39,11 +41,20 @@ const page: JobApplicationPage = {
 };
 
 const methods = {
+  hiringFunnel: vi.fn(),
+  getDraft: vi.fn(),
+  saveDraft: vi.fn(),
+  discardDraft: vi.fn(),
+  getDetail: vi.fn(),
   submit: vi.fn(),
   listForEmployerJob: vi.fn(),
   listForApplicant: vi.fn(),
   updateStatus: vi.fn(),
   withdraw: vi.fn(),
+  sendOffer: vi.fn(),
+  respondToOffer: vi.fn(),
+  revokeOffer: vi.fn(),
+  listOffers: vi.fn(),
   resumeDownloadUrl: vi.fn(),
 };
 const repository: JobApplicationRepository = methods;

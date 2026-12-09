@@ -15,8 +15,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Auth\LoginRequest;
 use App\Http\Requests\Api\Auth\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
+use App\Infrastructure\Auth\LaravelEmailVerification;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AuthenticatedSessionController extends Controller
@@ -50,8 +53,18 @@ class AuthenticatedSessionController extends Controller
         );
     }
 
-    public function update(UpdateProfileRequest $request, UpdateAccountProfile $updateAccountProfile): JsonResponse
+    public function updateLanguage(Request $request): JsonResponse
     {
+        $data = $request->validate(['locale' => ['required', Rule::in(['en', 'th'])]]);
+        $request->user()->forceFill($data)->save();
+
+        return ApiResponse::success($data)->header('Cache-Control', 'private, no-store');
+    }
+
+    public function update(UpdateProfileRequest $request, UpdateAccountProfile $updateAccountProfile, LaravelEmailVerification $verification): JsonResponse
+    {
+        $previousEmail = $request->user()->email;
+
         try {
             $user = $updateAccountProfile->execute(new UpdateAccountProfileData(
                 userId: (int) $request->user()?->getKey(),
@@ -68,6 +81,10 @@ class AuthenticatedSessionController extends Controller
             throw ValidationException::withMessages([
                 'currentPassword' => ['The current password is incorrect.'],
             ]);
+        }
+
+        if ($previousEmail !== $user->email->value) {
+            rescue(fn () => $verification->send($user->id));
         }
 
         return ApiResponse::success(

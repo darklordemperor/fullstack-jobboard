@@ -2,20 +2,30 @@
 
 namespace App\Infrastructure\Persistence\Eloquent;
 
+use App\Application\JobListings\Exceptions\JobListingNotFound;
 use App\Domain\JobApplications\Entities\JobApplication as JobApplicationEntity;
 use App\Domain\JobApplications\Enums\JobApplicationStatus;
 use App\Domain\JobApplications\Repositories\JobApplicationRepository;
+use App\Domain\JobApplications\ValueObjects\CareerProfile;
 use App\Domain\JobApplications\ValueObjects\JobApplicationPage;
 use App\Domain\JobApplications\ValueObjects\JobApplicationStatusCounts;
+use App\Domain\JobApplications\ValueObjects\JobOffer;
+use App\Domain\JobApplications\ValueObjects\JobOfferPage;
 use App\Domain\JobApplications\ValueObjects\ResumeAttachment;
 use App\Models\JobApplication as JobApplicationModel;
+use App\Models\JobListing;
+use App\Models\JobOffer as JobOfferModel;
 use App\Support\LikeQuery;
 use DateTimeImmutable;
+use DateTimeZone;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 final class EloquentJobApplicationRepository implements JobApplicationRepository
 {
+    public function __construct(private readonly EloquentJobApplicationTimeline $timeline) {}
+
     public function existsForApplicantAndJob(int $applicantId, int $jobListingId): bool
     {
         return JobApplicationModel::query()
@@ -29,25 +39,40 @@ final class EloquentJobApplicationRepository implements JobApplicationRepository
         int $applicantId,
         string $coverLetter,
         ?ResumeAttachment $resume,
+        ?CareerProfile $careerProfile = null,
+        array $screeningResponses = [],
     ): JobApplicationEntity {
-        $model = JobApplicationModel::query()->firstOrCreate([
-            'job_listing_id' => $jobListingId,
-            'applicant_id' => $applicantId,
-        ], [
-            'cover_letter' => $coverLetter,
-            'resume_path' => $resume?->path,
-            'resume_original_name' => $resume?->originalName,
-            'resume_mime_type' => $resume?->mimeType,
-            'resume_size' => $resume?->size,
-            'status' => JobApplicationStatus::Submitted,
-            'status_changed_at' => now(),
-        ]);
+        return DB::transaction(function () use ($jobListingId, $applicantId, $coverLetter, $resume, $careerProfile, $screeningResponses): JobApplicationEntity {
+            $listing = JobListing::query()->lockForUpdate()->find($jobListingId) ?? throw new JobListingNotFound;
+            $listing->employer()->lockForUpdate()->first(['id']);
 
-        if (! $model->wasRecentlyCreated) {
-            throw new DomainException('You have already applied to this job listing.');
-        }
+            if (! JobListing::query()->acceptingApplications()->whereKey($jobListingId)->exists()) {
+                throw new JobListingNotFound;
+            }
 
-        return $this->toEntity($model->load($this->relations()));
+            $model = JobApplicationModel::query()->firstOrCreate([
+                'job_listing_id' => $jobListingId,
+                'applicant_id' => $applicantId,
+            ], [
+                'cover_letter' => $coverLetter,
+                'career_profile' => $careerProfile?->toArray(),
+                'screening_responses' => $screeningResponses,
+                'resume_path' => $resume?->path,
+                'resume_original_name' => $resume?->originalName,
+                'resume_mime_type' => $resume?->mimeType,
+                'resume_size' => $resume?->size,
+                'status' => JobApplicationStatus::Submitted,
+                'status_changed_at' => now(),
+            ]);
+
+            if (! $model->wasRecentlyCreated) {
+                throw new DomainException('You have already applied to this job listing.');
+            }
+
+            $this->timeline->record((int) $model->getKey(), 'application_submitted', DateTimeImmutable::createFromInterface($model->created_at));
+
+            return $this->toEntity($model->load($this->relations()));
+        }, attempts: 3);
     }
 
     public function searchByEmployerJob(
@@ -57,17 +82,19 @@ final class EloquentJobApplicationRepository implements JobApplicationRepository
         int $page,
         int $perPage,
         ?string $search = null,
+        ?int $assignedRecruiterId = null,
     ): JobApplicationPage {
         $paginator = $this->ownedJobQuery($employerId, $jobListingId)
             ->with($this->relations())
+            ->when($assignedRecruiterId !== null, fn (Builder $query) => $query->where('assigned_recruiter_id', $assignedRecruiterId))
             ->when($status, fn (Builder $query, JobApplicationStatus $status) => $query->where('status', $status->value))
             ->when($search !== null && $search !== '', function (Builder $query) use ($search): void {
                 $pattern = LikeQuery::pattern($search);
                 $query->where(function (Builder $nested) use ($pattern): void {
-                    $nested->whereRaw("cover_letter LIKE ? ESCAPE '\\'", [$pattern])
+                    $nested->whereRaw("cover_letter LIKE ? ESCAPE '!'", [$pattern])
                         ->orWhereHas('applicant', function (Builder $applicantQuery) use ($pattern): void {
-                            $applicantQuery->whereRaw("name LIKE ? ESCAPE '\\'", [$pattern])
-                                ->orWhereRaw("email LIKE ? ESCAPE '\\'", [$pattern]);
+                            $applicantQuery->whereRaw("name LIKE ? ESCAPE '!'", [$pattern])
+                                ->orWhereRaw("email LIKE ? ESCAPE '!'", [$pattern]);
                         });
                 });
             })
@@ -89,9 +116,27 @@ final class EloquentJobApplicationRepository implements JobApplicationRepository
         );
     }
 
-    public function statusCountsByEmployerJob(int $employerId, int $jobListingId): JobApplicationStatusCounts
+    public function statusCountsByEmployerJob(int $employerId, int $jobListingId, ?int $assignedRecruiterId = null): JobApplicationStatusCounts
     {
-        return $this->statusCounts($this->ownedJobQuery($employerId, $jobListingId));
+        return $this->statusCounts($this->ownedJobQuery($employerId, $jobListingId)
+            ->when($assignedRecruiterId !== null, fn (Builder $query) => $query->where('assigned_recruiter_id', $assignedRecruiterId)));
+    }
+
+    public function assignRecruiter(int $applicationId, int $employerId, int $actorId, ?int $recruiterId): bool
+    {
+        $application = JobApplicationModel::query()->whereKey($applicationId)
+            ->whereHas('jobListing', fn (Builder $query) => $query->where('employer_id', $employerId))
+            ->lockForUpdate()->first();
+        if ($application === null) {
+            return false;
+        }
+
+        $application->forceFill([
+            'assigned_recruiter_id' => $recruiterId,
+            'assigned_by_id' => $actorId,
+        ])->save();
+
+        return true;
     }
 
     public function searchByApplicant(
@@ -110,11 +155,11 @@ final class EloquentJobApplicationRepository implements JobApplicationRepository
             ->when($search !== null && $search !== '', function (Builder $query) use ($search): void {
                 $pattern = LikeQuery::pattern($search);
                 $query->where(function (Builder $nested) use ($pattern): void {
-                    $nested->whereRaw("cover_letter LIKE ? ESCAPE '\\'", [$pattern])
+                    $nested->whereRaw("cover_letter LIKE ? ESCAPE '!'", [$pattern])
                         ->orWhereHas('jobListing', function (Builder $jobQuery) use ($pattern): void {
-                            $jobQuery->whereRaw("title LIKE ? ESCAPE '\\'", [$pattern])
-                                ->orWhereRaw("location LIKE ? ESCAPE '\\'", [$pattern])
-                                ->orWhereRaw("category LIKE ? ESCAPE '\\'", [$pattern]);
+                            $jobQuery->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
+                                ->orWhereRaw("location LIKE ? ESCAPE '!'", [$pattern])
+                                ->orWhereRaw("category LIKE ? ESCAPE '!'", [$pattern]);
                         });
                 });
             })
@@ -153,13 +198,46 @@ final class EloquentJobApplicationRepository implements JobApplicationRepository
     public function save(JobApplicationEntity $application): JobApplicationEntity
     {
         $model = JobApplicationModel::query()->findOrFail($application->id);
-        $model->update([
+        $previousStatus = $model->status;
+        $offer = $application->offer;
+        $model->forceFill(['updated_at' => $application->updatedAt])->update([
             'status' => $application->status,
             'status_changed_at' => $application->statusChangedAt,
             'withdrawn_at' => $application->withdrawnAt,
         ]);
 
+        if ($previousStatus !== $application->status) {
+            $this->timeline->record($application->id, 'application_'.$application->status->value, $application->statusChangedAt);
+        }
+
+        if ($offer !== null) {
+            $utc = new DateTimeZone('UTC');
+            $model->offers()->updateOrCreate(['offer_key' => $offer->id], [
+                'terms' => $offer->terms,
+                'status' => $offer->status,
+                'sent_at' => $offer->sentAt->setTimezone($utc)->format('Y-m-d H:i:s.u'),
+                'resolved_at' => $offer->resolvedAt?->setTimezone($utc)->format('Y-m-d H:i:s.u'),
+                'expires_at' => $offer->expiresAt?->setTimezone($utc)->format('Y-m-d H:i:s.u'),
+            ]);
+        }
+
         return $this->toEntity($model->refresh()->load($this->relations()));
+    }
+
+    public function listOffers(int $applicationId, int $page, int $perPage): JobOfferPage
+    {
+        $paginator = JobOfferModel::query()
+            ->where('job_application_id', $applicationId)
+            ->orderByDesc('id')
+            ->paginate(perPage: $perPage, page: $page);
+
+        return new JobOfferPage(
+            items: array_values(array_map($this->toOffer(...), $paginator->items())),
+            currentPage: $paginator->currentPage(),
+            perPage: $paginator->perPage(),
+            lastPage: $paginator->lastPage(),
+            total: $paginator->total(),
+        );
     }
 
     /**
@@ -173,11 +251,15 @@ final class EloquentJobApplicationRepository implements JobApplicationRepository
     }
 
     /**
-     * @return array<int, string>
+     * @return array<array-key, mixed>
      */
     private function relations(): array
     {
-        return ['jobListing:id,employer_id,title', 'applicant:id,name,email'];
+        return [
+            'jobListing' => fn ($query) => $query->select('id', 'employer_id', 'title', 'hiring_target')->withCount('hiredApplications'),
+            'applicant:id,name,email',
+            'latestOffer',
+        ];
     }
 
     /**
@@ -208,6 +290,9 @@ final class EloquentJobApplicationRepository implements JobApplicationRepository
 
     private function toEntity(JobApplicationModel $model): JobApplicationEntity
     {
+        $offer = $model->latestOffer;
+        $listing = $model->jobListing;
+
         return new JobApplicationEntity(
             id: (int) $model->getKey(),
             jobListingId: (int) $model->job_listing_id,
@@ -228,6 +313,25 @@ final class EloquentJobApplicationRepository implements JobApplicationRepository
             withdrawnAt: $model->withdrawn_at === null ? null : DateTimeImmutable::createFromInterface($model->withdrawn_at),
             createdAt: DateTimeImmutable::createFromInterface($model->created_at),
             updatedAt: DateTimeImmutable::createFromInterface($model->updated_at),
+            offer: $offer === null ? null : $this->toOffer($offer),
+            hiringTargetReached: $listing->hiring_target !== null && $listing->hired_applications_count >= $listing->hiring_target,
+            careerProfile: $model->career_profile === null ? null : CareerProfile::fromArray($model->career_profile),
+            screeningResponses: $model->screening_responses ?? [],
+            assignedRecruiterId: $model->assigned_recruiter_id === null ? null : (int) $model->assigned_recruiter_id,
+        );
+    }
+
+    private function toOffer(JobOfferModel $offer): JobOffer
+    {
+        $utc = new DateTimeZone('UTC');
+
+        return new JobOffer(
+            id: $offer->offer_key,
+            terms: $offer->terms,
+            sentAt: new DateTimeImmutable($offer->sent_at, $utc),
+            status: $offer->status,
+            resolvedAt: $offer->resolved_at === null ? null : new DateTimeImmutable($offer->resolved_at, $utc),
+            expiresAt: $offer->expires_at === null ? null : new DateTimeImmutable($offer->expires_at, $utc),
         );
     }
 }

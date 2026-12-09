@@ -171,6 +171,16 @@ test('admin can update a user role', function () {
         ->assertJsonPath('data.role', 'employer');
 
     expect($user->fresh()->role)->toBe('employer');
+
+    $this->assertDatabaseHas('admin_audit_entries', [
+        'actor_user_id' => $admin->id,
+        'target_user_id' => $user->id,
+        'actor_email' => $admin->email,
+        'target_email' => $user->email,
+        'action' => 'role_changed',
+        'previous_value' => 'jobseeker',
+        'new_value' => 'employer',
+    ]);
 });
 
 test('admin can suspend and reactivate a user', function () {
@@ -196,6 +206,64 @@ test('admin can suspend and reactivate a user', function () {
         ->assertJsonPath('data.status', 'verified');
 
     expect($user->fresh()->suspended_at)->toBeNull();
+
+    $this->assertDatabaseHas('admin_audit_entries', [
+        'actor_user_id' => $admin->id,
+        'target_user_id' => $user->id,
+        'action' => 'user_suspended',
+        'previous_value' => 'verified',
+        'new_value' => 'suspended',
+    ]);
+    $this->assertDatabaseHas('admin_audit_entries', [
+        'actor_user_id' => $admin->id,
+        'target_user_id' => $user->id,
+        'action' => 'user_reactivated',
+        'previous_value' => 'suspended',
+        'new_value' => 'verified',
+    ]);
+});
+
+test('admin can search and filter immutable audit history', function () {
+    $this->getJson('/api/v1/admin/audit-entries')->assertUnauthorized();
+
+    $admin = User::factory()->create([
+        'name' => 'Platform Admin',
+        'email' => 'admin@jobboard.com',
+        'role' => 'admin',
+    ]);
+    $user = User::factory()->create([
+        'name' => 'Jane Candidate',
+        'email' => 'jane@example.com',
+        'role' => 'jobseeker',
+    ]);
+
+    $this->actingAs($admin)->patchJson("/api/v1/admin/users/{$user->id}", [
+        'role' => 'employer',
+    ])->assertOk();
+
+    $this->actingAs($user)->getJson('/api/v1/admin/audit-entries')->assertForbidden();
+
+    $this->actingAs($admin)
+        ->getJson('/api/v1/admin/audit-entries?search=Jane&action=role_changed&perPage=5')
+        ->assertOk()
+        ->assertJsonPath('success', true)
+        ->assertJsonPath('data.pagination.total', 1)
+        ->assertJsonCount(1, 'data.items')
+        ->assertJsonPath('data.items.0.actor.userId', $admin->id)
+        ->assertJsonPath('data.items.0.actor.name', 'Platform Admin')
+        ->assertJsonPath('data.items.0.target.userId', $user->id)
+        ->assertJsonPath('data.items.0.target.name', 'Jane Candidate')
+        ->assertJsonPath('data.items.0.action', 'role_changed')
+        ->assertJsonPath('data.items.0.previousValue', 'jobseeker')
+        ->assertJsonPath('data.items.0.newValue', 'employer');
+
+    $user->delete();
+
+    $this->actingAs($admin)
+        ->getJson('/api/v1/admin/audit-entries?search=jane@example.com')
+        ->assertOk()
+        ->assertJsonPath('data.items.0.target.userId', null)
+        ->assertJsonPath('data.items.0.target.email', 'jane@example.com');
 });
 
 test('admin cannot suspend their own account', function () {

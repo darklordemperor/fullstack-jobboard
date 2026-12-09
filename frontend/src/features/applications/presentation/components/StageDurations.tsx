@@ -1,0 +1,68 @@
+"use client";
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
+import Link from "next/link";
+import { useState } from "react";
+import { useRecruitingPanel } from "../hooks/useRecruitingPanel";
+export function StageDurations({ query }: { query: string }) {
+  const t = useJobBoardText();
+  const [stage, setStage] = useState("");
+  const [page, setPage] = useState(1);
+  const { data, notice } = useRecruitingPanel<{
+    stages: {
+      stage: string;
+      medianHours: number | null;
+      completed: number;
+      waiting: number;
+      waitingMedianHours: number | null;
+    }[];
+    applications: { id: number; title: string; name: string }[];
+    lastPage: number;
+  }>(
+    `/api/v1/employer/job-listings/stage-durations?${query}&page=${page}${stage ? "&stage=" + stage : ""}`,
+  );
+  return (
+    <section className="recruiting-panel mt-4 space-y-3 rounded-xl border bg-white p-5">
+      <h2 className="font-bold">{t("Time in hiring stages")}</h2>
+      {data?.stages.slice().sort((a,b) => (b.waitingMedianHours ?? -1) - (a.waitingMedianHours ?? -1)).map((row) => (
+        <div key={row.stage}>
+          <strong>{row.stage}</strong> · {row.completed} moved on (median{" "}
+          {row.medianHours ?? "—"} hours) ·{" "}
+          <button
+            className="underline"
+            onClick={() => {
+              setStage(row.stage);
+              setPage(1);
+            }}
+          >
+            {row.waiting} waiting
+          </button>{" "}
+          (median {row.waitingMedianHours ?? "—"} hours)
+        </div>
+      ))}
+      {stage && <h3>Waiting in {stage}</h3>}
+      {data?.applications.map((row) => (
+        <Link
+          className="block underline"
+          key={row.id}
+          href={`/employer/applications/${row.id}`}
+        >
+          {row.name} · {row.title}
+        </Link>
+      ))}
+      {data && data.lastPage > 1 && (
+        <div>
+          <button disabled={page === 1} onClick={() => setPage(page - 1)}>
+            Previous
+          </button>{" "}
+          <button
+            disabled={page === data.lastPage}
+            onClick={() => setPage(page + 1)}
+          >
+            Next
+          </button>
+        </div>
+      )}
+      <p role="status">{t(notice)}</p>
+    </section>
+  );
+}

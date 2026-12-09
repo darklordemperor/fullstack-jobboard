@@ -3,9 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
+import { JobBoardIcon } from "@/components/ui/JobBoardIcon";
+import { JobApplicationRequestError } from "@/features/applications/application/errors/JobApplicationRequestError";
 import {
   listEmployerJobApplications,
   getResumeDownloadUrl,
+  revokeJobOffer,
   updateJobApplicationStatus,
 } from "@/features/applications/composition/applicationDependencies";
 import type {
@@ -15,24 +19,11 @@ import type {
 } from "@/features/applications/domain/entities/JobApplication";
 import { getEmployerJob } from "@/features/employer/composition/employerDependencies";
 import { InterviewScheduleForm } from "@/features/interviews/presentation/components/InterviewScheduleForm";
-
-const statusLabels: Record<JobApplicationStatus, string> = {
-  submitted: "Submitted",
-  reviewing: "Reviewing",
-  shortlisted: "Shortlisted",
-  rejected: "Rejected",
-  hired: "Hired",
-  withdrawn: "Withdrawn",
-};
-
-const nextStatuses: Record<JobApplicationStatus, EmployerManagedJobApplicationStatus[]> = {
-  submitted: ["reviewing", "shortlisted", "rejected"],
-  reviewing: ["shortlisted", "rejected"],
-  shortlisted: ["hired", "rejected"],
-  rejected: [],
-  hired: [],
-  withdrawn: [],
-};
+import { JobOfferSection } from "@/features/applications/presentation/components/JobOfferSection";
+import { SendJobOfferForm } from "@/features/applications/presentation/components/SendJobOfferForm";
+import { ApplicantPipeline } from "@/features/applications/presentation/components/ApplicantPipeline";
+import { applicationStatusLabels as statusLabels, normalizeApplicationSearch } from "@/features/applications/presentation/applicationHistoryNavigation";
+import { employerApplicationTransitions as nextStatuses } from "@/features/applications/presentation/employerApplicationTransitions";
 
 function statusClassName(status: JobApplicationStatus): string {
   if (status === "hired") return "bg-emerald-100 text-emerald-800";
@@ -47,6 +38,7 @@ export default function EmployerApplicantsPage() {
   const params = useParams<{ id: string }>();
   const jobListingId = Number(params.id);
   const [jobTitle, setJobTitle] = useState("Job listing");
+  const [view, setView] = useState<"table" | "pipeline">("table");
   const [status, setStatus] = useState<JobApplicationStatus | undefined>();
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -56,10 +48,12 @@ export default function EmployerApplicantsPage() {
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [offerError, setOfferError] = useState<string | null>(null);
+  const [pendingRevoke, setPendingRevoke] = useState<{ applicationId: number; offerId: string } | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      const normalized = searchInput.trim();
+      const normalized = normalizeApplicationSearch(searchInput);
       setSearch((current) => {
         if (current !== normalized) {
           setPage(1);
@@ -109,37 +103,50 @@ export default function EmployerApplicantsPage() {
   }, [jobListingId, page, reloadToken, search, status]);
 
   const changeStatusFilter = (nextStatus?: JobApplicationStatus): void => {
+    if (nextStatus === status && page === 1) return;
     setStatus(nextStatus);
     setPage(1);
     setIsLoading(true);
   };
 
-  const updateStatus = async (
-    applicationId: number,
-    nextStatus: EmployerManagedJobApplicationStatus,
-  ): Promise<void> => {
+  const refreshApplicants = (): void => {
+    setIsLoading(true);
+    setReloadToken((token) => token + 1);
+  };
+
+  const withdrawOffer = async (applicationId: number, offerId: string): Promise<void> => {
     setUpdatingId(applicationId);
-    setError(null);
+    setOfferError(null);
     try {
-      await updateJobApplicationStatus.execute(applicationId, nextStatus);
-      setIsLoading(true);
-      setReloadToken((token) => token + 1);
-    } catch {
-      setError("The application status could not be updated. Refresh and try again.");
+      await revokeJobOffer.execute(applicationId, offerId);
+      refreshApplicants();
+    } catch (caught) {
+      setOfferError(caught instanceof JobApplicationRequestError ? caught.message : "The job offer could not be withdrawn.");
+      if (caught instanceof JobApplicationRequestError && caught.fieldErrors.offer) refreshApplicants();
     } finally {
       setUpdatingId(null);
     }
   };
 
-  const counts = result?.counts ?? {
-    total: 0,
-    submitted: 0,
-    reviewing: 0,
-    shortlisted: 0,
-    rejected: 0,
-    hired: 0,
-    withdrawn: 0,
+  const updateStatus = async (
+    applicationId: number,
+    nextStatus: EmployerManagedJobApplicationStatus,
+  ): Promise<boolean> => {
+    setUpdatingId(applicationId);
+    setError(null);
+    try {
+      await updateJobApplicationStatus.execute(applicationId, nextStatus);
+      refreshApplicants();
+      return true;
+    } catch {
+      setError("The application status could not be updated. Refresh and try again.");
+      return false;
+    } finally {
+      setUpdatingId(null);
+    }
   };
+
+  const counts = result?.counts;
 
   return (
     <main className="min-h-screen bg-slate-100 px-5 py-8 text-slate-950 sm:px-8 lg:px-10">
@@ -183,32 +190,60 @@ export default function EmployerApplicantsPage() {
                 <option key={value} value={value}>{label}</option>
               ))}
             </select>
-            <Link href="/employer/interviews" className="rounded-md bg-slate-950 px-4 py-2.5 text-center text-sm font-bold text-white hover:bg-slate-800">Manage interviews</Link>
+            <div className="flex flex-wrap gap-2">
+              <Link href={`/employer/jobs/${jobListingId}/hiring-report`} className="rounded-md border border-slate-300 px-4 py-2.5 text-center text-sm font-bold text-emerald-800 hover:bg-emerald-50">Hiring report</Link>
+              <Link href="/employer/interviews" className="rounded-md bg-slate-950 px-4 py-2.5 text-center text-sm font-bold text-white hover:bg-slate-800">Manage interviews</Link>
+            </div>
           </div>
         </header>
 
+        {isLoading ? (
+          <p role="status" className="mt-6 flex items-center gap-2 text-sm font-semibold text-slate-600">
+            <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-700 border-t-transparent motion-reduce:animate-none" />
+            Loading applications…
+          </p>
+        ) : null}
         <div className="mt-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-7">
           {([
-            ["Total", counts.total],
-            ["New", counts.submitted],
-            ["Reviewing", counts.reviewing],
-            ["Shortlisted", counts.shortlisted],
-            ["Hired", counts.hired],
-            ["Rejected", counts.rejected],
-            ["Withdrawn", counts.withdrawn],
+            ["Total", counts?.total],
+            ["New", counts?.submitted],
+            ["Reviewing", counts?.reviewing],
+            ["Shortlisted", counts?.shortlisted],
+            ["Hired", counts?.hired],
+            ["Rejected", counts?.rejected],
+            ["Withdrawn", counts?.withdrawn],
           ] as const).map(([label, value]) => (
             <div key={label} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
               <p className="text-xs font-bold uppercase text-slate-500">{label}</p>
-              <p className="mt-2 text-2xl font-bold">{value}</p>
+              <p className="mt-2 text-2xl font-bold">{value ?? "—"}</p>
             </div>
           ))}
         </div>
 
         {error ? <div role="alert" className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</div> : null}
+        {offerError ? <div role="alert" className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{offerError}</div> : null}
 
-        <section className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div role="group" aria-label="Applicant view" className="mt-6 flex flex-wrap gap-2">
+          {(["table", "pipeline"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={view === option}
+              onClick={() => setView(option)}
+              className={`inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${view === option ? "border-emerald-800 bg-emerald-800 text-white" : "border-slate-300 bg-white text-emerald-800"}`}
+            >
+              <JobBoardIcon name={option === "table" ? "dashboard" : "pipeline"} />
+              {option === "table" ? "Table view" : "Pipeline view"}
+            </button>
+          ))}
+        </div>
+
+        {view === "pipeline" ? (
+          <ApplicantPipeline listingId={jobListingId} search={search} selectedStage={status} revision={reloadToken} updatingId={updatingId} onMove={updateStatus} />
+        ) : (
+        <section className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           {isLoading ? (
-            <div aria-label="Loading applications" className="space-y-3 p-6">
+            <div aria-hidden="true" className="space-y-3 p-6">
               {[1, 2, 3].map((item) => <div key={item} className="h-28 animate-pulse rounded-lg bg-slate-100" />)}
             </div>
           ) : null}
@@ -234,6 +269,9 @@ export default function EmployerApplicantsPage() {
                     <p className="mt-3 text-xs text-slate-500">
                       Applied {new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date(application.appliedAt))}
                     </p>
+                      <Link href={`/employer/applications/${application.id}`} className="mt-3 block text-sm font-bold text-emerald-800 hover:underline">
+                        View application
+                      </Link>
                     {application.resume.available ? (
                       <a
                         href={getResumeDownloadUrl.execute(application.id)}
@@ -276,6 +314,31 @@ export default function EmployerApplicantsPage() {
                     )}
                   </div>
 
+                  {application.offer || application.status === "shortlisted" ? (
+                    <div className="min-w-0 lg:col-span-3">
+                      <JobOfferSection
+                        applicationId={application.id}
+                        offer={application.offer}
+                        hiringTargetReached={application.hiringTargetReached}
+                        pendingActions={(
+                          <button
+                            type="button"
+                            disabled={updatingId === application.id}
+                            onClick={() => {
+                              if (application.offer) setPendingRevoke({ applicationId: application.id, offerId: application.offer.id });
+                            }}
+                            className="mt-4 rounded-md border border-rose-200 bg-white px-4 py-2 text-sm font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                          >
+                            Withdraw offer
+                          </button>
+                        )}
+                        sendForm={application.status === "shortlisted" ? (
+                          <SendJobOfferForm applicationId={application.id} onSent={() => { setOfferError(null); refreshApplicants(); }} />
+                        ) : null}
+                      />
+                    </div>
+                  ) : null}
+
                   {application.status === "shortlisted" ? (
                     <div className="lg:col-span-3">
                       <InterviewScheduleForm applicationId={application.id} />
@@ -294,7 +357,21 @@ export default function EmployerApplicantsPage() {
             </nav>
           ) : null}
         </section>
+        )}
       </div>
+      <ConfirmActionDialog
+        isOpen={pendingRevoke !== null}
+        title="Withdraw this job offer?"
+        description="The applicant will be notified and the offer will remain in history. The application will stay shortlisted."
+        confirmLabel="Withdraw offer"
+        tone="danger"
+        onCancel={() => setPendingRevoke(null)}
+        onConfirm={async () => {
+          const target = pendingRevoke;
+          setPendingRevoke(null);
+          if (target) await withdrawOffer(target.applicationId, target.offerId);
+        }}
+      />
     </main>
   );
 }

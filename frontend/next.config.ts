@@ -1,12 +1,10 @@
 import type { NextConfig } from "next";
+import { laravelApiUrl } from "./src/infrastructure/http/laravelApiUrl";
 
-const apiUrl =
-  process.env.NEXT_INTERNAL_API_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:8000";
+const apiUrl = laravelApiUrl();
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["frontend-e2e"],
+  allowedDevOrigins: ["frontend-e2e", "127.0.0.1"],
   async rewrites() {
     return [
       {

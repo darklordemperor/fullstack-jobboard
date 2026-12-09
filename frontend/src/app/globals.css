@@ -1,5 +1,20 @@
 @import "tailwindcss";
 
+@layer components {
+  .recruiting-panel {
+    @apply text-slate-900;
+  }
+  .recruiting-panel :is(input, textarea, select) {
+    @apply mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2;
+  }
+  .recruiting-panel button {
+    @apply my-1 w-fit rounded-md border border-emerald-700 px-3 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50;
+  }
+  .recruiting-panel label {
+    @apply block text-sm font-medium;
+  }
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -10,6 +25,11 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+@utility bg-brand-surface {
+  background-color: var(--color-slate-950);
+  background-image: linear-gradient(115deg in srgb, var(--color-slate-950), var(--color-emerald-950));
 }
 
 @media (prefers-color-scheme: dark) {

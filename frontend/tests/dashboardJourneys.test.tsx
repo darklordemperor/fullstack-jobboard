@@ -1,0 +1,80 @@
+// @vitest-environment jsdom
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import type { ComponentType } from "react";
+import { afterEach, expect, it, vi } from "vitest";
+import { apiClient } from "@/infrastructure/http/apiClient";
+import { JobApplicationDetailView } from "@/features/applications/presentation/components/JobApplicationDetailView";
+import { contractResponse } from "./contractResponses";
+
+const navigation = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => navigation,
+  useParams: () => ({ id: "42" }),
+  usePathname: () => window.location.pathname,
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
+
+const pages = import.meta.glob<{ default: ComponentType }>("../src/app/**/page.tsx");
+const cases = [
+  ["admin/dashboard", "/admin/dashboard", "Platform dashboard", "Analytics could not be loaded"],
+  ["admin/audit-log", "/admin/audit-entries", "Admin audit log", "Network unavailable"],
+  ["admin/listing-reports/[id]", "/admin/job-listing-reports/42", "Back", "Network unavailable"],
+  ["admin/moderation-appeals", "/admin/moderation-appeals", "Moderation appeals", "Could not load this section."],
+  ["employer/moderation-appeals", "/employer/job-listings/appeals", "Moderation appeals", "Could not load this section."],
+  ["employer/jobs/hiring-report", "/employer/job-listings/hiring-report", "Workspace hiring report", "Network unavailable"],
+  ["employer/jobs/[id]/hiring-report", "/employer/job-listings/42/hiring-report", "Hiring report", "Network unavailable"],
+  ["employer/jobs/[id]/preview", "/employer/job-listings/42", "Candidate preview", "This listing could not be opened"],
+  ["jobseeker/browse/[id]", "/job-listings/42", "Back to job search", "Job listing unavailable"],
+  ["jobseeker/applications/[id]", "/job-applications/42", "Senior Backend Engineer", "The application could not be loaded"],
+  ["employer/applications/[id]", "/job-applications/42", "Senior Backend Engineer", "The application could not be loaded"],
+  ["admin/listing-reports", "/admin/job-listing-reports", "Listing reports", "Network unavailable"],
+  ["admin/operations", "/admin/operations", "Operations", "Operations status could not be refreshed"],
+  ["dashboard/notifications", "/notifications", "Notifications", "Notification history could not be loaded"],
+  ["employer/company-profile", "/employer/company-profile", "Company profile", "The company profile could not be loaded"],
+  ["employer/interviews", "/employer/interviews", "Interview schedule", "Interviews could not be loaded"],
+  ["employer/jobs", "/employer/job-listings", "Manage job posts", "We could not load your job listings"],
+  ["employer/jobs/[id]/applicants", "/employer/job-listings/42/applications", "Applicant pipeline", "Applicants could not be loaded"],
+  ["employer/jobs/[id]/edit", "/employer/job-listings/42", "Edit job listing", "Unable to open this listing"],
+  ["employer/team", "/employer/team", "Recruiting team", "The recruiting team could not be loaded"],
+  ["jobseeker/applications", "/jobseeker/applications", "My applications", "Your application history could not be loaded"],
+  ["jobseeker/browse", "/job-listings", "Browse Jobs", "We could not load job listings"],
+  ["jobseeker/career-profile", "/jobseeker/career-profile", "Career profile", "Your career profile could not be loaded"],
+  ["jobseeker/interviews", "/jobseeker/interviews", "My interviews", "Your interview schedule could not be loaded"],
+  ["jobseeker/resumes", "/jobseeker/resumes", "Resume library", "Your library could not be loaded"],
+  ["jobseeker/saved-searches", "/jobseeker/saved-searches", "Saved searches", "Network unavailable"],
+] as const;
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  window.sessionStorage.clear();
+  vi.unstubAllGlobals();
+});
+
+for (const mode of ["empty", "populated", "minimal", "failure"] as const) {
+  it.each(cases)(mode + " response for %s", async (route, endpoint, heading, error) => {
+    const unresolved: string[] = [];
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    const get = vi.spyOn(apiClient, "get").mockImplementation(async url => {
+      if (mode === "failure") throw new Error("Network unavailable");
+      try { return { data: contractResponse("get", url, mode) }; }
+      catch (reason) { unresolved.push(url); throw reason; }
+    });
+    const { default: Page } = await pages["../src/app/(dashboard)/" + route + "/page.tsx"]();
+    window.history.replaceState(null, "", "/" + route.replace("[id]", "42"));
+    await act(async () => {
+      render(route.endsWith("/applications/[id]")
+        ? <JobApplicationDetailView applicationId={42} viewerRole={route.startsWith("employer") ? "employer" : "jobseeker"} />
+        : <Page />);
+    });
+    await waitFor(() => expect(get.mock.calls.some(([url]) => url.split("?")[0] === "/api/v1" + endpoint)).toBe(true));
+    if (mode === "failure") {
+      expect(document.body.textContent).toContain(error);
+    } else {
+      expect(unresolved).toEqual([]);
+      expect(document.body.textContent).toContain(heading);
+      expect(document.body.textContent).not.toContain(error);
+      expect(screen.queryAllByRole("alert").map(node => node.textContent).filter(Boolean)).toEqual([]);
+    }
+  });
+}

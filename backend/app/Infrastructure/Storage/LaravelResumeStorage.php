@@ -44,6 +44,11 @@ final class LaravelResumeStorage implements ResumeStorage
         );
     }
 
+    public function exists(ResumeAttachment $attachment): bool
+    {
+        return Storage::disk('local')->exists($attachment->path);
+    }
+
     public function delete(string $path): void
     {
         Storage::disk('local')->delete($path);

@@ -13,5 +13,6 @@ final readonly class ListEmployerJobApplicationsData
         public int $page,
         public int $perPage,
         public ?string $search = null,
+        public ?int $assignedRecruiterId = null,
     ) {}
 }

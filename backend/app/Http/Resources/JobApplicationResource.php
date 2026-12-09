@@ -16,6 +16,8 @@ class JobApplicationResource extends JsonResource
     {
         /** @var JobApplication $application */
         $application = $this->resource;
+        $offer = $application->offer;
+        $utc = new DateTimeZone('UTC');
 
         return [
             'id' => $application->id,
@@ -29,16 +31,21 @@ class JobApplicationResource extends JsonResource
                 'email' => $application->applicantEmail,
             ],
             'coverLetter' => $application->coverLetter,
+            ...($application->careerProfile === null ? [] : ['careerProfile' => $application->careerProfile->toArray()]),
+            ...($application->screeningResponses === [] ? [] : ['screeningResponses' => $application->screeningResponses]),
             'resume' => [
                 'available' => $application->resume !== null,
                 'originalName' => $application->resume?->originalName,
                 'size' => $application->resume?->size,
             ],
             'status' => $application->status->value,
-            'statusChangedAt' => $application->statusChangedAt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z'),
-            'withdrawnAt' => $application->withdrawnAt?->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z'),
-            'appliedAt' => $application->createdAt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z'),
-            'updatedAt' => $application->updatedAt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z'),
+            ...($request->user()?->role === 'employer' ? ['assignedRecruiterId' => $application->assignedRecruiterId] : []),
+            'offer' => $offer === null ? null : JobOfferResource::make($offer)->resolve($request),
+            'hiringTargetReached' => $application->hiringTargetReached,
+            'statusChangedAt' => $application->statusChangedAt->setTimezone($utc)->format('Y-m-d\TH:i:s.u\Z'),
+            'withdrawnAt' => $application->withdrawnAt?->setTimezone($utc)->format('Y-m-d\TH:i:s.u\Z'),
+            'appliedAt' => $application->createdAt->setTimezone($utc)->format('Y-m-d\TH:i:s.u\Z'),
+            'updatedAt' => $application->updatedAt->setTimezone($utc)->format('Y-m-d\TH:i:s.u\Z'),
         ];
     }
 }

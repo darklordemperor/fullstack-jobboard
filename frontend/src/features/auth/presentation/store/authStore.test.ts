@@ -8,6 +8,7 @@ const sampleUser: User = {
   name: "Jane Candidate",
   email: "jane@example.com",
   role: "jobseeker",
+  emailVerified: true,
   createdAt: "2026-10-30T00:00:00.000000Z",
 };
 

@@ -8,6 +8,7 @@ use App\Application\JobListings\Exceptions\JobListingAccessDenied;
 use App\Application\JobListings\Exceptions\JobListingNotFound;
 use App\Application\JobListings\UseCases\CloseJobListing;
 use App\Application\JobListings\UseCases\CreateJobListing;
+use App\Application\JobListings\UseCases\DuplicateJobListing;
 use App\Application\JobListings\UseCases\GetEmployerJobListing;
 use App\Application\JobListings\UseCases\ListEmployerJobListings;
 use App\Application\JobListings\UseCases\PublishJobListing;
@@ -15,12 +16,14 @@ use App\Application\JobListings\UseCases\UpdateJobListing;
 use App\Domain\JobListings\Entities\JobListing;
 use App\Domain\JobListings\Enums\EmploymentType;
 use App\Domain\JobListings\Enums\JobListingStatus;
+use App\Domain\JobListings\ValueObjects\ScreeningQuestionnaire;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\RecruitingWorkspaceAccess;
 use App\Http\Requests\Api\JobListings\SearchEmployerJobListingsRequest;
 use App\Http\Requests\Api\JobListings\StoreJobListingRequest;
 use App\Http\Requests\Api\JobListings\UpdateJobListingRequest;
+use App\Http\Resources\EmployerJobListingResource;
 use App\Http\Resources\EmployerJobListingSummaryResource;
-use App\Http\Resources\JobListingResource;
 use App\Support\ApiResponse;
 use DomainException;
 use Illuminate\Http\JsonResponse;
@@ -35,7 +38,7 @@ class EmployerJobListingController extends Controller
         ListEmployerJobListings $listEmployerJobListings,
     ): JsonResponse {
         $result = $listEmployerJobListings->execute(new ListEmployerJobListingsData(
-            employerId: (int) $request->user()->getAuthIdentifier(),
+            employerId: RecruitingWorkspaceAccess::employerId($request),
             status: $request->enum('status', JobListingStatus::class),
             page: $request->integer('page', 1),
             perPage: $request->integer('perPage', 10),
@@ -66,32 +69,38 @@ class EmployerJobListingController extends Controller
         return $this->managedResponse(
             fn (): JobListing => $getEmployerJobListing->execute(
                 $jobListing,
-                (int) $request->user()->getAuthIdentifier(),
+                RecruitingWorkspaceAccess::employerId($request),
             ),
             'Job listing retrieved.',
+            $getEmployerJobListing->moderationStatus(...),
         );
     }
 
     public function store(StoreJobListingRequest $request, CreateJobListing $createJobListing): JsonResponse
     {
         $jobListing = $createJobListing->execute(
-            employerId: (int) $request->user()->getAuthIdentifier(),
+            employerId: RecruitingWorkspaceAccess::employerId($request),
             data: $this->dataFrom($request),
         );
 
-        return ApiResponse::success(JobListingResource::make($jobListing), 'Job listing created.', 201);
+        return ApiResponse::success(EmployerJobListingResource::make($jobListing), 'Job listing created.', 201);
     }
 
     public function update(
         UpdateJobListingRequest $request,
         int $jobListing,
         UpdateJobListing $updateJobListing,
+        GetEmployerJobListing $getEmployerJobListing,
     ): JsonResponse {
+        $submitForReview = $request->boolean('submitForReview');
+
         return $this->managedResponse(fn (): JobListing => $updateJobListing->execute(
             id: $jobListing,
-            employerId: (int) $request->user()->getAuthIdentifier(),
+            employerId: RecruitingWorkspaceAccess::employerId($request),
             data: $this->dataFrom($request),
-        ), 'Job listing updated.');
+            submitForReview: $submitForReview,
+        ), $submitForReview ? 'Job listing submitted for review.' : 'Job listing updated.',
+            $submitForReview ? $getEmployerJobListing->moderationStatus(...) : null);
     }
 
     public function publish(Request $request, int $jobListing, PublishJobListing $publishJobListing): JsonResponse
@@ -99,8 +108,19 @@ class EmployerJobListingController extends Controller
         $this->ensureEmployer($request);
 
         return $this->managedResponse(
-            fn (): JobListing => $publishJobListing->execute($jobListing, (int) $request->user()->getAuthIdentifier()),
+            fn (): JobListing => $publishJobListing->execute($jobListing, RecruitingWorkspaceAccess::employerId($request)),
             'Job listing published.',
+        );
+    }
+
+    public function duplicate(Request $request, int $jobListing, DuplicateJobListing $duplicateJobListing): JsonResponse
+    {
+        $this->ensureEmployer($request);
+
+        return $this->managedResponse(
+            fn (): JobListing => $duplicateJobListing->execute($jobListing, RecruitingWorkspaceAccess::employerId($request)),
+            'Job listing duplicated as a draft.',
+            status: 201,
         );
     }
 
@@ -109,7 +129,7 @@ class EmployerJobListingController extends Controller
         $this->ensureEmployer($request);
 
         return $this->managedResponse(
-            fn (): JobListing => $closeJobListing->execute($jobListing, (int) $request->user()->getAuthIdentifier()),
+            fn (): JobListing => $closeJobListing->execute($jobListing, RecruitingWorkspaceAccess::employerId($request)),
             'Job listing closed.',
         );
     }
@@ -124,13 +144,21 @@ class EmployerJobListingController extends Controller
             category: $request->validated('category'),
             salaryMinimum: $request->integer('salaryMinimum'),
             salaryMaximum: $request->integer('salaryMaximum'),
+            hiringTarget: $request->validated('hiringTarget') === null ? null : $request->integer('hiringTarget'),
+            hasHiringTarget: array_key_exists('hiringTarget', $request->validated()),
+            applicationDeadline: $request->validated('applicationDeadline'),
+            hasApplicationDeadline: array_key_exists('applicationDeadline', $request->validated()),
+            screeningQuestions: $request->has('screeningQuestions')
+                ? new ScreeningQuestionnaire($request->validated('screeningQuestions'))->questions
+                : null,
         );
     }
 
     /**
      * @param  callable(): JobListing  $action
+     * @param  (callable(JobListing): (array<string, mixed>|null))|null  $moderation
      */
-    private function managedResponse(callable $action, string $message): JsonResponse
+    private function managedResponse(callable $action, string $message, ?callable $moderation = null, int $status = 200): JsonResponse
     {
         try {
             $jobListing = $action();
@@ -144,7 +172,10 @@ class EmployerJobListingController extends Controller
             ]);
         }
 
-        return ApiResponse::success(JobListingResource::make($jobListing), $message);
+        return ApiResponse::success(new EmployerJobListingResource(
+            $jobListing,
+            $moderation === null ? null : $moderation($jobListing),
+        ), $message, $status);
     }
 
     private function ensureEmployer(Request $request): void

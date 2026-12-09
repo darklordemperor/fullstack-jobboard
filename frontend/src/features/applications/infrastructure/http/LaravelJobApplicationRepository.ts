@@ -1,16 +1,26 @@
 import axios from "axios";
 import type {
   JobApplicationFilters,
+  JobOfferDecision,
+  ResumeUploadInput,
+  SaveJobApplicationDraftInput,
   SubmitJobApplicationInput,
 } from "@/features/applications/application/dto/JobApplicationInput";
 import { JobApplicationRequestError } from "@/features/applications/application/errors/JobApplicationRequestError";
 import type { JobApplicationRepository } from "@/features/applications/application/ports/JobApplicationRepository";
+import type { SavedResumeRepository } from "@/features/applications/application/ports/SavedResumeRepository";
 import type {
   EmployerManagedJobApplicationStatus,
   JobApplication,
   JobApplicationPage,
+  JobApplicationDetail,
+  JobOfferHistoryPage,
 } from "@/features/applications/domain/entities/JobApplication";
+import type { JobApplicationDraft } from "@/features/applications/domain/entities/JobApplicationDraft";
+import type { HiringReportDates, JobHiringFunnel, WorkspaceHiringFunnel } from "@/features/applications/domain/entities/JobHiringFunnel";
+import type { SavedResume } from "@/features/applications/domain/entities/SavedResume";
 import { apiClient } from "@/infrastructure/http/apiClient";
+import { parseWorkspace, workspaceSnapshot } from "@/infrastructure/http/recruitingWorkspace";
 import type { components, operations } from "@/infrastructure/http/generated/openapi";
 
 type LaravelErrorResponse = components["schemas"]["ErrorEnvelope"];
@@ -18,6 +28,7 @@ type JobApplicationDto = components["schemas"]["JobApplication"];
 type JobApplicationEnvelope = components["schemas"]["JobApplicationEnvelope"];
 type JobApplicationPageEnvelope = components["schemas"]["JobApplicationCollectionEnvelope"];
 type JobApplicationWriteRequest = components["schemas"]["JobApplicationWriteRequest"];
+type JobApplicationDraftEnvelope = components["schemas"]["JobApplicationDraftEnvelope"];
 type JobApplicationStatusRequest = components["schemas"]["JobApplicationStatusRequest"];
 type JobApplicationQuery = NonNullable<
   operations["listJobseekerApplications"]["parameters"]["query"]
@@ -26,7 +37,61 @@ type EmployerJobApplicationQuery = NonNullable<
   operations["listEmployerJobApplications"]["parameters"]["query"]
 >;
 
-export class LaravelJobApplicationRepository implements JobApplicationRepository {
+function appendResume(payload: FormData, resume: ResumeUploadInput | undefined) {
+  if (resume) {
+    payload.append("resume", new Blob([resume.bytes], { type: resume.mimeType }), resume.fileName);
+  }
+}
+
+function appendCareerProfile(payload: FormData, profile: SubmitJobApplicationInput["careerProfile"]) {
+  if (!profile) return;
+  profile.skills.forEach((skill) => payload.append("careerProfile[skills][]", skill));
+  if (profile.experience) payload.append("careerProfile[experience]", profile.experience);
+  if (profile.portfolioUrl) payload.append("careerProfile[portfolioUrl]", profile.portfolioUrl);
+}
+
+function appendScreening(payload: FormData, input: Pick<SubmitJobApplicationInput, "screeningVersion" | "screeningAnswers">) {
+  if (!input.screeningVersion) return;
+  payload.append("screeningVersion", input.screeningVersion);
+  input.screeningAnswers?.forEach((answer, index) => payload.append(`screeningAnswers[${index}]`, answer ?? ""));
+}
+
+export class LaravelJobApplicationRepository implements JobApplicationRepository, SavedResumeRepository {
+  async workspaceHiringFunnel(dates: HiringReportDates): Promise<WorkspaceHiringFunnel> {
+    return this.execute(async () => {
+      const { data } = await apiClient.get<components["schemas"]["WorkspaceHiringFunnelEnvelope"]>(
+        "/api/v1/employer/job-listings/hiring-report",
+        { params: dates },
+      );
+      return data.data;
+    });
+  }
+
+  async hiringFunnel(listingId: number, dates: HiringReportDates): Promise<JobHiringFunnel> {
+    return this.execute(async () => {
+      const { data } = await apiClient.get<components["schemas"]["JobHiringFunnelEnvelope"]>(
+        `/api/v1/employer/job-listings/${listingId}/hiring-report`,
+        { params: dates },
+      );
+      return data.data;
+    });
+  }
+
+  async getDetail(applicationId: number, page: number): Promise<JobApplicationDetail> {
+    return this.execute(async () => {
+      const { data: { data } } = await apiClient.get<components["schemas"]["JobApplicationDetailEnvelope"]>(
+        `/api/v1/job-applications/${applicationId}`,
+        { params: { page } },
+      );
+
+      return {
+        application: this.toEntity(data.application),
+        nextAction: { ...data.nextAction },
+        timeline: { items: data.timeline.items.map((event) => ({ ...event })), pagination: { ...data.timeline.pagination } },
+      };
+    });
+  }
+
   async submit(jobListingId: number, input: SubmitJobApplicationInput): Promise<JobApplication> {
     return this.mutate(async () => {
       const payload = new FormData();
@@ -34,13 +99,11 @@ export class LaravelJobApplicationRepository implements JobApplicationRepository
         coverLetter: input.coverLetter,
       };
       payload.append("coverLetter", request.coverLetter);
-      if (input.resume) {
-        payload.append(
-          "resume",
-          new Blob([input.resume.bytes], { type: input.resume.mimeType }),
-          input.resume.fileName,
-        );
-      }
+      appendResume(payload, input.resume);
+      appendCareerProfile(payload, input.careerProfile);
+      appendScreening(payload, input);
+      if (input.draftResumeRevision) payload.append("draftResumeRevision", input.draftResumeRevision);
+      if (input.savedResumeId) payload.append("savedResumeId", String(input.savedResumeId));
       const response = await apiClient.post<JobApplicationEnvelope>(
         `/api/v1/job-listings/${jobListingId}/applications`,
         payload,
@@ -48,6 +111,71 @@ export class LaravelJobApplicationRepository implements JobApplicationRepository
       );
       return this.toEntity(response.data.data);
     });
+  }
+
+  async getDraft(jobListingId: number): Promise<JobApplicationDraft | null> {
+    return this.execute(async () => {
+      const response = await apiClient.get<JobApplicationDraftEnvelope>(`/api/v1/job-listings/${jobListingId}/application-draft`);
+      return response.data.data;
+    });
+  }
+
+  async saveDraft(jobListingId: number, input: SaveJobApplicationDraftInput): Promise<JobApplicationDraft> {
+    return this.mutate(async () => {
+      const payload = new FormData();
+      payload.append("coverLetter", input.coverLetter);
+      if (input.expectedRevision) payload.append("expectedRevision", input.expectedRevision);
+      appendResume(payload, input.resume);
+      appendCareerProfile(payload, input.careerProfile);
+      appendScreening(payload, input);
+      if (input.removeResume) payload.append("removeResume", "1");
+      if (input.savedResumeId) payload.append("savedResumeId", String(input.savedResumeId));
+      const response = await apiClient.post<JobApplicationDraftEnvelope>(
+        `/api/v1/job-listings/${jobListingId}/application-draft`,
+        payload,
+        { headers: { "Content-Type": "multipart/form-data" } },
+      );
+      if (!response.data.data) throw new Error("The draft could not be saved.");
+      return response.data.data;
+    });
+  }
+
+  async discardDraft(jobListingId: number, expectedRevision?: string): Promise<void> {
+    return this.mutate(async () => {
+      await apiClient.delete(`/api/v1/job-listings/${jobListingId}/application-draft`, {
+        params: { expectedRevision },
+      });
+    });
+  }
+
+  async listSavedResumes(): Promise<SavedResume[]> {
+    return this.execute(async () => {
+      const response = await apiClient.get<components["schemas"]["SavedResumeCollectionEnvelope"]>("/api/v1/jobseeker/resumes");
+      return response.data.data.items;
+    });
+  }
+
+  async uploadSavedResume(file: ResumeUploadInput): Promise<SavedResume> {
+    return this.mutate(async () => {
+      const payload = new FormData();
+      appendResume(payload, file);
+      const response = await apiClient.post<components["schemas"]["SavedResumeEnvelope"]>(
+        "/api/v1/jobseeker/resumes",
+        payload,
+        { headers: { "Content-Type": "multipart/form-data" } },
+      );
+      return response.data.data;
+    });
+  }
+
+  async deleteSavedResume(id: number): Promise<void> {
+    return this.mutate(async () => {
+      await apiClient.delete(`/api/v1/jobseeker/resumes/${id}`);
+    });
+  }
+
+  savedResumeDownloadUrl(id: number): string {
+    return `/api/v1/jobseeker/resumes/${id}/download`;
   }
 
   async listForApplicant(filters: JobApplicationFilters): Promise<JobApplicationPage> {
@@ -67,6 +195,7 @@ export class LaravelJobApplicationRepository implements JobApplicationRepository
   ): Promise<JobApplicationPage> {
     return this.execute(async () => {
       const params: EmployerJobApplicationQuery = {
+        ...(filters.assignedToMe ? { assignedToMe: 1 } as const : {}),
         status: filters.status,
         search: filters.search,
         page: filters.page,
@@ -78,6 +207,15 @@ export class LaravelJobApplicationRepository implements JobApplicationRepository
       );
       return this.toPage(response.data.data);
     });
+  }
+
+  async listAssignees(): Promise<components["schemas"]["CompactPerson"][]> {
+    const response = await apiClient.get<components["schemas"]["ApplicationAssigneesEnvelope"]>("/api/v1/employer/applications/assignees");
+    return response.data.data.items;
+  }
+
+  async assignRecruiter(applicationId: number, recruiterId: number | null): Promise<void> {
+    await this.mutate(() => apiClient.put(`/api/v1/employer/applications/${applicationId}/assignment`, { recruiterId }));
   }
 
   async updateStatus(
@@ -103,8 +241,50 @@ export class LaravelJobApplicationRepository implements JobApplicationRepository
     });
   }
 
+  async sendOffer(applicationId: number, terms: string, expiresAt?: string): Promise<JobApplication> {
+    return this.mutate(async () => {
+      const payload: components["schemas"]["SendJobOfferRequest"] = expiresAt ? { terms, expiresAt } : { terms };
+      const response = await apiClient.post<JobApplicationEnvelope>(
+        `/api/v1/employer/applications/${applicationId}/offers`,
+        payload,
+      );
+      return this.toEntity(response.data.data);
+    });
+  }
+
+  async revokeOffer(applicationId: number, offerId: string): Promise<JobApplication> {
+    return this.mutate(async () => {
+      const response = await apiClient.patch<JobApplicationEnvelope>(`/api/v1/employer/applications/${applicationId}/offers/${offerId}/revoke`);
+      return this.toEntity(response.data.data);
+    });
+  }
+
+  async listOffers(applicationId: number, page: number): Promise<JobOfferHistoryPage> {
+    return this.execute(async () => {
+      const response = await apiClient.get<components["schemas"]["JobOfferHistoryEnvelope"]>(
+        `/api/v1/job-applications/${applicationId}/offers`,
+        { params: { page } },
+      );
+      const { items, pagination } = response.data.data;
+      return { items: items.map((offer) => ({ ...offer })), pagination: { ...pagination } };
+    });
+  }
+
+  async respondToOffer(applicationId: number, offerId: string, decision: JobOfferDecision): Promise<JobApplication> {
+    return this.mutate(async () => {
+      const payload: components["schemas"]["RespondToJobOfferRequest"] = { decision };
+      const response = await apiClient.patch<JobApplicationEnvelope>(
+        `/api/v1/jobseeker/applications/${applicationId}/offers/${offerId}`,
+        payload,
+      );
+      return this.toEntity(response.data.data);
+    });
+  }
+
   resumeDownloadUrl(applicationId: number): string {
-    return `/api/v1/job-applications/${applicationId}/resume`;
+    const workspace = parseWorkspace(workspaceSnapshot());
+    const path = `/api/v1/job-applications/${applicationId}/resume`;
+    return workspace ? `${path}?workspace=${workspace.ownerId}` : path;
   }
 
   private async mutate<T>(operation: () => Promise<T>): Promise<T> {
@@ -120,8 +300,13 @@ export class LaravelJobApplicationRepository implements JobApplicationRepository
       jobListing: { ...application.jobListing },
       applicant: { ...application.applicant },
       coverLetter: application.coverLetter,
+      ...(application.careerProfile ? { careerProfile: application.careerProfile } : {}),
+      ...(application.screeningResponses ? { screeningResponses: application.screeningResponses } : {}),
       resume: { ...application.resume },
       status: application.status,
+      ...(application.assignedRecruiterId !== undefined ? { assignedRecruiterId: application.assignedRecruiterId } : {}),
+      offer: application.offer ? { ...application.offer } : null,
+      hiringTargetReached: application.hiringTargetReached,
       statusChangedAt: application.statusChangedAt,
       withdrawnAt: application.withdrawnAt,
       appliedAt: application.appliedAt,

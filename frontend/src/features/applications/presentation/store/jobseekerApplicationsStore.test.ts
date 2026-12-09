@@ -9,10 +9,12 @@ import { createJobseekerApplicationsStore } from "@/features/applications/presen
 const sampleApplication: JobApplication = {
   id: 19,
   jobListing: { id: 42, title: "Senior Platform Engineer" },
+  hiringTargetReached: false,
   applicant: { id: 5, name: "Seeker User", email: "seeker@jobboard.com" },
   coverLetter: "Experienced distributed systems engineer.",
   resume: { available: true, originalName: "seeker-cv.pdf", size: 4096 },
   status: "shortlisted",
+  offer: null,
   statusChangedAt: "2026-10-30T10:00:00.000000Z",
   withdrawnAt: null,
   appliedAt: "2026-10-29T09:00:00.000000Z",

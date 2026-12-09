@@ -1,3 +1,4 @@
+import type { AxiosInstance } from "axios";
 import type { JobRepository } from "@/features/jobs/application/ports/JobRepository";
 import type { JobSearchFilters } from "@/features/jobs/application/use-cases/SearchJobs";
 import type {
@@ -15,7 +16,27 @@ type JobSearchEnvelope = components["schemas"]["PublicJobListingCollectionEnvelo
 type SavedJobListingsEnvelope = components["schemas"]["SavedJobListingsEnvelope"];
 type JobSearchQuery = NonNullable<operations["searchJobListings"]["parameters"]["query"]>;
 
+export function toPublishedJobListing(listing: JobListingSummaryDto): JobListing {
+  if (listing.publishedAt === null) {
+    throw new Error("Published job listing response is missing publishedAt.");
+  }
+
+  return {
+    id: listing.id,
+    title: listing.title,
+    employerName: listing.employerName,
+    ...(listing.companyLogoUrl ? { companyLogoUrl: listing.companyLogoUrl } : {}),
+    location: listing.location,
+    employmentType: listing.employmentType,
+    category: listing.category,
+    salary: { ...listing.salary },
+    publishedAt: listing.publishedAt,
+  };
+}
+
 export class LaravelJobRepository implements JobRepository {
+  constructor(private readonly client: AxiosInstance = apiClient) {}
+
   async search(filters: JobSearchFilters): Promise<JobSearchResult> {
     const params: JobSearchQuery = {
       keyword: filters.keyword,
@@ -25,16 +46,17 @@ export class LaravelJobRepository implements JobRepository {
       category: filters.category,
       savedOnly: filters.savedOnly,
       sort: filters.sort,
+      ...(filters.postedWithinDays ? { postedWithinDays: filters.postedWithinDays } : {}),
       page: filters.page,
       perPage: filters.perPage,
     };
-    const response = await apiClient.get<JobSearchEnvelope>(
+    const response = await this.client.get<JobSearchEnvelope>(
       "/api/v1/job-listings",
       { params },
     );
 
     return {
-      items: response.data.data.items.map((item) => this.toSummary(item)),
+      items: response.data.data.items.map(toPublishedJobListing),
       pagination: { ...response.data.data.pagination },
       facets: {
         locations: [...response.data.data.facets.locations],
@@ -45,7 +67,7 @@ export class LaravelJobRepository implements JobRepository {
   }
 
   async getPublishedById(id: number): Promise<JobListingDetails> {
-    const response = await apiClient.get<JobListingEnvelope>(
+    const response = await this.client.get<JobListingEnvelope>(
       `/api/v1/job-listings/${id}`,
     );
 
@@ -53,7 +75,7 @@ export class LaravelJobRepository implements JobRepository {
   }
 
   async listSavedJobIds(): Promise<number[]> {
-    const response = await apiClient.get<SavedJobListingsEnvelope>(
+    const response = await this.client.get<SavedJobListingsEnvelope>(
       "/api/v1/jobseeker/saved-jobs",
     );
 
@@ -61,8 +83,8 @@ export class LaravelJobRepository implements JobRepository {
   }
 
   async saveJob(jobListingId: number): Promise<number[]> {
-    await apiClient.get("/sanctum/csrf-cookie");
-    const response = await apiClient.post<SavedJobListingsEnvelope>(
+    await this.client.get("/sanctum/csrf-cookie");
+    const response = await this.client.post<SavedJobListingsEnvelope>(
       `/api/v1/jobseeker/saved-jobs/${jobListingId}`,
     );
 
@@ -70,29 +92,12 @@ export class LaravelJobRepository implements JobRepository {
   }
 
   async removeSavedJob(jobListingId: number): Promise<number[]> {
-    await apiClient.get("/sanctum/csrf-cookie");
-    const response = await apiClient.delete<SavedJobListingsEnvelope>(
+    await this.client.get("/sanctum/csrf-cookie");
+    const response = await this.client.delete<SavedJobListingsEnvelope>(
       `/api/v1/jobseeker/saved-jobs/${jobListingId}`,
     );
 
     return [...response.data.data.jobListingIds];
-  }
-
-  private toSummary(listing: JobListingSummaryDto): JobListing {
-    if (listing.publishedAt === null) {
-      throw new Error("Published job listing response is missing publishedAt.");
-    }
-
-    return {
-      id: listing.id,
-      title: listing.title,
-      employerName: listing.employerName,
-      location: listing.location,
-      employmentType: listing.employmentType,
-      category: listing.category,
-      salary: { ...listing.salary },
-      publishedAt: listing.publishedAt,
-    };
   }
 
   private toDetails(listing: JobListingDto): JobListingDetails {
@@ -105,6 +110,12 @@ export class LaravelJobRepository implements JobRepository {
       title: listing.title,
       employerName: listing.employerName,
       description: listing.description,
+      ...(listing.company ? { company: listing.company } : {}),
+      ...(listing.screeningVersion && listing.screeningQuestions ? {
+        screeningQuestions: listing.screeningQuestions,
+        screeningVersion: listing.screeningVersion,
+      } : {}),
+      ...(listing.applicationDeadline ? { applicationDeadline: listing.applicationDeadline } : {}),
       location: listing.location,
       employmentType: listing.employmentType,
       category: listing.category,

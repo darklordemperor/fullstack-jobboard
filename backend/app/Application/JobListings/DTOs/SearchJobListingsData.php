@@ -19,5 +19,6 @@ final readonly class SearchJobListingsData
         public int $page,
         public int $perPage,
         public ?int $savedByUserId = null,
+        public ?int $postedWithinDays = null,
     ) {}
 }

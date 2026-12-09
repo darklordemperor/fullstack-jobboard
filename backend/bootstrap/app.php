@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureNotSuspended;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->redirectGuestsTo(null);
         $middleware->statefulApi();
         $middleware->appendToGroup('api', EnsureNotSuspended::class);
     })
@@ -35,7 +37,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 $message = (string) ($payload['message'] ?? Response::$statusTexts[$response->getStatusCode()] ?? 'Request failed.');
                 $errors = $payload['errors'] ?? null;
             } else {
-                $message = Response::$statusTexts[$response->getStatusCode()] ?? 'Request failed.';
+                $message = $exception instanceof AuthenticationException
+                    ? $exception->getMessage()
+                    : (Response::$statusTexts[$response->getStatusCode()] ?? 'Request failed.');
                 $errors = null;
             }
 

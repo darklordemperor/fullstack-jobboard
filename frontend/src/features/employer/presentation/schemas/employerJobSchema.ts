@@ -13,6 +13,12 @@ export const employerJobSchema = z
     category: z.string().trim().min(1, "Category is required.").max(100),
     salaryMinimum: z.number().int().min(0).max(10000000),
     salaryMaximum: z.number().int().min(0).max(10000000),
+    hiringTarget: z.number().int().min(1, "Enter at least one opening.").max(4294967295).nullable().optional(),
+    applicationDeadline: z.iso.date().nullable().optional(),
+    screeningQuestions: z.array(z.object({
+      prompt: z.string().trim().min(1, "Enter a screening question.").max(250),
+      required: z.boolean(),
+    })).max(8).optional(),
   })
   .refine((data) => data.salaryMaximum >= data.salaryMinimum, {
     message: "Maximum salary must be greater than or equal to minimum salary.",

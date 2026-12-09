@@ -1,53 +1,48 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import { InterviewRequestError } from "@/features/interviews/application/errors/InterviewRequestError";
 import {
   confirmInterview,
+  declineInterview,
   listCandidateInterviews,
 } from "@/features/interviews/composition/interviewDependencies";
-import {
-  buildInterviewCalendarInvite,
-  getInterviewCalendarFileName,
-} from "@/features/interviews/domain/calendar/interviewCalendarInvite";
 import type { Interview, InterviewPage, InterviewStatus } from "@/features/interviews/domain/entities/Interview";
+import { InterviewCalendarButton } from "@/features/interviews/presentation/components/InterviewCalendarButton";
+import { InterviewScheduleChange } from "@/features/interviews/presentation/components/InterviewScheduleChange";
+import { InterviewRescheduleProposalPanel } from "@/features/interviews/presentation/components/InterviewRescheduleProposalPanel";
+import { InterviewRescheduleRequestForm } from "@/features/interviews/presentation/components/InterviewRescheduleRequestForm";
 
 const labels: Record<InterviewStatus, string> = {
   scheduled: "Action required",
   confirmed: "Confirmed",
   cancelled: "Cancelled",
   completed: "Completed",
+  declined: "Declined",
+  no_show: "No-show",
 };
 
-function time(interview: Interview): string {
+function time(interview: Interview, date = interview.scheduledAt): string {
   return new Intl.DateTimeFormat("en-GB", {
     dateStyle: "full",
     timeStyle: "short",
     timeZone: interview.timezone,
-  }).format(new Date(interview.scheduledAt));
-}
-
-function downloadCalendarInvite(interview: Interview): void {
-  const icsContent = buildInterviewCalendarInvite(interview);
-  const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = getInterviewCalendarFileName(interview);
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  URL.revokeObjectURL(url);
+  }).format(new Date(date));
 }
 
 export default function CandidateInterviewsPage() {
+  const t = useJobBoardText();
   const [status, setStatus] = useState<InterviewStatus | undefined>();
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<InterviewPage | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [confirmingId, setConfirmingId] = useState<number | null>(null);
+  const [respondingId, setRespondingId] = useState<number | null>(null);
+  const [proposingId, setProposingId] = useState<number | null>(null);
+  const [pendingDecline, setPendingDecline] = useState<Interview | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
@@ -71,25 +66,32 @@ export default function CandidateInterviewsPage() {
     };
   }, [page, reloadToken, status]);
 
-  const confirm = async (id: number): Promise<void> => {
-    setConfirmingId(id);
+  const refreshSchedule = (): void => {
+    setProposingId(null);
+    setIsLoading(true);
+    setReloadToken((token) => token + 1);
+  };
+
+  const respond = async (id: number, action: "confirm" | "decline"): Promise<void> => {
+    setRespondingId(id);
     setError(null);
     try {
-      await confirmInterview.execute(id);
-      setIsLoading(true);
-      setReloadToken((token) => token + 1);
+      await (action === "confirm" ? confirmInterview : declineInterview).execute(id);
+      refreshSchedule();
     } catch (caught) {
       setError(
         caught instanceof InterviewRequestError
           ? caught.message
-          : "The interview could not be confirmed.",
+          : "Your interview response could not be saved.",
       );
     } finally {
-      setConfirmingId(null);
+      setRespondingId(null);
     }
   };
 
   const filter = (next?: InterviewStatus): void => {
+    if (status === next && page === 1) return;
+    setProposingId(null);
     setStatus(next);
     setPage(1);
     setIsLoading(true);
@@ -101,6 +103,8 @@ export default function CandidateInterviewsPage() {
     confirmed: 0,
     cancelled: 0,
     completed: 0,
+    declined: 0,
+    noShow: 0,
   };
 
   return (
@@ -108,10 +112,10 @@ export default function CandidateInterviewsPage() {
       <div className="mx-auto max-w-5xl">
         <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-sm font-semibold text-emerald-700">Jobseeker portal</p>
-            <h1 className="mt-1 text-3xl font-bold">My interviews</h1>
+            <p className="text-sm font-semibold text-emerald-700">{t("Jobseeker portal")}</p>
+            <h1 className="mt-1 text-3xl font-bold">{t("My interviews")}</h1>
             <p className="mt-2 text-sm text-slate-500">
-              Review invitations, confirm attendance, and export calendar invites in one place.
+              {t("Respond to interview invitations, propose a new time, and download calendar invites.")}
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -123,7 +127,7 @@ export default function CandidateInterviewsPage() {
               }
               className="rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500"
             >
-              <option value="">All interviews</option>
+              <option value="">{t("All interviews")}</option>
               {Object.entries(labels).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
@@ -134,18 +138,20 @@ export default function CandidateInterviewsPage() {
               href="/jobseeker/applications"
               className="rounded-md bg-slate-950 px-5 py-2.5 text-center text-sm font-bold text-white hover:bg-slate-800"
             >
-              My applications
+              {t("My applications")}
             </Link>
           </div>
         </header>
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-6 grid gap-3 sm:grid-cols-3 xl:grid-cols-7">
           {([
             ["All interviews", counts.total, undefined],
-            ["Needs response", counts.scheduled, "scheduled"],
+            ["Awaiting confirmation", counts.scheduled, "scheduled"],
             ["Confirmed", counts.confirmed, "confirmed"],
             ["Completed", counts.completed, "completed"],
             ["Cancelled", counts.cancelled, "cancelled"],
+            ["Declined", counts.declined, "declined"],
+            ["No-show", counts.noShow, "no_show"],
           ] as const).map(([label, value, statusFilter]) => (
             <button
               key={label}
@@ -180,9 +186,9 @@ export default function CandidateInterviewsPage() {
             : null}
           {!isLoading && result?.items.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
-              <h2 className="text-xl font-bold">No interviews found</h2>
+              <h2 className="text-xl font-bold">{t("No interviews found")}</h2>
               <p className="mt-2 text-sm text-slate-500">
-                Interview invitations appear here after an employer shortlists and schedules you.
+                {t("Interview invitations appear here after an employer shortlists and schedules you.")}
               </p>
             </div>
           ) : null}
@@ -208,24 +214,34 @@ export default function CandidateInterviewsPage() {
                                 : "bg-slate-100 text-slate-700"
                           }`}
                         >
-                          {labels[interview.status]}
+                          {interview.status === "scheduled" && !interview.canCandidateRespond
+                            ? "Time passed"
+                            : interview.status === "scheduled" && interview.rescheduleProposal?.status === "pending"
+                              ? "Awaiting employer response"
+                              : labels[interview.status]}
                         </span>
                       </div>
                       <p className="mt-2 text-sm text-slate-500">with {interview.employer.name}</p>
+                      {interview.noShowAt ? (
+                        <p className="mt-2 text-sm text-slate-600">
+                          {t("Outcome recorded")} <time dateTime={interview.noShowAt}>{time(interview, interview.noShowAt)}</time>
+                        </p>
+                      ) : null}
                       <div className="mt-6 rounded-lg bg-slate-950 p-5 text-white">
                         <p className="text-xs font-bold uppercase tracking-wide text-emerald-300">
-                          Local schedule
+                          {t("Local schedule")}
                         </p>
                         <p className="mt-2 text-lg font-bold">{time(interview)}</p>
                         <p className="mt-1 text-xs text-slate-300">
-                          {interview.timezone} · {interview.durationMinutes} minutes
+                          {interview.timezone} · {interview.durationMinutes} {t("minutes")}
                         </p>
                       </div>
                     </div>
                     <div className="space-y-4">
+                      <InterviewScheduleChange interview={interview} />
                       <div>
                         <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                          Location
+                          {t("Location")}
                         </p>
                         {/^https?:\/\//i.test(interview.location) ? (
                           <a
@@ -234,7 +250,7 @@ export default function CandidateInterviewsPage() {
                             rel="noreferrer"
                             className="mt-1 block break-all text-sm font-bold text-emerald-700 hover:underline"
                           >
-                            Open meeting link
+                            {t("Open meeting link")}
                           </a>
                         ) : (
                           <p className="mt-1 text-sm text-slate-700">{interview.location}</p>
@@ -242,33 +258,59 @@ export default function CandidateInterviewsPage() {
                       </div>
                       <div>
                         <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                          Preparation notes
+                          {t("Preparation notes")}
                         </p>
                         <p className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-700">
                           {interview.notes || "No additional preparation notes."}
                         </p>
                       </div>
-                      {interview.status === "scheduled" ? (
+                      {interview.canCandidateRespond && interview.status === "scheduled" && interview.rescheduleProposal?.status !== "pending" ? (
                         <button
                           type="button"
-                          disabled={confirmingId === interview.id}
-                          onClick={() => confirm(interview.id)}
+                          disabled={respondingId !== null}
+                          onClick={() => respond(interview.id, "confirm")}
                           className="w-full rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
                         >
-                          {confirmingId === interview.id ? "Confirming…" : "Confirm attendance"}
+                          {t("Confirm attendance")}
                         </button>
                       ) : null}
-                      {interview.status === "scheduled" || interview.status === "confirmed" ? (
+                      {interview.canCandidateRespond && interview.rescheduleProposal?.status !== "pending" && proposingId !== interview.id ? (
                         <button
                           type="button"
-                          onClick={() => downloadCalendarInvite(interview)}
-                          className="w-full rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800 hover:bg-emerald-100"
+                          disabled={respondingId !== null}
+                          onClick={() => setProposingId(interview.id)}
+                          className="w-full rounded-md border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                         >
-                          Add to calendar (.ics)
+                          {t("Request reschedule")}
                         </button>
                       ) : null}
+                      {interview.canCandidateRespond ? (
+                        <button
+                          type="button"
+                          disabled={respondingId !== null || proposingId === interview.id}
+                          onClick={() => setPendingDecline(interview)}
+                          className="w-full rounded-md border border-rose-200 px-4 py-2.5 text-sm font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                        >
+                          {t("Decline interview")}
+                        </button>
+                      ) : null}
+                      <InterviewCalendarButton interview={interview} className="w-full" />
                     </div>
                   </div>
+                  {interview.rescheduleProposal || proposingId === interview.id ? (
+                    <div className="space-y-4 px-6 pb-6">
+                      {interview.rescheduleProposal ? (
+                        <InterviewRescheduleProposalPanel proposal={interview.rescheduleProposal} />
+                      ) : null}
+                      {proposingId === interview.id ? (
+                        <InterviewRescheduleRequestForm
+                          interviewId={interview.id}
+                          onCancel={() => setProposingId(null)}
+                          onSaved={refreshSchedule}
+                        />
+                      ) : null}
+                    </div>
+                  ) : null}
                 </article>
               ))
             : null}
@@ -287,7 +329,7 @@ export default function CandidateInterviewsPage() {
                 }}
                 className="rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold disabled:opacity-40"
               >
-                Previous
+                {t("Previous")}
               </button>
               <span className="text-sm text-slate-600">
                 Page {result.pagination.currentPage} of {result.pagination.lastPage}
@@ -301,12 +343,25 @@ export default function CandidateInterviewsPage() {
                 }}
                 className="rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold disabled:opacity-40"
               >
-                Next
+                {t("Next")}
               </button>
             </nav>
           ) : null}
         </section>
       </div>
+      <ConfirmActionDialog
+        isOpen={pendingDecline !== null}
+        title="Decline interview?"
+        description="The employer will be notified. Your job application will stay active."
+        confirmLabel="Decline interview"
+        tone="danger"
+        onCancel={() => setPendingDecline(null)}
+        onConfirm={async () => {
+          const interview = pendingDecline;
+          setPendingDecline(null);
+          if (interview) await respond(interview.id, "decline");
+        }}
+      />
     </main>
   );
 }

@@ -51,6 +51,7 @@ function authUserRepository(?User $storedUser = null, ?User $otherUser = null): 
             Email $email,
             PasswordHash $passwordHash,
             UserRole $role,
+            ?string $locale = null,
         ): User {
             return $this->storedUser = new User(
                 id: 42,
@@ -59,10 +60,11 @@ function authUserRepository(?User $storedUser = null, ?User $otherUser = null): 
                 passwordHash: $passwordHash,
                 role: $role,
                 createdAt: new DateTimeImmutable('2026-10-29T00:00:00+00:00'),
+                locale: $locale,
             );
         }
 
-        public function save(User $user): User
+        public function save(User $user, User $original): User
         {
             return $this->storedUser = $user;
         }

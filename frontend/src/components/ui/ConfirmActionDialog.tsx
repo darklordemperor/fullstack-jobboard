@@ -55,8 +55,8 @@ export function ConfirmActionDialogContent({
 }: ConfirmActionDialogContentProps) {
   const confirmButtonClassName =
     tone === "danger"
-      ? "rounded-md bg-rose-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-rose-800 focus:outline-none focus:ring-4 focus:ring-rose-200"
-      : "rounded-md bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-100";
+      ? "rounded-md bg-rose-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-rose-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+      : "rounded-md bg-emerald-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700";
 
   return (
     <div className="p-6 text-left text-slate-950">
@@ -71,7 +71,7 @@ export function ConfirmActionDialogContent({
           type="submit"
           value="cancel"
           autoFocus
-          className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-200"
+          className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700"
         >
           {cancelLabel}
         </button>
@@ -180,7 +180,7 @@ export function ConfirmActionDialog({
       aria-describedby={descriptionId}
       onClose={handleNativeClose}
       {...({ closedby: "any" } as Record<string, string>)}
-      className="m-auto w-full max-w-md rounded-xl border border-slate-200 bg-white p-0 shadow-xl"
+      className="m-auto w-[calc(100%_-_2rem)] max-w-md rounded-xl border border-slate-200 bg-white p-0 shadow-xl"
     >
       <ConfirmActionDialogContent
         titleId={titleId}

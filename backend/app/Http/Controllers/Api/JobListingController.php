@@ -7,6 +7,7 @@ use App\Application\JobListings\Exceptions\JobListingNotFound;
 use App\Application\JobListings\UseCases\GetPublishedJobListing;
 use App\Application\JobListings\UseCases\SearchJobListings;
 use App\Domain\JobListings\Enums\EmploymentType;
+use App\Domain\JobListings\Repositories\CompanyProfileRepository;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\JobListings\SearchJobListingsRequest;
 use App\Http\Resources\JobListingResource;
@@ -14,6 +15,7 @@ use App\Http\Resources\JobListingSummaryResource;
 use App\Support\ApiResponse;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -42,12 +44,13 @@ class JobListingController extends Controller
             keyword: $request->validated('keyword'),
             location: $request->validated('location'),
             employmentTypes: $employmentTypes,
-            salaryCap: $request->integer('salaryCap') ?: null,
+            salaryCap: $request->filled('salaryCap') ? $request->integer('salaryCap') : null,
             category: $request->validated('category'),
-            sort: $request->validated('sort', 'newest'),
+            sort: $request->validated('sort') ?? 'newest',
             page: $request->integer('page', 1),
             perPage: $request->integer('perPage', 12),
             savedByUserId: $savedByUserId,
+            postedWithinDays: $request->filled('postedWithinDays') ? $request->integer('postedWithinDays') : null,
         ));
 
         return ApiResponse::success([
@@ -66,7 +69,7 @@ class JobListingController extends Controller
         ]);
     }
 
-    public function show(int $jobListing, GetPublishedJobListing $getPublishedJobListing): JsonResponse
+    public function show(Request $request, int $jobListing, GetPublishedJobListing $getPublishedJobListing, CompanyProfileRepository $companies): JsonResponse
     {
         try {
             $listing = $getPublishedJobListing->execute($jobListing);
@@ -74,6 +77,12 @@ class JobListingController extends Controller
             throw new NotFoundHttpException($exception->getMessage(), $exception);
         }
 
-        return ApiResponse::success(JobListingResource::make($listing));
+        $data = JobListingResource::make($listing)->resolve($request);
+        $company = $companies->findPublic($listing->employerId);
+        if ($company !== null) {
+            $data['company'] = ['id' => $company->employerId, 'name' => $company->name];
+        }
+
+        return ApiResponse::success($data);
     }
 }

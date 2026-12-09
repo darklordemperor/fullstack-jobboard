@@ -4,7 +4,7 @@
     "title": "JobBoard API",
     "version": "1.0.0",
     "summary": "Clean Architecture job board API",
-    "description": "Laravel API for browser-session authentication, job listings, applications, private resumes, and interview scheduling. All JSON responses use a consistent success/data/message/errors envelope."
+    "description": "Laravel API for browser-session authentication, job listings, applications, private resumes, and interview scheduling. Employers can send X-Recruiting-Workspace with an accepted team's owner ID when managing listings, applications or interviews. Browser resume downloads accept the same owner ID as the workspace query parameter."
   },
   "servers": [
     {
@@ -22,6 +22,1401 @@
     { "name": "Notifications", "description": "In-app notifications and read state" }
   ],
   "paths": {
+    "/job-applications/{jobApplication}/times": {
+      "get": {
+        "operationId": "listInterviewChoices",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jobApplication",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "startsAt": {
+                            "type": "string"
+                          },
+                          "minutes": {
+                            "type": "integer"
+                          },
+                          "location": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      },
+      "post": {
+        "operationId": "publishInterviewChoices",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jobApplication",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "times": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "minutes": {
+                    "type": "integer"
+                  },
+                  "location": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "times",
+                  "minutes",
+                  "location"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "startsAt": {
+                            "type": "string"
+                          },
+                          "minutes": {
+                            "type": "integer"
+                          },
+                          "location": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/job-applications/{jobApplication}/times/{choice}": {
+      "post": {
+        "operationId": "reserveInterviewChoice",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jobApplication",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "choice",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "interviewId": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/employer/interviews/{interview}/scorecard": {
+      "get": {
+        "operationId": "getInterviewScorecard",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "interview",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "version": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "criteria": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "cards": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "author": {
+                                "type": "string"
+                              },
+                              "version": {
+                                "type": "integer"
+                              },
+                              "criteria": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "answers": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "score": {
+                                      "type": "integer"
+                                    },
+                                    "reason": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      },
+      "post": {
+        "operationId": "saveCriterionScores",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "interview",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer"
+                  },
+                  "answers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "score": {
+                          "type": "integer"
+                        },
+                        "reason": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "version",
+                  "answers"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/employer/interviews/{interview}/scorecard/rubric": {
+      "post": {
+        "operationId": "publishInterviewRubric",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "interview",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "criteria": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "criteria"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/employer/applications/{jobApplication}/approval": {
+      "get": {
+        "operationId": "getApprovalDraft",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jobApplication",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "review": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "terms": {
+                                  "type": "string"
+                                },
+                                "expiresAt": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "status": {
+                                  "type": "string"
+                                },
+                                "reason": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      },
+      "post": {
+        "operationId": "submitApprovalDraft",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jobApplication",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "terms": {
+                    "type": "string"
+                  },
+                  "expiresAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "terms"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/employer/applications/{jobApplication}/approval/{approval}": {
+      "post": {
+        "operationId": "resolveApprovalDraft",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jobApplication",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "approval",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "approve",
+                      "return"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "decision"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/job-applications/{jobApplication}/onboarding": {
+      "get": {
+        "operationId": "getOnboardingChecklist",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jobApplication",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "responsible": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "dueOn": {
+                            "type": "string"
+                          },
+                          "completedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/job-applications/{jobApplication}/onboarding/{task}": {
+      "post": {
+        "operationId": "completeOnboardingTask",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jobApplication",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/employer/job-listings/stage-durations": {
+      "get": {
+        "operationId": "getStageDurations",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "listing",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "stages": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "stage": {
+                                "type": "string"
+                              },
+                              "waiting": {
+                                "type": "integer"
+                              },
+                              "completed": {
+                                "type": "integer"
+                              },
+                              "medianHours": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "waitingMedianHours": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "applications": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "lastPage": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/employer/job-listings/appeals": {
+      "get": {
+        "operationId": "listEmployerAppeals",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "reportId": {
+                                "type": "integer"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "action": {
+                                "type": "string"
+                              },
+                              "feedback": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "statement": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "outcome": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "resolution": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "lastPage": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/admin/moderation-appeals": {
+      "get": {
+        "operationId": "listPendingAppeals",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "reportId": {
+                                "type": "integer"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "action": {
+                                "type": "string"
+                              },
+                              "feedback": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "statement": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "outcome": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "resolution": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "lastPage": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/employer/job-listings/appeals/{decision}": {
+      "post": {
+        "operationId": "openModerationAppeal",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "decision",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "statement": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "statement"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/admin/moderation-appeals/{decision}": {
+      "post": {
+        "operationId": "resolveModerationAppeal",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "decision",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "enum": [
+                      "uphold",
+                      "reopen"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "outcome",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/employer/job-listings/{jobListing}/comparison": {
+      "get": {
+        "operationId": "compareCandidates",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "name": "jobListing",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "ids[]",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "items": {
+                "type": "integer"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "experience": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "answers": {
+                            "type": "array",
+                            "items": {
+                              "type": "object"
+                            }
+                          },
+                          "outcomes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "feedback": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": ["reviewer", "score", "reason"],
+                              "properties": { "reviewer": { "type": "string" }, "score": { "type": "integer" }, "reason": { "type": "string" } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
+    "/job-applications/inbox": {
+      "get": {
+        "operationId": "getConversationInbox",
+        "tags": [
+          "Applications"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "unread",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "lastPage"
+                      ],
+                      "properties": {
+                        "lastPage": {
+                          "type": "integer"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "applicationId",
+                              "jobTitle",
+                              "participant",
+                              "preview",
+                              "unreadCount"
+                            ],
+                            "properties": {
+                              "applicationId": {
+                                "type": "integer"
+                              },
+                              "jobTitle": {
+                                "type": "string"
+                              },
+                              "participant": {
+                                "type": "string"
+                              },
+                              "preview": {
+                                "type": "string"
+                              },
+                              "unreadCount": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "422": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    },
     "/openapi.json": {
       "get": {
         "tags": ["Contract"],
@@ -51,6 +1446,108 @@
           "200": { "$ref": "#/components/responses/AdminDashboardOk" },
           "401": { "$ref": "#/components/responses/Unauthenticated" },
           "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/admin/audit-entries": {
+      "get": {
+        "tags": ["Administration"],
+        "summary": "Search and paginate immutable admin audit history",
+        "operationId": "listAdminAuditEntries",
+        "security": [{ "sanctumSession": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/SearchQuery" },
+          { "$ref": "#/components/parameters/AdminAuditActionQuery" },
+          { "name": "actorId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "from", "in": "query", "description": "First UTC date, inclusive.", "schema": { "type": "string", "format": "date" } },
+          { "name": "to", "in": "query", "description": "Last UTC date, inclusive.", "schema": { "type": "string", "format": "date" } },
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PerPage" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/AdminAuditEntryCollection" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/admin/operations": {
+      "get": {
+        "tags": ["Administration"],
+        "summary": "Get recent scheduler runs and failed queue job metadata",
+        "operationId": "getAdminOperations",
+        "security": [{ "sanctumSession": [] }],
+        "responses": {
+          "200": { "description": "Operations status", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminOperationsEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/admin/operations/digest-runs/{run}/retry": {
+      "post": {
+        "tags": ["Administration"], "summary": "Retry only failed deliveries recorded in a saved search digest run", "operationId": "retryAdminDigestRun",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "name": "run", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }],
+        "responses": {
+          "202": { "description": "Retry recorded, or existing attempt returned", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminDigestRetryEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" }, "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" }, "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "description": "Too many requests" },
+          "503": { "description": "Retry could not be queued", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } } }
+        }
+      }
+    },
+    "/admin/job-listing-reports": {
+      "get": {
+        "tags": ["Administration"], "summary": "List job listing reports", "operationId": "listJobListingReports",
+        "security": [{ "sanctumSession": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["pending", "reviewed", "revision_pending", "all"], "default": "pending" } },
+          { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/PerPage" }
+        ],
+        "responses": {
+          "200": { "description": "The filtered reports page", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobListingReportPageEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/admin/job-listing-reports/{report}": {
+      "get": {
+        "tags": ["Administration"], "summary": "Read a report, listing snapshot and review history", "operationId": "getJobListingReport",
+        "security": [{ "sanctumSession": [] }],
+        "parameters": [
+          { "name": "report", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "historyPage", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } }
+        ],
+        "responses": {
+          "200": { "description": "Report details and paginated listing history", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobListingReportDetailEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/admin/job-listing-reports/{report}/decisions": {
+      "post": {
+        "tags": ["Administration"], "summary": "Dismiss, hide or restore a reported listing", "operationId": "reviewJobListingReport",
+        "description": "Each decision records an administrator and reason. Restoration belongs to the report that currently hid the listing and preserves the publication lifecycle.",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "name": "report", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobListingReviewRequest" } } } },
+        "responses": {
+          "200": { "description": "Review recorded", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SuccessEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/ModerationConflict" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
         }
       }
     },
@@ -108,11 +1605,41 @@
         "security": [{ "sanctumSession": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/Page" },
-          { "$ref": "#/components/parameters/PerPage" }
+          { "$ref": "#/components/parameters/PerPage" },
+          { "name": "type", "in": "query", "schema": { "type": "string", "maxLength": 80, "pattern": "^[A-Za-z0-9_-]+$" } }
         ],
         "responses": {
           "200": { "$ref": "#/components/responses/NotificationCollection" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/notifications/preferences": {
+      "get": {
+        "tags": ["Notifications"],
+        "summary": "Read personal notification preferences",
+        "operationId": "getNotificationPreferences",
+        "security": [{ "sanctumSession": [] }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/NotificationPreferencesOk" },
           "401": { "$ref": "#/components/responses/Unauthenticated" }
+        }
+      },
+      "put": {
+        "tags": ["Notifications"],
+        "summary": "Update personal notification preferences",
+        "operationId": "updateNotificationPreferences",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NotificationPreferences" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/NotificationPreferencesOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
         }
       }
     },
@@ -198,6 +1725,19 @@
         }
       }
     },
+    "/auth/language": {
+      "patch": {
+        "tags": ["Authentication"], "operationId": "updateAccountLanguage",
+        "summary": "Persist the current user's language",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AccountLanguage" } } } },
+        "responses": {
+          "200": { "description": "Saved language", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AccountLanguageEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" }, "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
     "/auth/profile": {
       "patch": {
         "tags": ["Authentication"],
@@ -217,6 +1757,78 @@
           "401": { "$ref": "#/components/responses/Unauthenticated" },
           "419": { "$ref": "#/components/responses/CsrfMismatch" },
           "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/auth/forgot-password": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Request a password reset email",
+        "description": "Returns the same response for known, unknown, and suspended accounts. The browser must first obtain a Sanctum CSRF cookie.",
+        "operationId": "requestPasswordReset",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ForgotPasswordRequest" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/EmptyOk" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Reset a password using the emailed token",
+        "operationId": "resetAccountPassword",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResetPasswordRequest" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/EmptyOk" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/auth/email-verification": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Resend verification for the signed-in account",
+        "operationId": "resendEmailVerification",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/EmptyOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/auth/verify-email/{id}/{hash}": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Verify an email using the signed URL from the verification message",
+        "operationId": "verifyAccountEmail",
+        "security": [],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "hash", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[a-f0-9]{40}$" } },
+          { "name": "expires", "in": "query", "required": true, "schema": { "type": "integer" } },
+          { "name": "signature", "in": "query", "required": true, "schema": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/EmptyOk" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
         }
       }
     },
@@ -249,6 +1861,7 @@
       "get": {
         "tags": ["Job Listings"],
         "summary": "Search published job listings",
+        "description": "Shows published listings whose employer account is active.",
         "operationId": "searchJobListings",
         "security": [],
         "parameters": [
@@ -259,6 +1872,7 @@
           { "$ref": "#/components/parameters/Category" },
           { "$ref": "#/components/parameters/SavedOnly" },
           { "$ref": "#/components/parameters/JobSort" },
+          { "$ref": "#/components/parameters/PostedWithinDays" },
           { "$ref": "#/components/parameters/Page" },
           { "$ref": "#/components/parameters/PerPage" }
         ],
@@ -280,6 +1894,75 @@
         "responses": {
           "200": { "$ref": "#/components/responses/JobListingOk" },
           "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/companies/{company}": {
+      "get": {
+        "tags": ["Job Listings"],
+        "summary": "Get a company profile and its open jobs",
+        "operationId": "getPublicCompanyProfile",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/CompanyId" },
+          { "$ref": "#/components/parameters/Page" }
+        ],
+        "responses": {
+          "200": { "description": "Company profile and open jobs", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PublicCompanyProfileEnvelope" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/companies/{company}/logo": {
+      "get": {
+        "tags": ["Job Listings"],
+        "summary": "Get a company logo image",
+        "operationId": "getPublicCompanyLogo",
+        "security": [],
+        "parameters": [{ "$ref": "#/components/parameters/CompanyId" }],
+        "responses": {
+          "200": { "description": "Company logo", "content": {
+            "image/png": { "schema": { "type": "string", "format": "binary" } },
+            "image/jpeg": { "schema": { "type": "string", "format": "binary" } },
+            "image/webp": { "schema": { "type": "string", "format": "binary" } }
+          } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/employer/company-profile": {
+      "get": {
+        "tags": ["Job Listings"],
+        "summary": "Get the employer's own company profile",
+        "operationId": "getEmployerCompanyProfile",
+        "security": [{ "sanctumSession": [] }],
+        "responses": {
+          "200": { "description": "Company profile or null", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EmployerCompanyProfileEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "post": {
+        "tags": ["Job Listings"],
+        "summary": "Save and publish the employer's own company profile",
+        "operationId": "saveEmployerCompanyProfile",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "requestBody": { "required": true, "content": { "multipart/form-data": { "schema": {
+          "type": "object",
+          "required": ["name", "description"],
+          "properties": {
+            "name": { "type": "string", "maxLength": 150 },
+            "description": { "type": "string", "maxLength": 5000 },
+            "website": { "type": ["string", "null"], "format": "uri", "maxLength": 500 },
+            "logo": { "type": "string", "format": "binary", "description": "PNG, JPEG or WebP, up to 1 MiB and 2048 by 2048 pixels." },
+            "removeLogo": { "type": "boolean", "description": "Remove the previous logo instead of uploading a new one." }
+          }
+        } } } },
+        "responses": {
+          "200": { "description": "Saved company profile", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EmployerCompanyProfileEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
         }
       }
     },
@@ -311,7 +1994,10 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/JobListingWriteRequest" }
+              "schema": {
+                "allOf": [{ "$ref": "#/components/schemas/JobListingWriteRequest" }],
+                "unevaluatedProperties": false
+              }
             }
           }
         },
@@ -321,6 +2007,89 @@
           "403": { "$ref": "#/components/responses/Forbidden" },
           "419": { "$ref": "#/components/responses/CsrfMismatch" },
           "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/employer/team": {
+      "get": {
+        "tags": ["Job Listings"], "summary": "Read owned team members, invitations, accessible workspaces and activity", "operationId": "getRecruitingTeam",
+        "security": [{ "sanctumSession": [] }],
+        "responses": {
+          "200": { "description": "Team dashboard", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RecruitingTeamEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" }, "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/employer/team/invitations": {
+      "post": {
+        "tags": ["Job Listings"], "summary": "Invite a recruiter by email", "operationId": "inviteRecruiter",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/InviteRecruiterRequest" } } } },
+        "responses": {
+          "201": { "$ref": "#/components/responses/RecruitingTeamMutation" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" }, "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" }, "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/employer/team/invitations/{membership}/accept": {
+      "post": {
+        "tags": ["Job Listings"], "summary": "Accept an invitation addressed to the verified employer account", "operationId": "acceptRecruiterInvitation",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RecruitingMembershipId" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/RecruitingTeamMutation" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" }, "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" }, "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/employer/team/invitations/accept": {
+      "post": {
+        "tags": ["Job Listings"], "summary": "Accept a current email link using the matching verified employer account", "operationId": "acceptRecruitingEmailInvitation",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AcceptRecruitingEmailInvitationRequest" } } } },
+        "responses": {
+          "200": { "$ref": "#/components/responses/RecruitingTeamMutation" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" }, "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" }, "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "description": "Too many invitation attempts" }
+        }
+      }
+    },
+    "/employer/team/invitations/{membership}/resend": {
+      "post": {
+        "tags": ["Job Listings"], "summary": "Queue a replacement invitation email and expire the old link", "operationId": "resendRecruiterInvitation",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RecruitingMembershipId" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/RecruitingTeamMutation" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" }, "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" }, "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "description": "Too many resend attempts" }
+        }
+      }
+    },
+    "/employer/team/members/{membership}": {
+      "patch": {
+        "tags": ["Job Listings"], "summary": "Change a recruiter's permissions in the owned workspace", "operationId": "updateRecruitingPermissions",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RecruitingMembershipId" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RecruitingPermissions" } } } },
+        "responses": {
+          "200": { "$ref": "#/components/responses/RecruitingTeamMutation" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" }, "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" }, "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "delete": {
+        "tags": ["Job Listings"], "summary": "Revoke access or withdraw an invitation", "operationId": "revokeRecruiterAccess",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RecruitingMembershipId" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/RecruitingTeamMutation" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" }, "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" }, "422": { "$ref": "#/components/responses/ValidationError" }
         }
       }
     },
@@ -340,7 +2109,7 @@
       },
       "put": {
         "tags": ["Job Listings"],
-        "summary": "Update an employer-owned job listing",
+        "summary": "Update an employer-owned job listing and optionally submit a revision for moderation",
         "operationId": "updateJobListing",
         "security": [{ "sanctumSession": [], "xsrfToken": [] }],
         "parameters": [{ "$ref": "#/components/parameters/JobListingId" }],
@@ -348,12 +2117,34 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/JobListingWriteRequest" }
+              "schema": {
+                "type": "object",
+                "allOf": [{ "$ref": "#/components/schemas/JobListingWriteRequest" }],
+                "unevaluatedProperties": false,
+                "properties": { "submitForReview": { "type": "boolean", "description": "Save and submit a hidden listing for administrator review in one operation." } }
+              }
             }
           }
         },
         "responses": {
           "200": { "$ref": "#/components/responses/JobListingOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/employer/job-listings/{jobListing}/duplicate": {
+      "post": {
+        "tags": ["Job Listings"],
+        "summary": "Copy an employer-owned listing to a new draft",
+        "operationId": "duplicateJobListing",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/JobListingId" }],
+        "responses": {
+          "201": { "$ref": "#/components/responses/JobListingCreated" },
           "401": { "$ref": "#/components/responses/Unauthenticated" },
           "403": { "$ref": "#/components/responses/Forbidden" },
           "404": { "$ref": "#/components/responses/NotFound" },
@@ -396,6 +2187,25 @@
         }
       }
     },
+    "/job-listings/{jobListing}/reports": {
+      "post": {
+        "tags": ["Job Listings"], "summary": "Report a published job listing as a candidate", "operationId": "reportJobListing",
+        "description": "Accepts one confidential report per candidate and listing.",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/JobListingId" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobListingReportRequest" } } } },
+        "responses": {
+          "201": { "description": "Report submitted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobListingReportCreatedEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/ModerationConflict" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
     "/job-listings/{jobListing}/applications": {
       "post": {
         "tags": ["Applications"],
@@ -418,6 +2228,136 @@
           "404": { "$ref": "#/components/responses/NotFound" },
           "419": { "$ref": "#/components/responses/CsrfMismatch" },
           "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/job-listings/{jobListing}/application-draft": {
+      "get": {
+        "tags": ["Applications"],
+        "summary": "Read the current candidate's private draft",
+        "operationId": "getJobApplicationDraft",
+        "security": [{ "sanctumSession": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/JobListingId" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/JobApplicationDraftOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "post": {
+        "tags": ["Applications"],
+        "summary": "Save or replace the current candidate's private draft",
+        "operationId": "saveJobApplicationDraft",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/JobListingId" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": { "schema": { "$ref": "#/components/schemas/JobApplicationDraftWriteRequest" } }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/JobApplicationDraftOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/JobApplicationDraftConflict" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "delete": {
+        "tags": ["Applications"],
+        "summary": "Discard the current candidate's private draft",
+        "operationId": "discardJobApplicationDraft",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/JobListingId" },
+          { "name": "expectedRevision", "in": "query", "schema": { "$ref": "#/components/schemas/JobApplicationDraftRevision" } }
+        ],
+        "responses": {
+          "200": { "description": "Draft discarded", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SuccessEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/JobApplicationDraftConflict" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/jobseeker/career-profile": {
+      "get": {
+        "tags": ["Applications"],
+        "summary": "Read the jobseeker's private reusable career profile",
+        "operationId": "getCareerProfile",
+        "security": [{ "sanctumSession": [] }],
+        "responses": {
+          "200": { "description": "The jobseeker's profile or null", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CareerProfileEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "put": {
+        "tags": ["Applications"],
+        "summary": "Replace the jobseeker's private reusable career profile",
+        "operationId": "saveCareerProfile",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CareerProfileFields" } } } },
+        "responses": {
+          "200": { "description": "The saved career profile", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CareerProfileEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/jobseeker/resumes": {
+      "get": {
+        "tags": ["Applications"], "summary": "List the candidate's private resumes", "operationId": "listSavedResumes",
+        "security": [{ "sanctumSession": [] }],
+        "responses": {
+          "200": { "description": "Saved resumes", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SavedResumeCollectionEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "post": {
+        "tags": ["Applications"], "summary": "Upload a private PDF to the candidate's resume library", "operationId": "uploadSavedResume",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "requestBody": { "required": true, "content": { "multipart/form-data": { "schema": { "$ref": "#/components/schemas/SavedResumeWriteRequest" } } } },
+        "responses": {
+          "201": { "description": "Resume saved", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SavedResumeEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/jobseeker/resumes/{resume}/download": {
+      "get": {
+        "tags": ["Applications"], "summary": "Download the candidate's private PDF", "operationId": "downloadSavedResume",
+        "security": [{ "sanctumSession": [] }],
+        "parameters": [{ "name": "resume", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Private PDF attachment", "content": { "application/pdf": { "schema": { "type": "string", "format": "binary" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/jobseeker/resumes/{resume}": {
+      "delete": {
+        "tags": ["Applications"], "summary": "Remove a library resume", "operationId": "deleteSavedResume",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "name": "resume", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Resume removed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SuccessEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" }
         }
       }
     },
@@ -446,6 +2386,7 @@
       "patch": {
         "tags": ["Applications"],
         "summary": "Withdraw an active application",
+        "description": "Withdraws the application and cancels its pending offer and active interviews. Completed interviews are retained.",
         "operationId": "withdrawJobApplication",
         "security": [{ "sanctumSession": [], "xsrfToken": [] }],
         "parameters": [{ "$ref": "#/components/parameters/JobApplicationId" }],
@@ -456,6 +2397,56 @@
           "404": { "$ref": "#/components/responses/NotFound" },
           "419": { "$ref": "#/components/responses/CsrfMismatch" },
           "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/jobseeker/saved-searches": {
+      "get": {
+        "tags": ["Job Listings"], "summary": "List the candidate's saved job searches", "operationId": "listSavedJobSearches",
+        "security": [{ "sanctumSession": [] }],
+        "responses": {
+          "200": { "description": "Saved job searches", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SavedJobSearchCollectionEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "post": {
+        "tags": ["Job Listings"], "summary": "Save catalog filters and an optional digest preference", "operationId": "createSavedJobSearch",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SaveJobSearchRequest" } } } },
+        "responses": {
+          "201": { "description": "Saved job search created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SavedJobSearchEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/jobseeker/saved-searches/{search}": {
+      "parameters": [{ "name": "search", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }],
+      "patch": {
+        "tags": ["Job Listings"], "summary": "Enable or pause the saved search's daily in-app digest", "operationId": "updateSavedJobSearchDigest",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SavedJobSearchDigestRequest" } } } },
+        "responses": {
+          "200": { "description": "Digest preference updated", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SavedJobSearchEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "delete": {
+        "tags": ["Job Listings"], "summary": "Delete the candidate's saved search and stop future digests", "operationId": "deleteSavedJobSearch",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "responses": {
+          "200": { "description": "Saved job search removed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SuccessEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" }
         }
       }
     },
@@ -501,6 +2492,43 @@
         }
       }
     },
+    "/employer/job-listings/hiring-report": {
+      "get": {
+        "tags": ["Applications"], "operationId": "getWorkspaceHiringFunnel",
+        "summary": "Read combined hiring metrics across the selected recruiting workspace",
+        "security": [{ "sanctumSession": [] }],
+        "parameters": [
+          { "name": "from", "in": "query", "schema": { "type": "string", "format": "date" }, "description": "First submission date in Asia/Bangkok, inclusive." },
+          { "name": "to", "in": "query", "schema": { "type": "string", "format": "date" }, "description": "Last submission date in Asia/Bangkok, inclusive." }
+        ],
+        "responses": {
+          "200": { "description": "Workspace hiring report", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkspaceHiringFunnelEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/employer/job-listings/{jobListing}/hiring-report": {
+      "get": {
+        "tags": ["Applications"],
+        "summary": "Compare hiring stages and time to hire for an owned listing",
+        "operationId": "getJobHiringFunnel",
+        "security": [{ "sanctumSession": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/JobListingId" },
+          { "name": "from", "in": "query", "schema": { "type": "string", "format": "date" }, "description": "First submission date in Asia/Bangkok, inclusive." },
+          { "name": "to", "in": "query", "schema": { "type": "string", "format": "date" }, "description": "Last submission date in Asia/Bangkok, inclusive." }
+        ],
+        "responses": {
+          "200": { "description": "Hiring report", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobHiringFunnelEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
     "/employer/job-listings/{jobListing}/applications": {
       "get": {
         "tags": ["Applications"],
@@ -510,6 +2538,7 @@
         "parameters": [
           { "$ref": "#/components/parameters/JobListingId" },
           { "$ref": "#/components/parameters/JobApplicationStatus" },
+          { "name": "assignedToMe", "in": "query", "schema": { "type": "integer", "enum": [0, 1] } },
           { "$ref": "#/components/parameters/SearchQuery" },
           { "$ref": "#/components/parameters/Page" },
           { "$ref": "#/components/parameters/PerPage" }
@@ -523,10 +2552,228 @@
         }
       }
     },
+    "/employer/applications/assignees": {
+      "get": {
+        "tags": ["Applications"], "operationId": "listApplicationAssignees",
+        "summary": "List recruiters eligible for assignments in the selected workspace",
+        "security": [{ "sanctumSession": [] }],
+        "responses": {
+          "200": { "description": "Eligible recruiters", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplicationAssigneesEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/employer/applications/{jobApplication}/assignment": {
+      "put": {
+        "tags": ["Applications"], "operationId": "assignApplicationRecruiter",
+        "summary": "Assign or clear the recruiter responsible for an application",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/JobApplicationId" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplicationAssignment" } } }
+        },
+        "responses": {
+          "200": { "description": "Assignment saved", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplicationAssignmentEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/jobseeker/applications/{jobApplication}/offers/{offer}": {
+      "patch": {
+        "tags": ["Applications"],
+        "summary": "Accept or decline a job offer",
+        "description": "Only the applicant can respond to the current offer. Acceptance marks the application hired and cancels its active interviews. A decline keeps the application shortlisted.",
+        "operationId": "respondToJobOffer",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/JobApplicationId" },
+          { "name": "offer", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[a-f0-9]{32}$" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RespondToJobOfferRequest" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/JobApplicationOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/job-applications/{jobApplication}": {
+      "get": {
+        "tags": ["Applications"],
+        "summary": "View an application and its recruitment timeline",
+        "description": "Only the applicant and owner employer can view this application. Timeline events are ordered newest first.",
+        "operationId": "getJobApplicationDetail",
+        "security": [{ "sanctumSession": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/JobApplicationId" }, { "$ref": "#/components/parameters/Page" }],
+        "responses": {
+          "200": { "description": "Application detail, next action, and timeline", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobApplicationDetailEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/job-applications/{jobApplication}/messages": {
+      "get": {
+        "tags": ["Applications"], "operationId": "listApplicationMessages",
+        "summary": "Read a participant's application conversation and unread count",
+        "security": [{ "sanctumSession": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/JobApplicationId" }, { "$ref": "#/components/parameters/Page" }],
+        "responses": {
+          "200": { "description": "Message history", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplicationMessageHistoryEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" }, "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }, "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "post": {
+        "tags": ["Applications"], "operationId": "sendApplicationMessage",
+        "summary": "Send a message to the other application participant",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/JobApplicationId" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplicationMessageInput" } } } },
+        "responses": {
+          "201": { "description": "Message sent", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplicationMessageEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" }, "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }, "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }, "429": { "description": "Message rate limit exceeded", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } } }
+        }
+      }
+    },
+    "/job-applications/{jobApplication}/messages/read": {
+      "patch": {
+        "tags": ["Applications"], "operationId": "markApplicationMessagesRead",
+        "summary": "Mark the conversation read through a specific message",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/JobApplicationId" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplicationMessageReadInput" } } } },
+        "responses": {
+          "200": { "$ref": "#/components/responses/EmptyOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" }, "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }, "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/job-applications/{jobApplication}/offers": {
+      "get": {
+        "tags": ["Applications"],
+        "summary": "List offer versions for an application",
+        "description": "Only the applicant and owner employer can view terms. Orders offers newest first and reports expiry as of the request.",
+        "operationId": "listJobOffers",
+        "security": [{ "sanctumSession": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/JobApplicationId" },
+          { "$ref": "#/components/parameters/Page" },
+          { "name": "perPage", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 } }
+        ],
+        "responses": {
+          "200": { "description": "Offer history", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobOfferHistoryEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/employer/applications/{jobApplication}/offers/{offer}/revoke": {
+      "patch": {
+        "tags": ["Applications"],
+        "summary": "Withdraw the current pending job offer",
+        "description": "Keeps the application shortlisted and preserves the offer in history.",
+        "operationId": "revokeJobOffer",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/JobApplicationId" },
+          { "name": "offer", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[a-f0-9]{32}$" } }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/JobApplicationOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/employer/applications/{jobApplication}/offers": {
+      "post": {
+        "tags": ["Applications"],
+        "summary": "Send a job offer to a shortlisted applicant",
+        "operationId": "sendJobOffer",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/JobApplicationId" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SendJobOfferRequest" } } }
+        },
+        "responses": {
+          "201": {
+            "description": "Job offer sent",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobApplicationEnvelope" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/employer/applications/{jobApplication}/notes": {
+      "get": {
+        "tags": ["Applications"],
+        "summary": "List private notes in the recruiting workspace",
+        "operationId": "listRecruiterNotes",
+        "security": [{ "sanctumSession": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/JobApplicationId" },
+          { "$ref": "#/components/parameters/Page" }
+        ],
+        "responses": {
+          "200": { "description": "Private recruitment notes", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RecruiterNotePageEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "post": {
+        "tags": ["Applications"],
+        "summary": "Add a private recruitment note under the current account",
+        "operationId": "createRecruiterNote",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/JobApplicationId" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["body"], "properties": { "body": { "type": "string", "minLength": 1, "maxLength": 2000 } }
+        } } } },
+        "responses": {
+          "201": { "description": "Saved private note", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RecruiterNoteEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
     "/employer/applications/{jobApplication}/status": {
       "patch": {
         "tags": ["Applications"],
         "summary": "Update an application hiring status",
+        "description": "Rejecting an application cancels its pending offer and active interviews. Completed interviews are retained. Hiring requires candidate acceptance of a job offer.",
         "operationId": "updateJobApplicationStatus",
         "security": [{ "sanctumSession": [], "xsrfToken": [] }],
         "parameters": [{ "$ref": "#/components/parameters/JobApplicationId" }],
@@ -597,6 +2844,39 @@
         },
         "responses": {
           "201": { "$ref": "#/components/responses/InterviewCreated" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/employer/interviews/{interview}/feedback": {
+      "get": {
+        "tags": ["Interviews"], "operationId": "listInterviewFeedback",
+        "summary": "Read private feedback history for a completed interview",
+        "security": [{ "sanctumSession": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/InterviewId" }, { "$ref": "#/components/parameters/Page" }],
+        "responses": {
+          "200": { "description": "Interview feedback history", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/InterviewFeedbackHistoryEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "post": {
+        "tags": ["Interviews"], "operationId": "saveInterviewFeedback",
+        "summary": "Record or revise your feedback for a completed interview",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/InterviewId" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/InterviewFeedbackInput" } } }
+        },
+        "responses": {
+          "201": { "description": "Saved feedback", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/InterviewFeedbackEnvelope" } } } },
           "401": { "$ref": "#/components/responses/Unauthenticated" },
           "403": { "$ref": "#/components/responses/Forbidden" },
           "404": { "$ref": "#/components/responses/NotFound" },
@@ -684,6 +2964,24 @@
         }
       }
     },
+    "/employer/interviews/{interview}/no-show": {
+      "patch": {
+        "tags": ["Interviews"],
+        "summary": "Record a no-show for a confirmed interview after its end time",
+        "description": "Only the owner employer can record the outcome. The related job application retains its status.",
+        "operationId": "markInterviewNoShow",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/InterviewId" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/InterviewOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
     "/jobseeker/interviews": {
       "get": {
         "tags": ["Interviews"],
@@ -699,6 +2997,65 @@
           "200": { "$ref": "#/components/responses/InterviewCollection" },
           "401": { "$ref": "#/components/responses/Unauthenticated" },
           "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/jobseeker/interviews/{interview}/decline": {
+      "patch": {
+        "tags": ["Interviews"],
+        "summary": "Decline an upcoming interview",
+        "operationId": "declineInterview",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/InterviewId" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/InterviewOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/jobseeker/interviews/{interview}/reschedule-requests": {
+      "post": {
+        "tags": ["Interviews"],
+        "summary": "Propose an alternate interview time",
+        "operationId": "proposeInterviewReschedule",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/InterviewId" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProposeRescheduleRequest" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/InterviewOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/employer/interviews/{interview}/reschedule-requests/{requestId}": {
+      "patch": {
+        "tags": ["Interviews"],
+        "summary": "Accept or reject a candidate's alternate interview time",
+        "operationId": "resolveInterviewReschedule",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/InterviewId" }, { "name": "requestId", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[a-f0-9]{32}$" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResolveRescheduleRequest" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/InterviewOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
           "422": { "$ref": "#/components/responses/ValidationError" }
         }
       }
@@ -737,6 +3094,13 @@
       }
     },
     "parameters": {
+      "RecruitingMembershipId": { "name": "membership", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+      "CompanyId": {
+        "name": "company",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "integer", "minimum": 1 }
+      },
       "JobListingId": {
         "name": "jobListing",
         "in": "path",
@@ -820,7 +3184,12 @@
       "JobSort": {
         "name": "sort",
         "in": "query",
-        "schema": { "type": "string", "enum": ["newest", "salary_desc"], "default": "newest" }
+        "schema": { "$ref": "#/components/schemas/JobListingSearchSort" }
+      },
+      "PostedWithinDays": {
+        "name": "postedWithinDays",
+        "in": "query",
+        "schema": { "type": "integer", "enum": [7, 30, 90] }
       },
       "JobListingStatus": {
         "name": "status",
@@ -854,6 +3223,11 @@
         "in": "query",
         "schema": { "$ref": "#/components/schemas/AdminUserStatus" }
       },
+      "AdminAuditActionQuery": {
+        "name": "action",
+        "in": "query",
+        "schema": { "$ref": "#/components/schemas/AdminAuditAction" }
+      },
       "UserId": {
         "name": "user",
         "in": "path",
@@ -870,6 +3244,10 @@
       }
     },
     "responses": {
+      "RecruitingTeamMutation": {
+        "description": "Recruiting team updated",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SuccessEnvelope" } } }
+      },
       "AdminDashboardOk": {
         "description": "Admin platform analytics",
         "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminDashboardEnvelope" } } }
@@ -882,9 +3260,17 @@
         "description": "User updated successfully",
         "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminUserEnvelope" } } }
       },
+      "AdminAuditEntryCollection": {
+        "description": "Paginated immutable admin audit history",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminAuditEntryCollectionEnvelope" } } }
+      },
       "NotificationOk": {
         "description": "Notification updated successfully",
         "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NotificationEnvelope" } } }
+      },
+      "NotificationPreferencesOk": {
+        "description": "Personal notification preferences",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NotificationPreferencesEnvelope" } } }
       },
       "NotificationCollection": {
         "description": "Paginated user notifications and unread count",
@@ -930,6 +3316,14 @@
         "description": "Job application response",
         "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobApplicationEnvelope" } } }
       },
+      "JobApplicationDraftOk": {
+        "description": "The saved draft or null when the candidate has no draft",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobApplicationDraftEnvelope" } } }
+      },
+      "JobApplicationDraftConflict": {
+        "description": "The draft revision changed. Read the latest draft before retrying.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } }
+      },
       "JobApplicationCreated": {
         "description": "Application submitted",
         "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobApplicationEnvelope" } } }
@@ -966,6 +3360,10 @@
         "description": "The XSRF token is missing, expired, or does not match the session",
         "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } }
       },
+      "ModerationConflict": {
+        "description": "The report already exists or the moderation state has changed",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } }
+      },
       "TooManyRequests": {
         "description": "Rate limit exceeded. Too many requests.",
         "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } }
@@ -979,6 +3377,87 @@
       "AdminUserStatus": {
         "type": "string",
         "enum": ["verified", "unverified", "suspended"]
+      },
+      "AdminOperationsEnvelope": {
+        "type": "object",
+        "required": ["success", "data", "message", "errors"],
+        "properties": {
+          "success": { "type": "boolean", "const": true },
+          "data": { "$ref": "#/components/schemas/AdminOperations" },
+          "message": { "type": "string" },
+          "errors": { "type": "null" }
+        }
+      },
+      "AdminOperations": {
+        "type": "object",
+        "required": ["tasks", "failedQueue"],
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["command", "runs"],
+              "properties": {
+                "command": { "type": "string", "enum": ["jobs:saved-search-digests", "jobs:close-expired", "interviews:send-reminders"] },
+                "runs": { "type": "array", "items": { "$ref": "#/components/schemas/ScheduledTaskRun" } }
+              }
+            }
+          },
+          "failedQueue": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["total", "items"],
+                "properties": {
+                  "total": { "type": "integer", "minimum": 0 },
+                  "items": { "type": "array", "items": { "$ref": "#/components/schemas/FailedQueueJob" } }
+                }
+              },
+              { "type": "null" }
+            ]
+          }
+        }
+      },
+      "AdminDigestRetryEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "required": ["data"], "properties": { "data": {
+            "type": "object", "required": ["runId"], "properties": { "runId": { "type": "integer", "minimum": 1 } }
+          } } }
+        ]
+      },
+      "ScheduledTaskRun": {
+        "type": "object",
+        "required": ["id", "status", "startedAt", "completedAt", "processed", "failed", "skipped", "retryOfId", "retryRunId", "requestedBy", "canRetry"],
+        "properties": {
+          "id": { "type": "integer" },
+          "status": { "type": "string", "enum": ["started", "succeeded", "failed"] },
+          "startedAt": { "type": "string", "format": "date-time" },
+          "completedAt": { "type": ["string", "null"], "format": "date-time" },
+          "processed": { "type": ["integer", "null"], "minimum": 0 },
+          "failed": { "type": ["integer", "null"], "minimum": 0 },
+          "skipped": { "type": ["integer", "null"], "minimum": 0 },
+          "retryOfId": { "type": ["integer", "null"], "minimum": 1 },
+          "retryRunId": { "type": ["integer", "null"], "minimum": 1 },
+          "requestedBy": { "type": ["object", "null"], "required": ["id", "name"], "properties": {
+            "id": { "type": "integer", "minimum": 1 }, "name": { "type": "string" }
+          } },
+          "canRetry": { "type": "boolean" }
+        }
+      },
+      "FailedQueueJob": {
+        "type": "object",
+        "required": ["uuid", "connection", "queue", "failedAt"],
+        "properties": {
+          "uuid": { "type": "string" },
+          "connection": { "type": "string" },
+          "queue": { "type": "string" },
+          "failedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "AdminAuditAction": {
+        "type": "string",
+        "enum": ["role_changed", "user_suspended", "user_reactivated", "listing_reviewed", "digest_retry_requested", "appeal_resolved"]
       },
       "UserRole": {
         "type": "string",
@@ -998,11 +3477,55 @@
       },
       "EmployerManagedJobApplicationStatus": {
         "type": "string",
-        "enum": ["submitted", "reviewing", "shortlisted", "rejected", "hired"]
+        "enum": ["submitted", "reviewing", "shortlisted", "rejected"]
+      },
+      "JobOfferStatus": {
+        "type": "string",
+        "enum": ["pending", "accepted", "declined", "cancelled", "revoked", "expired"]
+      },
+      "SendJobOfferRequest": {
+        "type": "object",
+        "required": ["terms"],
+        "properties": {
+          "terms": { "type": "string", "minLength": 1, "maxLength": 3000 },
+          "expiresAt": { "type": "string", "format": "date-time", "description": "Future deadline with an explicit UTC offset. Defaults to seven days from sending." }
+        }
+      },
+      "RespondToJobOfferRequest": {
+        "type": "object",
+        "required": ["decision"],
+        "properties": { "decision": { "type": "string", "enum": ["accept", "decline"] } }
       },
       "InterviewStatus": {
         "type": "string",
-        "enum": ["scheduled", "confirmed", "cancelled", "completed"]
+        "enum": ["scheduled", "confirmed", "cancelled", "completed", "declined", "no_show"]
+      },
+      "ProposeRescheduleRequest": {
+        "type": "object",
+        "required": ["scheduledAt", "timezone"],
+        "properties": {
+          "scheduledAt": { "type": "string", "format": "date-time" },
+          "timezone": { "type": "string", "maxLength": 64 },
+          "reason": { "type": ["string", "null"], "maxLength": 1000 }
+        }
+      },
+      "ResolveRescheduleRequest": {
+        "type": "object",
+        "required": ["decision"],
+        "properties": { "decision": { "type": "string", "enum": ["accept", "reject"] } }
+      },
+      "RescheduleProposal": {
+        "type": "object",
+        "required": ["id", "scheduledAt", "timezone", "reason", "requestedAt", "status", "resolvedAt"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-f0-9]{32}$" },
+          "scheduledAt": { "type": "string", "format": "date-time" },
+          "timezone": { "type": "string" },
+          "reason": { "type": ["string", "null"] },
+          "requestedAt": { "type": "string", "format": "date-time" },
+          "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+          "resolvedAt": { "type": ["string", "null"], "format": "date-time" }
+        }
       },
       "LoginRequest": {
         "type": "object",
@@ -1022,7 +3545,8 @@
           "email": { "type": "string", "format": "email", "maxLength": 255, "example": "jane@example.com" },
           "password": { "type": "string", "format": "password", "writeOnly": true, "example": "password" },
           "password_confirmation": { "type": "string", "format": "password", "writeOnly": true, "example": "password" },
-          "role": { "type": "string", "enum": ["employer", "jobseeker"], "default": "jobseeker" }
+          "role": { "type": "string", "enum": ["employer", "jobseeker"], "default": "jobseeker" },
+          "locale": { "type": "string", "enum": ["en", "th"] }
         }
       },
       "UpdateProfileRequest": {
@@ -1045,9 +3569,220 @@
           "suspended": { "type": "boolean" }
         }
       },
+      "JobListingReportCategory": { "type": "string", "enum": ["suspected_scam", "misleading", "inappropriate", "other"] },
+      "JobListingReviewAction": { "type": "string", "enum": ["dismiss", "hide", "restore", "request_changes"] },
+      "JobListingReportRequest": {
+        "type": "object", "additionalProperties": false, "required": ["category", "details"],
+        "properties": { "category": { "$ref": "#/components/schemas/JobListingReportCategory" }, "details": { "type": "string", "maxLength": 2000 } }
+      },
+      "JobListingReviewRequest": {
+        "type": "object", "additionalProperties": false, "required": ["action", "reason"],
+        "properties": {
+          "action": { "$ref": "#/components/schemas/JobListingReviewAction" },
+          "reason": { "type": "string", "maxLength": 2000, "description": "Private moderator decision reason." },
+          "employerFeedback": { "type": ["string", "null"], "maxLength": 2000, "description": "Employer-visible guidance. Required when requesting changes." },
+          "revisionId": { "type": "integer", "minimum": 1, "description": "Required when approving or requesting changes on a submitted revision." }
+        }
+      },
+      "JobListingReportSummary": {
+        "type": "object",
+        "required": ["id", "listingId", "listingTitle", "listingStatus", "moderationHidden", "employerName", "reporterName", "category", "createdAt", "reviewedAt"],
+        "properties": {
+          "id": { "type": "integer" }, "listingId": { "type": "integer" }, "listingTitle": { "type": "string" },
+          "listingStatus": { "$ref": "#/components/schemas/JobListingStatus" }, "moderationHidden": { "type": "boolean" },
+          "employerName": { "type": "string" }, "reporterName": { "type": ["string", "null"] },
+          "category": { "$ref": "#/components/schemas/JobListingReportCategory" },
+          "createdAt": { "type": "string", "format": "date-time" }, "reviewedAt": { "type": ["string", "null"], "format": "date-time" }
+        }
+      },
+      "JobListingReviewEntry": {
+        "type": "object", "required": ["id", "reportId", "action", "reason", "adminName", "createdAt", "employerFeedback"],
+        "properties": {
+          "id": { "type": "integer" }, "reportId": { "type": "integer" }, "action": { "$ref": "#/components/schemas/JobListingReviewAction" },
+          "reason": { "type": "string" }, "adminName": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "employerFeedback": { "type": ["string", "null"] }
+        }
+      },
+      "JobListingReportDetail": {
+        "type": "object", "required": ["report", "canRestore", "history", "revision"],
+        "properties": {
+          "report": { "allOf": [
+            { "$ref": "#/components/schemas/JobListingReportSummary" },
+            { "type": "object", "required": ["details", "reportedTitle", "reportedDescription", "currentDescription"],
+              "properties": { "details": { "type": "string" }, "reportedTitle": { "type": "string" }, "reportedDescription": { "type": "string" }, "currentDescription": { "type": "string" } } }
+          ] },
+          "canRestore": { "type": "boolean" },
+          "revision": { "oneOf": [{ "$ref": "#/components/schemas/JobListingRevision" }, { "type": "null" }] },
+          "history": { "type": "object", "required": ["items", "pagination"],
+            "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/JobListingReviewEntry" } }, "pagination": { "$ref": "#/components/schemas/Pagination" } } }
+        }
+      },
+      "JobListingRevision": {
+        "type": "object", "required": ["id", "status", "feedback", "submittedAt", "reviewedAt", "snapshot"],
+        "properties": {
+          "id": { "type": "integer" }, "status": { "type": "string", "enum": ["pending", "approved", "changes_requested"] },
+          "feedback": { "type": ["string", "null"] }, "submittedAt": { "type": "string", "format": "date-time" },
+          "reviewedAt": { "type": ["string", "null"], "format": "date-time" },
+          "snapshot": {
+            "type": "object",
+            "required": ["title", "description", "location", "employmentType", "category", "salaryMinimum", "salaryMaximum", "currency", "hiringTarget"],
+            "properties": {
+              "title": { "type": "string" }, "description": { "type": "string" }, "location": { "type": "string" },
+              "employmentType": { "$ref": "#/components/schemas/EmploymentType" }, "category": { "type": "string" },
+              "salaryMinimum": { "type": "integer" }, "salaryMaximum": { "type": "integer" }, "currency": { "type": "string" },
+              "hiringTarget": { "type": ["integer", "null"] },
+              "applicationDeadline": { "type": ["string", "null"], "format": "date" },
+              "screeningQuestions": { "$ref": "#/components/schemas/ScreeningQuestions" }
+            }
+          }
+        }
+      },
+      "EmployerListingModerationStatus": {
+        "type": "object", "required": ["status", "feedback", "submittedAt", "reviewedAt"],
+        "properties": {
+          "status": { "type": "string", "enum": ["hidden", "pending", "approved", "changes_requested"] },
+          "feedback": { "type": ["string", "null"] },
+          "submittedAt": { "type": ["string", "null"], "format": "date-time" },
+          "reviewedAt": { "type": ["string", "null"], "format": "date-time" }
+        }
+      },
+      "JobListingReportCreatedEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": { "type": "object", "required": ["id"], "properties": { "id": { "type": "integer" } } } } }
+      ] },
+      "JobListingReportPageEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": { "type": "object", "required": ["items", "pagination"],
+          "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/JobListingReportSummary" } }, "pagination": { "$ref": "#/components/schemas/Pagination" } } } } }
+      ] },
+      "JobListingReportDetailEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/JobListingReportDetail" } } }
+      ] },
+      "JobListingSearchSort": { "type": "string", "enum": ["newest", "salary_desc", "relevance"], "default": "newest" },
+      "SavedJobSearchFilters": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "keyword": { "type": ["string", "null"], "maxLength": 100 },
+          "location": { "type": ["string", "null"], "maxLength": 100 },
+          "employmentTypes": { "type": "array", "maxItems": 4, "items": { "$ref": "#/components/schemas/EmploymentType" } },
+          "salaryCap": { "type": ["integer", "null"], "minimum": 0, "maximum": 10000000 },
+          "category": { "type": ["string", "null"], "maxLength": 100 },
+          "sort": { "$ref": "#/components/schemas/JobListingSearchSort" },
+          "postedWithinDays": { "type": ["integer", "null"], "enum": [7, 30, 90, null] }
+        }
+      },
+      "SaveJobSearchRequest": {
+        "type": "object", "required": ["name", "filters"],
+        "properties": {
+          "name": { "type": "string", "maxLength": 100 },
+          "filters": { "$ref": "#/components/schemas/SavedJobSearchFilters" },
+          "digestEnabled": { "type": "boolean", "default": false }
+        }
+      },
+      "SavedJobSearchDigestRequest": {
+        "type": "object", "required": ["digestEnabled"], "properties": { "digestEnabled": { "type": "boolean" } }
+      },
+      "SavedJobSearch": {
+        "type": "object", "required": ["id", "name", "filters", "digestEnabled", "url"],
+        "properties": {
+          "id": { "type": "integer" }, "name": { "type": "string" },
+          "filters": { "$ref": "#/components/schemas/SavedJobSearchFilters" },
+          "digestEnabled": { "type": "boolean" }, "url": { "type": "string", "example": "/jobseeker/browse?savedSearch=1&keyword=platform" }
+        }
+      },
+      "SavedJobSearchEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/SavedJobSearch" } } }
+      ] },
+      "SavedJobSearchCollectionEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": { "type": "object", "required": ["items"],
+          "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/SavedJobSearch" } } } } } }
+      ] },
+      "RecruitingPermissions": {
+        "type": "object", "required": ["manageListings", "manageApplications"],
+        "properties": { "manageListings": { "type": "boolean" }, "manageApplications": { "type": "boolean" } }
+      },
+      "InviteRecruiterRequest": {
+        "allOf": [{ "$ref": "#/components/schemas/RecruitingPermissions" }],
+        "type": "object", "required": ["email"],
+        "properties": { "email": { "type": "string", "format": "email", "maxLength": 255 } }
+      },
+      "AcceptRecruitingEmailInvitationRequest": {
+        "type": "object", "required": ["token"],
+        "properties": { "token": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+      },
+      "RecruitingTeamMember": {
+        "allOf": [{ "$ref": "#/components/schemas/RecruitingPermissions" }],
+        "type": "object", "required": ["id", "email", "status", "invitationExpiresAt", "invitationExpired"],
+        "properties": {
+          "id": { "type": "integer" }, "email": { "type": "string", "format": "email" },
+          "status": { "type": "string", "enum": ["pending", "active", "revoked"] },
+          "invitationExpiresAt": { "type": ["string", "null"], "format": "date-time" },
+          "invitationExpired": { "type": "boolean" }
+        }
+      },
+      "RecruitingWorkspace": {
+        "allOf": [{ "$ref": "#/components/schemas/RecruitingPermissions" }],
+        "type": "object", "required": ["id", "ownerId", "ownerName"],
+        "properties": { "id": { "type": "integer" }, "ownerId": { "type": "integer" }, "ownerName": { "type": "string" } }
+      },
+      "RecruitingInvitation": {
+        "allOf": [{ "$ref": "#/components/schemas/RecruitingWorkspace" }],
+        "type": "object", "required": ["invitationExpiresAt"],
+        "properties": { "invitationExpiresAt": { "type": "string", "format": "date-time" } }
+      },
+      "RecruitingActivity": {
+        "type": "object", "required": ["id", "actorName", "action", "subjectId", "createdAt"],
+        "properties": {
+          "id": { "type": "integer" }, "actorName": { "type": "string" }, "action": { "type": "string" },
+          "subjectId": { "type": ["integer", "null"] }, "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "RecruitingTeamEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": { "type": "object", "required": ["members", "invitations", "workspaces", "activity"], "properties": {
+          "members": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingTeamMember" } },
+          "invitations": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingInvitation" } },
+          "workspaces": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingWorkspace" } },
+          "activity": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingActivity" } }
+        } } } }
+      ] },
+      "ScreeningQuestions": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prompt", "required"],
+          "properties": {
+            "prompt": { "type": "string", "minLength": 1, "maxLength": 250 },
+            "required": { "type": "boolean" }
+          }
+        }
+      },
+      "ScreeningVersion": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+      "ScreeningAnswers": {
+        "type": "array",
+        "maxItems": 8,
+        "items": { "type": ["string", "null"], "maxLength": 1000 }
+      },
+      "ScreeningResponses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["prompt", "required", "answer"],
+          "properties": {
+            "prompt": { "type": "string" },
+            "required": { "type": "boolean" },
+            "answer": { "type": ["string", "null"] }
+          }
+        }
+      },
       "JobListingWriteRequest": {
         "type": "object",
-        "additionalProperties": false,
         "required": ["title", "description", "location", "employmentType", "category", "salaryMinimum", "salaryMaximum"],
         "properties": {
           "title": { "type": "string", "maxLength": 150, "example": "Senior Backend Engineer" },
@@ -1056,18 +3791,164 @@
           "employmentType": { "$ref": "#/components/schemas/EmploymentType" },
           "category": { "type": "string", "maxLength": 100, "example": "IT" },
           "salaryMinimum": { "type": "integer", "minimum": 0, "maximum": 10000000, "example": 90000 },
-          "salaryMaximum": { "type": "integer", "minimum": 0, "maximum": 10000000, "description": "Must be greater than or equal to salaryMinimum", "example": 150000 }
+          "salaryMaximum": { "type": "integer", "minimum": 0, "maximum": 10000000, "description": "Must be greater than or equal to salaryMinimum", "example": 150000 },
+          "hiringTarget": { "type": ["integer", "null"], "minimum": 1, "maximum": 4294967295, "description": "Close the published listing when this many candidates have accepted. Null removes the limit. Omit on update to keep the current target.", "example": 3 },
+          "applicationDeadline": { "type": ["string", "null"], "format": "date", "description": "Last day to apply, inclusive in Asia/Bangkok. Null removes the deadline. Omit on update to keep the current deadline." },
+          "screeningQuestions": { "$ref": "#/components/schemas/ScreeningQuestions", "description": "Omit on update to retain existing questions, or send an empty array to remove all questions." }
         }
       },
+      "CareerProfileFields": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "skills": { "type": "array", "maxItems": 15, "items": { "type": "string", "maxLength": 60 } },
+          "experience": { "type": ["string", "null"], "maxLength": 2500 },
+          "portfolioUrl": { "type": ["string", "null"], "format": "uri", "maxLength": 500 }
+        }
+      },
+      "CareerProfile": {
+        "type": "object",
+        "required": ["skills", "experience", "portfolioUrl"],
+        "properties": {
+          "skills": { "type": "array", "items": { "type": "string" } },
+          "experience": { "type": ["string", "null"] },
+          "portfolioUrl": { "type": ["string", "null"], "format": "uri" }
+        }
+      },
+      "CareerProfileEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": { "oneOf": [{ "$ref": "#/components/schemas/CareerProfile" }, { "type": "null" }] } } }
+      ] },
+      "RecruiterNote": {
+        "type": "object",
+        "required": ["id", "authorName", "body", "createdAt"],
+        "properties": {
+          "id": { "type": "integer" },
+          "authorName": { "type": "string" },
+          "body": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "RecruiterNoteEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/RecruiterNote" } } }
+      ] },
+      "RecruiterNotePageEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": {
+          "type": "object", "required": ["items", "pagination"],
+          "properties": {
+            "items": { "type": "array", "items": { "$ref": "#/components/schemas/RecruiterNote" } },
+            "pagination": { "$ref": "#/components/schemas/Pagination" }
+          }
+        } } }
+      ] },
       "JobApplicationWriteRequest": {
         "type": "object",
         "additionalProperties": false,
         "required": ["coverLetter"],
         "properties": {
           "coverLetter": { "type": "string", "minLength": 50, "maxLength": 5000, "example": "I have five years of experience building reliable backend services and working with product teams." },
-          "resume": { "type": "string", "format": "binary", "description": "Optional PDF, maximum 5 MiB" }
+          "resume": { "type": "string", "format": "binary", "description": "Optional PDF, maximum 5 MiB" },
+          "draftResumeRevision": { "type": "string", "pattern": "^[a-f0-9]{32}$", "description": "Attach the saved draft PDF instead of uploading a file." },
+          "savedResumeId": { "type": "integer", "minimum": 1, "description": "Attach a snapshot of a library resume owned by the candidate." },
+          "careerProfile": { "$ref": "#/components/schemas/CareerProfileFields", "description": "Optional career information approved by the applicant. This creates an immutable snapshot." },
+          "screeningVersion": { "$ref": "#/components/schemas/ScreeningVersion", "description": "The version displayed with the questions. Required for listings that have screening questions." },
+          "screeningAnswers": { "$ref": "#/components/schemas/ScreeningAnswers", "description": "One entry per question in the listed order. Null skips an optional question." }
         }
       },
+      "JobApplicationDraftWriteRequest": {
+        "type": "object", "additionalProperties": false, "required": ["coverLetter"],
+        "properties": {
+          "coverLetter": { "type": ["string", "null"], "maxLength": 5000 },
+          "expectedRevision": { "$ref": "#/components/schemas/JobApplicationDraftRevision" },
+          "resume": { "type": "string", "format": "binary", "description": "Optional PDF, maximum 5 MiB. Leaving this out keeps the existing file unless removeResume is set." },
+          "removeResume": { "type": "boolean", "description": "Remove the previously saved PDF." },
+          "savedResumeId": { "type": "integer", "minimum": 1, "description": "Copy a private library resume into the draft." },
+          "careerProfile": { "$ref": "#/components/schemas/CareerProfileFields", "description": "Optional career information selected for this draft." },
+          "screeningVersion": { "$ref": "#/components/schemas/ScreeningVersion" },
+          "screeningAnswers": { "$ref": "#/components/schemas/ScreeningAnswers", "description": "Draft answers can include blanks for required questions." }
+        }
+      },
+      "JobApplicationDraftRevision": {
+        "type": "string", "pattern": "^(missing|[a-f0-9]{32})$",
+        "description": "Use the revision from the last read or write, or missing if no draft was present."
+      },
+      "JobApplicationDraft": {
+        "type": "object", "required": ["coverLetter", "revision", "resume", "updatedAt"],
+        "properties": {
+          "coverLetter": { "type": "string" },
+          "careerProfile": { "$ref": "#/components/schemas/CareerProfile" },
+          "screeningVersion": { "$ref": "#/components/schemas/ScreeningVersion" },
+          "screeningAnswers": { "$ref": "#/components/schemas/ScreeningAnswers" },
+          "revision": { "type": "string", "pattern": "^[a-f0-9]{32}$" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "resume": {
+            "type": ["object", "null"], "required": ["originalName", "size"],
+            "properties": { "originalName": { "type": "string" }, "size": { "type": "integer" } }
+          }
+        }
+      },
+      "JobApplicationDraftEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": { "oneOf": [{ "$ref": "#/components/schemas/JobApplicationDraft" }, { "type": "null" }] } } }
+      ] },
+      "SavedResumeWriteRequest": {
+        "type": "object", "required": ["resume"], "additionalProperties": false,
+        "properties": { "resume": { "type": "string", "format": "binary", "description": "PDF, maximum 5 MiB" } }
+      },
+      "SavedResume": {
+        "type": "object", "required": ["id", "originalName", "size", "createdAt"],
+        "properties": {
+          "id": { "type": "integer" }, "originalName": { "type": "string" }, "size": { "type": "integer" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "SavedResumeEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/SavedResume" } } }
+      ] },
+      "SavedResumeCollectionEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": { "type": "object", "required": ["items"],
+          "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/SavedResume" } } }
+        } } }
+      ] },
+      "WorkspaceHiringFunnel": {
+        "type": "object", "required": ["from", "to", "stages", "conversion", "averageDaysToHire"],
+        "properties": {
+          "from": { "type": ["string", "null"], "format": "date" },
+          "to": { "type": ["string", "null"], "format": "date" },
+          "stages": {
+            "type": "object", "required": ["applications", "reviewed", "shortlisted", "interviews", "offers", "hires", "rejections", "withdrawals"],
+            "properties": {
+              "applications": { "type": "integer" }, "reviewed": { "type": "integer" },
+              "shortlisted": { "type": "integer" }, "interviews": { "type": "integer" },
+              "offers": { "type": "integer" }, "hires": { "type": "integer" },
+              "rejections": { "type": "integer" }, "withdrawals": { "type": "integer" }
+            }
+          },
+          "conversion": {
+            "type": "object", "required": ["applicationToShortlist", "shortlistToInterview", "interviewToOffer", "offerToHire"],
+            "properties": {
+              "applicationToShortlist": { "type": ["number", "null"] }, "shortlistToInterview": { "type": ["number", "null"] },
+              "interviewToOffer": { "type": ["number", "null"] }, "offerToHire": { "type": ["number", "null"] }
+            }
+          },
+          "averageDaysToHire": { "type": ["number", "null"], "description": "Elapsed days from submission to hire, averaged across dated hires in the submission cohort." }
+        }
+      },
+      "JobHiringFunnel": {
+        "allOf": [{ "$ref": "#/components/schemas/WorkspaceHiringFunnel" }, { "required": ["listing"], "properties": { "listing": { "$ref": "#/components/schemas/CompactJob" } } }]
+      },
+      "WorkspaceHiringFunnelEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/WorkspaceHiringFunnel" } } }
+      ] },
+      "JobHiringFunnelEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/JobHiringFunnel" } } }
+      ] },
       "JobApplicationStatusRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -1081,7 +3962,7 @@
         "additionalProperties": false,
         "required": ["scheduledAt", "durationMinutes", "timezone", "location"],
         "properties": {
-          "scheduledAt": { "type": "string", "format": "date-time", "description": "Must be in the future", "example": "2026-11-02T03:00:00.000Z" },
+          "scheduledAt": { "type": "string", "format": "date-time", "description": "Future date-time. Offset timestamps are normalized to UTC before conflict checking and persistence.", "example": "2026-11-02T03:00:00.000Z" },
           "durationMinutes": { "type": "integer", "minimum": 15, "maximum": 480, "example": 60 },
           "timezone": { "type": "string", "maxLength": 64, "example": "Asia/Bangkok" },
           "location": { "type": "string", "maxLength": 255, "example": "https://meet.example/interview" },
@@ -1153,6 +4034,30 @@
           "createdAt": { "type": "string", "format": "date-time" }
         }
       },
+      "AdminAuditUserSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["userId", "name", "email"],
+        "properties": {
+          "userId": { "type": ["integer", "null"], "example": 3 },
+          "name": { "type": "string", "example": "Platform Admin" },
+          "email": { "type": "string", "format": "email", "example": "admin@jobboard.com" }
+        }
+      },
+      "AdminAuditEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "actor", "target", "action", "previousValue", "newValue", "createdAt"],
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "actor": { "$ref": "#/components/schemas/AdminAuditUserSnapshot" },
+          "target": { "$ref": "#/components/schemas/AdminAuditUserSnapshot" },
+          "action": { "$ref": "#/components/schemas/AdminAuditAction" },
+          "previousValue": { "type": ["string", "null"], "example": "jobseeker" },
+          "newValue": { "type": ["string", "null"], "example": "employer" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
       "AdminDashboard": {
         "type": "object",
         "additionalProperties": false,
@@ -1179,15 +4084,38 @@
           "generatedAt": { "type": "string", "format": "date-time" }
         }
       },
+      "ForgotPasswordRequest": {
+        "type": "object",
+        "required": ["email"],
+        "properties": { "email": { "type": "string", "format": "email", "maxLength": 255 } }
+      },
+      "ResetPasswordRequest": {
+        "type": "object",
+        "required": ["email", "token", "password", "password_confirmation"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "maxLength": 255 },
+          "token": { "type": "string", "maxLength": 255 },
+          "password": { "type": "string", "format": "password", "maxLength": 72 },
+          "password_confirmation": { "type": "string", "format": "password", "maxLength": 72 }
+        }
+      },
+      "AccountLanguage": {
+        "type": "object", "required": ["locale"], "properties": { "locale": { "type": "string", "enum": ["en", "th"] } }
+      },
+      "AccountLanguageEnvelope": {
+        "allOf": [{ "$ref": "#/components/schemas/SuccessEnvelope" }, { "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/AccountLanguage" } } }]
+      },
       "User": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "email", "role", "createdAt"],
+        "required": ["id", "name", "email", "role", "emailVerified", "createdAt"],
         "properties": {
           "id": { "type": "integer", "example": 3 },
           "name": { "type": "string", "example": "Jane Candidate" },
           "email": { "type": "string", "format": "email", "example": "jane@example.com" },
           "role": { "$ref": "#/components/schemas/UserRole" },
+          "emailVerified": { "type": "boolean" },
+          "locale": { "type": "string", "enum": ["en", "th"] },
           "createdAt": { "type": "string", "format": "date-time", "example": "2026-10-30T03:30:00.000000Z" }
         }
       },
@@ -1209,6 +4137,7 @@
           "id": { "type": "integer", "example": 42 },
           "title": { "type": "string", "example": "Senior Backend Engineer" },
           "employerName": { "type": "string", "example": "Acme Technology" },
+          "companyLogoUrl": { "type": "string", "format": "uri-reference", "description": "Relative public logo URL when the employer has uploaded one.", "example": "/api/v1/companies/12/logo" },
           "location": { "type": "string", "example": "Remote" },
           "employmentType": { "$ref": "#/components/schemas/EmploymentType" },
           "category": { "type": "string", "example": "IT" },
@@ -1219,7 +4148,7 @@
       "EmployerJobListingSummary": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "title", "location", "employmentType", "category", "salary", "status", "applicationsCount", "shortlistedCount", "publishedAt", "updatedAt"],
+        "required": ["id", "title", "location", "employmentType", "category", "salary", "status", "applicationsCount", "shortlistedCount", "hiringTarget", "hiredCount", "moderationHidden", "publishedAt", "updatedAt"],
         "properties": {
           "id": { "type": "integer", "example": 42 },
           "title": { "type": "string", "example": "Senior Backend Engineer" },
@@ -1230,10 +4159,40 @@
           "status": { "$ref": "#/components/schemas/JobListingStatus" },
           "applicationsCount": { "type": "integer", "minimum": 0, "example": 5 },
           "shortlistedCount": { "type": "integer", "minimum": 0, "example": 2 },
+          "hiringTarget": { "type": ["integer", "null"], "minimum": 1, "example": 3 },
+          "hiredCount": { "type": "integer", "minimum": 0, "example": 1 },
+          "moderationHidden": { "type": "boolean" },
           "publishedAt": { "type": ["string", "null"], "format": "date-time" },
           "updatedAt": { "type": "string", "format": "date-time" }
         }
       },
+      "CompanyProfile": {
+        "type": "object",
+        "required": ["id", "name", "description", "website", "logoUrl"],
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "website": { "type": ["string", "null"] },
+          "logoUrl": { "type": ["string", "null"] }
+        }
+      },
+      "EmployerCompanyProfileEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": { "anyOf": [{ "$ref": "#/components/schemas/CompanyProfile" }, { "type": "null" }] } } }
+      ] },
+      "PublicCompanyProfileEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": {
+          "type": "object",
+          "required": ["profile", "jobs", "pagination"],
+          "properties": {
+            "profile": { "$ref": "#/components/schemas/CompanyProfile" },
+            "jobs": { "type": "array", "items": { "$ref": "#/components/schemas/JobListingSummary" } },
+            "pagination": { "$ref": "#/components/schemas/Pagination" }
+          }
+        } } }
+      ] },
       "JobListing": {
         "type": "object",
         "additionalProperties": false,
@@ -1242,6 +4201,7 @@
           "id": { "type": "integer", "example": 42 },
           "employerId": { "type": "integer", "example": 2 },
           "employerName": { "type": "string", "example": "Acme Technology" },
+          "company": { "$ref": "#/components/schemas/CompactPerson", "description": "Public company name and ID, when a company profile exists." },
           "title": { "type": "string", "example": "Senior Backend Engineer" },
           "description": { "type": "string", "example": "Build reliable payment services and mentor the engineering team." },
           "location": { "type": "string", "example": "Remote" },
@@ -1250,8 +4210,15 @@
           "salary": { "$ref": "#/components/schemas/Salary" },
           "status": { "$ref": "#/components/schemas/JobListingStatus" },
           "publishedAt": { "type": ["string", "null"], "format": "date-time" },
+          "applicationDeadline": { "type": ["string", "null"], "format": "date", "description": "Last day to apply, inclusive in Asia/Bangkok." },
+          "screeningQuestions": { "$ref": "#/components/schemas/ScreeningQuestions" },
+          "screeningVersion": { "$ref": "#/components/schemas/ScreeningVersion" },
           "createdAt": { "type": "string", "format": "date-time" },
-          "updatedAt": { "type": "string", "format": "date-time" }
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "hiringTarget": { "type": ["integer", "null"], "minimum": 1, "description": "Returned by employer listing endpoints. Null means no hiring limit.", "example": 3 },
+          "hiredCount": { "type": "integer", "minimum": 0, "description": "Accepted offers as counted by employer listing endpoints.", "example": 1 },
+          "moderationHidden": { "type": "boolean", "description": "Returned by employer listing endpoints." },
+          "moderation": { "$ref": "#/components/schemas/EmployerListingModerationStatus" }
         }
       },
       "CompactJob": {
@@ -1292,27 +4259,148 @@
           "size": { "type": ["integer", "null"], "example": 48231 }
         }
       },
+      "JobOffer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "terms", "status", "sentAt", "resolvedAt", "expiresAt"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-f0-9]{32}$" },
+          "terms": { "type": "string", "maxLength": 3000 },
+          "status": { "$ref": "#/components/schemas/JobOfferStatus" },
+          "sentAt": { "type": "string", "format": "date-time" },
+          "resolvedAt": { "type": ["string", "null"], "format": "date-time" },
+          "expiresAt": { "type": ["string", "null"], "format": "date-time", "description": "Null for offers sent before deadlines were added." }
+        }
+      },
+      "JobApplicationTimelineEvent": {
+        "type": "object",
+        "required": ["key", "type", "occurredAt", "relatedAt"],
+        "properties": {
+          "key": { "type": "string" },
+          "type": { "type": "string", "enum": ["application_submitted", "application_reviewing", "application_shortlisted", "application_rejected", "application_hired", "application_withdrawn", "interview_scheduled", "interview_rescheduled", "interview_confirmed", "interview_cancelled", "interview_completed", "interview_declined", "interview_no_show", "interview_reschedule_requested", "interview_reschedule_accepted", "interview_reschedule_rejected", "offer_sent", "offer_accepted", "offer_declined", "offer_cancelled", "offer_revoked", "offer_expired"] },
+          "occurredAt": { "type": "string", "format": "date-time" },
+          "relatedAt": { "type": ["string", "null"], "format": "date-time" }
+        }
+      },
+      "ApplicationMessageInput": {
+        "type": "object", "required": ["clientKey", "body"],
+        "properties": { "clientKey": { "type": "string", "format": "uuid" }, "body": { "type": "string", "minLength": 1, "maxLength": 3000 } }
+      },
+      "ApplicationMessageReadInput": {
+        "type": "object", "required": ["throughId"],
+        "properties": { "throughId": { "type": "integer", "minimum": 1 } }
+      },
+      "ApplicationMessage": {
+        "type": "object", "required": ["id", "authorName", "authorRole", "body", "createdAt"],
+        "properties": {
+          "id": { "type": "integer" }, "authorName": { "type": "string" }, "authorRole": { "type": "string", "enum": ["employer", "jobseeker"] },
+          "body": { "type": "string" }, "createdAt": { "type": "string", "format": "date-time" }, "unread": { "type": "boolean" }
+        }
+      },
+      "ApplicationMessageEnvelope": {
+        "allOf": [{ "$ref": "#/components/schemas/SuccessEnvelope" }, { "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/ApplicationMessage" } } }]
+      },
+      "ApplicationMessageHistoryEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "required": ["data"], "properties": { "data": { "type": "object", "required": ["items", "unreadCount", "pagination"], "properties": {
+            "items": { "type": "array", "items": { "$ref": "#/components/schemas/ApplicationMessage" } },
+            "unreadCount": { "type": "integer" }, "pagination": { "$ref": "#/components/schemas/Pagination" }
+          } } } }
+        ]
+      },
+      "JobApplicationDetailEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "required": ["data"], "properties": {
+            "data": { "type": "object", "required": ["application", "nextAction", "timeline"], "properties": {
+              "application": { "$ref": "#/components/schemas/JobApplication" },
+              "nextAction": { "type": "object", "required": ["type", "actor", "relatedAt"], "properties": {
+                "type": { "type": "string", "enum": ["review_application", "decide_next_step", "confirm_interview", "attend_interview", "review_reschedule", "record_interview_outcome", "review_unconfirmed_interview", "respond_to_offer", "none"] },
+                "actor": { "type": "string", "enum": ["jobseeker", "employer", "both", "none"] },
+                "relatedAt": { "type": ["string", "null"], "format": "date-time" }
+              } },
+              "timeline": { "type": "object", "required": ["items", "pagination"], "properties": {
+                "items": { "type": "array", "items": { "$ref": "#/components/schemas/JobApplicationTimelineEvent" } },
+                "pagination": { "$ref": "#/components/schemas/Pagination" }
+              } }
+            } }
+          } }
+        ]
+      },
+      "JobOfferHistoryEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "type": "object", "required": ["data"], "properties": {
+            "data": { "type": "object", "required": ["items", "pagination"], "properties": {
+              "items": { "type": "array", "items": { "$ref": "#/components/schemas/JobOffer" } },
+              "pagination": { "$ref": "#/components/schemas/Pagination" }
+            } }
+          } }
+        ]
+      },
+      "ApplicationAssignment": {
+        "type": "object", "required": ["recruiterId"],
+        "properties": { "recruiterId": { "type": ["integer", "null"], "minimum": 1 } }
+      },
+      "ApplicationAssignmentEnvelope": {
+        "allOf": [{ "$ref": "#/components/schemas/SuccessEnvelope" }, { "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/ApplicationAssignment" } } }]
+      },
+      "ApplicationAssigneesEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "required": ["data"], "properties": { "data": { "type": "object", "required": ["items"], "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/CompactPerson" } } } } } }
+        ]
+      },
       "JobApplication": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "jobListing", "applicant", "coverLetter", "resume", "status", "statusChangedAt", "withdrawnAt", "appliedAt", "updatedAt"],
+        "required": ["id", "jobListing", "applicant", "coverLetter", "resume", "status", "offer", "hiringTargetReached", "statusChangedAt", "withdrawnAt", "appliedAt", "updatedAt"],
         "properties": {
           "id": { "type": "integer", "example": 73 },
           "jobListing": { "$ref": "#/components/schemas/CompactJob" },
           "applicant": { "$ref": "#/components/schemas/CompactCandidate" },
           "coverLetter": { "type": "string" },
+          "careerProfile": { "$ref": "#/components/schemas/CareerProfile" },
+          "screeningResponses": { "$ref": "#/components/schemas/ScreeningResponses" },
+          "assignedRecruiterId": { "type": ["integer", "null"], "description": "Visible to authorized recruiting workspace users." },
           "resume": { "$ref": "#/components/schemas/ResumeMetadata" },
           "status": { "$ref": "#/components/schemas/JobApplicationStatus" },
+          "offer": { "oneOf": [{ "$ref": "#/components/schemas/JobOffer" }, { "type": "null" }] },
+          "hiringTargetReached": { "type": "boolean", "description": "Whether all configured openings are filled and the job can no longer hire another applicant." },
           "statusChangedAt": { "type": "string", "format": "date-time" },
           "withdrawnAt": { "type": ["string", "null"], "format": "date-time" },
           "appliedAt": { "type": "string", "format": "date-time" },
           "updatedAt": { "type": "string", "format": "date-time" }
         }
       },
+      "InterviewFeedbackInput": {
+        "type": "object", "required": ["score", "body"],
+        "properties": { "score": { "type": "integer", "minimum": 1, "maximum": 5 }, "body": { "type": "string", "maxLength": 3000 } }
+      },
+      "InterviewFeedback": {
+        "allOf": [
+          { "$ref": "#/components/schemas/InterviewFeedbackInput" },
+          { "required": ["id", "authorName", "createdAt"], "properties": { "id": { "type": "integer" }, "authorName": { "type": "string" }, "createdAt": { "type": "string", "format": "date-time" } } }
+        ]
+      },
+      "InterviewFeedbackEnvelope": {
+        "allOf": [{ "$ref": "#/components/schemas/SuccessEnvelope" }, { "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/InterviewFeedback" } } }]
+      },
+      "InterviewFeedbackHistoryEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "required": ["data"], "properties": { "data": { "type": "object", "required": ["items", "myLatest", "pagination"], "properties": {
+            "items": { "type": "array", "items": { "$ref": "#/components/schemas/InterviewFeedback" } },
+            "myLatest": { "oneOf": [{ "$ref": "#/components/schemas/InterviewFeedback" }, { "type": "null" }] },
+            "pagination": { "$ref": "#/components/schemas/Pagination" }
+          } } } }
+        ]
+      },
       "Interview": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "jobApplicationId", "jobListing", "employer", "candidate", "scheduledAt", "endsAt", "durationMinutes", "timezone", "location", "notes", "status", "confirmedAt", "cancelledAt", "completedAt", "createdAt", "updatedAt"],
+        "required": ["id", "jobApplicationId", "jobListing", "employer", "candidate", "scheduledAt", "endsAt", "durationMinutes", "timezone", "location", "notes", "status", "confirmedAt", "cancelledAt", "completedAt", "declinedAt", "noShowAt", "canCandidateRespond", "canRecordOutcome", "rescheduleProposal", "createdAt", "updatedAt"],
         "properties": {
           "id": { "type": "integer", "example": 18 },
           "jobApplicationId": { "type": "integer", "example": 73 },
@@ -1323,12 +4411,27 @@
           "endsAt": { "type": "string", "format": "date-time" },
           "durationMinutes": { "type": "integer", "example": 60 },
           "timezone": { "type": "string", "example": "Asia/Bangkok" },
+          "calendarSequence": { "type": "integer", "minimum": 0, "description": "Revision of the downloadable calendar event." },
+          "previousSlot": {
+            "type": ["object", "null"],
+            "required": ["startsAt", "endsAt", "timezone"],
+            "properties": {
+              "startsAt": { "type": "string", "format": "date-time" },
+              "endsAt": { "type": "string", "format": "date-time" },
+              "timezone": { "type": "string" }
+            }
+          },
           "location": { "type": "string", "example": "https://meet.example/interview" },
           "notes": { "type": ["string", "null"] },
           "status": { "$ref": "#/components/schemas/InterviewStatus" },
           "confirmedAt": { "type": ["string", "null"], "format": "date-time" },
           "cancelledAt": { "type": ["string", "null"], "format": "date-time" },
           "completedAt": { "type": ["string", "null"], "format": "date-time" },
+          "declinedAt": { "type": ["string", "null"], "format": "date-time" },
+          "noShowAt": { "type": ["string", "null"], "format": "date-time" },
+          "canCandidateRespond": { "type": "boolean" },
+          "canRecordOutcome": { "type": "boolean", "description": "Whether a confirmed interview has reached its scheduled end time." },
+          "rescheduleProposal": { "oneOf": [{ "$ref": "#/components/schemas/RescheduleProposal" }, { "type": "null" }] },
           "createdAt": { "type": "string", "format": "date-time" },
           "updatedAt": { "type": "string", "format": "date-time" }
         }
@@ -1382,13 +4485,15 @@
       "InterviewCounts": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["total", "scheduled", "confirmed", "cancelled", "completed"],
+        "required": ["total", "scheduled", "confirmed", "cancelled", "completed", "declined", "noShow"],
         "properties": {
           "total": { "type": "integer", "minimum": 0 },
           "scheduled": { "type": "integer", "minimum": 0 },
           "confirmed": { "type": "integer", "minimum": 0 },
           "cancelled": { "type": "integer", "minimum": 0 },
-          "completed": { "type": "integer", "minimum": 0 }
+          "completed": { "type": "integer", "minimum": 0 },
+          "declined": { "type": "integer", "minimum": 0 },
+          "noShow": { "type": "integer", "minimum": 0 }
         }
       },
       "UserEnvelope": {
@@ -1416,6 +4521,26 @@
                 "required": ["items", "pagination"],
                 "properties": {
                   "items": { "type": "array", "items": { "$ref": "#/components/schemas/AdminUserSummary" } },
+                  "pagination": { "$ref": "#/components/schemas/Pagination" }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "AdminAuditEntryCollectionEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          {
+            "type": "object",
+            "required": ["data"],
+            "properties": {
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["items", "pagination"],
+                "properties": {
+                  "items": { "type": "array", "items": { "$ref": "#/components/schemas/AdminAuditEntry" } },
                   "pagination": { "$ref": "#/components/schemas/Pagination" }
                 }
               }
@@ -1556,7 +4681,7 @@
           "type": { "type": "string", "example": "job_application_status_changed" },
           "title": { "type": "string", "example": "Application Reviewed" },
           "message": { "type": "string", "example": "Your application was updated to reviewing." },
-          "url": { "type": "string", "example": "/jobseeker/applications" },
+          "url": { "type": "string", "description": "Relative dashboard destination for the recipient. Older notifications retain their stored paths.", "example": "/jobseeker/applications/42" },
           "readAt": { "type": ["string", "null"], "format": "date-time" },
           "createdAt": { "type": "string", "format": "date-time" }
         }
@@ -1583,6 +4708,16 @@
               "data": { "$ref": "#/components/schemas/Notification" }
             }
           }
+        ]
+      },
+      "NotificationPreferences": {
+        "type": "object", "additionalProperties": false, "required": ["emailInterviews", "emailOffers"],
+        "properties": { "emailInterviews": { "type": "boolean" }, "emailOffers": { "type": "boolean" } }
+      },
+      "NotificationPreferencesEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/NotificationPreferences" } } }
         ]
       },
       "NotificationCollectionEnvelope": {

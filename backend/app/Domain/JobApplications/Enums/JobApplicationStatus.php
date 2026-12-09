@@ -21,7 +21,6 @@ enum JobApplicationStatus: string
             self::Reviewing,
             self::Shortlisted,
             self::Rejected,
-            self::Hired,
         ];
     }
 }

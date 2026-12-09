@@ -1,5 +1,6 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -20,6 +21,7 @@ import {
   updateAdminUser,
 } from "@/features/admin/composition/adminDependencies";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
+import { AdminAuditLogPanel } from "@/features/admin/presentation/components/AdminAuditLogPanel";
 import type {
   AdminActivityType,
   AdminDashboard,
@@ -215,6 +217,7 @@ function LoadingDashboard() {
 }
 
 export default function AdminDashboardPage() {
+  const t = useJobBoardText();
   const [dashboard, setDashboard] = useState<AdminDashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -376,9 +379,9 @@ export default function AdminDashboardPage() {
       <header className="bg-slate-950 px-5 py-7 text-white sm:px-8 lg:px-10">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div>
-            <p className="text-sm font-semibold text-emerald-300">Admin Analytics</p>
-            <h1 className="mt-2 text-3xl font-bold">Platform dashboard</h1>
-            <p className="mt-2 max-w-2xl text-sm text-slate-300">Monitor user growth, published jobs, applications, and hiring outcomes from live platform data.</p>
+            <p className="text-sm font-semibold text-emerald-300">{t("Admin Analytics")}</p>
+            <h1 className="mt-2 text-3xl font-bold">{t("Platform dashboard")}</h1>
+            <p className="mt-2 max-w-2xl text-sm text-slate-300">{t("Monitor user growth, published jobs, applications, and hiring outcomes from live platform data.")}</p>
           </div>
           <div className="flex flex-wrap gap-3 self-start lg:self-auto">
             {dashboard ? (
@@ -387,7 +390,7 @@ export default function AdminDashboardPage() {
                 onClick={exportCsvReport}
                 className="rounded-lg border border-emerald-400/40 bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-500/20"
               >
-                Export CSV report
+                {t("Export CSV report")}
               </button>
             ) : null}
             <button
@@ -396,7 +399,7 @@ export default function AdminDashboardPage() {
               disabled={loading}
               className="rounded-lg border border-white/20 px-4 py-2.5 text-sm font-semibold text-slate-100 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading ? "Refreshing…" : "Refresh data"}
+              {loading ? t("Refreshing…") : t("Refresh data")}
             </button>
           </div>
         </div>
@@ -409,19 +412,19 @@ export default function AdminDashboardPage() {
           <div className="mx-auto max-w-2xl rounded-xl border border-red-200 bg-white p-8 text-center shadow-sm" role="alert">
             <p className="text-lg font-bold text-slate-950">Analytics could not be loaded</p>
             <p className="mt-2 text-sm text-slate-600">{error}</p>
-            <button type="button" onClick={retry} className="mt-5 rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800">Try again</button>
+            <button type="button" onClick={retry} className="mt-5 rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800">{t("Try again")}</button>
           </div>
         )}
 
         {!loading && !error && dashboard && (
           <div className="mx-auto grid max-w-7xl gap-6">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-              <MetricCard label="Total users" metric={dashboard.stats.totalUsers} />
-              <MetricCard label="Employers" metric={dashboard.stats.totalEmployers} />
-              <MetricCard label="Jobseekers" metric={dashboard.stats.totalJobseekers} />
-              <MetricCard label="Job listings" metric={dashboard.stats.totalJobListings} />
-              <MetricCard label="Applications today" metric={dashboard.stats.applicationsToday} />
-              <MetricCard label="Hires this month" metric={dashboard.stats.hiresThisMonth} />
+              <MetricCard label={t("Total users")} metric={dashboard.stats.totalUsers} />
+              <MetricCard label={t("Employers")} metric={dashboard.stats.totalEmployers} />
+              <MetricCard label={t("Jobseekers")} metric={dashboard.stats.totalJobseekers} />
+              <MetricCard label={t("Job listings")} metric={dashboard.stats.totalJobListings} />
+              <MetricCard label={t("Applications today")} metric={dashboard.stats.applicationsToday} />
+              <MetricCard label={t("Hires this month")} metric={dashboard.stats.hiresThisMonth} />
             </div>
 
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
@@ -429,13 +432,13 @@ export default function AdminDashboardPage() {
                 <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div>
-                      <h2 className="text-lg font-bold">Platform growth</h2>
+                      <h2 className="text-lg font-bold">{t("Platform growth")}</h2>
                       <p className="mt-1 text-sm text-slate-500">Six-month activity in UTC</p>
                     </div>
                     <div className="flex flex-wrap gap-3 text-xs font-bold">
                       <span className="text-emerald-700">New users</span>
                       <span className="text-blue-700">New jobs</span>
-                      <span className="text-orange-600">Applications</span>
+                      <span className="text-orange-600">{t("Applications")}</span>
                     </div>
                   </div>
                   <div className="mt-6 h-80">
@@ -446,7 +449,7 @@ export default function AdminDashboardPage() {
                 <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                   <div className="flex flex-col justify-between gap-4 border-b border-slate-200 px-5 py-4 lg:flex-row lg:items-center">
                     <div>
-                      <h2 className="text-lg font-bold">Platform user directory</h2>
+                      <h2 className="text-lg font-bold">{t("Platform user directory")}</h2>
                       <p className="mt-1 text-sm text-slate-500">
                         Search and filter registered accounts across every platform role.
                       </p>
@@ -484,9 +487,9 @@ export default function AdminDashboardPage() {
                         className="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500"
                       >
                         <option value="">All roles</option>
-                        <option value="employer">Employer</option>
-                        <option value="jobseeker">Jobseeker</option>
-                        <option value="admin">Admin</option>
+                        <option value="employer">{t("Employer")}</option>
+                        <option value="jobseeker">{t("Jobseeker")}</option>
+                        <option value="admin">{t("Admin")}</option>
                       </select>
                       <label className="sr-only" htmlFor="admin-user-status-filter">
                         Filter users by verification status
@@ -502,9 +505,9 @@ export default function AdminDashboardPage() {
                         }}
                         className="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500"
                       >
-                        <option value="">All statuses</option>
+                        <option value="">{t("All statuses")}</option>
                         <option value="verified">Verified</option>
-                        <option value="unverified">Pending</option>
+                        <option value="unverified">{t("Pending")}</option>
                         <option value="suspended">Suspended</option>
                       </select>
                     </div>
@@ -549,8 +552,8 @@ export default function AdminDashboardPage() {
                             </caption>
                             <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500">
                               <tr>
-                                <th className="px-5 py-3">Name</th>
-                                <th className="px-5 py-3">Email</th>
+                                <th className="px-5 py-3">{t("Name")}</th>
+                                <th className="px-5 py-3">{t("Email")}</th>
                                 <th className="px-5 py-3">Role</th>
                                 <th className="px-5 py-3">Joined</th>
                                 <th className="px-5 py-3">Status</th>
@@ -574,7 +577,7 @@ export default function AdminDashboardPage() {
                                   </td>
                                   <td className="px-5 py-4">
                                     <span className={`rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${statusClassName(user.status)}`}>
-                                      {user.status === "suspended" ? "Suspended" : user.status === "verified" ? "Verified" : "Pending"}
+                                      {user.status === "suspended" ? "Suspended" : user.status === "verified" ? "Verified" : t("Pending")}
                                     </span>
                                   </td>
                                   <td className="px-5 py-4">
@@ -596,9 +599,9 @@ export default function AdminDashboardPage() {
                                         }}
                                         className="rounded border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 outline-none focus:border-emerald-500"
                                       >
-                                        <option value="jobseeker">Jobseeker</option>
-                                        <option value="employer">Employer</option>
-                                        <option value="admin">Admin</option>
+                                        <option value="jobseeker">{t("Jobseeker")}</option>
+                                        <option value="employer">{t("Employer")}</option>
+                                        <option value="admin">{t("Admin")}</option>
                                       </select>
                                       {user.status === "suspended" ? (
                                         <button
@@ -652,7 +655,7 @@ export default function AdminDashboardPage() {
                               }}
                               className="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
                             >
-                              Previous
+                              {t("Previous")}
                             </button>
                             <span className="text-xs text-slate-600">
                               Page {userDirectory.pagination.currentPage} of {userDirectory.pagination.lastPage} ({userDirectory.pagination.total} total)
@@ -666,7 +669,7 @@ export default function AdminDashboardPage() {
                               }}
                               className="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
                             >
-                              Next
+                              {t("Next")}
                             </button>
                           </nav>
                         ) : null}
@@ -674,11 +677,12 @@ export default function AdminDashboardPage() {
                     );
                   })()}
                 </section>
+                <AdminAuditLogPanel refreshVersion={requestVersion} />
               </div>
 
               <aside className="grid content-start gap-6">
                 <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <h2 className="text-lg font-bold">User distribution</h2>
+                  <h2 className="text-lg font-bold">{t("User distribution")}</h2>
                   <p className="mt-1 text-sm text-slate-500">Employers vs jobseekers</p>
                   {totalDistributedUsers === 0 ? (
                     <p className="py-16 text-center text-sm font-medium text-slate-500">No employer or jobseeker accounts yet.</p>
@@ -703,7 +707,7 @@ export default function AdminDashboardPage() {
                 </section>
 
                 <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <h2 className="text-lg font-bold">Recent activity</h2>
+                  <h2 className="text-lg font-bold">{t("Recent activity")}</h2>
                   {dashboard.recentActivity.length === 0 ? (
                     <p className="py-10 text-center text-sm font-medium text-slate-500">No platform activity yet.</p>
                   ) : (

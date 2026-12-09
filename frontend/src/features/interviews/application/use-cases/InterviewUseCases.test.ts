@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { InterviewRepository } from "@/features/interviews/application/ports/InterviewRepository";
 import { CancelInterview } from "@/features/interviews/application/use-cases/CancelInterview";
 import { CompleteInterview } from "@/features/interviews/application/use-cases/CompleteInterview";
+import { MarkInterviewNoShow } from "@/features/interviews/application/use-cases/MarkInterviewNoShow";
 import { ConfirmInterview } from "@/features/interviews/application/use-cases/ConfirmInterview";
 import { ListCandidateInterviews } from "@/features/interviews/application/use-cases/ListCandidateInterviews";
 import { ListEmployerInterviews } from "@/features/interviews/application/use-cases/ListEmployerInterviews";
@@ -25,6 +26,11 @@ const interview: Interview = {
   confirmedAt: null,
   cancelledAt: null,
   completedAt: null,
+  declinedAt: null,
+  noShowAt: null,
+  canCandidateRespond: true,
+  canRecordOutcome: false,
+  rescheduleProposal: null,
   createdAt: "2026-10-29T00:00:00.000000Z",
   updatedAt: "2026-10-29T00:00:00.000000Z",
 };
@@ -32,7 +38,7 @@ const interview: Interview = {
 const page: InterviewPage = {
   items: [interview],
   pagination: { currentPage: 1, perPage: 10, lastPage: 1, total: 1 },
-  counts: { total: 1, scheduled: 1, confirmed: 0, cancelled: 0, completed: 0 },
+  counts: { total: 1, scheduled: 1, confirmed: 0, cancelled: 0, completed: 0, declined: 0, noShow: 0 },
 };
 
 const methods = {
@@ -43,6 +49,10 @@ const methods = {
   reschedule: vi.fn(),
   cancel: vi.fn(),
   complete: vi.fn(),
+  markNoShow: vi.fn(),
+  decline: vi.fn(),
+  proposeReschedule: vi.fn(),
+  resolveReschedule: vi.fn(),
 };
 const repository: InterviewRepository = methods;
 const input = {
@@ -62,6 +72,7 @@ describe("interview use cases", () => {
     methods.reschedule.mockResolvedValue(interview);
     methods.cancel.mockResolvedValue({ ...interview, status: "cancelled" });
     methods.complete.mockResolvedValue({ ...interview, status: "completed" });
+    methods.markNoShow.mockResolvedValue({ ...interview, status: "no_show" });
   });
 
   it("keeps scheduling behind the repository port", async () => {
@@ -82,10 +93,12 @@ describe("interview use cases", () => {
     await new RescheduleInterview(repository).execute(4, input);
     await new CancelInterview(repository).execute(4);
     await new CompleteInterview(repository).execute(4);
+    await new MarkInterviewNoShow(repository).execute(4);
     expect(methods.confirm).toHaveBeenCalledWith(4);
     expect(methods.reschedule).toHaveBeenCalledWith(4, input);
     expect(methods.cancel).toHaveBeenCalledWith(4);
     expect(methods.complete).toHaveBeenCalledWith(4);
+    expect(methods.markNoShow).toHaveBeenCalledWith(4);
   });
 
   it("rejects invalid identifiers before any adapter call", () => {

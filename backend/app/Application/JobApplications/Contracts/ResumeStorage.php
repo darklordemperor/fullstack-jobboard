@@ -12,5 +12,7 @@ interface ResumeStorage
 
     public function read(ResumeAttachment $attachment): ?ResumeFileData;
 
+    public function exists(ResumeAttachment $attachment): bool;
+
     public function delete(string $path): void;
 }

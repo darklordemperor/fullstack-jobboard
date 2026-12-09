@@ -14,5 +14,10 @@ final readonly class JobListingData
         public string $category,
         public int $salaryMinimum,
         public int $salaryMaximum,
+        public ?int $hiringTarget = null,
+        public bool $hasHiringTarget = false,
+        public ?string $applicationDeadline = null,
+        public bool $hasApplicationDeadline = false,
+        public ?array $screeningQuestions = null,
     ) {}
 }

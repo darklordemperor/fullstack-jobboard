@@ -23,6 +23,9 @@ class JobListingSummaryResource extends JsonResource
             'id' => $jobListing->id,
             'title' => $jobListing->title,
             'employerName' => $jobListing->employerName,
+            ...($jobListing->hasCompanyLogo ? [
+                'companyLogoUrl' => route('companies.logo', ['company' => $jobListing->employerId], absolute: false),
+            ] : []),
             'location' => $jobListing->location,
             'employmentType' => $jobListing->employmentType->value,
             'category' => $jobListing->category,

@@ -21,7 +21,8 @@ interface UserRepository
         Email $email,
         PasswordHash $passwordHash,
         UserRole $role,
+        ?string $locale = null,
     ): User;
 
-    public function save(User $user): User;
+    public function save(User $user, User $original): User;
 }

@@ -6,6 +6,7 @@ export interface LoginCredentials {
 }
 
 export interface RegisterUserData extends LoginCredentials {
+  locale?: "en" | "th";
   name: string;
   passwordConfirmation: string;
   role: Exclude<UserRole, "admin">;

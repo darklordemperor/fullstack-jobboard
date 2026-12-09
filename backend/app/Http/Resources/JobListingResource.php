@@ -35,6 +35,11 @@ class JobListingResource extends JsonResource
             ],
             'status' => $jobListing->status->value,
             'publishedAt' => $jobListing->publishedAt?->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z'),
+            'applicationDeadline' => $jobListing->applicationDeadline,
+            ...($jobListing->screeningQuestions === [] ? [] : [
+                'screeningQuestions' => $jobListing->screeningQuestions,
+                'screeningVersion' => $jobListing->screening()->version(),
+            ]),
             'createdAt' => $jobListing->createdAt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z'),
             'updatedAt' => $jobListing->updatedAt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z'),
         ];

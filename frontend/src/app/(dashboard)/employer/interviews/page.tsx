@@ -1,19 +1,25 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
+import { InterviewFeedbackPanel } from "@/features/interviews/presentation/components/InterviewFeedbackPanel";
+import { InterviewRubricPreview } from "@/features/interviews/presentation/components/InterviewScorecard";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
+import type { InterviewRescheduleDecision } from "@/features/interviews/application/dto/InterviewInput";
 import { InterviewRequestError } from "@/features/interviews/application/errors/InterviewRequestError";
 import {
   cancelInterview,
   completeInterview,
   listEmployerInterviews,
+  markInterviewNoShow,
+  resolveInterviewReschedule,
 } from "@/features/interviews/composition/interviewDependencies";
-import {
-  buildInterviewCalendarInvite,
-  getInterviewCalendarFileName,
-} from "@/features/interviews/domain/calendar/interviewCalendarInvite";
 import type { Interview, InterviewPage, InterviewStatus } from "@/features/interviews/domain/entities/Interview";
+import { InterviewCalendarButton } from "@/features/interviews/presentation/components/InterviewCalendarButton";
+import { InterviewScheduleChange } from "@/features/interviews/presentation/components/InterviewScheduleChange";
+import { InterviewRescheduleProposalPanel } from "@/features/interviews/presentation/components/InterviewRescheduleProposalPanel";
 import { InterviewScheduleForm } from "@/features/interviews/presentation/components/InterviewScheduleForm";
 
 const labels: Record<InterviewStatus, string> = {
@@ -21,37 +27,51 @@ const labels: Record<InterviewStatus, string> = {
   confirmed: "Confirmed",
   cancelled: "Cancelled",
   completed: "Completed",
+  declined: "Declined",
+  no_show: "No-show",
 };
+
+const interviewActions = {
+  cancel: {
+    title: "Cancel scheduled interview?",
+    description: "The candidate will be notified that the interview is cancelled.",
+    label: "Cancel interview",
+    tone: "danger",
+    useCase: cancelInterview,
+  },
+  complete: {
+    title: "Mark interview completed?",
+    description: "Record that the candidate attended and the interview is complete.",
+    label: "Mark completed",
+    tone: "primary",
+    useCase: completeInterview,
+  },
+  "no-show": {
+    title: "Mark interview as a no-show?",
+    description: "The candidate will be notified. Their job application will stay in its current stage.",
+    label: "Mark no-show",
+    tone: "danger",
+    useCase: markInterviewNoShow,
+  },
+} as const;
 
 function badge(status: InterviewStatus): string {
   if (status === "confirmed") return "bg-emerald-100 text-emerald-800";
   if (status === "scheduled") return "bg-amber-100 text-amber-800";
-  if (status === "cancelled") return "bg-rose-100 text-rose-800";
+  if (status === "cancelled" || status === "declined" || status === "no_show") return "bg-rose-100 text-rose-800";
   return "bg-slate-100 text-slate-700";
 }
 
-function localTime(interview: Interview): string {
+function localTime(interview: Interview, date = interview.scheduledAt): string {
   return new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: interview.timezone,
-  }).format(new Date(interview.scheduledAt));
-}
-
-function downloadCalendarInvite(interview: Interview): void {
-  const icsContent = buildInterviewCalendarInvite(interview);
-  const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = getInterviewCalendarFileName(interview);
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  URL.revokeObjectURL(url);
+  }).format(new Date(date));
 }
 
 export default function EmployerInterviewsPage() {
+  const t = useJobBoardText();
   const [status, setStatus] = useState<InterviewStatus | undefined>();
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<InterviewPage | null>(null);
@@ -62,7 +82,7 @@ export default function EmployerInterviewsPage() {
   const [reloadToken, setReloadToken] = useState(0);
   const [pendingAction, setPendingAction] = useState<{
     interview: Interview;
-    action: "cancel" | "complete";
+    action: keyof typeof interviewActions;
   } | null>(null);
 
   useEffect(() => {
@@ -86,12 +106,12 @@ export default function EmployerInterviewsPage() {
     };
   }, [page, reloadToken, status]);
 
-  const runAction = async (interview: Interview, action: "cancel" | "complete"): Promise<void> => {
-    setUpdatingId(interview.id);
+  const runAction = async (interviewId: number, update: () => Promise<Interview>): Promise<void> => {
+    setUpdatingId(interviewId);
     setError(null);
     try {
-      if (action === "cancel") await cancelInterview.execute(interview.id);
-      else await completeInterview.execute(interview.id);
+      await update();
+      setEditingId(null);
       setIsLoading(true);
       setReloadToken((token) => token + 1);
     } catch (caught) {
@@ -105,7 +125,16 @@ export default function EmployerInterviewsPage() {
     }
   };
 
+  const resolveProposal = (interview: Interview, decision: InterviewRescheduleDecision): void => {
+    const proposal = interview.rescheduleProposal;
+    if (proposal) {
+      void runAction(interview.id, () => resolveInterviewReschedule.execute(interview.id, proposal.id, decision));
+    }
+  };
+
   const filter = (next?: InterviewStatus): void => {
+    if (status === next && page === 1) return;
+    setEditingId(null);
     setStatus(next);
     setPage(1);
     setIsLoading(true);
@@ -117,17 +146,20 @@ export default function EmployerInterviewsPage() {
     confirmed: 0,
     cancelled: 0,
     completed: 0,
+    declined: 0,
+    noShow: 0,
   };
+  const dialog = interviewActions[pendingAction?.action ?? "complete"];
 
   return (
     <main className="min-h-screen bg-slate-100 px-5 py-8 text-slate-950 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-sm font-semibold text-emerald-700">Hiring operations</p>
-            <h1 className="mt-1 text-3xl font-bold">Interview schedule</h1>
+            <p className="text-sm font-semibold text-emerald-700">{t("Hiring operations")}</p>
+            <h1 className="mt-1 text-3xl font-bold">{t("Interview schedule")}</h1>
             <p className="mt-2 text-sm text-slate-500">
-              Coordinate candidate meetings, export calendar invites, and keep confirmations visible to the hiring team.
+              {t("Manage candidate meetings, respond to reschedule requests, and download calendar invites.")}
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -139,7 +171,7 @@ export default function EmployerInterviewsPage() {
               }
               className="rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500"
             >
-              <option value="">All interviews</option>
+              <option value="">{t("All interviews")}</option>
               {Object.entries(labels).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
@@ -150,18 +182,20 @@ export default function EmployerInterviewsPage() {
               href="/employer/jobs"
               className="rounded-md bg-slate-950 px-5 py-2.5 text-center text-sm font-bold text-white hover:bg-slate-800"
             >
-              Job listings
+              {t("Job listings")}
             </Link>
           </div>
         </header>
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-6 grid gap-3 sm:grid-cols-3 xl:grid-cols-7">
           {([
             ["All interviews", counts.total, undefined],
             ["Pending confirm", counts.scheduled, "scheduled"],
             ["Confirmed", counts.confirmed, "confirmed"],
             ["Completed", counts.completed, "completed"],
             ["Cancelled", counts.cancelled, "cancelled"],
+            ["Declined", counts.declined, "declined"],
+            ["No-show", counts.noShow, "no_show"],
           ] as const).map(([label, value, statusFilter]) => (
             <button
               key={label}
@@ -196,7 +230,7 @@ export default function EmployerInterviewsPage() {
             : null}
           {!isLoading && result?.items.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
-              <h2 className="text-xl font-bold">No interviews found</h2>
+              <h2 className="text-xl font-bold">{t("No interviews found")}</h2>
               <p className="mt-2 text-sm text-slate-500">
                 Shortlist a candidate from a job&apos;s applicant pipeline, then schedule the first conversation.
               </p>
@@ -222,6 +256,11 @@ export default function EmployerInterviewsPage() {
                       <p className="mt-1 text-sm font-semibold text-emerald-700">
                         {interview.jobListing.title}
                       </p>
+                      {interview.noShowAt ? (
+                        <p className="mt-2 text-sm text-slate-600">
+                          {t("Outcome recorded")} <time dateTime={interview.noShowAt}>{localTime(interview, interview.noShowAt)}</time>
+                        </p>
+                      ) : null}
                       <a
                         href={`mailto:${interview.candidate.email}`}
                         className="mt-1 block text-sm text-slate-500 hover:underline"
@@ -231,11 +270,11 @@ export default function EmployerInterviewsPage() {
                     </div>
                     <div className="rounded-lg bg-slate-950 px-5 py-4 text-white lg:min-w-72">
                       <p className="text-xs font-bold uppercase tracking-wide text-emerald-300">
-                        Scheduled
+                        {t("Scheduled")}
                       </p>
                       <p className="mt-1 font-bold">{localTime(interview)}</p>
                       <p className="mt-1 text-xs text-slate-300">
-                        {interview.timezone} · {interview.durationMinutes} minutes
+                        {interview.timezone} · {interview.durationMinutes} {t("minutes")}
                       </p>
                     </div>
                   </div>
@@ -243,19 +282,58 @@ export default function EmployerInterviewsPage() {
                   <div className="mt-5 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                        Location
+                        {t("Location")}
                       </p>
                       <p className="mt-1 break-all text-sm text-slate-700">{interview.location}</p>
                     </div>
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                        Candidate notes
+                        {t("Candidate notes")}
                       </p>
                       <p className="mt-1 whitespace-pre-line text-sm text-slate-700">
                         {interview.notes || "No preparation notes."}
                       </p>
                     </div>
                   </div>
+
+                  {interview.status === "completed" && <InterviewFeedbackPanel interviewId={interview.id} />}
+                  {(interview.status === "scheduled" || interview.status === "confirmed") && <InterviewRubricPreview interviewId={interview.id} />}
+
+                  {interview.previousSlot || interview.status === "cancelled" || interview.status === "declined" ? (
+                    <div className="mt-5">
+                      <InterviewScheduleChange interview={interview} />
+                      {interview.status === "cancelled" || interview.status === "declined" ? (
+                        <InterviewCalendarButton interview={interview} className="mt-3" />
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  {interview.rescheduleProposal ? (
+                    <div className="mt-5">
+                      <InterviewRescheduleProposalPanel proposal={interview.rescheduleProposal}>
+                        {interview.rescheduleProposal.status === "pending" ? (
+                          <div className="mt-3 flex flex-wrap gap-3">
+                            <button
+                              type="button"
+                              disabled={updatingId !== null || editingId === interview.id}
+                              onClick={() => resolveProposal(interview, "accept")}
+                              className="rounded-md bg-emerald-700 px-4 py-2 font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
+                            >
+                              {t("Accept proposed time")}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={updatingId !== null || editingId === interview.id}
+                              onClick={() => resolveProposal(interview, "reject")}
+                              className="rounded-md border border-slate-300 px-4 py-2 font-bold text-slate-700 hover:bg-white disabled:opacity-50"
+                            >
+                              {t("Decline request")}
+                            </button>
+                          </div>
+                        ) : null}
+                      </InterviewRescheduleProposalPanel>
+                    </div>
+                  ) : null}
 
                   {editingId === interview.id ? (
                     <div className="mt-5">
@@ -273,38 +351,28 @@ export default function EmployerInterviewsPage() {
 
                   {interview.status === "scheduled" || interview.status === "confirmed" ? (
                     <div className="mt-5 flex flex-wrap gap-3">
-                      <button
-                        type="button"
-                        onClick={() => downloadCalendarInvite(interview)}
-                        className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-800 hover:bg-emerald-100"
-                      >
-                        Add to calendar (.ics)
-                      </button>
+                      <InterviewCalendarButton interview={interview} />
                       <button
                         type="button"
                         onClick={() => setEditingId(interview.id)}
-                        className="rounded-md border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                        disabled={updatingId !== null}
+                        className="rounded-md border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                       >
-                        Reschedule
+                        {t("Reschedule")}
                       </button>
                       <button
                         type="button"
-                        disabled={updatingId === interview.id}
+                        disabled={updatingId !== null}
                         onClick={() => setPendingAction({ interview, action: "cancel" })}
                         className="rounded-md border border-rose-200 px-4 py-2 text-sm font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
                       >
-                        Cancel
+                        {t("Cancel")}
                       </button>
-                      {interview.status === "confirmed" ? (
-                        <button
-                          type="button"
-                          disabled={updatingId === interview.id}
-                          onClick={() => setPendingAction({ interview, action: "complete" })}
-                          className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                          Mark completed
-                        </button>
-                      ) : null}
+                      <InterviewOutcomeActions
+                        interview={interview}
+                        disabled={updatingId !== null}
+                        onAction={(action) => setPendingAction({ interview, action })}
+                      />
                     </div>
                   ) : null}
                 </article>
@@ -325,7 +393,7 @@ export default function EmployerInterviewsPage() {
                 }}
                 className="rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold disabled:opacity-40"
               >
-                Previous
+                {t("Previous")}
               </button>
               <span className="text-sm text-slate-600">
                 Page {result.pagination.currentPage} of {result.pagination.lastPage}
@@ -339,7 +407,7 @@ export default function EmployerInterviewsPage() {
                 }}
                 className="rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold disabled:opacity-40"
               >
-                Next
+                {t("Next")}
               </button>
             </nav>
           ) : null}
@@ -348,29 +416,72 @@ export default function EmployerInterviewsPage() {
 
       <ConfirmActionDialog
         isOpen={pendingAction !== null}
-        title={
-          pendingAction?.action === "cancel"
-            ? "Cancel scheduled interview?"
-            : "Mark interview completed?"
-        }
-        description={
-          pendingAction?.action === "cancel"
-            ? `Cancel the interview with ${pendingAction.interview.candidate.name} and notify the candidate?`
-            : `Mark the interview with ${pendingAction?.interview.candidate.name ?? "this candidate"} as completed?`
-        }
-        confirmLabel={
-          pendingAction?.action === "cancel" ? "Cancel interview" : "Mark completed"
-        }
-        tone={pendingAction?.action === "cancel" ? "danger" : "primary"}
+        title={dialog.title}
+        description={pendingAction ? `${pendingAction.interview.candidate.name} · ${pendingAction.interview.jobListing.title}. ${dialog.description}` : dialog.description}
+        confirmLabel={dialog.label}
+        tone={dialog.tone}
         onCancel={() => setPendingAction(null)}
         onConfirm={async () => {
           const target = pendingAction;
           setPendingAction(null);
           if (target) {
-            await runAction(target.interview, target.action);
+            const update = interviewActions[target.action].useCase;
+            await runAction(target.interview.id, () => update.execute(target.interview.id));
           }
         }}
       />
     </main>
+  );
+}
+
+function InterviewOutcomeActions({ interview, disabled, onAction }: {
+  interview: Interview;
+  disabled: boolean;
+  onAction: (action: "complete" | "no-show") => void;
+}) {
+  const t = useJobBoardText();
+  const { status, endsAt, canRecordOutcome } = interview;
+  const [observedEnd, setObservedEnd] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (status !== "confirmed" || canRecordOutcome) return;
+
+    const end = Date.parse(endsAt);
+    if (!Number.isFinite(end)) return;
+    let timer: number;
+    const checkEnd = () => {
+      const remaining = end - Date.now();
+      if (remaining <= 0) {
+        setObservedEnd(endsAt);
+      } else {
+        timer = window.setTimeout(checkEnd, Math.min(remaining, 2_147_483_647));
+      }
+    };
+    timer = window.setTimeout(checkEnd, 0);
+
+    return () => window.clearTimeout(timer);
+  }, [canRecordOutcome, endsAt, status]);
+
+  if (status !== "confirmed" || (!canRecordOutcome && observedEnd !== endsAt)) return null;
+
+  return (
+    <>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => onAction("complete")}
+        className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+      >
+        {t("Mark completed")}
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => onAction("no-show")}
+        className="rounded-md border border-rose-200 px-4 py-2 text-sm font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+      >
+        {t("Mark no-show")}
+      </button>
+    </>
   );
 }

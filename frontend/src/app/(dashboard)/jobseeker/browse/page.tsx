@@ -1,65 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { jobPageNumber, jobResultCount, jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
+import { useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import type { JobSearchFilters } from "@/features/jobs/application/use-cases/SearchJobs";
 import { searchJobs } from "@/features/jobs/composition/jobDependencies";
-import type {
-  EmploymentType,
-  JobListingSort,
-  JobSearchResult,
+import {
+  publicationWindows,
+  type EmploymentType,
+  type JobSearchResult,
 } from "@/features/jobs/domain/entities/JobListing";
 import { useSavedJobsStore } from "@/features/jobs/presentation/store/savedJobsStore";
-
-const employmentTypeLabels: Record<EmploymentType, string> = {
-  full_time: "Full-time",
-  part_time: "Part-time",
-  contract: "Contract",
-  remote: "Remote",
-};
+import { JobListingCard } from "@/features/jobs/presentation/components/JobListingCard";
+import { JobSearchFilterPanel } from "@/features/jobs/presentation/components/JobSearchFilterPanel";
+import { SaveJobSearchForm } from "@/features/jobs/presentation/components/SaveJobSearchForm";
+import { employmentTypeLabels } from "@/features/jobs/presentation/jobListingPresentation";
+import { readPublicJobSearch } from "@/features/jobs/presentation/publicJobSearch";
 
 const defaultEmploymentTypes = Object.keys(
   employmentTypeLabels,
 ) as EmploymentType[];
 
-const accents = [
-  "bg-emerald-600",
-  "bg-cyan-600",
-  "bg-violet-600",
-  "bg-amber-600",
-  "bg-rose-600",
-];
-
-function formatSalary(amount: number, currency: string): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
-
-function getInitials(company: string): string {
-  return company
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
-}
-
-function postedLabel(publishedAt: string): string {
-  const milliseconds = Date.now() - new Date(publishedAt).getTime();
-  const days = Math.max(0, Math.floor(milliseconds / 86_400_000));
-
-  if (days === 0) return "Posted today";
-  if (days === 1) return "Posted yesterday";
-
-  return `Posted ${days} days ago`;
-}
-
 function LoadingCards() {
+  const language = useJobSearchLanguage();
   return (
-    <div aria-label="Loading job listings" className="space-y-4">
+    <div aria-label={jobSearchText(language, "Loading job listings")} className="space-y-4">
       {[1, 2, 3].map((item) => (
         <div
           key={item}
@@ -80,15 +47,43 @@ function LoadingCards() {
 }
 
 export default function BrowseJobsPage() {
-  const [keyword, setKeyword] = useState("");
-  const [location, setLocation] = useState("");
+  return (
+    <Suspense fallback={<div className="p-8"><LoadingCards /></div>}>
+      <BrowseJobsWithFilters />
+    </Suspense>
+  );
+}
+
+function BrowseJobsWithFilters() {
+  const params = useSearchParams();
+  const filters = readPublicJobSearch({
+    ...Object.fromEntries(params),
+    employmentType: params.getAll("employmentType"),
+  });
+  const searchIdentity = new URLSearchParams(params);
+  searchIdentity.delete("sort");
+  searchIdentity.delete("postedWithinDays");
+
+  return (
+    <BrowseJobs
+      key={searchIdentity.toString()}
+      initial={{ ...filters, salaryCap: searchIdentity.size ? filters.salaryCap : 200000 }}
+      showSaveForm={params.get("saveSearch") === "1"}
+    />
+  );
+}
+
+function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; showSaveForm: boolean }) {
+  const language = useJobSearchLanguage();
+  const [keyword, setKeyword] = useState(initial.keyword ?? "");
+  const [location, setLocation] = useState(initial.location ?? "");
   const [selectedEmploymentTypes, setSelectedEmploymentTypes] = useState<
     EmploymentType[]
-  >([]);
-  const [salaryCap, setSalaryCap] = useState(200000);
-  const [category, setCategory] = useState("");
-  const [sort, setSort] = useState<JobListingSort>("newest");
-  const [page, setPage] = useState(1);
+  >(initial.employmentTypes);
+  const [salaryCap, setSalaryCap] = useState(initial.salaryCap);
+  const [category, setCategory] = useState(initial.category ?? "");
+  const { sort, postedWithinDays } = initial;
+  const [page, setPage] = useState(initial.page);
   const [result, setResult] = useState<JobSearchResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -119,6 +114,7 @@ export default function BrowseJobsPage() {
           category,
           savedOnly: showSavedOnly || undefined,
           sort,
+          postedWithinDays,
           page,
           perPage: 8,
         });
@@ -148,6 +144,7 @@ export default function BrowseJobsPage() {
     keyword,
     location,
     page,
+    postedWithinDays,
     reloadToken,
     salaryCap,
     selectedEmploymentTypes,
@@ -162,6 +159,15 @@ export default function BrowseJobsPage() {
 
   const resetPage = (): void => setPage(1);
 
+  function updateSearchOption(field: "sort" | "postedWithinDays", value: string) {
+    const url = new URL(window.location.href);
+    if (value && value !== "newest") url.searchParams.set(field, value);
+    else url.searchParams.delete(field);
+    url.searchParams.delete("page");
+    window.history.replaceState(null, "", url);
+    resetPage();
+  }
+
   const toggleEmploymentType = (employmentType: EmploymentType): void => {
     resetPage();
     setSelectedEmploymentTypes((currentTypes) =>
@@ -174,6 +180,17 @@ export default function BrowseJobsPage() {
   const visibleItems = (result?.items ?? []).filter(
     (job) => !showSavedOnly || savedJobIds.includes(job.id),
   );
+  const locations = result?.facets.locations ?? [];
+  const categories = result?.facets.categories ?? [];
+  const searchFilters = {
+    keyword: keyword.trim() || undefined,
+    location: location || undefined,
+    category: category || undefined,
+    employmentTypes: selectedEmploymentTypes,
+    salaryCap,
+    sort,
+    postedWithinDays,
+  };
 
   return (
     <main className="min-h-screen bg-slate-50 px-5 py-8 text-slate-950 sm:px-8 lg:px-10">
@@ -184,50 +201,61 @@ export default function BrowseJobsPage() {
               <span className="text-xl font-bold text-slate-950">
                 {result?.pagination.total ?? "—"}
               </span>{" "}
-              live roles
+              {jobSearchText(language, "live roles")}
             </div>
             <div>
-              <span className="text-xl font-bold text-emerald-600">Live</span>{" "}
-              Laravel API data
+              <span className="text-xl font-bold text-emerald-600">{jobSearchText(language, "Live")}</span>{" "}
+              {jobSearchText(language, "Laravel API data")}
             </div>
             <div>
               <span className="text-xl font-bold text-slate-950">
                 {result?.facets.locations.length ?? "—"}
               </span>{" "}
-              locations
+              {jobSearchText(language, "locations")}
             </div>
             <Link href="/jobseeker/applications" className="flex items-center text-emerald-700 hover:underline">
-              View my applications →
+              {jobSearchText(language, "View my applications →")}
             </Link>
           </div>
         </section>
 
         <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-          <aside className="h-fit rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="mb-5">
-              <h1 className="text-xl font-bold text-slate-950">Browse Jobs</h1>
-              <p className="mt-1 text-sm text-slate-500">
-                Search published roles from the JobBoard API.
-              </p>
-            </div>
-
+          <JobSearchFilterPanel
+            language={language}
+            filters={{ ...searchFilters, savedOnly: showSavedOnly }}
+            initialOpen={showSaveForm}
+            header={<h1 className="text-xl font-bold text-slate-950">{jobSearchText(language, "Browse Jobs")}</h1>}
+          >
             <div className="space-y-5">
               <label className="block">
-                <span className="text-sm font-semibold text-slate-800">Search</span>
+                <span className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Search")}</span>
                 <input
                   value={keyword}
+                  maxLength={100}
                   onChange={(event) => {
                     setKeyword(event.target.value);
                     resetPage();
                   }}
-                  placeholder="Job title, keyword, employer"
+                  placeholder={jobSearchText(language, "Job title, keyword, employer")}
                   className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
                   type="search"
                 />
               </label>
 
               <label className="block">
-                <span className="text-sm font-semibold text-slate-800">Location</span>
+                <span className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Date posted")}</span>
+                <select
+                  value={postedWithinDays ?? ""}
+                  onChange={(event) => updateSearchOption("postedWithinDays", event.target.value)}
+                  className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:ring-4 focus:ring-emerald-100"
+                >
+                  <option value="">{jobSearchText(language, "Any time")}</option>
+                  {publicationWindows.map((days) => <option key={days} value={days}>{jobSearchText(language, `Last ${days} days`)}</option>)}
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Location")}</span>
                 <select
                   value={location}
                   onChange={(event) => {
@@ -236,8 +264,9 @@ export default function BrowseJobsPage() {
                   }}
                   className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
                 >
-                  <option value="">All locations</option>
-                  {result?.facets.locations.map((locationOption) => (
+                  <option value="">{jobSearchText(language, "All locations")}</option>
+                  {location && !locations.includes(location) ? <option value={location}>{location}</option> : null}
+                  {locations.map((locationOption) => (
                     <option key={locationOption} value={locationOption}>
                       {locationOption}
                     </option>
@@ -246,7 +275,7 @@ export default function BrowseJobsPage() {
               </label>
 
               <fieldset>
-                <legend className="text-sm font-semibold text-slate-800">Job type</legend>
+                <legend className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Job type")}</legend>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   {employmentTypes.map((employmentType) => (
                     <label
@@ -259,34 +288,30 @@ export default function BrowseJobsPage() {
                         type="checkbox"
                         className="size-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                       />
-                      {employmentTypeLabels[employmentType]}
+                      {jobSearchText(language, employmentTypeLabels[employmentType])}
                     </label>
                   ))}
                 </div>
               </fieldset>
 
               <label className="block">
-                <span className="text-sm font-semibold text-slate-800">Maximum starting salary</span>
-                <div className="mt-2 flex items-center justify-between text-sm text-slate-500">
-                  <span>฿15,000</span>
-                  <span>{salaryCap >= 200000 ? "฿200,000+" : `฿${salaryCap.toLocaleString()}`}</span>
-                </div>
+                <span className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Maximum starting salary")}</span>
                 <input
-                  value={salaryCap}
+                  value={salaryCap ?? ""}
                   onChange={(event) => {
-                    setSalaryCap(Number(event.target.value));
+                    setSalaryCap(event.target.value === "" ? undefined : Number(event.target.value));
                     resetPage();
                   }}
-                  min={15000}
-                  max={200000}
-                  step={5000}
-                  type="range"
-                  className="mt-3 w-full accent-emerald-600"
+                  min={0}
+                  max={10_000_000}
+                  type="number"
+                  placeholder={jobSearchText(language, "Any salary")}
+                  className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
                 />
               </label>
 
               <label className="block">
-                <span className="text-sm font-semibold text-slate-800">Category</span>
+                <span className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Category")}</span>
                 <select
                   value={category}
                   onChange={(event) => {
@@ -295,8 +320,9 @@ export default function BrowseJobsPage() {
                   }}
                   className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
                 >
-                  <option value="">All categories</option>
-                  {result?.facets.categories.map((categoryOption) => (
+                  <option value="">{jobSearchText(language, "All categories")}</option>
+                  {category && !categories.includes(category) ? <option value={category}>{category}</option> : null}
+                  {categories.map((categoryOption) => (
                     <option key={categoryOption} value={categoryOption}>
                       {categoryOption}
                     </option>
@@ -304,18 +330,22 @@ export default function BrowseJobsPage() {
                 </select>
               </label>
             </div>
-          </aside>
+            {!showSavedOnly ? (
+              <SaveJobSearchForm
+                initialOpen={showSaveForm}
+                filters={searchFilters}
+              />
+            ) : null}
+          </JobSearchFilterPanel>
 
           <section className="space-y-4" aria-live="polite">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
                 <p className="text-sm font-semibold text-emerald-700">
-                  {showSavedOnly ? "Saved jobs view" : "Published roles"}
+                  {showSavedOnly ? jobSearchText(language, "Saved jobs view") : jobSearchText(language, "Published roles")}
                 </p>
                 <h2 className="text-2xl font-bold text-slate-950">
-                  {showSavedOnly
-                    ? `${visibleItems.length} saved jobs`
-                    : `${result?.pagination.total ?? 0} matching jobs`}
+                  {jobResultCount(language, showSavedOnly ? visibleItems.length : result?.pagination.total ?? 0, showSavedOnly)}
                 </h2>
               </div>
               <div className="flex flex-wrap items-center gap-2.5">
@@ -332,21 +362,20 @@ export default function BrowseJobsPage() {
                       : "border-slate-200 bg-white text-slate-700 hover:border-emerald-200 hover:text-emerald-700"
                   }`}
                 >
-                  <span>Saved only</span>
+                  <span>{jobSearchText(language, "Saved only")}</span>
                   <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">
                     {savedJobIds.length}
                   </span>
                 </button>
                 <select
+                  aria-label={jobSearchText(language, "Sort by")}
                   value={sort}
-                  onChange={(event) => {
-                    setSort(event.target.value as JobListingSort);
-                    resetPage();
-                  }}
+                  onChange={(event) => updateSearchOption("sort", event.target.value)}
                   className="w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 sm:w-44"
                 >
-                  <option value="newest">Newest first</option>
-                  <option value="salary_desc">Highest salary</option>
+                  <option value="newest">{jobSearchText(language, "Newest first")}</option>
+                  <option value="salary_desc">{jobSearchText(language, "Highest salary")}</option>
+                  <option value="relevance">{jobSearchText(language, "Best match")}</option>
                 </select>
               </div>
             </div>
@@ -354,7 +383,7 @@ export default function BrowseJobsPage() {
             {showSavedOnly && (
               <div className="flex flex-col justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm text-emerald-900 sm:flex-row sm:items-center">
                 <p>
-                  Showing only roles you have bookmarked. Search filters and sorting still apply to your saved jobs.
+                  {jobSearchText(language, "Showing only roles you have bookmarked. Search filters and sorting still apply to your saved jobs.")}
                 </p>
                 <button
                   type="button"
@@ -364,7 +393,7 @@ export default function BrowseJobsPage() {
                   }}
                   className="shrink-0 font-bold text-emerald-800 underline hover:text-emerald-950"
                 >
-                  Show all published roles
+                  {jobSearchText(language, "Show all published roles")}
                 </button>
               </div>
             )}
@@ -373,14 +402,14 @@ export default function BrowseJobsPage() {
 
             {!isLoading && error && (
               <div className="rounded-lg border border-rose-200 bg-rose-50 p-8 text-center">
-                <h3 className="text-lg font-bold text-rose-950">Job listings are unavailable</h3>
-                <p className="mt-2 text-sm text-rose-700">{error}</p>
+                <h3 className="text-lg font-bold text-rose-950">{jobSearchText(language, "Job listings are unavailable")}</h3>
+                <p className="mt-2 text-sm text-rose-700">{jobSearchText(language, error)}</p>
                 <button
                   type="button"
                   onClick={() => setReloadToken((token) => token + 1)}
                   className="mt-5 rounded-md bg-rose-700 px-4 py-2 text-sm font-bold text-white hover:bg-rose-800"
                 >
-                  Try again
+                  {jobSearchText(language, "Try again")}
                 </button>
               </div>
             )}
@@ -392,90 +421,45 @@ export default function BrowseJobsPage() {
                   const isBookmarkPending = pendingJobIds.includes(job.id);
 
                   return (
-                    <article
+                    <JobListingCard
+                      language={language}
                       key={job.id}
-                      className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-200 hover:shadow-md"
-                    >
-                      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                        <div
-                          className={`${accents[job.id % accents.length]} flex size-14 shrink-0 items-center justify-center rounded-lg text-base font-bold text-white`}
+                      job={job}
+                      href={`/jobseeker/browse/${job.id}`}
+                      actions={
+                        <button
+                          type="button"
+                          disabled={isBookmarkPending}
+                          aria-pressed={isBookmarked}
+                          onClick={() => void toggleSavedJob(job.id)}
+                          aria-label={isBookmarked ? jobSearchText(language, "Remove bookmark") : jobSearchText(language, "Save job")}
+                          className="flex size-10 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition hover:border-emerald-200 hover:text-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          {getInitials(job.employerName)}
-                        </div>
-
-                        <div className="min-w-0 flex-1">
-                          <div className="flex gap-3">
-                            <div className="min-w-0 flex-1">
-                              <h3 className="text-lg font-bold text-slate-950">{job.title}</h3>
-                              <p className="mt-1 text-sm font-medium text-slate-600">
-                                {job.employerName}
-                              </p>
-                            </div>
-                            <button
-                              type="button"
-                              disabled={isBookmarkPending}
-                              aria-pressed={isBookmarked}
-                              onClick={() => void toggleSavedJob(job.id)}
-                              aria-label={isBookmarked ? "Remove bookmark" : "Save job"}
-                              className="flex size-10 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition hover:border-emerald-200 hover:text-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                              <svg
-                                aria-hidden="true"
-                                viewBox="0 0 24 24"
-                                className={`size-5 ${isBookmarked ? "fill-emerald-600 stroke-emerald-600" : "fill-none stroke-current"}`}
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              >
-                                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                              </svg>
-                            </button>
-                          </div>
-
-                          <div className="mt-4 flex flex-wrap gap-2">
-                            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-                              {job.location}
-                            </span>
-                            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                              {employmentTypeLabels[job.employmentType]}
-                            </span>
-                            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-                              {job.category}
-                            </span>
-                          </div>
-
-                          <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                              <p className="text-base font-bold text-slate-950">
-                                {formatSalary(job.salary.minimum, job.salary.currency)} -{" "}
-                                {formatSalary(job.salary.maximum, job.salary.currency)}
-                              </p>
-                              <p className="mt-1 text-sm text-slate-500">
-                                {postedLabel(job.publishedAt)}
-                              </p>
-                            </div>
-                            <Link
-                              href={`/jobseeker/browse/${job.id}`}
-                              className="rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-100"
-                            >
-                              View role
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    </article>
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 24 24"
+                            className={`size-5 ${isBookmarked ? "fill-emerald-600 stroke-emerald-600" : "fill-none stroke-current"}`}
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                          </svg>
+                        </button>
+                      }
+                    />
                   );
                 })}
 
                 {visibleItems.length === 0 && (
                   <div className="rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center">
                     <h3 className="text-lg font-bold text-slate-950">
-                      {showSavedOnly ? "No saved jobs on this page" : "No jobs match these filters"}
+                      {showSavedOnly ? jobSearchText(language, "No saved jobs on this page") : jobSearchText(language, "No jobs match these filters")}
                     </h3>
                     <p className="mt-2 text-sm text-slate-500">
                       {showSavedOnly
-                        ? "Bookmark roles using the save icon or switch back to all published roles."
-                        : "Try a broader keyword, location, or salary range."}
+                        ? jobSearchText(language, "Bookmark roles using the save icon or switch back to all published roles.")
+                        : jobSearchText(language, "Try a broader keyword, location, or salary range.")}
                     </p>
                   </div>
                 )}
@@ -484,7 +468,7 @@ export default function BrowseJobsPage() {
 
             {!isLoading && !error && result && result.pagination.lastPage > 1 && (
               <nav
-                aria-label="Job listing pages"
+                aria-label={jobSearchText(language, "Job listing pages")}
                 className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3"
               >
                 <button
@@ -493,10 +477,10 @@ export default function BrowseJobsPage() {
                   onClick={() => setPage((currentPage) => Math.max(1, currentPage - 1))}
                   className="rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Previous
+                  {jobSearchText(language, "Previous")}
                 </button>
                 <span className="text-sm font-medium text-slate-600">
-                  Page {result.pagination.currentPage} of {result.pagination.lastPage}
+                  {jobPageNumber(language, result.pagination.currentPage, result.pagination.lastPage)}
                 </span>
                 <button
                   type="button"
@@ -504,7 +488,7 @@ export default function BrowseJobsPage() {
                   onClick={() => setPage((currentPage) => currentPage + 1)}
                   className="rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Next
+                  {jobSearchText(language, "Next")}
                 </button>
               </nav>
             )}
