@@ -29,7 +29,14 @@ const routes = Object.entries(contract.paths).sort(([a], [b]) => Number(a.includ
 
 export type Sample = "populated" | "empty" | "minimal";
 function sample(schema: Schema, key: string, mode: Sample): unknown {
-  if (schema.$ref) return sample(contract.components.schemas[schema.$ref.split("/").pop()!], key, mode);
+  if (schema.$ref) {
+    const name = schema.$ref.split("/").pop()!;
+    const referenced = sample(contract.components.schemas[name], key, mode);
+    if (name === "JobOffer" && mode === "populated") {
+      return { ...referenced as object, expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString() };
+    }
+    return referenced;
+  }
   if (schema.allOf) {
     const { allOf, ...siblings } = schema;
     return Object.assign({}, ...allOf.map(part => sample(part, key, mode)), siblings.properties ? sample(siblings, key, mode) : {});
