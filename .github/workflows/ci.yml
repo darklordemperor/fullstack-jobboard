@@ -114,9 +114,7 @@ jobs:
         run: npm run lint
 
       - name: Type-check frontend
-        run: |
-          npx next typegen
-          npx tsc --noEmit
+        run: npm run typecheck
 
       - name: Run frontend unit tests
         run: npm run test:coverage

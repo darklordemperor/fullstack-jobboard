@@ -91,7 +91,7 @@ export function ModerationAppealsPanel({ admin }: { admin: boolean }) {
                   name="message"
                 />
               </label>
-              <button disabled={busy}>
+              <button type="submit" disabled={busy}>
                 {admin ? "Resolve appeal" : "Submit appeal"}
               </button>
             </form>

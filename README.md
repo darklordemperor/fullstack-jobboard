@@ -232,6 +232,8 @@ From a clean checkout, set `SONAR_HOST_URL` to a SonarQube URL reachable from Do
 
 The command generates fresh PHP Clover and frontend LCOV reports for the same Git revision, imports them, and waits for the configured quality gate. It records the revision, coverage reports, and scan log under `output/sonar/`. The database used for PHP coverage is isolated in memory.
 
+The draft PR also receives a SonarQube Cloud check. Check its results on the PR, since it compares the PR with its target branch. The cloud scan excludes the generated OpenAPI TypeScript file. The frontend CI job still regenerates the file and checks it for drift.
+
 ## Backend
 
 The Laravel app lives in `backend/`.

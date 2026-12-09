@@ -71,7 +71,7 @@ export function InterviewScorecard({
                 required
               />
             </label>
-            <button disabled={busy}>{t("Publish rubric version")}</button>
+            <button type="submit" disabled={busy}>{t("Publish rubric version")}</button>
           </form>
           {canScore && data.version && (
             <form
@@ -112,7 +112,7 @@ export function InterviewScorecard({
                   </label>
                 </fieldset>
               ))}
-              <button disabled={busy}>{t("Save criterion scores")}</button>
+              <button type="submit" disabled={busy}>{t("Save criterion scores")}</button>
             </form>
           )}
           {data.cards.map((c, i) => (

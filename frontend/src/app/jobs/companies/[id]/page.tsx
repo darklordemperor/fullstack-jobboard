@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function PublicCompanyPage({ params, searchParams }: PageProps<"/jobs/companies/[id]">) {
   const language = await readJobSearchLanguageCookie();
   const { id } = await params;
-  const companyId = /^\d+$/.test(id) ? Number(id) : NaN;
+  const companyId = /^\d+$/.test(id) ? Number(id) : Number.NaN;
   if (!Number.isSafeInteger(companyId) || companyId < 1) notFound();
 
   const query = await searchParams;

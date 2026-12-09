@@ -62,5 +62,5 @@ it("retries failed stage loads and shows an empty stage", async () => {
   } });
   openPipeline();
   fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
-  await screen.findByText("No matching applicants.");
+  expect(await screen.findByText("No matching applicants.")).toBeTruthy();
 });

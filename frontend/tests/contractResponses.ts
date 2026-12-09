@@ -69,9 +69,13 @@ function sample(schema: Schema, key: string, mode: Sample): unknown {
 export function contractResponse(method: string, url: string, mode: Sample) {
   const path = url.split("?")[0].replace(/^\/api\/v1/, "");
   if (path === "/sanctum/csrf-cookie") return {};
+  const segments = path.split("/");
   const entry = routes.find(([template, methods]) => {
-    const pattern = "^" + template.replace(/\{[^}]+\}/g, "[^/]+") + "$";
-    return methods[method] && new RegExp(pattern).test(path);
+    if (!methods[method]) return false;
+    const expected = template.split("/");
+    return expected.length === segments.length && expected.every((part, index) =>
+      part.startsWith("{") && part.endsWith("}") ? segments[index].length > 0 : part === segments[index],
+    );
   });
   if (!entry) throw new Error("Missing test contract for " + method + " " + path);
   const responses = entry[1][method].responses;

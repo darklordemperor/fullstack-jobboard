@@ -60,7 +60,7 @@ export function OfferApprovalPanel({
             {t("Draft deadline")}{" "}
             <input required type="datetime-local" name="deadline" />
           </label>
-          <button disabled={busy}>{t("Submit for approval")}</button>
+          <button type="submit" disabled={busy}>{t("Submit for approval")}</button>
         </form>
       )}
       {!workspace && review?.status === "pending" && (
@@ -96,7 +96,7 @@ export function OfferApprovalPanel({
             <label>
               {t("Return reason")} <input required name="reason" />
             </label>
-            <button disabled={busy}>{t("Return draft")}</button>
+            <button type="submit" disabled={busy}>{t("Return draft")}</button>
           </form>
         </>
       )}

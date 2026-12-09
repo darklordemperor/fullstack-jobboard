@@ -83,7 +83,7 @@ export function InterviewChoicePanel({
             {t("Meeting location")}{" "}
             <input name="location" maxLength={255} required />
           </label>
-          <button disabled={busy}>{t("Publish time options")}</button>
+          <button type="submit" disabled={busy}>{t("Publish time options")}</button>
         </form>
       )}
       {data?.map((row) => (
