@@ -5,6 +5,7 @@ use App\Domain\JobApplications\Enums\JobApplicationStatus;
 use App\Models\Interview;
 use App\Models\JobApplication;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -98,7 +99,7 @@ test('stage report separates completed time and current waiting age', function (
 });
 
 test('onboarding templates are owner scoped and accepted offers keep their task snapshot', function () {
-    $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-09 20:00:00', 'UTC'));
+    $this->travelTo(Carbon::parse('2026-12-09 20:00:00', 'UTC'));
     $first = JobApplication::factory()->status(JobApplicationStatus::Shortlisted)->create();
     $owner = $first->jobListing->employer;
     $second = JobApplication::factory()->status(JobApplicationStatus::Shortlisted)->create();
