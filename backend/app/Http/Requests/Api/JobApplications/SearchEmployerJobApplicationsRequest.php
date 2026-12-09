@@ -22,6 +22,7 @@ class SearchEmployerJobApplicationsRequest extends FormRequest
         return [
             'status' => ['nullable', Rule::enum(JobApplicationStatus::class)],
             'search' => ['nullable', 'string', 'max:100'],
+            'assignedToMe' => ['sometimes', 'boolean'],
             'page' => ['nullable', 'integer', 'min:1'],
             'perPage' => ['nullable', 'integer', 'min:1', 'max:50'],
         ];

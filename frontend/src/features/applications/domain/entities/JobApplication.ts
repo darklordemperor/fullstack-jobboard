@@ -1,3 +1,6 @@
+import type { CareerProfile } from "./CareerProfile";
+import type { ScreeningResponse } from "../../../jobs/domain/entities/ScreeningQuestion";
+
 export type JobApplicationStatus =
   | "submitted"
   | "reviewing"
@@ -8,11 +11,26 @@ export type JobApplicationStatus =
 
 export type EmployerManagedJobApplicationStatus = Exclude<
   JobApplicationStatus,
-  "withdrawn"
+  "withdrawn" | "hired"
 >;
+
+export interface JobOffer {
+  id: string;
+  terms: string;
+  status: "pending" | "accepted" | "declined" | "cancelled" | "revoked" | "expired";
+  sentAt: string;
+  resolvedAt: string | null;
+  expiresAt: string | null;
+}
+
+export interface JobOfferHistoryPage {
+  items: JobOffer[];
+  pagination: JobApplicationPage["pagination"];
+}
 
 export interface JobApplication {
   id: number;
+  assignedRecruiterId?: number | null;
   jobListing: {
     id: number;
     title: string;
@@ -23,12 +41,16 @@ export interface JobApplication {
     email: string;
   };
   coverLetter: string;
+  careerProfile?: CareerProfile;
+  screeningResponses?: ScreeningResponse[];
   resume: {
     available: boolean;
     originalName: string | null;
     size: number | null;
   };
   status: JobApplicationStatus;
+  offer: JobOffer | null;
+  hiringTargetReached: boolean;
   statusChangedAt: string;
   withdrawnAt: string | null;
   appliedAt: string;
@@ -54,4 +76,27 @@ export interface JobApplicationPage {
     total: number;
   };
   counts: JobApplicationCounts;
+}
+
+export interface JobApplicationTimelineEvent {
+  key: string;
+  type:
+    | `application_${JobApplicationStatus}`
+    | `interview_${"scheduled" | "rescheduled" | "confirmed" | "cancelled" | "completed" | "declined" | "no_show" | "reschedule_requested" | "reschedule_accepted" | "reschedule_rejected"}`
+    | `offer_${"sent" | Exclude<JobOffer["status"], "pending">}`;
+  occurredAt: string;
+  relatedAt: string | null;
+}
+
+export interface JobApplicationDetail {
+  application: JobApplication;
+  nextAction: {
+    type: "review_application" | "decide_next_step" | "confirm_interview" | "attend_interview" | "review_reschedule" | "record_interview_outcome" | "review_unconfirmed_interview" | "respond_to_offer" | "none";
+    actor: "jobseeker" | "employer" | "both" | "none";
+    relatedAt: string | null;
+  };
+  timeline: {
+    items: JobApplicationTimelineEvent[];
+    pagination: JobApplicationPage["pagination"];
+  };
 }

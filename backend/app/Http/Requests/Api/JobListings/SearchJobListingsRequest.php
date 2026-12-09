@@ -34,6 +34,16 @@ class SearchJobListingsRequest extends FormRequest
      */
     public function rules(): array
     {
+        return self::filterRules() + [
+            'savedOnly' => ['nullable', 'boolean'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'perPage' => ['nullable', 'integer', 'min:1', 'max:50'],
+        ];
+    }
+
+    /** @return array<string, array<mixed>> */
+    public static function filterRules(): array
+    {
         return [
             'keyword' => ['nullable', 'string', 'max:100'],
             'location' => ['nullable', 'string', 'max:100'],
@@ -41,10 +51,8 @@ class SearchJobListingsRequest extends FormRequest
             'employmentTypes.*' => [Rule::enum(EmploymentType::class)],
             'salaryCap' => ['nullable', 'integer', 'min:0', 'max:10000000'],
             'category' => ['nullable', 'string', 'max:100'],
-            'savedOnly' => ['nullable', 'boolean'],
-            'sort' => ['nullable', Rule::in(['newest', 'salary_desc'])],
-            'page' => ['nullable', 'integer', 'min:1'],
-            'perPage' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'sort' => ['nullable', Rule::in(['newest', 'salary_desc', 'relevance'])],
+            'postedWithinDays' => ['nullable', 'integer', Rule::in([7, 30, 90])],
         ];
     }
 }

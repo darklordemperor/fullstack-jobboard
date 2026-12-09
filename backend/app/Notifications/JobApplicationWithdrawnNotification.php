@@ -2,27 +2,15 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
 
-class JobApplicationWithdrawnNotification extends Notification implements ShouldQueue
+class JobApplicationWithdrawnNotification extends ApplicationNotification
 {
-    use Queueable;
-
     public function __construct(
         public readonly string $applicantName,
         public readonly string $jobTitle,
+        public readonly ?int $applicationId = null,
     ) {}
-
-    /**
-     * @return list<string>
-     */
-    public function via(object $notifiable): array
-    {
-        return ['mail', 'database'];
-    }
 
     /**
      * @return array<string, mixed>
@@ -30,19 +18,21 @@ class JobApplicationWithdrawnNotification extends Notification implements Should
     public function toArray(object $notifiable): array
     {
         return [
-            'title' => 'Application withdrawn',
-            'message' => "{$this->applicantName} withdrew their application for {$this->jobTitle}.",
+            'title' => $this->translate($notifiable, 'Application withdrawn'),
+            'message' => $this->translate($notifiable, ':candidate withdrew their application for :job.', ['candidate' => $this->applicantName, 'job' => $this->jobTitle]),
             'type' => 'application_withdrawn',
-            'url' => '/employer/jobs',
+            'url' => $this->applicationPath('employer', $this->applicationId ?? null, '/employer/jobs'),
         ];
     }
 
     public function toMail(object $notifiable): MailMessage
     {
+        $content = $this->toArray($notifiable);
+
         return (new MailMessage)
-            ->subject("Application withdrawn for {$this->jobTitle}")
-            ->greeting('Candidate update')
-            ->line("{$this->applicantName} withdrew their application for {$this->jobTitle}.")
-            ->line('The applicant pipeline has been updated automatically.');
+            ->subject($this->translate($notifiable, 'Application withdrawn for :job', ['job' => $this->jobTitle]))
+            ->greeting($this->translate($notifiable, 'Candidate update'))
+            ->line($content['message'])
+            ->action($this->translate($notifiable, 'View application'), $this->dashboardUrl($content['url']));
     }
 }

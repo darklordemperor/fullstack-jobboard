@@ -24,6 +24,8 @@ class UserResource extends JsonResource
             'name' => $user->name->value,
             'email' => $user->email->value,
             'role' => $user->role->value,
+            'emailVerified' => $user->emailVerifiedAt !== null,
+            ...($user->locale === null ? [] : ['locale' => $user->locale]),
             'createdAt' => $user->createdAt
                 ->setTimezone(new DateTimeZone('UTC'))
                 ->format('Y-m-d\TH:i:s.u\Z'),

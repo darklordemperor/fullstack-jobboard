@@ -6,6 +6,8 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   forbidOnly: true,
+  snapshotPathTemplate: "{testDir}/__screenshots__/{testFilePath}/{arg}{ext}",
+  updateSnapshots: "none",
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: [["list"], ["html", { open: "never" }]],

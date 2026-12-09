@@ -13,14 +13,16 @@ type NotificationCollectionEnvelope =
 type NotificationEnvelope = components["schemas"]["NotificationEnvelope"];
 type EmptyEnvelope = components["schemas"]["EmptyEnvelope"];
 type LaravelErrorResponse = components["schemas"]["ErrorEnvelope"];
+type Preferences = components["schemas"]["NotificationPreferences"];
+type PreferencesEnvelope = components["schemas"]["NotificationPreferencesEnvelope"];
 
 export class LaravelNotificationRepository implements NotificationRepository {
-  async list(page = 1, perPage = 15): Promise<NotificationCollection> {
+  async list(page = 1, perPage = 15, type?: string): Promise<NotificationCollection> {
     try {
       const response = await apiClient.get<NotificationCollectionEnvelope>(
         "/api/v1/notifications",
         {
-          params: { page, perPage },
+          params: { page, perPage, ...(type ? { type } : {}) },
         },
       );
 
@@ -42,6 +44,17 @@ export class LaravelNotificationRepository implements NotificationRepository {
 
       throw error;
     }
+  }
+
+  async getPreferences(): Promise<Preferences> {
+    const response = await apiClient.get<PreferencesEnvelope>("/api/v1/notifications/preferences");
+    return response.data.data;
+  }
+
+  async updatePreferences(preferences: Preferences): Promise<Preferences> {
+    await apiClient.get("/sanctum/csrf-cookie");
+    const response = await apiClient.put<PreferencesEnvelope>("/api/v1/notifications/preferences", preferences);
+    return response.data.data;
   }
 
   async markAsRead(id: string): Promise<AppNotification> {

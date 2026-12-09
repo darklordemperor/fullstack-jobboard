@@ -1,17 +1,31 @@
 <?php
 
 use App\Domain\Admin\Enums\AdminActivityType;
+use App\Domain\Admin\Enums\AdminAuditAction;
 use App\Domain\Admin\Enums\AdminUserStatus;
 use App\Domain\Auth\Enums\UserRole;
 use App\Domain\Interviews\Enums\InterviewStatus;
 use App\Domain\JobApplications\Enums\JobApplicationStatus;
+use App\Domain\JobApplications\Enums\JobOfferStatus;
 use App\Domain\JobListings\Enums\EmploymentType;
+use App\Domain\JobListings\Enums\JobListingReviewAction;
 use App\Domain\JobListings\Enums\JobListingStatus;
+use App\Http\Requests\Api\Admin\StoreJobListingReviewRequest;
+use App\Http\Requests\Api\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Api\Auth\LoginRequest;
 use App\Http\Requests\Api\Auth\RegisterRequest;
+use App\Http\Requests\Api\Auth\ResetPasswordRequest;
+use App\Http\Requests\Api\Interviews\ProposeRescheduleRequest;
+use App\Http\Requests\Api\Interviews\ResolveRescheduleRequest;
 use App\Http\Requests\Api\Interviews\StoreInterviewRequest;
+use App\Http\Requests\Api\JobApplications\RespondToJobOfferRequest;
+use App\Http\Requests\Api\JobApplications\SendJobOfferRequest;
+use App\Http\Requests\Api\JobApplications\StoreJobApplicationDraftRequest;
 use App\Http\Requests\Api\JobApplications\StoreJobApplicationRequest;
+use App\Http\Requests\Api\JobApplications\StoreSavedResumeRequest;
 use App\Http\Requests\Api\JobApplications\UpdateJobApplicationStatusRequest;
+use App\Http\Requests\Api\JobListings\AcceptRecruitingEmailInvitationRequest;
+use App\Http\Requests\Api\JobListings\StoreJobListingReportRequest;
 use App\Http\Requests\Api\JobListings\StoreJobListingRequest;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as RouteFacade;
@@ -70,23 +84,27 @@ test('the OpenAPI resource schemas and domain enums match the public API contrac
     $schemas = $document['components']['schemas'];
 
     expect(array_keys($schemas['User']['properties']))->toBe([
-        'id', 'name', 'email', 'role', 'createdAt',
+        'id', 'name', 'email', 'role', 'emailVerified', 'locale', 'createdAt',
     ])->and(array_keys($schemas['JobListing']['properties']))->toBe([
-        'id', 'employerId', 'employerName', 'title', 'description', 'location',
-        'employmentType', 'category', 'salary', 'status', 'publishedAt', 'createdAt', 'updatedAt',
+        'id', 'employerId', 'employerName', 'company', 'title', 'description', 'location',
+        'employmentType', 'category', 'salary', 'status', 'publishedAt', 'applicationDeadline', 'screeningQuestions', 'screeningVersion', 'createdAt', 'updatedAt',
+        'hiringTarget', 'hiredCount', 'moderationHidden', 'moderation',
     ])->and(array_keys($schemas['JobApplication']['properties']))->toBe([
-        'id', 'jobListing', 'applicant', 'coverLetter', 'resume', 'status',
-        'statusChangedAt', 'withdrawnAt', 'appliedAt', 'updatedAt',
+        'id', 'jobListing', 'applicant', 'coverLetter', 'careerProfile', 'screeningResponses', 'assignedRecruiterId', 'resume', 'status', 'offer',
+        'hiringTargetReached', 'statusChangedAt', 'withdrawnAt', 'appliedAt', 'updatedAt',
     ])->and(array_keys($schemas['Interview']['properties']))->toBe([
         'id', 'jobApplicationId', 'jobListing', 'employer', 'candidate', 'scheduledAt',
-        'endsAt', 'durationMinutes', 'timezone', 'location', 'notes', 'status',
-        'confirmedAt', 'cancelledAt', 'completedAt', 'createdAt', 'updatedAt',
+        'endsAt', 'durationMinutes', 'timezone', 'calendarSequence', 'previousSlot', 'location', 'notes', 'status',
+        'confirmedAt', 'cancelledAt', 'completedAt', 'declinedAt', 'noShowAt', 'canCandidateRespond', 'canRecordOutcome', 'rescheduleProposal', 'createdAt', 'updatedAt',
     ])->and($schemas['UserRole']['enum'])->toBe(array_column(UserRole::cases(), 'value'))
         ->and($schemas['AdminActivityType']['enum'])->toBe(array_column(AdminActivityType::cases(), 'value'))
+        ->and($schemas['AdminAuditAction']['enum'])->toBe(array_column(AdminAuditAction::cases(), 'value'))
         ->and($schemas['AdminUserStatus']['enum'])->toBe(array_column(AdminUserStatus::cases(), 'value'))
         ->and($schemas['EmploymentType']['enum'])->toBe(array_column(EmploymentType::cases(), 'value'))
         ->and($schemas['JobListingStatus']['enum'])->toBe(array_column(JobListingStatus::cases(), 'value'))
+        ->and($schemas['JobListingReviewAction']['enum'])->toBe(array_column(JobListingReviewAction::cases(), 'value'))
         ->and($schemas['JobApplicationStatus']['enum'])->toBe(array_column(JobApplicationStatus::cases(), 'value'))
+        ->and($schemas['JobOfferStatus']['enum'])->toBe(array_column(JobOfferStatus::cases(), 'value'))
         ->and($schemas['EmployerManagedJobApplicationStatus']['enum'])->toBe(array_column(JobApplicationStatus::employerManagedCases(), 'value'))
         ->and($schemas['InterviewStatus']['enum'])->toBe(array_column(InterviewStatus::cases(), 'value'));
 });
@@ -102,6 +120,17 @@ test('protected operations document Sanctum session authentication', function ()
         ])->and($document['paths']['/employer/job-listings']['post']['security'])->toBe([
             ['sanctumSession' => [], 'xsrfToken' => []],
         ]);
+
+    foreach ([
+        '/auth/language' => 'patch',
+        '/notifications/preferences' => 'put',
+        '/employer/applications/{jobApplication}/assignment' => 'put',
+        '/employer/interviews/{interview}/feedback' => 'post',
+        '/job-applications/{jobApplication}/messages' => 'post',
+        '/job-applications/{jobApplication}/messages/read' => 'patch',
+    ] as $path => $method) {
+        expect($document['paths'][$path][$method]['security'])->toBe([['sanctumSession' => [], 'xsrfToken' => []]]);
+    }
 });
 
 test('documented required request fields match Laravel validation rules', function () {
@@ -111,17 +140,29 @@ test('documented required request fields match Laravel validation rules', functi
     $requests = [
         'LoginRequest' => LoginRequest::class,
         'RegisterRequest' => RegisterRequest::class,
+        'ForgotPasswordRequest' => ForgotPasswordRequest::class,
+        'ResetPasswordRequest' => ResetPasswordRequest::class,
         'JobListingWriteRequest' => StoreJobListingRequest::class,
+        'JobListingReportRequest' => StoreJobListingReportRequest::class,
+        'JobListingReviewRequest' => StoreJobListingReviewRequest::class,
         'JobApplicationWriteRequest' => StoreJobApplicationRequest::class,
+        'JobApplicationDraftWriteRequest' => StoreJobApplicationDraftRequest::class,
+        'SavedResumeWriteRequest' => StoreSavedResumeRequest::class,
         'JobApplicationStatusRequest' => UpdateJobApplicationStatusRequest::class,
+        'SendJobOfferRequest' => SendJobOfferRequest::class,
+        'RespondToJobOfferRequest' => RespondToJobOfferRequest::class,
         'InterviewWriteRequest' => StoreInterviewRequest::class,
+        'ProposeRescheduleRequest' => ProposeRescheduleRequest::class,
+        'ResolveRescheduleRequest' => ResolveRescheduleRequest::class,
+        'AcceptRecruitingEmailInvitationRequest' => AcceptRecruitingEmailInvitationRequest::class,
     ];
 
     foreach ($requests as $schema => $requestClass) {
         $request = new $requestClass;
         $required = collect($request->rules())
+            ->reject(fn (array $fieldRules, string $field): bool => str_contains($field, '.'))
             ->flatMap(function (array $fieldRules, string $field): array {
-                if (! in_array('required', $fieldRules, true)) {
+                if (! in_array('required', $fieldRules, true) && ! in_array('present', $fieldRules, true)) {
                     return [];
                 }
 
@@ -129,6 +170,7 @@ test('documented required request fields match Laravel validation rules', functi
                     ? [$field, "{$field}_confirmation"]
                     : [$field];
             })
+            ->unique()
             ->values()
             ->all();
 

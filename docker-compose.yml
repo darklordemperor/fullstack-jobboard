@@ -13,9 +13,15 @@ services:
       mysql:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
       mailpit:
         condition: service_started
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/up') === false ? 1 : 0);"]
+      start_period: 30s
+      interval: 5s
+      timeout: 5s
+      retries: 60
     networks:
       - job-board
 
@@ -23,18 +29,37 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    command: php artisan queue:work redis --sleep=1 --tries=3 --timeout=90
+    command: php artisan queue:work redis --sleep=1 --tries=3 --timeout=60
     volumes:
       - ./backend:/var/www/html
     env_file:
       - ./backend/.env.docker
     depends_on:
-      mysql:
+      laravel-api:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
       mailpit:
         condition: service_started
+    restart: unless-stopped
+    networks:
+      - job-board
+
+  scheduler:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: php artisan schedule:work --no-interaction
+    init: true
+    volumes:
+      - ./backend:/var/www/html
+    env_file:
+      - ./backend/.env.docker
+    depends_on:
+      laravel-api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     restart: unless-stopped
     networks:
       - job-board
@@ -67,7 +92,8 @@ services:
         && touch /e2e/database.sqlite
         && chown -R www-data:www-data /e2e storage bootstrap/cache
         && chmod -R ug+rwX storage bootstrap/cache /e2e
-        && php artisan migrate:fresh --seed --force
+        && php artisan migrate:fresh --seeder=BrowserTestSeeder --force --no-interaction
+        && sed -i 's/^pm.max_children = .*/pm.max_children = 12/' /usr/local/etc/php-fpm.d/www.conf
         && php-fpm -D
         && nginx -g 'daemon off;'
     ports:
@@ -84,6 +110,8 @@ services:
       FRONTEND_URL: http://localhost:3001
       DB_CONNECTION: sqlite
       DB_DATABASE: /e2e/database.sqlite
+      DB_SQLITE_BUSY_TIMEOUT: "5000"
+      DB_SQLITE_TRANSACTION_MODE: IMMEDIATE
       SESSION_DRIVER: database
       SESSION_COOKIE: job_board_session
       SESSION_DOMAIN: null
@@ -93,12 +121,20 @@ services:
       CORS_ALLOWED_ORIGINS: http://localhost:3001,http://frontend-e2e:3000
       CACHE_STORE: array
       QUEUE_CONNECTION: sync
-      MAIL_MAILER: array
+      MAIL_MAILER: smtp
+      MAIL_SCHEME: smtp
+      MAIL_HOST: mailpit-e2e
+      MAIL_PORT: 1025
+      MAIL_USERNAME: ""
+      MAIL_PASSWORD: ""
+      MAIL_FROM_ADDRESS: invitations@jobboard.test
       LOG_CHANNEL: stderr
+    depends_on:
+      - mailpit-e2e
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/up') === false ? 1 : 0);"]
-      interval: 2s
-      timeout: 2s
+      interval: 10s
+      timeout: 5s
       retries: 30
     networks:
       - job-board
@@ -112,6 +148,7 @@ services:
       - "3000:3000"
     volumes:
       - ./frontend:/app
+      - ./backend/resources/openapi.json:/backend/resources/openapi.json:ro
       - /app/node_modules
       - /app/.next
     env_file:
@@ -138,8 +175,8 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
-      interval: 2s
-      timeout: 2s
+      interval: 10s
+      timeout: 5s
       retries: 30
     networks:
       - job-board
@@ -154,13 +191,22 @@ services:
     ipc: host
     environment:
       PLAYWRIGHT_BASE_URL: http://frontend-e2e:3000
+      MAILPIT_URL: http://mailpit-e2e:8025
       CI: "true"
     volumes:
       - ./frontend/playwright-report:/app/playwright-report
       - ./frontend/test-results:/app/test-results
+      - ./frontend/e2e/__screenshots__:/app/e2e/__screenshots__
     depends_on:
       frontend-e2e:
         condition: service_healthy
+    networks:
+      - job-board
+
+  mailpit-e2e:
+    profiles:
+      - e2e
+    image: axllent/mailpit:latest
     networks:
       - job-board
 
@@ -176,10 +222,10 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
-      interval: 10s
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u \"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1'"]
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 20
     networks:
       - job-board
 
@@ -189,6 +235,11 @@ services:
       - "6379:6379"
     volumes:
       - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     networks:
       - job-board
 

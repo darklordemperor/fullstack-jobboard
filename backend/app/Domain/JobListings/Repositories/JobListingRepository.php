@@ -10,10 +10,15 @@ use App\Domain\JobListings\ValueObjects\JobListingPage;
 use App\Domain\JobListings\ValueObjects\JobListingSearchCriteria;
 use App\Domain\JobListings\ValueObjects\JobListingStatusCounts;
 use App\Domain\JobListings\ValueObjects\SalaryRange;
+use Closure;
+use DateTimeImmutable;
 
 interface JobListingRepository
 {
     public function searchPublished(JobListingSearchCriteria $criteria): JobListingPage;
+
+    /** @return list<int> */
+    public function publishedIds(int $limit): array;
 
     public function searchByEmployer(
         int $employerId,
@@ -29,6 +34,14 @@ interface JobListingRepository
 
     public function findById(int $id): ?JobListing;
 
+    /**
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $operation
+     * @return TResult
+     */
+    public function withLock(int $id, Closure $operation): mixed;
+
     public function findPublishedById(int $id): ?JobListing;
 
     public function create(
@@ -40,7 +53,12 @@ interface JobListingRepository
         string $category,
         SalaryRange $salary,
         string $currency,
+        ?int $hiringTarget = null,
+        ?string $applicationDeadline = null,
+        array $screeningQuestions = [],
     ): JobListing;
 
     public function save(JobListing $jobListing): JobListing;
+
+    public function closeExpiredBefore(string $today, DateTimeImmutable $closedAt): int;
 }

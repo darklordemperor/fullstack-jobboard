@@ -11,6 +11,7 @@ use App\Domain\JobListings\ValueObjects\JobListingPage;
 use App\Domain\JobListings\ValueObjects\JobListingSearchCriteria;
 use App\Domain\JobListings\ValueObjects\JobListingStatusCounts;
 use App\Domain\JobListings\ValueObjects\SalaryRange;
+use Closure;
 use DateTimeImmutable;
 
 final class FakeJobListingRepository implements JobListingRepository
@@ -21,6 +22,11 @@ final class FakeJobListingRepository implements JobListingRepository
     public function searchPublished(JobListingSearchCriteria $criteria): JobListingPage
     {
         return new JobListingPage([], 1, $criteria->perPage, 1, 0);
+    }
+
+    public function publishedIds(int $limit): array
+    {
+        return array_slice(array_keys(array_filter($this->items, fn (JobListing $listing): bool => $this->findPublishedById($listing->id) !== null)), 0, $limit);
     }
 
     public function searchByEmployer(
@@ -76,6 +82,11 @@ final class FakeJobListingRepository implements JobListingRepository
         return $jobListing?->status === JobListingStatus::Published ? $jobListing : null;
     }
 
+    public function withLock(int $id, Closure $operation): mixed
+    {
+        return $operation();
+    }
+
     public function create(
         int $employerId,
         string $title,
@@ -85,6 +96,9 @@ final class FakeJobListingRepository implements JobListingRepository
         string $category,
         SalaryRange $salary,
         string $currency,
+        ?int $hiringTarget = null,
+        ?string $applicationDeadline = null,
+        array $screeningQuestions = [],
     ): JobListing {
         $now = new DateTimeImmutable;
         $jobListing = new JobListing(
@@ -102,6 +116,9 @@ final class FakeJobListingRepository implements JobListingRepository
             publishedAt: null,
             createdAt: $now,
             updatedAt: $now,
+            hiringTarget: $hiringTarget,
+            applicationDeadline: $applicationDeadline,
+            screeningQuestions: $screeningQuestions,
         );
         $this->items[$jobListing->id] = $jobListing;
 
@@ -113,5 +130,18 @@ final class FakeJobListingRepository implements JobListingRepository
         $this->items[$jobListing->id] = $jobListing;
 
         return $jobListing;
+    }
+
+    public function closeExpiredBefore(string $today, DateTimeImmutable $closedAt): int
+    {
+        $closed = 0;
+        foreach ($this->items as $listing) {
+            if ($listing->status === JobListingStatus::Published && $listing->applicationDeadline !== null && $listing->applicationDeadline < $today) {
+                $this->save($listing->close($closedAt));
+                $closed++;
+            }
+        }
+
+        return $closed;
     }
 }

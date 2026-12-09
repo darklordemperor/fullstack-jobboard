@@ -2,48 +2,59 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
 
-class InterviewStatusChangedNotification extends Notification implements ShouldQueue
+class InterviewStatusChangedNotification extends ApplicationNotification
 {
-    use Queueable;
+    protected function emailPreference(): string
+    {
+        return 'email_interviews';
+    }
 
     public function __construct(
         public readonly string $jobTitle,
         public readonly string $participantName,
         public readonly string $status,
+        public readonly ?string $reason = null,
+        public readonly ?int $applicationId = null,
     ) {}
-
-    /** @return list<string> */
-    public function via(object $notifiable): array
-    {
-        return ['mail', 'database'];
-    }
 
     /** @return array<string, mixed> */
     public function toArray(object $notifiable): array
     {
         $role = $notifiable->role ?? null;
-        $url = $role === 'employer' ? '/employer/interviews' : '/jobseeker/interviews';
+        $workspace = $role === 'employer' ? 'employer' : 'jobseeker';
+        $status = $this->translate($notifiable, $this->status);
 
         return [
-            'title' => "Interview {$this->status}",
-            'message' => "The interview with {$this->participantName} for {$this->jobTitle} is now {$this->status}.",
+            'title' => $this->translate($notifiable, 'Interview :status', ['status' => $status]),
+            'message' => trim($this->translate($notifiable, 'The interview with :participant for :job is now :status.', [
+                'participant' => $this->participantName, 'job' => $this->jobTitle, 'status' => $status,
+            ]).' '.$this->reasonText($notifiable)),
             'type' => 'interview_status_changed',
-            'url' => $url,
+            'url' => $this->applicationPath($workspace, $this->applicationId ?? null, "/{$workspace}/interviews"),
         ];
     }
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject("Interview {$this->status} for {$this->jobTitle}")
-            ->greeting('Interview update')
-            ->line("The interview for {$this->jobTitle} is now {$this->status}.")
-            ->line("Participant: {$this->participantName}")
-            ->line('Sign in to the dashboard to review the current interview details.');
+        $content = $this->toArray($notifiable);
+        $status = $this->translate($notifiable, $this->status);
+        $mail = (new MailMessage)
+            ->subject($this->translate($notifiable, ':title for :job', ['title' => $content['title'], 'job' => $this->jobTitle]))
+            ->greeting($this->translate($notifiable, 'Interview update'))
+            ->line($this->translate($notifiable, 'The interview for :job is now :status.', ['job' => $this->jobTitle, 'status' => $status]))
+            ->line($this->translate($notifiable, 'Participant: :participant', ['participant' => $this->participantName]));
+
+        if (($this->reason ?? null) !== null) {
+            $mail->line($this->reasonText($notifiable));
+        }
+
+        return $mail->action($this->translate($notifiable, 'View application'), $this->dashboardUrl($content['url']));
+    }
+
+    private function reasonText(object $notifiable): string
+    {
+        return $this->reason === null ? '' : $this->translate($notifiable, $this->reason);
     }
 }

@@ -34,10 +34,12 @@ final readonly class ListEmployerJobApplications
                 page: $data->page,
                 perPage: $data->perPage,
                 search: $normalizedSearch === '' ? null : $normalizedSearch,
+                assignedRecruiterId: $data->assignedRecruiterId,
             ),
             counts: $this->applications->statusCountsByEmployerJob(
                 employerId: $data->employerId,
                 jobListingId: $data->jobListingId,
+                assignedRecruiterId: $data->assignedRecruiterId,
             ),
         );
     }

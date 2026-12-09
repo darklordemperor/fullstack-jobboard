@@ -10,11 +10,11 @@ Next.js frontend for a Job Board application backed by a Laravel 13 REST API. Th
 - Axios behind repository implementations
 - Zustand for auth state
 - React Hook Form and Zod for forms
-- Vitest for framework-independent unit tests
+- Vitest and React Testing Library for unit and component tests
 - Recharts for dashboard visualizations
 - Docker Compose for local full-stack development
 
-> Note: this repository currently uses `next@16.4.3`. Next's bundled docs mark `middleware.ts` as deprecated in favor of `proxy.ts`, so route protection is implemented in `src/proxy.ts`.
+This repository uses Next.js 16.4.6. Protected dashboard routes check the session cookie in `src/proxy.ts` and apply role-based navigation in the dashboard layout.
 
 ## Backend
 
@@ -52,18 +52,28 @@ Required Laravel endpoints:
 - `POST /api/v1/employer/job-listings/{id}/close`
 - `POST /api/v1/job-listings/{id}/applications`
 - `GET /api/v1/jobseeker/applications`
+- `GET /api/v1/job-applications/{id}`
 - `PATCH /api/v1/jobseeker/applications/{id}/withdraw`
+- `PATCH /api/v1/jobseeker/applications/{id}/offers/{offer}`
+- `GET /api/v1/job-applications/{id}/offers`
 - `GET /api/v1/employer/job-listings/{id}/applications`
 - `PATCH /api/v1/employer/applications/{id}/status`
+- `POST /api/v1/employer/applications/{id}/offers`
+- `PATCH /api/v1/employer/applications/{id}/offers/{offer}/revoke`
 - `GET /api/v1/job-applications/{id}/resume`
 - `POST /api/v1/employer/applications/{id}/interviews`
 - `GET /api/v1/employer/interviews`
 - `PATCH /api/v1/employer/interviews/{id}/reschedule`
 - `PATCH /api/v1/employer/interviews/{id}/cancel`
 - `PATCH /api/v1/employer/interviews/{id}/complete`
+- `PATCH /api/v1/employer/interviews/{id}/no-show`
 - `GET /api/v1/jobseeker/interviews`
 - `PATCH /api/v1/jobseeker/interviews/{id}/confirm`
+- `PATCH /api/v1/jobseeker/interviews/{id}/decline`
+- `POST /api/v1/jobseeker/interviews/{id}/reschedule-requests`
+- `PATCH /api/v1/employer/interviews/{id}/reschedule-requests/{requestId}`
 - `GET /api/v1/admin/dashboard`
+- `GET /api/v1/admin/audit-entries`
 - `GET /api/v1/admin/users`
 - `PATCH /api/v1/admin/users/{id}`
 - `GET /api/v1/notifications`
@@ -86,6 +96,8 @@ Login follows the Sanctum SPA sequence:
 On a browser reload, the `GetCurrentUser` use case calls `GET /api/v1/auth/me` to restore the session-backed user.
 
 Protected routes are guarded in `src/proxy.ts` by checking for the Laravel session cookie, `job_board_session`. Unauthenticated requests to `/admin/*`, `/dashboard/*`, `/employer/*`, or `/jobseeker/*` are redirected to `/login?next=...`.
+
+The dashboard role guard waits for the session lookup before rendering page content. It redirects signed-in users to their own workspace when they open a route for another role, and offers a retry if the session check is temporarily unavailable.
 
 Next.js rewrites are configured in `next.config.ts`:
 
@@ -141,6 +153,8 @@ CHOKIDAR_USEPOLLING=true
 
 `NEXT_PUBLIC_API_URL` is intentionally blank in local env files because Axios uses same-origin relative URLs through Next rewrites. `NEXT_INTERNAL_API_URL` is used by Docker to reach Laravel through the Compose network; if both values are empty, rewrites target `http://localhost:8000`.
 
+Set `JOB_BOARD_SITE_URL` to the public frontend origin when deploying. The default is `http://localhost:3000`. Public job pages use this origin for canonical and share URLs. `/sitemap.xml` lists job search and up to 49,998 current public listings. It reads the live public catalog, so closed, unpublished, and past-deadline jobs are excluded.
+
 ## Local Development
 
 Install dependencies:
@@ -161,22 +175,39 @@ Open:
 http://localhost:3000
 ```
 
-The root route redirects to `/login`.
+The root route redirects to `/jobs`, where visitors can search and share open roles without an account.
 
 ## Current Pages
 
+- `/forgot-password`, `/reset-password`, and `/verify-email`: account recovery and email verification. After confirming in the email tab, use **Check status** on the dashboard to resume the current task.
+- `/jobs`: public catalog with URL-based keyword, location, employment type, category, salary ceiling, sorting, and pagination.
+- `/jobs/[id]`: shareable public listing detail. The apply flow returns jobseekers to the selected vacancy after sign-in or registration.
 - `/login`: Sanctum login form with role-aware post-login redirect.
 - `/register`: validated employer/jobseeker registration using the clean auth flow.
 - `/jobseeker/browse`: live Laravel-backed job browsing with debounced keyword search, filters, sorting, server-backed `Saved only` toggle (`savedOnly=true`), loading/error/empty states, bookmarks, and pagination.
+- **Save this search** from public Jobs or candidate Browse keeps the filters under a name. The candidate's **Saved searches** page reopens those filters, removes searches, and turns each daily in-app digest on or off.
 - `/jobseeker/browse/[id]`: published job detail, candidate application guard (`Application on file` status banner when already applied), and validated cover-letter/optional PDF resume application flow.
-- `/jobseeker/applications`: filterable application history with debounced keyword search (`search`), lifecycle counts, private resume download, pagination, and native `<dialog>` confirmation before withdrawal.
-- `/jobseeker/interviews`: candidate interview schedule with clickable status summary counts, timezone-aware slot details, attendance confirmation, and `.ics` calendar invite download.
-- `/employer/jobs`: live owner-scoped listing dashboard with status counts, debounced keyword search (`search`), applicant/shortlisted summary badges, a keyboard-scrollable table region with sticky headers, pagination, and publish/close actions guarded by `<ConfirmActionDialog>`.
-- `/employer/jobs/new`: validated draft creation form.
-- `/employer/jobs/[id]/edit`: owner-scoped edit form for open listings.
-- `/employer/jobs/[id]/applicants`: owner-scoped applicant pipeline with keyword search (`search`), status filters, counts, private resume download, and controlled status transitions.
-- `/employer/interviews`: employer interview schedule with clickable status summary counts, `.ics` calendar invite download, rescheduling, native `<dialog>` cancellation confirmation, and completion actions.
-- `/admin/dashboard`: admin analytics dashboard with platform stats, CSV report export, Recharts growth area chart, user distribution pie chart, searchable/paginated platform user directory (`GET /api/v1/admin/users`) with role mutation and account suspension/reactivation actions (`PATCH /api/v1/admin/users/{id}`) protected by `<ConfirmActionDialog>`, and recent activity feed.
+- Candidates can open **Report this listing** on the job detail page to send a confidential report. Admins open **Listing reports** to review the original listing text, dismiss reports, hide or restore listings, and read the decision history. Employers see **Hidden by moderation** on affected listings.
+- `/jobseeker/applications`: filterable application history, lifecycle counts, private resume download, withdrawal, and offer review with response deadlines, accept or decline confirmation, and version history. The URL keeps search, status, and page when returning from a job detail. Failed list requests can be retried in place.
+- `/jobseeker/applications/[id]`: application timeline, next action, offer responses, and return to the filtered application list.
+- `/jobseeker/messages` and `/employer/messages` show application conversations. The application detail view hosts the conversation and supports read receipts.
+- `/jobseeker/resumes` and `/jobseeker/career-profile` manage reusable application material. Candidates choose what to share when reviewing an application draft.
+- `/jobseeker/interviews`: candidate schedule with timezone-aware dates, attendance actions, reschedule proposals, `.ics` invites, and recorded interview outcomes.
+- `/employer/jobs`: live owner-scoped listing dashboard with status counts, debounced keyword search (`search`), applicant, shortlisted, and hiring progress, a keyboard-scrollable table region with sticky headers, pagination, and publish/close actions guarded by `<ConfirmActionDialog>`.
+- `/employer/jobs/new`: validated draft creation form with an optional hiring target.
+- `/employer/jobs/[id]/edit`: owner-scoped edit form for open listings. The listing closes when accepted offers reach its hiring target, including when a new target matches the number already hired.
+- `/employer/jobs/[id]/applicants`: owner-scoped applicant pipeline with search, status filters, private resume download, interview scheduling, and job offers for shortlisted candidates. Employers set response deadlines, withdraw pending offers, and review previous versions.
+- `/employer/applications/[id]`: participant-scoped application detail with cover letter, timeline, next action, resume access, and offer creation when eligible.
+- Application details also support self-service interview booking, offer approval, and onboarding tasks after offer acceptance. The employer applicant pipeline supports recruiter assignment and comparing up to three candidates.
+- In **Recruiting team**, employers can edit the onboarding template for their own workspace. Each task has a title, an employer or candidate assignee, and a due date offset. The template is copied when an offer is accepted.
+- **Download CSV** on the workspace and per-listing hiring reports exports the applied date range, stage counts, conversions, and average time to hire. The per-listing file includes the listing ID.
+- When an offer expires while its confirmation is open, the candidate sees the expiry message in their selected language. The application reloads and removes the response buttons.
+- `/employer/team` manages recruiter invitations and workspace permissions. Hiring reports under `/employer/jobs` show stage durations and conversion.
+- `/employer/moderation-appeals` and `/admin/moderation-appeals` let employers submit appeals and admins resolve them.
+
+Open the notification center to refresh recent updates. New hiring notifications open the related application, and protected email links return to that application after sign-in.
+- `/employer/interviews`: employer schedule with `.ics` invites, rescheduling, decisions on candidate proposals, cancellation, and completion or no-show after the scheduled end.
+- `/admin/dashboard`: admin analytics dashboard with platform stats, CSV report export, Recharts growth area chart, user distribution pie chart, searchable/paginated platform user directory (`GET /api/v1/admin/users`) with role mutation and account suspension/reactivation actions (`PATCH /api/v1/admin/users/{id}`) protected by `<ConfirmActionDialog>`, searchable/paginated immutable audit history (`GET /api/v1/admin/audit-entries`), and recent activity feed.
 
 All routes under `(dashboard)` share `src/app/(dashboard)/layout.tsx`, `DashboardSessionHeader`, and `DashboardRoleGuard`, which hydrate the authenticated user via Zustand (`useAuthStore` -> `GetCurrentUser`), enforce role-scoped route access, open the `<AccountSettingsDialog>` modal (`PATCH /api/v1/auth/profile`), host the `<NotificationCenterDropdown>` database notification center with unread count badge and mark-all-read action, render role-scoped workspace navigation links, and execute session sign-out via `LogoutUser`.
 
@@ -286,7 +317,7 @@ App Router page / Zustand store
     -> domain entity
 ```
 
-The `composition/` folder is the only place that constructs a repository implementation and injects it into use cases. Authentication, public job browsing, employer job management, job applications, interviews, and admin analytics use Laravel HTTP repositories. The admin adapter maps generated OpenAPI DTOs into feature-owned domain entities before the page formats them for display.
+The `composition/` folder is the only place that constructs a repository implementation and injects it into use cases. Authentication, public job browsing, employer job management, job applications, interviews, and admin analytics/audit history use Laravel HTTP repositories. Admin adapters map generated OpenAPI DTOs into feature-owned domain entities before presentation components format them for display.
 
 ESLint prevents Domain and Application files from importing React, Next.js, Zustand, Axios, presentation, or infrastructure code.
 
@@ -310,7 +341,9 @@ ESLint prevents Domain and Application files from importing React, Next.js, Zust
 - `src/features/applications/presentation/components/JobApplicationForm.tsx`: validated cover-letter form
 - `src/features/interviews/domain/calendar/interviewCalendarInvite.ts`: pure RFC 5545 iCalendar (`.ics`) builder for interview invites
 - `src/features/admin/application/use-cases/GetAdminDashboard.ts`: framework-independent analytics query
+- `src/features/admin/application/use-cases/ListAdminAuditEntries.ts`: framework-independent audit-history query
 - `src/features/admin/infrastructure/http/LaravelAdminDashboardRepository.ts`: admin-only Laravel analytics adapter
+- `src/features/admin/infrastructure/http/LaravelAdminAuditLogRepository.ts`: generated-contract-aware audit adapter
 - `src/features/admin/composition/adminDependencies.ts`: admin analytics composition root
 - `src/infrastructure/http/apiClient.ts`: shared Axios transport
 - `src/proxy.ts`: cookie-based protected route guard for admin, employer, and jobseeker pages
@@ -346,6 +379,7 @@ npm run generate:api-types
 npm run start
 npm run lint
 npm run test
+npm run test:coverage
 ```
 
 Use `npm.cmd` on Windows PowerShell if the `.ps1` shim is blocked:
@@ -363,29 +397,29 @@ Run the isolated browser workflow from the repository root:
 bash scripts/test-e2e.sh
 ```
 
-The Playwright test covers candidate application, employer shortlisting and scheduling, overlap rejection, candidate confirmation, and a 390×844 responsive overflow assertion. The script starts only the E2E-specific Laravel, Next.js, and Playwright services. Laravel uses a dedicated SQLite Docker volume, so development MySQL and ports `3000`/`8000` are not reset. Failures retain HTML, screenshot, video, and trace artifacts under `frontend/playwright-report/` and `frontend/test-results/`.
+The Playwright suite covers role entry and responsive layouts, candidate applications, applicant pipelines, interview scheduling, offers, onboarding, delegated recruiting, and moderation. The E2E stack runs Next.js, Laravel, and Mailpit with an isolated SQLite database. Results are written under `frontend/playwright-report/` and `frontend/test-results/`, with traces, screenshots, and video retained for failures.
+
+The applicant loading and offer tests verify that summary cards use placeholders until counts arrive and that a withdrawn offer refreshes on the candidate's application detail page after a stale response attempt. In the [direct-scheduling journey](e2e/continuous-hire.spec.ts), the candidate views the offer in English and Thai before accepting it. Both dashboards then show the candidate as hired.
 
 Playwright and its Docker image are pinned to `1.64.1`; keep those versions aligned when upgrading.
+
+CI fails the production dependency audit on low or higher severity. A separate audit includes build and test dependencies and fails on high or critical findings. Lower-severity development findings appear in the audit output.
 
 Before pushing changes:
 
 ```powershell
 npm run lint
-npm run test
+npx next typegen
+npx tsc --noEmit
+npm run test:coverage
 npm run build
 cd ..
 docker compose config --quiet
 ```
 
-Latest verified commands:
+`npm run test:coverage` uses V8 to measure production TypeScript in `src/`. Test files, declaration files, and generated OpenAPI types are excluded. Vitest discovers tests under `src/` and `tests/`. Journey tests use the repository's `backend/resources/openapi.json` to build representative API responses. CI uses Node.js 20.20.2 and fails if either line or branch coverage is below 80%.
 
-```powershell
-npm.cmd run lint
-npm.cmd run test
-npm.cmd run build
-```
-
-Vitest is pinned to the patched 4.1 line while retaining compatibility with the project's Node 20 Docker image. Dependency audit findings in existing production packages are reported separately and are not force-fixed because those upgrades require compatibility validation.
+The coverage run writes `coverage/coverage-summary.json`, `coverage/lcov.info`, and `coverage/lcov-report/index.html`. See the [latest recorded verification](../README.md#verification-progress) for the Vitest, SonarQube, and browser results.
 
 ## AI Disclosure
 

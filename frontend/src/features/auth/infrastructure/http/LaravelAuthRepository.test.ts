@@ -15,6 +15,7 @@ const user: components["schemas"]["User"] = {
   name: "Employer User",
   email: "employer@example.com",
   role: "employer",
+  emailVerified: true,
   createdAt: "2026-10-30T00:00:00.000000Z",
 };
 

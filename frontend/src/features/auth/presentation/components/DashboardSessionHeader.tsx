@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { JobBoardIcon, type JobBoardIconName } from "@/components/ui/JobBoardIcon";
 import { useJobseekerApplicationsStore } from "@/features/applications/presentation/store/jobseekerApplicationsStore";
 import type { User } from "@/features/auth/domain/entities/User";
 import {
@@ -14,9 +15,34 @@ import {
 } from "@/features/auth/domain/navigation/roleNavigation";
 import { AccountSettingsDialog } from "@/features/auth/presentation/components/AccountSettingsDialog";
 import { useAuth } from "@/features/auth/presentation/hooks/useAuth";
+import { useRecruitingWorkspace } from "@/features/employer/presentation/hooks/useRecruitingWorkspace";
 import { useSavedJobsStore } from "@/features/jobs/presentation/store/savedJobsStore";
 import { NotificationCenterDropdown } from "@/features/notifications/presentation/components/NotificationCenterDropdown";
 import { useNotificationsStore } from "@/features/notifications/presentation/store/notificationsStore";
+import { selectRecruitingWorkspace, type RecruitingWorkspaceSelection } from "@/infrastructure/http/recruitingWorkspace";
+import { JobSearchLanguagePicker } from "@/infrastructure/localization/JobSearchLanguagePicker";
+import { useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
+import { jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
+
+const navigationIcons: Partial<Record<string, JobBoardIconName>> = {
+  "/admin/moderation-appeals": "flag",
+  "/employer/moderation-appeals": "flag",
+  "/employer/messages": "mail",
+  "/jobseeker/messages": "mail",
+  "/admin/dashboard": "dashboard",
+  "/admin/listing-reports": "flag",
+  "/admin/operations": "operations",
+  "/employer/jobs": "briefcase",
+  "/employer/interviews": "calendar",
+  "/employer/team": "team",
+  "/employer/company-profile": "building",
+  "/jobseeker/browse": "search",
+  "/jobseeker/saved-searches": "bookmark",
+  "/jobseeker/applications": "application",
+  "/jobseeker/resumes": "resume",
+  "/jobseeker/career-profile": "profile",
+  "/jobseeker/interviews": "calendar",
+};
 
 export interface SessionNavigationRouter {
   replace: (href: string) => void;
@@ -39,6 +65,7 @@ export interface DashboardSessionHeaderViewProps {
   user: User | null;
   isLoading: boolean;
   isLoggingOut: boolean;
+  workspace?: RecruitingWorkspaceSelection | null;
   onOpenSettings?: () => void;
   onSignOut: () => void | Promise<void>;
 }
@@ -48,17 +75,25 @@ export function DashboardSessionHeaderView({
   user,
   isLoading,
   isLoggingOut,
+  workspace,
   onOpenSettings,
   onSignOut,
 }: DashboardSessionHeaderViewProps) {
+  const language = useJobSearchLanguage();
+  const t = (message: string) => jobSearchText(language, message);
   const activeRole =
     user?.role ?? inferRoleFromPathname(pathname) ?? "jobseeker";
-  const navItems = getRoleNavigationItems(activeRole);
+  const navItems = getRoleNavigationItems(activeRole).filter((item) => {
+    if (!workspace) return true;
+    if (item.href === "/employer/moderation-appeals") return workspace.manageListings;
+    if (item.href === "/employer/messages" || item.href === "/employer/interviews") return workspace.manageApplications;
+    return true;
+  });
   const homeHref = getDefaultDashboardPath(activeRole);
   const roleLabel = getRoleLabel(activeRole);
 
   return (
-    <header className="border-b border-slate-800 bg-slate-950 px-4 py-3 text-white sm:px-8 lg:px-10">
+    <header className="relative border-b border-slate-800 bg-brand-surface px-4 py-3 text-white sm:px-8 lg:px-10">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3 sm:gap-6">
           <Link
@@ -66,19 +101,16 @@ export function DashboardSessionHeaderView({
             prefetch={false}
             className="inline-flex items-center gap-2.5 text-sm font-bold tracking-tight text-white transition hover:text-emerald-300"
           >
-            <span
-              aria-hidden="true"
-              className="inline-flex size-7 items-center justify-center rounded-md bg-emerald-500 text-xs font-extrabold text-slate-950"
-            >
-              JB
+            <span className="grid size-7 shrink-0 place-items-center rounded-md bg-emerald-500 text-slate-950">
+              <JobBoardIcon name="jobboard" className="size-5" />
             </span>
             <span>JobBoard</span>
             <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
-              {roleLabel}
+              {t(roleLabel)}
             </span>
           </Link>
 
-          <nav aria-label="Workspace navigation">
+          <nav aria-label={t("Workspace navigation")}>
             <ul className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
               {navItems.map((item) => {
                 const active = isNavItemActive(item, pathname);
@@ -89,13 +121,14 @@ export function DashboardSessionHeaderView({
                       href={item.href}
                       prefetch={false}
                       aria-current={active ? "page" : undefined}
-                      className={`inline-flex rounded-md px-3 py-1.5 text-xs font-semibold transition sm:text-sm ${
+                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition sm:text-sm ${
                         active
                           ? "bg-emerald-500 text-slate-950"
                           : "text-slate-300 hover:bg-white/10 hover:text-white"
                       }`}
                     >
-                      {item.label}
+                      <JobBoardIcon name={navigationIcons[item.href] ?? "briefcase"} />
+                      {t(item.label)}
                     </Link>
                   </li>
                 );
@@ -105,9 +138,14 @@ export function DashboardSessionHeaderView({
         </div>
 
         <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+          {workspace && activeRole === "employer" ? (
+            <Link href="/employer/team" className="max-w-56 rounded-md border border-white/20 px-3 py-1.5 font-semibold text-emerald-200 hover:bg-white/10 [overflow-wrap:anywhere]">
+              {t("Workspace")} · {workspace.ownerName}
+            </Link>
+          ) : null}
           {isLoading && !user ? (
             <div
-              aria-label="Loading active user session"
+              aria-label={t("Loading active user session")}
               className="h-5 w-28 animate-pulse rounded bg-white/10"
             />
           ) : user ? (
@@ -124,12 +162,14 @@ export function DashboardSessionHeaderView({
                 <button
                   type="button"
                   onClick={onOpenSettings}
-                  className="rounded-md border border-white/20 px-3 py-1.5 text-xs font-semibold text-slate-100 transition hover:bg-white/10 sm:text-sm"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-white/20 px-3 py-1.5 text-xs font-semibold text-slate-100 transition hover:bg-white/10 sm:text-sm"
                 >
-                  Account settings
+                  <JobBoardIcon name="settings" />
+                  {t("Account settings")}
                 </button>
               ) : null}
-              <NotificationCenterDropdown />
+              <NotificationCenterDropdown sharedWorkspace={Boolean(workspace)} />
+              <JobSearchLanguagePicker language={language} account />
             </>
           ) : null}
 
@@ -137,9 +177,10 @@ export function DashboardSessionHeaderView({
             type="button"
             onClick={onSignOut}
             disabled={isLoggingOut}
-            className="rounded-md border border-white/20 px-3 py-1.5 text-xs font-semibold text-slate-100 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-md border border-white/20 px-3 py-1.5 text-xs font-semibold text-slate-100 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
           >
-            {isLoggingOut ? "Signing out…" : "Sign out"}
+            <JobBoardIcon name="logout" />
+            {t(isLoggingOut ? "Signing out…" : "Sign out")}
           </button>
         </div>
       </div>
@@ -154,6 +195,7 @@ export function DashboardSessionHeader() {
     autoLoad: true,
   });
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const workspace = useRecruitingWorkspace();
 
   return (
     <>
@@ -162,9 +204,11 @@ export function DashboardSessionHeader() {
         user={user}
         isLoading={isLoading}
         isLoggingOut={isLoggingOut}
+        workspace={user?.role === "employer" ? workspace : null}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onSignOut={() =>
           performDashboardSignOut(logout, router, () => {
+            selectRecruitingWorkspace(null);
             useSavedJobsStore.getState().resetSavedJobs();
             useJobseekerApplicationsStore
               .getState()

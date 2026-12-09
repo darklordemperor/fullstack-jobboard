@@ -6,10 +6,10 @@ if [ ! -d vendor ]; then
 fi
 
 mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs
+chown -R www-data:www-data storage bootstrap/cache
 chmod -R ug+rwX storage bootstrap/cache
 
-php artisan migrate --force
-php artisan db:seed --force
+php artisan migrate --force --no-interaction
 
 php-fpm -D
 nginx -g "daemon off;"

@@ -11,21 +11,29 @@ use App\Application\Interviews\Exceptions\InterviewNotFound;
 use App\Application\Interviews\UseCases\CancelInterview;
 use App\Application\Interviews\UseCases\CompleteInterview;
 use App\Application\Interviews\UseCases\ConfirmInterview;
+use App\Application\Interviews\UseCases\DeclineInterview;
 use App\Application\Interviews\UseCases\ListCandidateInterviews;
 use App\Application\Interviews\UseCases\ListEmployerInterviews;
+use App\Application\Interviews\UseCases\MarkInterviewNoShow;
+use App\Application\Interviews\UseCases\RequestInterviewReschedule;
 use App\Application\Interviews\UseCases\RescheduleInterview;
+use App\Application\Interviews\UseCases\ResolveInterviewReschedule;
 use App\Application\Interviews\UseCases\ScheduleInterview;
 use App\Application\JobApplications\Exceptions\JobApplicationNotFound;
 use App\Domain\Interviews\Enums\InterviewStatus;
 use App\Domain\Interviews\ValueObjects\InterviewPage;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\RecruitingWorkspaceAccess;
+use App\Http\Requests\Api\Interviews\ProposeRescheduleRequest;
 use App\Http\Requests\Api\Interviews\RescheduleInterviewRequest;
+use App\Http\Requests\Api\Interviews\ResolveRescheduleRequest;
 use App\Http\Requests\Api\Interviews\SearchCandidateInterviewsRequest;
 use App\Http\Requests\Api\Interviews\SearchEmployerInterviewsRequest;
 use App\Http\Requests\Api\Interviews\StoreInterviewRequest;
 use App\Http\Resources\InterviewResource;
 use App\Support\ApiResponse;
 use DateTimeImmutable;
+use DateTimeZone;
 use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -41,9 +49,9 @@ class InterviewController extends Controller
     ): JsonResponse {
         try {
             $interview = $scheduleInterview->execute(new ScheduleInterviewData(
-                employerId: (int) $request->user()->getAuthIdentifier(),
+                employerId: RecruitingWorkspaceAccess::employerId($request),
                 jobApplicationId: $jobApplication,
-                scheduledAt: new DateTimeImmutable($request->validated('scheduledAt')),
+                scheduledAt: $this->scheduledAt($request),
                 durationMinutes: (int) $request->validated('durationMinutes'),
                 timezone: $request->validated('timezone'),
                 location: $request->validated('location'),
@@ -78,13 +86,52 @@ class InterviewController extends Controller
 
     public function confirm(Request $request, int $interview, ConfirmInterview $confirmInterview): JsonResponse
     {
-        if ($request->user()?->role !== 'jobseeker') {
-            throw new AccessDeniedHttpException('Only jobseekers can confirm interviews.');
-        }
+        $this->guardCandidate($request);
 
         return $this->transition(
             fn () => $confirmInterview->execute($interview, (int) $request->user()->getAuthIdentifier()),
             'Interview confirmed.',
+        );
+    }
+
+    public function decline(Request $request, int $interview, DeclineInterview $declineInterview): JsonResponse
+    {
+        $this->guardCandidate($request);
+
+        return $this->transition(
+            fn () => $declineInterview->execute($interview, (int) $request->user()->getAuthIdentifier()),
+            'Interview declined.',
+        );
+    }
+
+    public function proposeReschedule(ProposeRescheduleRequest $request, int $interview, RequestInterviewReschedule $requestReschedule): JsonResponse
+    {
+        $this->guardCandidate($request);
+
+        return $this->transition(
+            fn () => $requestReschedule->execute(
+                $interview,
+                RecruitingWorkspaceAccess::employerId($request),
+                $this->scheduledAt($request),
+                $request->validated('timezone'),
+                $request->validated('reason'),
+            ),
+            'Reschedule request sent.',
+        );
+    }
+
+    public function resolveReschedule(ResolveRescheduleRequest $request, int $interview, string $requestId, ResolveInterviewReschedule $resolveReschedule): JsonResponse
+    {
+        $this->guardEmployer($request);
+
+        return $this->transition(
+            fn () => $resolveReschedule->execute(
+                $interview,
+                $requestId,
+                (int) $request->user()->getAuthIdentifier(),
+                $request->validated('decision') === 'accept',
+            ),
+            'Reschedule request resolved.',
         );
     }
 
@@ -96,8 +143,8 @@ class InterviewController extends Controller
         return $this->transition(
             fn () => $rescheduleInterview->execute(new RescheduleInterviewData(
                 interviewId: $interview,
-                employerId: (int) $request->user()->getAuthIdentifier(),
-                scheduledAt: new DateTimeImmutable($request->validated('scheduledAt')),
+                employerId: RecruitingWorkspaceAccess::employerId($request),
+                scheduledAt: $this->scheduledAt($request),
                 durationMinutes: (int) $request->validated('durationMinutes'),
                 timezone: $request->validated('timezone'),
                 location: $request->validated('location'),
@@ -112,7 +159,7 @@ class InterviewController extends Controller
         $this->guardEmployer($request);
 
         return $this->transition(
-            fn () => $cancelInterview->execute($interview, (int) $request->user()->getAuthIdentifier()),
+            fn () => $cancelInterview->execute($interview, RecruitingWorkspaceAccess::employerId($request)),
             'Interview cancelled.',
         );
     }
@@ -122,15 +169,32 @@ class InterviewController extends Controller
         $this->guardEmployer($request);
 
         return $this->transition(
-            fn () => $completeInterview->execute($interview, (int) $request->user()->getAuthIdentifier()),
+            fn () => $completeInterview->execute($interview, RecruitingWorkspaceAccess::employerId($request)),
             'Interview completed.',
         );
+    }
+
+    public function noShow(Request $request, int $interview, MarkInterviewNoShow $markNoShow): JsonResponse
+    {
+        $this->guardEmployer($request);
+
+        return $this->transition(
+            fn () => $markNoShow->execute($interview, RecruitingWorkspaceAccess::employerId($request)),
+            'Interview marked as a no-show.',
+        );
+    }
+
+    private function scheduledAt(StoreInterviewRequest|RescheduleInterviewRequest|ProposeRescheduleRequest $request): DateTimeImmutable
+    {
+        $utc = new DateTimeZone('UTC');
+
+        return (new DateTimeImmutable($request->validated('scheduledAt'), $utc))->setTimezone($utc);
     }
 
     private function listData(Request $request): ListInterviewsData
     {
         return new ListInterviewsData(
-            userId: (int) $request->user()->getAuthIdentifier(),
+            userId: RecruitingWorkspaceAccess::employerId($request),
             status: $request->enum('status', InterviewStatus::class),
             page: $request->integer('page', 1),
             perPage: $request->integer('perPage', 10),
@@ -153,6 +217,8 @@ class InterviewController extends Controller
                 'confirmed' => $page->counts->confirmed,
                 'cancelled' => $page->counts->cancelled,
                 'completed' => $page->counts->completed,
+                'declined' => $page->counts->declined,
+                'noShow' => $page->counts->noShow,
             ],
         ]);
     }
@@ -177,6 +243,13 @@ class InterviewController extends Controller
     {
         if ($request->user()?->role !== 'employer') {
             throw new AccessDeniedHttpException('Only employers can manage interviews.');
+        }
+    }
+
+    private function guardCandidate(Request $request): void
+    {
+        if ($request->user()?->role !== 'jobseeker') {
+            throw new AccessDeniedHttpException('Only jobseekers can respond to interview invitations.');
         }
     }
 }

@@ -13,3 +13,11 @@ export interface InterviewFilters {
   page?: number;
   perPage?: number;
 }
+
+export interface InterviewRescheduleProposalInput {
+  scheduledAt: string;
+  timezone: string;
+  reason?: string | null;
+}
+
+export type InterviewRescheduleDecision = "accept" | "reject";

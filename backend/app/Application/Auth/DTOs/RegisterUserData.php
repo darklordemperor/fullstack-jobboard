@@ -11,5 +11,6 @@ final readonly class RegisterUserData
         public string $email,
         public string $password,
         public UserRole $role = UserRole::Jobseeker,
+        public ?string $locale = null,
     ) {}
 }

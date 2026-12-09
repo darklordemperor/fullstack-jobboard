@@ -9,6 +9,9 @@ backend/database/e2e.sqlite
 frontend/playwright-report/
 frontend/test-results/
 
+# Local quality reports, traces, and exported samples
+/output/
+
 # Dependencies and build output
 node_modules/
 .next/

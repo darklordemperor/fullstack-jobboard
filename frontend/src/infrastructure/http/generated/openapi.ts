@@ -4,6 +4,281 @@
  */
 
 export interface paths {
+    "/job-applications/{jobApplication}/times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listInterviewChoices"];
+        put?: never;
+        post: operations["publishInterviewChoices"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-applications/{jobApplication}/times/{choice}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reserveInterviewChoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/interviews/{interview}/scorecard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getInterviewScorecard"];
+        put?: never;
+        post: operations["saveCriterionScores"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/interviews/{interview}/scorecard/rubric": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["publishInterviewRubric"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/applications/{jobApplication}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getApprovalDraft"];
+        put?: never;
+        post: operations["submitApprovalDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/applications/{jobApplication}/approval/{approval}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resolveApprovalDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-listings/sitemap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the newest public listing IDs for the sitemap */
+        get: operations["listPublicJobSitemapIds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/onboarding-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the employer's onboarding template */
+        get: operations["getOnboardingTemplate"];
+        /** Replace tasks for future accepted offers */
+        put: operations["updateOnboardingTemplate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-applications/{jobApplication}/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getOnboardingChecklist"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-applications/{jobApplication}/onboarding/{task}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["completeOnboardingTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/job-listings/stage-durations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getStageDurations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/job-listings/appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listEmployerAppeals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/moderation-appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPendingAppeals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/job-listings/appeals/{decision}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["openModerationAppeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/moderation-appeals/{decision}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resolveModerationAppeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/job-listings/{jobListing}/comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["compareCandidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-applications/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getConversationInbox"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/openapi.json": {
         parameters: {
             query?: never;
@@ -35,6 +310,111 @@ export interface paths {
         get: operations["getAdminDashboard"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/audit-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search and paginate immutable admin audit history */
+        get: operations["listAdminAuditEntries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get recent scheduler runs and failed queue job metadata */
+        get: operations["getAdminOperations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/operations/digest-runs/{run}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry only failed deliveries recorded in a saved search digest run */
+        post: operations["retryAdminDigestRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/job-listing-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List job listing reports */
+        get: operations["listJobListingReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/job-listing-reports/{report}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a report, listing snapshot and review history */
+        get: operations["getJobListingReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/job-listing-reports/{report}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dismiss, hide or restore a reported listing
+         * @description Each decision records an administrator and reason. Restoration belongs to the report that currently hid the listing and preserves the publication lifecycle.
+         */
+        post: operations["reviewJobListingReport"];
         delete?: never;
         options?: never;
         head?: never;
@@ -85,6 +465,24 @@ export interface paths {
         /** List paginated in-app notifications for the authenticated user */
         get: operations["listNotifications"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read personal notification preferences */
+        get: operations["getNotificationPreferences"];
+        /** Update personal notification preferences */
+        put: operations["updateNotificationPreferences"];
         post?: never;
         delete?: never;
         options?: never;
@@ -177,6 +575,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/language": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Persist the current user's language */
+        patch: operations["updateAccountLanguage"];
+        trace?: never;
+    };
     "/auth/profile": {
         parameters: {
             query?: never;
@@ -192,6 +607,77 @@ export interface paths {
         head?: never;
         /** Update the authenticated user's profile and optional password */
         patch: operations["updateAccountProfile"];
+        trace?: never;
+    };
+    "/auth/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request a password reset email
+         * @description Returns the same response for known, unknown, and suspended accounts. The browser must first obtain a Sanctum CSRF cookie.
+         */
+        post: operations["requestPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset a password using the emailed token */
+        post: operations["resetAccountPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/email-verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resend verification for the signed-in account */
+        post: operations["resendEmailVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/verify-email/{id}/{hash}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify an email using the signed URL from the verification message */
+        post: operations["verifyAccountEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/auth/logout": {
@@ -235,7 +721,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search published job listings */
+        /**
+         * Search published job listings
+         * @description Shows published listings whose employer account is active.
+         */
         get: operations["searchJobListings"];
         put?: never;
         post?: never;
@@ -262,6 +751,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/companies/{company}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a company profile and its open jobs */
+        get: operations["getPublicCompanyProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/companies/{company}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a company logo image */
+        get: operations["getPublicCompanyLogo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/company-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the employer's own company profile */
+        get: operations["getEmployerCompanyProfile"];
+        put?: never;
+        /** Save and publish the employer's own company profile */
+        post: operations["saveEmployerCompanyProfile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employer/job-listings": {
         parameters: {
             query?: never;
@@ -280,6 +821,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employer/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read owned team members, invitations, accessible workspaces and activity */
+        get: operations["getRecruitingTeam"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/team/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invite a recruiter by email */
+        post: operations["inviteRecruiter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/team/invitations/{membership}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept an invitation addressed to the verified employer account */
+        post: operations["acceptRecruiterInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/team/invitations/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a current email link using the matching verified employer account */
+        post: operations["acceptRecruitingEmailInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/team/invitations/{membership}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue a replacement invitation email and expire the old link */
+        post: operations["resendRecruiterInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/team/members/{membership}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke access or withdraw an invitation */
+        delete: operations["revokeRecruiterAccess"];
+        options?: never;
+        head?: never;
+        /** Change a recruiter's permissions in the owned workspace */
+        patch: operations["updateRecruitingPermissions"];
+        trace?: never;
+    };
     "/employer/job-listings/{jobListing}": {
         parameters: {
             query?: never;
@@ -289,9 +933,26 @@ export interface paths {
         };
         /** Get an employer-owned job listing */
         get: operations["getEmployerJobListing"];
-        /** Update an employer-owned job listing */
+        /** Update an employer-owned job listing and optionally submit a revision for moderation */
         put: operations["updateJobListing"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/job-listings/{jobListing}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy an employer-owned listing to a new draft */
+        post: operations["duplicateJobListing"];
         delete?: never;
         options?: never;
         head?: never;
@@ -332,6 +993,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/job-listings/{jobListing}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a published job listing as a candidate
+         * @description Accepts one confidential report per candidate and listing.
+         */
+        post: operations["reportJobListing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/job-listings/{jobListing}/applications": {
         parameters: {
             query?: never;
@@ -344,6 +1025,95 @@ export interface paths {
         /** Apply to a published job listing */
         post: operations["submitJobApplication"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-listings/{jobListing}/application-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the current candidate's private draft */
+        get: operations["getJobApplicationDraft"];
+        put?: never;
+        /** Save or replace the current candidate's private draft */
+        post: operations["saveJobApplicationDraft"];
+        /** Discard the current candidate's private draft */
+        delete: operations["discardJobApplicationDraft"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobseeker/career-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the jobseeker's private reusable career profile */
+        get: operations["getCareerProfile"];
+        /** Replace the jobseeker's private reusable career profile */
+        put: operations["saveCareerProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobseeker/resumes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the candidate's private resumes */
+        get: operations["listSavedResumes"];
+        put?: never;
+        /** Upload a private PDF to the candidate's resume library */
+        post: operations["uploadSavedResume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobseeker/resumes/{resume}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the candidate's private PDF */
+        get: operations["downloadSavedResume"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobseeker/resumes/{resume}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a library resume */
+        delete: operations["deleteSavedResume"];
         options?: never;
         head?: never;
         patch?: never;
@@ -379,8 +1149,49 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Withdraw an active application */
+        /**
+         * Withdraw an active application
+         * @description Withdraws the application and cancels its pending offer and active interviews. Completed interviews are retained.
+         */
         patch: operations["withdrawJobApplication"];
+        trace?: never;
+    };
+    "/jobseeker/saved-searches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the candidate's saved job searches */
+        get: operations["listSavedJobSearches"];
+        put?: never;
+        /** Save catalog filters and an optional digest preference */
+        post: operations["createSavedJobSearch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobseeker/saved-searches/{search}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                search: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete the candidate's saved search and stop future digests */
+        delete: operations["deleteSavedJobSearch"];
+        options?: never;
+        head?: never;
+        /** Enable or pause the saved search's daily in-app digest */
+        patch: operations["updateSavedJobSearchDigest"];
         trace?: never;
     };
     "/jobseeker/saved-jobs": {
@@ -418,6 +1229,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employer/job-listings/hiring-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read combined hiring metrics across the selected recruiting workspace */
+        get: operations["getWorkspaceHiringFunnel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/job-listings/{jobListing}/hiring-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compare hiring stages and time to hire for an owned listing */
+        get: operations["getJobHiringFunnel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employer/job-listings/{jobListing}/applications": {
         parameters: {
             query?: never;
@@ -429,6 +1274,190 @@ export interface paths {
         get: operations["listEmployerJobApplications"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/applications/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List recruiters eligible for assignments in the selected workspace */
+        get: operations["listApplicationAssignees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/applications/{jobApplication}/assignment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Assign or clear the recruiter responsible for an application */
+        put: operations["assignApplicationRecruiter"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobseeker/applications/{jobApplication}/offers/{offer}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Accept or decline a job offer
+         * @description Only the applicant can respond to the current offer. Acceptance marks the application hired and cancels its active interviews. A decline keeps the application shortlisted.
+         */
+        patch: operations["respondToJobOffer"];
+        trace?: never;
+    };
+    "/job-applications/{jobApplication}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * View an application and its recruitment timeline
+         * @description Only the applicant and owner employer can view this application. Timeline events are ordered newest first.
+         */
+        get: operations["getJobApplicationDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-applications/{jobApplication}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a participant's application conversation and unread count */
+        get: operations["listApplicationMessages"];
+        put?: never;
+        /** Send a message to the other application participant */
+        post: operations["sendApplicationMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-applications/{jobApplication}/messages/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Mark the conversation read through a specific message */
+        patch: operations["markApplicationMessagesRead"];
+        trace?: never;
+    };
+    "/job-applications/{jobApplication}/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List offer versions for an application
+         * @description Only the applicant and owner employer can view terms. Orders offers newest first and reports expiry as of the request.
+         */
+        get: operations["listJobOffers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/applications/{jobApplication}/offers/{offer}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Withdraw the current pending job offer
+         * @description Keeps the application shortlisted and preserves the offer in history.
+         */
+        patch: operations["revokeJobOffer"];
+        trace?: never;
+    };
+    "/employer/applications/{jobApplication}/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a job offer to a shortlisted applicant */
+        post: operations["sendJobOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/applications/{jobApplication}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List private notes in the recruiting workspace */
+        get: operations["listRecruiterNotes"];
+        put?: never;
+        /** Add a private recruitment note under the current account */
+        post: operations["createRecruiterNote"];
         delete?: never;
         options?: never;
         head?: never;
@@ -448,7 +1477,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Update an application hiring status */
+        /**
+         * Update an application hiring status
+         * @description Rejecting an application cancels its pending offer and active interviews. Completed interviews are retained. Hiring requires candidate acceptance of a job offer.
+         */
         patch: operations["updateJobApplicationStatus"];
         trace?: never;
     };
@@ -483,6 +1515,24 @@ export interface paths {
         put?: never;
         /** Schedule an interview for a shortlisted application */
         post: operations["scheduleInterview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/interviews/{interview}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read private feedback history for a completed interview */
+        get: operations["listInterviewFeedback"];
+        put?: never;
+        /** Record or revise your feedback for a completed interview */
+        post: operations["saveInterviewFeedback"];
         delete?: never;
         options?: never;
         head?: never;
@@ -560,6 +1610,26 @@ export interface paths {
         patch: operations["completeInterview"];
         trace?: never;
     };
+    "/employer/interviews/{interview}/no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Record a no-show for a confirmed interview after its end time
+         * @description Only the owner employer can record the outcome. The related job application retains its status.
+         */
+        patch: operations["markInterviewNoShow"];
+        trace?: never;
+    };
     "/jobseeker/interviews": {
         parameters: {
             query?: never;
@@ -575,6 +1645,57 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/jobseeker/interviews/{interview}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Decline an upcoming interview */
+        patch: operations["declineInterview"];
+        trace?: never;
+    };
+    "/jobseeker/interviews/{interview}/reschedule-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose an alternate interview time */
+        post: operations["proposeInterviewReschedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/interviews/{interview}/reschedule-requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Accept or reject a candidate's alternate interview time */
+        patch: operations["resolveInterviewReschedule"];
         trace?: never;
     };
     "/jobseeker/interviews/{interview}/confirm": {
@@ -598,10 +1719,75 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        PublicJobSitemapIdsEnvelope: {
+            data: number[];
+        };
+        OnboardingTemplateEnvelope: {
+            data: components["schemas"]["OnboardingTemplate"];
+        };
+        OnboardingTemplate: {
+            tasks: {
+                title: string;
+                /** @enum {string} */
+                responsible: "employer" | "jobseeker";
+                daysAfterAcceptance: number;
+            }[];
+        };
         /** @enum {string} */
         AdminActivityType: "user_registered" | "job_published" | "application_submitted" | "candidate_hired";
         /** @enum {string} */
         AdminUserStatus: "verified" | "unverified" | "suspended";
+        AdminOperationsEnvelope: {
+            /** @constant */
+            success: true;
+            data: components["schemas"]["AdminOperations"];
+            message: string;
+            errors: null;
+        };
+        AdminOperations: {
+            tasks: {
+                /** @enum {string} */
+                command: "jobs:saved-search-digests" | "jobs:close-expired" | "interviews:send-reminders";
+                runs: components["schemas"]["ScheduledTaskRun"][];
+            }[];
+            failedQueue: {
+                total: number;
+                items: components["schemas"]["FailedQueueJob"][];
+            } | null;
+        };
+        AdminDigestRetryEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                runId: number;
+            };
+        };
+        ScheduledTaskRun: {
+            id: number;
+            /** @enum {string} */
+            status: "started" | "succeeded" | "failed";
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            processed: number | null;
+            failed: number | null;
+            skipped: number | null;
+            retryOfId: number | null;
+            retryRunId: number | null;
+            requestedBy: {
+                id: number;
+                name: string;
+            } | null;
+            canRetry: boolean;
+        };
+        FailedQueueJob: {
+            uuid: string;
+            connection: string;
+            queue: string;
+            /** Format: date-time */
+            failedAt: string;
+        };
+        /** @enum {string} */
+        AdminAuditAction: "role_changed" | "user_suspended" | "user_reactivated" | "listing_reviewed" | "digest_retry_requested" | "appeal_resolved";
         /** @enum {string} */
         UserRole: "admin" | "employer" | "jobseeker";
         /** @enum {string} */
@@ -611,9 +1797,46 @@ export interface components {
         /** @enum {string} */
         JobApplicationStatus: "submitted" | "reviewing" | "shortlisted" | "rejected" | "hired" | "withdrawn";
         /** @enum {string} */
-        EmployerManagedJobApplicationStatus: "submitted" | "reviewing" | "shortlisted" | "rejected" | "hired";
+        EmployerManagedJobApplicationStatus: "submitted" | "reviewing" | "shortlisted" | "rejected";
         /** @enum {string} */
-        InterviewStatus: "scheduled" | "confirmed" | "cancelled" | "completed";
+        JobOfferStatus: "pending" | "accepted" | "declined" | "cancelled" | "revoked" | "expired";
+        SendJobOfferRequest: {
+            terms: string;
+            /**
+             * Format: date-time
+             * @description Future deadline with an explicit UTC offset. Defaults to seven days from sending.
+             */
+            expiresAt?: string;
+        };
+        RespondToJobOfferRequest: {
+            /** @enum {string} */
+            decision: "accept" | "decline";
+        };
+        /** @enum {string} */
+        InterviewStatus: "scheduled" | "confirmed" | "cancelled" | "completed" | "declined" | "no_show";
+        ProposeRescheduleRequest: {
+            /** Format: date-time */
+            scheduledAt: string;
+            timezone: string;
+            reason?: string | null;
+        };
+        ResolveRescheduleRequest: {
+            /** @enum {string} */
+            decision: "accept" | "reject";
+        };
+        RescheduleProposal: {
+            id: string;
+            /** Format: date-time */
+            scheduledAt: string;
+            timezone: string;
+            reason: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            /** @enum {string} */
+            status: "pending" | "accepted" | "rejected";
+            /** Format: date-time */
+            resolvedAt: string | null;
+        };
         LoginRequest: {
             /**
              * Format: email
@@ -649,6 +1872,8 @@ export interface components {
              * @enum {string}
              */
             role: "employer" | "jobseeker";
+            /** @enum {string} */
+            locale?: "en" | "th";
         };
         UpdateProfileRequest: {
             /** @example Jane Candidate */
@@ -678,6 +1903,205 @@ export interface components {
             role?: components["schemas"]["UserRole"];
             suspended?: boolean;
         };
+        /** @enum {string} */
+        JobListingReportCategory: "suspected_scam" | "misleading" | "inappropriate" | "other";
+        /** @enum {string} */
+        JobListingReviewAction: "dismiss" | "hide" | "restore" | "request_changes";
+        JobListingReportRequest: {
+            category: components["schemas"]["JobListingReportCategory"];
+            details: string;
+        };
+        JobListingReviewRequest: {
+            action: components["schemas"]["JobListingReviewAction"];
+            /** @description Private moderator decision reason. */
+            reason: string;
+            /** @description Employer-visible guidance. Required when requesting changes. */
+            employerFeedback?: string | null;
+            /** @description Required when approving or requesting changes on a submitted revision. */
+            revisionId?: number;
+        };
+        JobListingReportSummary: {
+            id: number;
+            listingId: number;
+            listingTitle: string;
+            listingStatus: components["schemas"]["JobListingStatus"];
+            moderationHidden: boolean;
+            employerName: string;
+            reporterName: string | null;
+            category: components["schemas"]["JobListingReportCategory"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            reviewedAt: string | null;
+        };
+        JobListingReviewEntry: {
+            id: number;
+            reportId: number;
+            action: components["schemas"]["JobListingReviewAction"];
+            reason: string;
+            adminName: string;
+            /** Format: date-time */
+            createdAt: string;
+            employerFeedback: string | null;
+        };
+        JobListingReportDetail: {
+            report: components["schemas"]["JobListingReportSummary"] & {
+                details: string;
+                reportedTitle: string;
+                reportedDescription: string;
+                currentDescription: string;
+            };
+            canRestore: boolean;
+            revision: components["schemas"]["JobListingRevision"] | null;
+            history: {
+                items: components["schemas"]["JobListingReviewEntry"][];
+                pagination: components["schemas"]["Pagination"];
+            };
+        };
+        JobListingRevision: {
+            id: number;
+            /** @enum {string} */
+            status: "pending" | "approved" | "changes_requested";
+            feedback: string | null;
+            /** Format: date-time */
+            submittedAt: string;
+            /** Format: date-time */
+            reviewedAt: string | null;
+            snapshot: {
+                title: string;
+                description: string;
+                location: string;
+                employmentType: components["schemas"]["EmploymentType"];
+                category: string;
+                salaryMinimum: number;
+                salaryMaximum: number;
+                currency: string;
+                hiringTarget: number | null;
+                /** Format: date */
+                applicationDeadline?: string | null;
+                screeningQuestions?: components["schemas"]["ScreeningQuestions"];
+            };
+        };
+        EmployerListingModerationStatus: {
+            /** @enum {string} */
+            status: "hidden" | "pending" | "approved" | "changes_requested";
+            feedback: string | null;
+            /** Format: date-time */
+            submittedAt: string | null;
+            /** Format: date-time */
+            reviewedAt: string | null;
+        };
+        JobListingReportCreatedEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                id: number;
+            };
+        };
+        JobListingReportPageEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                items: components["schemas"]["JobListingReportSummary"][];
+                pagination: components["schemas"]["Pagination"];
+            };
+        };
+        JobListingReportDetailEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: components["schemas"]["JobListingReportDetail"];
+        };
+        /**
+         * @default newest
+         * @enum {string}
+         */
+        JobListingSearchSort: "newest" | "salary_desc" | "relevance";
+        SavedJobSearchFilters: {
+            keyword?: string | null;
+            location?: string | null;
+            employmentTypes?: components["schemas"]["EmploymentType"][];
+            salaryCap?: number | null;
+            category?: string | null;
+            sort?: components["schemas"]["JobListingSearchSort"];
+            /** @enum {integer|null} */
+            postedWithinDays?: 7 | 30 | 90 | null;
+        };
+        SaveJobSearchRequest: {
+            name: string;
+            filters: components["schemas"]["SavedJobSearchFilters"];
+            /** @default false */
+            digestEnabled: boolean;
+        };
+        SavedJobSearchDigestRequest: {
+            digestEnabled: boolean;
+        };
+        SavedJobSearch: {
+            id: number;
+            name: string;
+            filters: components["schemas"]["SavedJobSearchFilters"];
+            digestEnabled: boolean;
+            /** @example /jobseeker/browse?savedSearch=1&keyword=platform */
+            url: string;
+        };
+        SavedJobSearchEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: components["schemas"]["SavedJobSearch"];
+        };
+        SavedJobSearchCollectionEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                items: components["schemas"]["SavedJobSearch"][];
+            };
+        };
+        RecruitingPermissions: {
+            manageListings: boolean;
+            manageApplications: boolean;
+        };
+        InviteRecruiterRequest: {
+            /** Format: email */
+            email: string;
+        } & components["schemas"]["RecruitingPermissions"];
+        AcceptRecruitingEmailInvitationRequest: {
+            token: string;
+        };
+        RecruitingTeamMember: {
+            id: number;
+            /** Format: email */
+            email: string;
+            /** @enum {string} */
+            status: "pending" | "active" | "revoked";
+            /** Format: date-time */
+            invitationExpiresAt: string | null;
+            invitationExpired: boolean;
+        } & components["schemas"]["RecruitingPermissions"];
+        RecruitingWorkspace: {
+            id: number;
+            ownerId: number;
+            ownerName: string;
+        } & components["schemas"]["RecruitingPermissions"];
+        RecruitingInvitation: {
+            /** Format: date-time */
+            invitationExpiresAt: string;
+        } & components["schemas"]["RecruitingWorkspace"];
+        RecruitingActivity: {
+            id: number;
+            actorName: string;
+            action: string;
+            subjectId: number | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RecruitingTeamEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                members: components["schemas"]["RecruitingTeamMember"][];
+                invitations: components["schemas"]["RecruitingInvitation"][];
+                workspaces: components["schemas"]["RecruitingWorkspace"][];
+                activity: components["schemas"]["RecruitingActivity"][];
+            };
+        };
+        ScreeningQuestions: {
+            prompt: string;
+            required: boolean;
+        }[];
+        ScreeningVersion: string;
+        ScreeningAnswers: (string | null)[];
+        ScreeningResponses: {
+            prompt: string;
+            required: boolean;
+            answer: string | null;
+        }[];
         JobListingWriteRequest: {
             /** @example Senior Backend Engineer */
             title: string;
@@ -695,6 +2119,49 @@ export interface components {
              * @example 150000
              */
             salaryMaximum: number;
+            /**
+             * @description Close the published listing when this many candidates have accepted. Null removes the limit. Omit on update to keep the current target.
+             * @example 3
+             */
+            hiringTarget?: number | null;
+            /**
+             * Format: date
+             * @description Last day to apply, inclusive in Asia/Bangkok. Null removes the deadline. Omit on update to keep the current deadline.
+             */
+            applicationDeadline?: string | null;
+            /** @description Omit on update to retain existing questions, or send an empty array to remove all questions. */
+            screeningQuestions?: components["schemas"]["ScreeningQuestions"];
+        };
+        CareerProfileFields: {
+            skills?: string[];
+            experience?: string | null;
+            /** Format: uri */
+            portfolioUrl?: string | null;
+        };
+        CareerProfile: {
+            skills: string[];
+            experience: string | null;
+            /** Format: uri */
+            portfolioUrl: string | null;
+        };
+        CareerProfileEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: components["schemas"]["CareerProfile"] | null;
+        };
+        RecruiterNote: {
+            id: number;
+            authorName: string;
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RecruiterNoteEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: components["schemas"]["RecruiterNote"];
+        };
+        RecruiterNotePageEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                items: components["schemas"]["RecruiterNote"][];
+                pagination: components["schemas"]["Pagination"];
+            };
         };
         JobApplicationWriteRequest: {
             /** @example I have five years of experience building reliable backend services and working with product teams. */
@@ -704,6 +2171,107 @@ export interface components {
              * @description Optional PDF, maximum 5 MiB
              */
             resume?: string;
+            /** @description Attach the saved draft PDF instead of uploading a file. */
+            draftResumeRevision?: string;
+            /** @description Attach a snapshot of a library resume owned by the candidate. */
+            savedResumeId?: number;
+            /** @description Optional career information approved by the applicant. This creates an immutable snapshot. */
+            careerProfile?: components["schemas"]["CareerProfileFields"];
+            /** @description The version displayed with the questions. Required for listings that have screening questions. */
+            screeningVersion?: components["schemas"]["ScreeningVersion"];
+            /** @description One entry per question in the listed order. Null skips an optional question. */
+            screeningAnswers?: components["schemas"]["ScreeningAnswers"];
+        };
+        JobApplicationDraftWriteRequest: {
+            coverLetter: string | null;
+            expectedRevision?: components["schemas"]["JobApplicationDraftRevision"];
+            /**
+             * Format: binary
+             * @description Optional PDF, maximum 5 MiB. Leaving this out keeps the existing file unless removeResume is set.
+             */
+            resume?: string;
+            /** @description Remove the previously saved PDF. */
+            removeResume?: boolean;
+            /** @description Copy a private library resume into the draft. */
+            savedResumeId?: number;
+            /** @description Optional career information selected for this draft. */
+            careerProfile?: components["schemas"]["CareerProfileFields"];
+            screeningVersion?: components["schemas"]["ScreeningVersion"];
+            /** @description Draft answers can include blanks for required questions. */
+            screeningAnswers?: components["schemas"]["ScreeningAnswers"];
+        };
+        /** @description Use the revision from the last read or write, or missing if no draft was present. */
+        JobApplicationDraftRevision: string;
+        JobApplicationDraft: {
+            coverLetter: string;
+            careerProfile?: components["schemas"]["CareerProfile"];
+            screeningVersion?: components["schemas"]["ScreeningVersion"];
+            screeningAnswers?: components["schemas"]["ScreeningAnswers"];
+            revision: string;
+            /** Format: date-time */
+            updatedAt: string;
+            resume: {
+                originalName: string;
+                size: number;
+            } | null;
+        };
+        JobApplicationDraftEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: components["schemas"]["JobApplicationDraft"] | null;
+        };
+        SavedResumeWriteRequest: {
+            /**
+             * Format: binary
+             * @description PDF, maximum 5 MiB
+             */
+            resume: string;
+        };
+        SavedResume: {
+            id: number;
+            originalName: string;
+            size: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        SavedResumeEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: components["schemas"]["SavedResume"];
+        };
+        SavedResumeCollectionEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                items: components["schemas"]["SavedResume"][];
+            };
+        };
+        WorkspaceHiringFunnel: {
+            /** Format: date */
+            from: string | null;
+            /** Format: date */
+            to: string | null;
+            stages: {
+                applications: number;
+                reviewed: number;
+                shortlisted: number;
+                interviews: number;
+                offers: number;
+                hires: number;
+                rejections: number;
+                withdrawals: number;
+            };
+            conversion: {
+                applicationToShortlist: number | null;
+                shortlistToInterview: number | null;
+                interviewToOffer: number | null;
+                offerToHire: number | null;
+            };
+            /** @description Elapsed days from submission to hire, averaged across dated hires in the submission cohort. */
+            averageDaysToHire: number | null;
+        };
+        JobHiringFunnel: components["schemas"]["WorkspaceHiringFunnel"] & {
+            listing: components["schemas"]["CompactJob"];
+        };
+        WorkspaceHiringFunnelEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: components["schemas"]["WorkspaceHiringFunnel"];
+        };
+        JobHiringFunnelEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: components["schemas"]["JobHiringFunnel"];
         };
         JobApplicationStatusRequest: {
             status: components["schemas"]["EmployerManagedJobApplicationStatus"];
@@ -711,7 +2279,7 @@ export interface components {
         InterviewWriteRequest: {
             /**
              * Format: date-time
-             * @description Must be in the future
+             * @description Future date-time. Offset timestamps are normalized to UTC before conflict checking and persistence.
              * @example 2026-11-02T03:00:00.000Z
              */
             scheduledAt: string;
@@ -776,6 +2344,30 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        AdminAuditUserSnapshot: {
+            /** @example 3 */
+            userId: number | null;
+            /** @example Platform Admin */
+            name: string;
+            /**
+             * Format: email
+             * @example admin@jobboard.com
+             */
+            email: string;
+        };
+        AdminAuditEntry: {
+            /** @example 1 */
+            id: number;
+            actor: components["schemas"]["AdminAuditUserSnapshot"];
+            target: components["schemas"]["AdminAuditUserSnapshot"];
+            action: components["schemas"]["AdminAuditAction"];
+            /** @example jobseeker */
+            previousValue: string | null;
+            /** @example employer */
+            newValue: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
         AdminDashboard: {
             stats: components["schemas"]["AdminDashboardStats"];
             userDistribution: components["schemas"]["AdminUserDistribution"];
@@ -784,6 +2376,26 @@ export interface components {
             latestUsers: components["schemas"]["AdminUserSummary"][];
             /** Format: date-time */
             generatedAt: string;
+        };
+        ForgotPasswordRequest: {
+            /** Format: email */
+            email: string;
+        };
+        ResetPasswordRequest: {
+            /** Format: email */
+            email: string;
+            token: string;
+            /** Format: password */
+            password: string;
+            /** Format: password */
+            password_confirmation: string;
+        };
+        AccountLanguage: {
+            /** @enum {string} */
+            locale: "en" | "th";
+        };
+        AccountLanguageEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: components["schemas"]["AccountLanguage"];
         };
         User: {
             /** @example 3 */
@@ -796,6 +2408,9 @@ export interface components {
              */
             email: string;
             role: components["schemas"]["UserRole"];
+            emailVerified: boolean;
+            /** @enum {string} */
+            locale?: "en" | "th";
             /**
              * Format: date-time
              * @example 2026-10-30T03:30:00.000000Z
@@ -817,6 +2432,12 @@ export interface components {
             title: string;
             /** @example Acme Technology */
             employerName: string;
+            /**
+             * Format: uri-reference
+             * @description Relative public logo URL when the employer has uploaded one.
+             * @example /api/v1/companies/12/logo
+             */
+            companyLogoUrl?: string;
             /** @example Remote */
             location: string;
             employmentType: components["schemas"]["EmploymentType"];
@@ -842,10 +2463,32 @@ export interface components {
             applicationsCount: number;
             /** @example 2 */
             shortlistedCount: number;
+            /** @example 3 */
+            hiringTarget: number | null;
+            /** @example 1 */
+            hiredCount: number;
+            moderationHidden: boolean;
             /** Format: date-time */
             publishedAt: string | null;
             /** Format: date-time */
             updatedAt: string;
+        };
+        CompanyProfile: {
+            id: number;
+            name: string;
+            description: string;
+            website: string | null;
+            logoUrl: string | null;
+        };
+        EmployerCompanyProfileEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: components["schemas"]["CompanyProfile"] | null;
+        };
+        PublicCompanyProfileEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                profile: components["schemas"]["CompanyProfile"];
+                jobs: components["schemas"]["JobListingSummary"][];
+                pagination: components["schemas"]["Pagination"];
+            };
         };
         JobListing: {
             /** @example 42 */
@@ -854,6 +2497,8 @@ export interface components {
             employerId: number;
             /** @example Acme Technology */
             employerName: string;
+            /** @description Public company name and ID, when a company profile exists. */
+            company?: components["schemas"]["CompactPerson"];
             /** @example Senior Backend Engineer */
             title: string;
             /** @example Build reliable payment services and mentor the engineering team. */
@@ -867,10 +2512,30 @@ export interface components {
             status: components["schemas"]["JobListingStatus"];
             /** Format: date-time */
             publishedAt: string | null;
+            /**
+             * Format: date
+             * @description Last day to apply, inclusive in Asia/Bangkok.
+             */
+            applicationDeadline?: string | null;
+            screeningQuestions?: components["schemas"]["ScreeningQuestions"];
+            screeningVersion?: components["schemas"]["ScreeningVersion"];
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            /**
+             * @description Returned by employer listing endpoints. Null means no hiring limit.
+             * @example 3
+             */
+            hiringTarget?: number | null;
+            /**
+             * @description Accepted offers as counted by employer listing endpoints.
+             * @example 1
+             */
+            hiredCount?: number;
+            /** @description Returned by employer listing endpoints. */
+            moderationHidden?: boolean;
+            moderation?: components["schemas"]["EmployerListingModerationStatus"];
         };
         CompactJob: {
             /** @example 42 */
@@ -903,14 +2568,106 @@ export interface components {
             /** @example 48231 */
             size: number | null;
         };
+        JobOffer: {
+            id: string;
+            terms: string;
+            status: components["schemas"]["JobOfferStatus"];
+            /** Format: date-time */
+            sentAt: string;
+            /** Format: date-time */
+            resolvedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Null for offers sent before deadlines were added.
+             */
+            expiresAt: string | null;
+        };
+        JobApplicationTimelineEvent: {
+            key: string;
+            /** @enum {string} */
+            type: "application_submitted" | "application_reviewing" | "application_shortlisted" | "application_rejected" | "application_hired" | "application_withdrawn" | "interview_scheduled" | "interview_rescheduled" | "interview_confirmed" | "interview_cancelled" | "interview_completed" | "interview_declined" | "interview_no_show" | "interview_reschedule_requested" | "interview_reschedule_accepted" | "interview_reschedule_rejected" | "offer_sent" | "offer_accepted" | "offer_declined" | "offer_cancelled" | "offer_revoked" | "offer_expired";
+            /** Format: date-time */
+            occurredAt: string;
+            /** Format: date-time */
+            relatedAt: string | null;
+        };
+        ApplicationMessageInput: {
+            /** Format: uuid */
+            clientKey: string;
+            body: string;
+        };
+        ApplicationMessageReadInput: {
+            throughId: number;
+        };
+        ApplicationMessage: {
+            id: number;
+            authorName: string;
+            /** @enum {string} */
+            authorRole: "employer" | "jobseeker";
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+            unread?: boolean;
+        };
+        ApplicationMessageEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: components["schemas"]["ApplicationMessage"];
+        };
+        ApplicationMessageHistoryEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                items: components["schemas"]["ApplicationMessage"][];
+                unreadCount: number;
+                pagination: components["schemas"]["Pagination"];
+            };
+        };
+        JobApplicationDetailEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                application: components["schemas"]["JobApplication"];
+                nextAction: {
+                    /** @enum {string} */
+                    type: "review_application" | "decide_next_step" | "confirm_interview" | "attend_interview" | "review_reschedule" | "record_interview_outcome" | "review_unconfirmed_interview" | "respond_to_offer" | "none";
+                    /** @enum {string} */
+                    actor: "jobseeker" | "employer" | "both" | "none";
+                    /** Format: date-time */
+                    relatedAt: string | null;
+                };
+                timeline: {
+                    items: components["schemas"]["JobApplicationTimelineEvent"][];
+                    pagination: components["schemas"]["Pagination"];
+                };
+            };
+        };
+        JobOfferHistoryEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                items: components["schemas"]["JobOffer"][];
+                pagination: components["schemas"]["Pagination"];
+            };
+        };
+        ApplicationAssignment: {
+            recruiterId: number | null;
+        };
+        ApplicationAssignmentEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: components["schemas"]["ApplicationAssignment"];
+        };
+        ApplicationAssigneesEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                items: components["schemas"]["CompactPerson"][];
+            };
+        };
         JobApplication: {
             /** @example 73 */
             id: number;
             jobListing: components["schemas"]["CompactJob"];
             applicant: components["schemas"]["CompactCandidate"];
             coverLetter: string;
+            careerProfile?: components["schemas"]["CareerProfile"];
+            screeningResponses?: components["schemas"]["ScreeningResponses"];
+            /** @description Visible to authorized recruiting workspace users. */
+            assignedRecruiterId?: number | null;
             resume: components["schemas"]["ResumeMetadata"];
             status: components["schemas"]["JobApplicationStatus"];
+            offer: components["schemas"]["JobOffer"] | null;
+            /** @description Whether all configured openings are filled and the job can no longer hire another applicant. */
+            hiringTargetReached: boolean;
             /** Format: date-time */
             statusChangedAt: string;
             /** Format: date-time */
@@ -919,6 +2676,26 @@ export interface components {
             appliedAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        InterviewFeedbackInput: {
+            score: number;
+            body: string;
+        };
+        InterviewFeedback: components["schemas"]["InterviewFeedbackInput"] & {
+            id: number;
+            authorName: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        InterviewFeedbackEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: components["schemas"]["InterviewFeedback"];
+        };
+        InterviewFeedbackHistoryEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                items: components["schemas"]["InterviewFeedback"][];
+                myLatest: components["schemas"]["InterviewFeedback"] | null;
+                pagination: components["schemas"]["Pagination"];
+            };
         };
         Interview: {
             /** @example 18 */
@@ -936,6 +2713,15 @@ export interface components {
             durationMinutes: number;
             /** @example Asia/Bangkok */
             timezone: string;
+            /** @description Revision of the downloadable calendar event. */
+            calendarSequence?: number;
+            previousSlot?: {
+                /** Format: date-time */
+                startsAt: string;
+                /** Format: date-time */
+                endsAt: string;
+                timezone: string;
+            } | null;
             /** @example https://meet.example/interview */
             location: string;
             notes: string | null;
@@ -946,6 +2732,14 @@ export interface components {
             cancelledAt: string | null;
             /** Format: date-time */
             completedAt: string | null;
+            /** Format: date-time */
+            declinedAt: string | null;
+            /** Format: date-time */
+            noShowAt: string | null;
+            canCandidateRespond: boolean;
+            /** @description Whether a confirmed interview has reached its scheduled end time. */
+            canRecordOutcome: boolean;
+            rescheduleProposal: components["schemas"]["RescheduleProposal"] | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -983,6 +2777,8 @@ export interface components {
             confirmed: number;
             cancelled: number;
             completed: number;
+            declined: number;
+            noShow: number;
         };
         UserEnvelope: components["schemas"]["SuccessEnvelope"] & {
             data: components["schemas"]["User"];
@@ -993,6 +2789,12 @@ export interface components {
         AdminUserCollectionEnvelope: components["schemas"]["SuccessEnvelope"] & {
             data: {
                 items: components["schemas"]["AdminUserSummary"][];
+                pagination: components["schemas"]["Pagination"];
+            };
+        };
+        AdminAuditEntryCollectionEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                items: components["schemas"]["AdminAuditEntry"][];
                 pagination: components["schemas"]["Pagination"];
             };
         };
@@ -1050,7 +2852,10 @@ export interface components {
             title: string;
             /** @example Your application was updated to reviewing. */
             message: string;
-            /** @example /jobseeker/applications */
+            /**
+             * @description Relative dashboard destination for the recipient. Older notifications retain their stored paths.
+             * @example /jobseeker/applications/42
+             */
             url: string;
             /** Format: date-time */
             readAt: string | null;
@@ -1062,6 +2867,13 @@ export interface components {
         };
         NotificationEnvelope: components["schemas"]["SuccessEnvelope"] & {
             data: components["schemas"]["Notification"];
+        };
+        NotificationPreferences: {
+            emailInterviews: boolean;
+            emailOffers: boolean;
+        };
+        NotificationPreferencesEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: components["schemas"]["NotificationPreferences"];
         };
         NotificationCollectionEnvelope: components["schemas"]["SuccessEnvelope"] & {
             data: {
@@ -1104,6 +2916,15 @@ export interface components {
         };
     };
     responses: {
+        /** @description Recruiting team updated */
+        RecruitingTeamMutation: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["SuccessEnvelope"];
+            };
+        };
         /** @description Admin platform analytics */
         AdminDashboardOk: {
             headers: {
@@ -1131,6 +2952,15 @@ export interface components {
                 "application/json": components["schemas"]["AdminUserEnvelope"];
             };
         };
+        /** @description Paginated immutable admin audit history */
+        AdminAuditEntryCollection: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["AdminAuditEntryCollectionEnvelope"];
+            };
+        };
         /** @description Notification updated successfully */
         NotificationOk: {
             headers: {
@@ -1138,6 +2968,15 @@ export interface components {
             };
             content: {
                 "application/json": components["schemas"]["NotificationEnvelope"];
+            };
+        };
+        /** @description Personal notification preferences */
+        NotificationPreferencesOk: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["NotificationPreferencesEnvelope"];
             };
         };
         /** @description Paginated user notifications and unread count */
@@ -1239,6 +3078,24 @@ export interface components {
                 "application/json": components["schemas"]["JobApplicationEnvelope"];
             };
         };
+        /** @description The saved draft or null when the candidate has no draft */
+        JobApplicationDraftOk: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["JobApplicationDraftEnvelope"];
+            };
+        };
+        /** @description The draft revision changed. Read the latest draft before retrying. */
+        JobApplicationDraftConflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorEnvelope"];
+            };
+        };
         /** @description Application submitted */
         JobApplicationCreated: {
             headers: {
@@ -1320,6 +3177,15 @@ export interface components {
                 "application/json": components["schemas"]["ErrorEnvelope"];
             };
         };
+        /** @description The report already exists or the moderation state has changed */
+        ModerationConflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorEnvelope"];
+            };
+        };
         /** @description Rate limit exceeded. Too many requests. */
         TooManyRequests: {
             headers: {
@@ -1331,6 +3197,8 @@ export interface components {
         };
     };
     parameters: {
+        RecruitingMembershipId: number;
+        CompanyId: number;
         /** @example 42 */
         JobListingId: number;
         /** @example 73 */
@@ -1358,7 +3226,8 @@ export interface components {
          * @example 42
          */
         JobListingQueryId: number;
-        JobSort: "newest" | "salary_desc";
+        JobSort: components["schemas"]["JobListingSearchSort"];
+        PostedWithinDays: 7 | 30 | 90;
         JobListingStatus: components["schemas"]["JobListingStatus"];
         JobApplicationStatus: components["schemas"]["JobApplicationStatus"];
         InterviewStatus: components["schemas"]["InterviewStatus"];
@@ -1369,6 +3238,7 @@ export interface components {
         SearchQuery: string;
         AdminUserRoleQuery: components["schemas"]["UserRole"];
         AdminUserStatusQuery: components["schemas"]["AdminUserStatus"];
+        AdminAuditActionQuery: components["schemas"]["AdminAuditAction"];
         /** @example 5 */
         UserId: number;
         /** @example a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d */
@@ -1380,6 +3250,1042 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listInterviewChoices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobApplication: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            id?: number;
+                            startsAt?: string;
+                            minutes?: number;
+                            location?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publishInterviewChoices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobApplication: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    times: string[];
+                    minutes: number;
+                    location: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            id?: number;
+                            startsAt?: string;
+                            minutes?: number;
+                            location?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reserveInterviewChoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobApplication: number;
+                choice: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            interviewId?: number;
+                        };
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getInterviewScorecard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                interview: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            version?: number | null;
+                            criteria?: string[];
+                            cards?: {
+                                author?: string;
+                                version?: number;
+                                criteria?: string[];
+                                answers?: {
+                                    score?: number;
+                                    reason?: string;
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    saveCriterionScores: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                interview: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                    answers: {
+                        score?: number;
+                        reason?: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publishInterviewRubric: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                interview: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    criteria: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getApprovalDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobApplication: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            review?: {
+                                id?: number;
+                                terms?: string;
+                                expiresAt?: string | null;
+                                status?: string;
+                                reason?: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    submitApprovalDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobApplication: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    terms: string;
+                    expiresAt?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resolveApprovalDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobApplication: number;
+                approval: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {unknown} */
+                    decision: "approve" | "return";
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPublicJobSitemapIds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Up to 49,998 visible listing IDs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicJobSitemapIdsEnvelope"];
+                };
+            };
+        };
+    };
+    getOnboardingTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Saved tasks or the workspace defaults */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingTemplateEnvelope"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    updateOnboardingTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingTemplate"];
+            };
+        };
+        responses: {
+            /** @description Saved template */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingTemplateEnvelope"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getOnboardingChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobApplication: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            id?: number;
+                            responsible?: string;
+                            title?: string;
+                            dueOn?: string;
+                            completedAt?: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    completeOnboardingTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobApplication: number;
+                task: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getStageDurations: {
+        parameters: {
+            query?: {
+                page?: number;
+                stage?: string;
+                listing?: number;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            stages?: {
+                                stage?: string;
+                                waiting?: number;
+                                completed?: number;
+                                medianHours?: number | null;
+                                waitingMedianHours?: number | null;
+                            }[];
+                            applications?: {
+                                id?: number;
+                                title?: string;
+                                name?: string;
+                            }[];
+                            lastPage?: number;
+                        };
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listEmployerAppeals: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            items?: {
+                                id?: number;
+                                reportId?: number;
+                                title?: string;
+                                action?: string;
+                                feedback?: string | null;
+                                statement?: string | null;
+                                outcome?: string | null;
+                                resolution?: string | null;
+                            }[];
+                            lastPage?: number;
+                        };
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPendingAppeals: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            items?: {
+                                id?: number;
+                                reportId?: number;
+                                title?: string;
+                                action?: string;
+                                feedback?: string | null;
+                                statement?: string | null;
+                                outcome?: string | null;
+                                resolution?: string | null;
+                            }[];
+                            lastPage?: number;
+                        };
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    openModerationAppeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    statement: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resolveModerationAppeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {unknown} */
+                    outcome: "uphold" | "reopen";
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    compareCandidates: {
+        parameters: {
+            query: {
+                "ids[]": number[];
+            };
+            header?: never;
+            path: {
+                jobListing: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id?: number;
+                            name?: string;
+                            experience?: string | null;
+                            answers?: Record<string, never>[];
+                            outcomes?: string[];
+                            feedback?: {
+                                reviewer: string;
+                                score: number;
+                                reason: string;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getConversationInbox: {
+        parameters: {
+            query?: {
+                page?: number;
+                unread?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            lastPage: number;
+                            items: {
+                                applicationId: number;
+                                jobTitle: string;
+                                participant: string;
+                                preview: string;
+                                unreadCount: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getOpenApiDocument: {
         parameters: {
             query?: never;
@@ -1412,6 +4318,186 @@ export interface operations {
             200: components["responses"]["AdminDashboardOk"];
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    listAdminAuditEntries: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Case-insensitive search term for name, email, or cover letter text.
+                 * @example Jane
+                 */
+                search?: components["parameters"]["SearchQuery"];
+                action?: components["parameters"]["AdminAuditActionQuery"];
+                actorId?: number;
+                /** @description First UTC date, inclusive. */
+                from?: string;
+                /** @description Last UTC date, inclusive. */
+                to?: string;
+                page?: components["parameters"]["Page"];
+                perPage?: components["parameters"]["PerPage"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["AdminAuditEntryCollection"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getAdminOperations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Operations status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOperationsEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    retryAdminDigestRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Retry recorded, or existing attempt returned */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDigestRetryEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Retry could not be queued */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    listJobListingReports: {
+        parameters: {
+            query?: {
+                status?: "pending" | "reviewed" | "revision_pending" | "all";
+                page?: components["parameters"]["Page"];
+                perPage?: components["parameters"]["PerPage"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The filtered reports page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobListingReportPageEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getJobListingReport: {
+        parameters: {
+            query?: {
+                historyPage?: number;
+            };
+            header?: never;
+            path: {
+                report: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Report details and paginated listing history */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobListingReportDetailEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    reviewJobListingReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobListingReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Review recorded */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["ModerationConflict"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
         };
     };
     listAdminUsers: {
@@ -1468,6 +4554,7 @@ export interface operations {
             query?: {
                 page?: components["parameters"]["Page"];
                 perPage?: components["parameters"]["PerPage"];
+                type?: string;
             };
             header?: never;
             path?: never;
@@ -1477,6 +4564,39 @@ export interface operations {
         responses: {
             200: components["responses"]["NotificationCollection"];
             401: components["responses"]["Unauthenticated"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getNotificationPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["NotificationPreferencesOk"];
+            401: components["responses"]["Unauthenticated"];
+        };
+    };
+    updateNotificationPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationPreferences"];
+            };
+        };
+        responses: {
+            200: components["responses"]["NotificationPreferencesOk"];
+            401: components["responses"]["Unauthenticated"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
         };
     };
     markNotificationAsRead: {
@@ -1560,6 +4680,33 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
         };
     };
+    updateAccountLanguage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountLanguage"];
+            };
+        };
+        responses: {
+            /** @description Saved language */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountLanguageEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
     updateAccountProfile: {
         parameters: {
             query?: never;
@@ -1577,6 +4724,81 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             419: components["responses"]["CsrfMismatch"];
             422: components["responses"]["ValidationError"];
+        };
+    };
+    requestPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotPasswordRequest"];
+            };
+        };
+        responses: {
+            200: components["responses"]["EmptyOk"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    resetAccountPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordRequest"];
+            };
+        };
+        responses: {
+            200: components["responses"]["EmptyOk"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    resendEmailVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["EmptyOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            419: components["responses"]["CsrfMismatch"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    verifyAccountEmail: {
+        parameters: {
+            query: {
+                expires: number;
+                signature: string;
+            };
+            header?: never;
+            path: {
+                id: number;
+                hash: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["EmptyOk"];
+            403: components["responses"]["Forbidden"];
+            419: components["responses"]["CsrfMismatch"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     logoutUser: {
@@ -1624,6 +4846,7 @@ export interface operations {
                  */
                 savedOnly?: components["parameters"]["SavedOnly"];
                 sort?: components["parameters"]["JobSort"];
+                postedWithinDays?: components["parameters"]["PostedWithinDays"];
                 page?: components["parameters"]["Page"];
                 perPage?: components["parameters"]["PerPage"];
             };
@@ -1653,6 +4876,117 @@ export interface operations {
         responses: {
             200: components["responses"]["JobListingOk"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    getPublicCompanyProfile: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+            };
+            header?: never;
+            path: {
+                company: components["parameters"]["CompanyId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Company profile and open jobs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCompanyProfileEnvelope"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getPublicCompanyLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company: components["parameters"]["CompanyId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Company logo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/jpeg": string;
+                    "image/webp": string;
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getEmployerCompanyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Company profile or null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployerCompanyProfileEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    saveEmployerCompanyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    name: string;
+                    description: string;
+                    /** Format: uri */
+                    website?: string | null;
+                    /**
+                     * Format: binary
+                     * @description PNG, JPEG or WebP, up to 1 MiB and 2048 by 2048 pixels.
+                     */
+                    logo?: string;
+                    /** @description Remove the previous logo instead of uploading a new one. */
+                    removeLogo?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved company profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployerCompanyProfileEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
         };
     };
     listEmployerJobListings: {
@@ -1699,6 +5033,158 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
+    getRecruitingTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Team dashboard */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruitingTeamEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    inviteRecruiter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteRecruiterRequest"];
+            };
+        };
+        responses: {
+            201: components["responses"]["RecruitingTeamMutation"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    acceptRecruiterInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membership: components["parameters"]["RecruitingMembershipId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["RecruitingTeamMutation"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    acceptRecruitingEmailInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptRecruitingEmailInvitationRequest"];
+            };
+        };
+        responses: {
+            200: components["responses"]["RecruitingTeamMutation"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+            /** @description Too many invitation attempts */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resendRecruiterInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membership: components["parameters"]["RecruitingMembershipId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["RecruitingTeamMutation"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+            /** @description Too many resend attempts */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revokeRecruiterAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membership: components["parameters"]["RecruitingMembershipId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["RecruitingTeamMutation"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    updateRecruitingPermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membership: components["parameters"]["RecruitingMembershipId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecruitingPermissions"];
+            };
+        };
+        responses: {
+            200: components["responses"]["RecruitingTeamMutation"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
     getEmployerJobListing: {
         parameters: {
             query?: never;
@@ -1729,11 +5215,34 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["JobListingWriteRequest"];
+                "application/json": {
+                    /** @description Save and submit a hidden listing for administrator review in one operation. */
+                    submitForReview?: boolean;
+                } & components["schemas"]["JobListingWriteRequest"];
             };
         };
         responses: {
             200: components["responses"]["JobListingOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    duplicateJobListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 42 */
+                jobListing: components["parameters"]["JobListingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: components["responses"]["JobListingCreated"];
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
@@ -1781,6 +5290,40 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
+    reportJobListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 42 */
+                jobListing: components["parameters"]["JobListingId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobListingReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Report submitted */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobListingReportCreatedEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["ModerationConflict"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     submitJobApplication: {
         parameters: {
             query?: never;
@@ -1803,6 +5346,228 @@ export interface operations {
             404: components["responses"]["NotFound"];
             419: components["responses"]["CsrfMismatch"];
             422: components["responses"]["ValidationError"];
+        };
+    };
+    getJobApplicationDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 42 */
+                jobListing: components["parameters"]["JobListingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["JobApplicationDraftOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    saveJobApplicationDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 42 */
+                jobListing: components["parameters"]["JobListingId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["JobApplicationDraftWriteRequest"];
+            };
+        };
+        responses: {
+            200: components["responses"]["JobApplicationDraftOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["JobApplicationDraftConflict"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    discardJobApplicationDraft: {
+        parameters: {
+            query?: {
+                expectedRevision?: components["schemas"]["JobApplicationDraftRevision"];
+            };
+            header?: never;
+            path: {
+                /** @example 42 */
+                jobListing: components["parameters"]["JobListingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Draft discarded */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["JobApplicationDraftConflict"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getCareerProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The jobseeker's profile or null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareerProfileEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    saveCareerProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CareerProfileFields"];
+            };
+        };
+        responses: {
+            /** @description The saved career profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareerProfileEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listSavedResumes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Saved resumes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedResumeCollectionEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    uploadSavedResume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["SavedResumeWriteRequest"];
+            };
+        };
+        responses: {
+            /** @description Resume saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedResumeEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    downloadSavedResume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resume: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Private PDF attachment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteSavedResume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resume: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resume removed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
         };
     };
     listJobseekerApplications: {
@@ -1847,6 +5612,113 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["JobApplicationOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listSavedJobSearches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Saved job searches */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedJobSearchCollectionEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createSavedJobSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveJobSearchRequest"];
+            };
+        };
+        responses: {
+            /** @description Saved job search created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedJobSearchEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    deleteSavedJobSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                search: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Saved job search removed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+        };
+    };
+    updateSavedJobSearchDigest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                search: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedJobSearchDigestRequest"];
+            };
+        };
+        responses: {
+            /** @description Digest preference updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedJobSearchEnvelope"];
+                };
+            };
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
@@ -1905,10 +5777,71 @@ export interface operations {
             419: components["responses"]["CsrfMismatch"];
         };
     };
+    getWorkspaceHiringFunnel: {
+        parameters: {
+            query?: {
+                /** @description First submission date in Asia/Bangkok, inclusive. */
+                from?: string;
+                /** @description Last submission date in Asia/Bangkok, inclusive. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Workspace hiring report */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceHiringFunnelEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getJobHiringFunnel: {
+        parameters: {
+            query?: {
+                /** @description First submission date in Asia/Bangkok, inclusive. */
+                from?: string;
+                /** @description Last submission date in Asia/Bangkok, inclusive. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                /** @example 42 */
+                jobListing: components["parameters"]["JobListingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Hiring report */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobHiringFunnelEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
     listEmployerJobApplications: {
         parameters: {
             query?: {
                 status?: components["parameters"]["JobApplicationStatus"];
+                assignedToMe?: 0 | 1;
                 /**
                  * @description Case-insensitive search term for name, email, or cover letter text.
                  * @example Jane
@@ -1927,6 +5860,353 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["JobApplicationCollection"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listApplicationAssignees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Eligible recruiters */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationAssigneesEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    assignApplicationRecruiter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 73 */
+                jobApplication: components["parameters"]["JobApplicationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationAssignment"];
+            };
+        };
+        responses: {
+            /** @description Assignment saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationAssignmentEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    respondToJobOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 73 */
+                jobApplication: components["parameters"]["JobApplicationId"];
+                offer: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RespondToJobOfferRequest"];
+            };
+        };
+        responses: {
+            200: components["responses"]["JobApplicationOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getJobApplicationDetail: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+            };
+            header?: never;
+            path: {
+                /** @example 73 */
+                jobApplication: components["parameters"]["JobApplicationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Application detail, next action, and timeline */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobApplicationDetailEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listApplicationMessages: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+            };
+            header?: never;
+            path: {
+                /** @example 73 */
+                jobApplication: components["parameters"]["JobApplicationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Message history */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationMessageHistoryEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    sendApplicationMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 73 */
+                jobApplication: components["parameters"]["JobApplicationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationMessageInput"];
+            };
+        };
+        responses: {
+            /** @description Message sent */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationMessageEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+            /** @description Message rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    markApplicationMessagesRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 73 */
+                jobApplication: components["parameters"]["JobApplicationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationMessageReadInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["EmptyOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listJobOffers: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                perPage?: number;
+            };
+            header?: never;
+            path: {
+                /** @example 73 */
+                jobApplication: components["parameters"]["JobApplicationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Offer history */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOfferHistoryEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    revokeJobOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 73 */
+                jobApplication: components["parameters"]["JobApplicationId"];
+                offer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["JobApplicationOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    sendJobOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 73 */
+                jobApplication: components["parameters"]["JobApplicationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendJobOfferRequest"];
+            };
+        };
+        responses: {
+            /** @description Job offer sent */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobApplicationEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listRecruiterNotes: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+            };
+            header?: never;
+            path: {
+                /** @example 73 */
+                jobApplication: components["parameters"]["JobApplicationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Private recruitment notes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruiterNotePageEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    createRecruiterNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 73 */
+                jobApplication: components["parameters"]["JobApplicationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved private note */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruiterNoteEnvelope"];
+                };
+            };
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
@@ -2003,6 +6283,67 @@ export interface operations {
         };
         responses: {
             201: components["responses"]["InterviewCreated"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listInterviewFeedback: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+            };
+            header?: never;
+            path: {
+                /** @example 18 */
+                interview: components["parameters"]["InterviewId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Interview feedback history */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewFeedbackHistoryEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    saveInterviewFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 18 */
+                interview: components["parameters"]["InterviewId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterviewFeedbackInput"];
+            };
+        };
+        responses: {
+            /** @description Saved feedback */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewFeedbackEnvelope"];
+                };
+            };
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
@@ -2093,6 +6434,26 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
+    markInterviewNoShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 18 */
+                interview: components["parameters"]["InterviewId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["InterviewOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
     listCandidateInterviews: {
         parameters: {
             query?: {
@@ -2109,6 +6470,75 @@ export interface operations {
             200: components["responses"]["InterviewCollection"];
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    declineInterview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 18 */
+                interview: components["parameters"]["InterviewId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["InterviewOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    proposeInterviewReschedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 18 */
+                interview: components["parameters"]["InterviewId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposeRescheduleRequest"];
+            };
+        };
+        responses: {
+            200: components["responses"]["InterviewOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    resolveInterviewReschedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 18 */
+                interview: components["parameters"]["InterviewId"];
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveRescheduleRequest"];
+            };
+        };
+        responses: {
+            200: components["responses"]["InterviewOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
             422: components["responses"]["ValidationError"];
         };
     };

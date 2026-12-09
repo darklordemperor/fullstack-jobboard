@@ -4,8 +4,10 @@ namespace App\Domain\JobApplications\Repositories;
 
 use App\Domain\JobApplications\Entities\JobApplication;
 use App\Domain\JobApplications\Enums\JobApplicationStatus;
+use App\Domain\JobApplications\ValueObjects\CareerProfile;
 use App\Domain\JobApplications\ValueObjects\JobApplicationPage;
 use App\Domain\JobApplications\ValueObjects\JobApplicationStatusCounts;
+use App\Domain\JobApplications\ValueObjects\JobOfferPage;
 use App\Domain\JobApplications\ValueObjects\ResumeAttachment;
 
 interface JobApplicationRepository
@@ -17,6 +19,8 @@ interface JobApplicationRepository
         int $applicantId,
         string $coverLetter,
         ?ResumeAttachment $resume,
+        ?CareerProfile $careerProfile = null,
+        array $screeningResponses = [],
     ): JobApplication;
 
     public function searchByEmployerJob(
@@ -26,9 +30,12 @@ interface JobApplicationRepository
         int $page,
         int $perPage,
         ?string $search = null,
+        ?int $assignedRecruiterId = null,
     ): JobApplicationPage;
 
-    public function statusCountsByEmployerJob(int $employerId, int $jobListingId): JobApplicationStatusCounts;
+    public function statusCountsByEmployerJob(int $employerId, int $jobListingId, ?int $assignedRecruiterId = null): JobApplicationStatusCounts;
+
+    public function assignRecruiter(int $applicationId, int $employerId, int $actorId, ?int $recruiterId): bool;
 
     public function searchByApplicant(
         int $applicantId,
@@ -42,6 +49,8 @@ interface JobApplicationRepository
     public function statusCountsByApplicant(int $applicantId): JobApplicationStatusCounts;
 
     public function findById(int $id): ?JobApplication;
+
+    public function listOffers(int $applicationId, int $page, int $perPage): JobOfferPage;
 
     public function save(JobApplication $application): JobApplication;
 }

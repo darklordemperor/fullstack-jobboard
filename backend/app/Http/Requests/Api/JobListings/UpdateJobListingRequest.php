@@ -32,6 +32,9 @@ class UpdateJobListingRequest extends FormRequest
             'category' => ['required', 'string', 'max:100'],
             'salaryMinimum' => ['required', 'integer', 'min:0', 'max:10000000'],
             'salaryMaximum' => ['required', 'integer', 'gte:salaryMinimum', 'max:10000000'],
-        ];
+            'hiringTarget' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:4294967295'],
+            'applicationDeadline' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'submitForReview' => ['sometimes', 'boolean'],
+        ] + StoreJobListingRequest::screeningRules();
     }
 }

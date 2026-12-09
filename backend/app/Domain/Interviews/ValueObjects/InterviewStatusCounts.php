@@ -10,5 +10,7 @@ final readonly class InterviewStatusCounts
         public int $confirmed,
         public int $cancelled,
         public int $completed,
+        public int $declined = 0,
+        public int $noShow = 0,
     ) {}
 }

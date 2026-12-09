@@ -17,6 +17,7 @@ const employer: User = {
   name: "Employer User",
   email: "employer@example.com",
   role: "employer",
+  emailVerified: true,
   createdAt: "2026-10-29T00:00:00.000000Z",
 };
 

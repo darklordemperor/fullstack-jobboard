@@ -18,6 +18,8 @@ final readonly class User
         public UserRole $role,
         public DateTimeImmutable $createdAt,
         public ?DateTimeImmutable $suspendedAt = null,
+        public ?DateTimeImmutable $emailVerifiedAt = null,
+        public ?string $locale = null,
     ) {}
 
     public function isSuspended(): bool
@@ -38,6 +40,8 @@ final readonly class User
             role: $this->role,
             createdAt: $this->createdAt,
             suspendedAt: $this->suspendedAt,
+            emailVerifiedAt: $email->value === $this->email->value ? $this->emailVerifiedAt : null,
+            locale: $this->locale,
         );
     }
 }

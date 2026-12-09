@@ -1,11 +1,15 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { JobBoardIcon } from "@/components/ui/JobBoardIcon";
 import type { AppNotification } from "@/features/notifications/domain/entities/Notification";
 import { useNotificationsStore } from "@/features/notifications/presentation/store/notificationsStore";
+import { selectRecruitingWorkspace } from "@/infrastructure/http/recruitingWorkspace";
 
-export function NotificationCenterDropdown() {
+export function NotificationCenterDropdown({ sharedWorkspace = false }: { sharedWorkspace?: boolean }) {
+  const t = useJobBoardText();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const {
@@ -56,34 +60,24 @@ export function NotificationCenterDropdown() {
   };
 
   return (
-    <div ref={containerRef} className="relative inline-block text-left">
+    <div ref={containerRef} className="inline-block text-left sm:relative">
       <button
         type="button"
         id="notification-bell-btn"
         aria-label={
           unreadCount > 0
             ? `Notifications, ${unreadCount} unread`
-            : "Notifications"
+            : t("Notifications")
         }
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={() => {
+          if (!isOpen) void loadNotifications(true);
+          setIsOpen(!isOpen);
+        }}
         className="relative inline-flex items-center justify-center rounded-md p-2 text-slate-300 transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
       >
-        <svg
-          className="size-5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-          />
-        </svg>
+        <JobBoardIcon name="bell" className="size-5" />
         {unreadCount > 0 && (
           <span
             data-testid="unread-notification-badge"
@@ -97,12 +91,12 @@ export function NotificationCenterDropdown() {
       {isOpen && (
         <div
           role="dialog"
-          aria-label="Notification center"
-          className="absolute right-0 z-50 mt-2 w-80 sm:w-96 rounded-xl border border-slate-800 bg-slate-900 shadow-2xl ring-1 ring-black/5 focus:outline-none animate-in fade-in zoom-in-95 duration-100"
+          aria-label={t("Notification center")}
+          className="absolute inset-x-4 top-full z-50 mt-2 rounded-xl border border-slate-800 bg-slate-900 shadow-2xl ring-1 ring-black/5 focus:outline-none animate-in fade-in zoom-in-95 duration-100 sm:inset-x-auto sm:right-0 sm:w-96"
         >
           <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-semibold text-white">Notifications</h3>
+              <h3 className="text-sm font-semibold text-white">{t("Notifications")}</h3>
               {unreadCount > 0 && (
                 <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-400">
                   {unreadCount} new
@@ -115,7 +109,7 @@ export function NotificationCenterDropdown() {
                 onClick={() => markAllAsRead()}
                 className="text-xs font-medium text-emerald-400 transition hover:text-emerald-300"
               >
-                Mark all as read
+                {t("Mark all as read")}
               </button>
             )}
           </div>
@@ -123,16 +117,24 @@ export function NotificationCenterDropdown() {
           <div className="max-h-96 overflow-y-auto divide-y divide-slate-800/60">
             {status === "loading" && items.length === 0 ? (
               <div className="p-6 text-center text-sm text-slate-400">
-                Loading notifications…
+                {t("Loading notifications…")}
+              </div>
+            ) : status === "error" && items.length === 0 ? (
+              <div className="p-6 text-center text-sm text-slate-300">
+                <p role="alert">{t("Notifications could not be loaded.")}</p>
+                <button type="button" onClick={() => void loadNotifications(true)} className="mt-2 font-medium text-emerald-400 underline">{t("Try again")}</button>
               </div>
             ) : items.length === 0 ? (
               <div className="p-6 text-center text-sm text-slate-400">
-                No notifications yet.
+                {t("No notifications yet.")}
               </div>
             ) : (
               <ul className="divide-y divide-slate-800/60" role="list">
                 {items.map((notification) => {
                   const isUnread = !notification.readAt;
+                  const personalWorkspaceUrl = sharedWorkspace && notification.url?.startsWith("/employer/") && !notification.url.startsWith("/employer/messages/")
+                    ? notification.url
+                    : null;
                   return (
                     <li
                       key={notification.id}
@@ -180,10 +182,17 @@ export function NotificationCenterDropdown() {
                         {notification.url ? (
                           <Link
                             href={notification.url}
-                            onClick={() => handleNotificationClick(notification)}
+                            onClick={() => { if (!personalWorkspaceUrl) void handleNotificationClick(notification); }}
+                            onNavigate={(event) => {
+                              if (!personalWorkspaceUrl || !selectRecruitingWorkspace(null)) return;
+                              event.preventDefault();
+                              void handleNotificationClick(notification).finally(() => {
+                                window.location.assign(personalWorkspaceUrl);
+                              });
+                            }}
                             className="font-medium text-emerald-400 hover:text-emerald-300 hover:underline"
                           >
-                            View details →
+                            {personalWorkspaceUrl ? "View in my workspace →" : t("View details →")}
                           </Link>
                         ) : (
                           <span />
@@ -195,7 +204,7 @@ export function NotificationCenterDropdown() {
                             onClick={() => markAsRead(notification.id)}
                             className="text-[11px] text-slate-400 hover:text-slate-200"
                           >
-                            Mark read
+                            {t("Mark read")}
                           </button>
                         )}
                       </div>
@@ -205,6 +214,9 @@ export function NotificationCenterDropdown() {
               </ul>
             )}
           </div>
+          <Link href="/dashboard/notifications" onClick={() => setIsOpen(false)} className="block border-t border-slate-800 px-4 py-3 text-sm font-semibold text-emerald-400 hover:underline">
+            {t("View all notifications")}
+          </Link>
         </div>
       )}
     </div>

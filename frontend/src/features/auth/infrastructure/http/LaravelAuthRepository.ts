@@ -9,6 +9,7 @@ import type { AuthRepository } from "@/features/auth/application/ports/AuthRepos
 import type { User } from "@/features/auth/domain/entities/User";
 import { apiClient } from "@/infrastructure/http/apiClient";
 import type { components } from "@/infrastructure/http/generated/openapi";
+import { selectRecruitingWorkspace } from "@/infrastructure/http/recruitingWorkspace";
 
 type LaravelErrorResponse = components["schemas"]["ErrorEnvelope"];
 type LaravelUser = components["schemas"]["User"];
@@ -16,6 +17,8 @@ type LaravelUserEnvelope = components["schemas"]["UserEnvelope"];
 type LoginRequest = components["schemas"]["LoginRequest"];
 type RegisterRequest = components["schemas"]["RegisterRequest"];
 type UpdateProfileRequest = components["schemas"]["UpdateProfileRequest"];
+type ForgotPasswordRequest = components["schemas"]["ForgotPasswordRequest"];
+type ResetPasswordRequest = components["schemas"]["ResetPasswordRequest"];
 
 export class LaravelAuthRepository implements AuthRepository {
   async login(credentials: LoginCredentials): Promise<User> {
@@ -26,6 +29,7 @@ export class LaravelAuthRepository implements AuthRepository {
         "/api/v1/auth/login",
         payload,
       );
+      selectRecruitingWorkspace(null);
 
       return this.toEntity(response.data.data);
     });
@@ -40,11 +44,13 @@ export class LaravelAuthRepository implements AuthRepository {
         password: data.password,
         password_confirmation: data.passwordConfirmation,
         role: data.role,
+        ...(data.locale ? { locale: data.locale } : {}),
       };
       const response = await apiClient.post<LaravelUserEnvelope>(
         "/api/v1/auth/register",
         payload,
       );
+      selectRecruitingWorkspace(null);
 
       return this.toEntity(response.data.data);
     });
@@ -85,6 +91,35 @@ export class LaravelAuthRepository implements AuthRepository {
     });
   }
 
+  async requestPasswordReset(email: string): Promise<void> {
+    const data: ForgotPasswordRequest = { email };
+    await this.postAccountAction("/api/v1/auth/forgot-password", data);
+  }
+
+  async resetPassword(data: ResetPasswordRequest): Promise<void> {
+    await this.postAccountAction("/api/v1/auth/reset-password", data);
+  }
+
+  async resendEmailVerification(): Promise<void> {
+    await this.postAccountAction("/api/v1/auth/email-verification");
+  }
+
+  async verifyEmail(signedPath: string): Promise<void> {
+    const signedVerification = /^\/api\/v1\/auth\/verify-email\/\d+\/[a-f0-9]{40}\?expires=\d+&signature=[a-f0-9]{64}$/;
+    if (!signedVerification.test(signedPath)) {
+      throw new AuthRequestError("This verification link is invalid or has expired.", 403);
+    }
+
+    await this.postAccountAction(signedPath);
+  }
+
+  private async postAccountAction(path: string, data?: ForgotPasswordRequest | ResetPasswordRequest): Promise<void> {
+    await this.execute(async () => {
+      await this.getCsrfCookie();
+      await apiClient.post(path, data);
+    });
+  }
+
   private async getCsrfCookie(): Promise<void> {
     await apiClient.get("/sanctum/csrf-cookie");
   }
@@ -95,6 +130,8 @@ export class LaravelAuthRepository implements AuthRepository {
       name: user.name,
       email: user.email,
       role: user.role,
+      emailVerified: user.emailVerified,
+      ...(user.locale ? { locale: user.locale } : {}),
       createdAt: user.createdAt,
     };
   }

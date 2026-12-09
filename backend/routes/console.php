@@ -1,8 +1,58 @@
 <?php
 
+use App\Application\Admin\UseCases\RecordScheduledTaskRun;
+use App\Application\Interviews\UseCases\SendInterviewReminders;
+use App\Application\JobListings\UseCases\CloseExpiredJobListings;
+use App\Application\JobListings\UseCases\SendSavedJobSearchDigests;
+use App\Domain\Admin\Enums\MonitoredScheduledTask;
+use App\Domain\Admin\Repositories\OperationsRepository;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
+use Psr\Clock\ClockInterface;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+Artisan::command(MonitoredScheduledTask::SavedSearchDigest->value, function (SendSavedJobSearchDigests $digests, RecordScheduledTaskRun $runs): int {
+    $result = $runs->execute(MonitoredScheduledTask::SavedSearchDigest, static function (DateTimeImmutable $at) use ($digests): array {
+        $delivery = $digests->execute(report(...), cutoff: $at);
+
+        return ['processed' => $delivery['sent'], 'failed' => $delivery['failed'], 'failedSearchIds' => $delivery['failedSearchIds']];
+    });
+    $this->info("Saved search digests sent {$result['processed']}, failed {$result['failed']}.");
+
+    return $result['failed'] === 0 ? 0 : 1;
+})->purpose('Send in-app digests for opted-in saved job searches');
+
+Schedule::command(MonitoredScheduledTask::SavedSearchDigest->value)
+    ->dailyAt('08:00')
+    ->timezone(SendSavedJobSearchDigests::TIME_ZONE)
+    ->withoutOverlapping(60);
+
+Artisan::command(MonitoredScheduledTask::CloseExpiredListings->value, function (CloseExpiredJobListings $closeExpired, RecordScheduledTaskRun $runs): void {
+    $result = $runs->execute(MonitoredScheduledTask::CloseExpiredListings, static fn (): array => [
+        'processed' => $closeExpired->execute(), 'failed' => 0,
+    ]);
+    $this->info("Closed {$result['processed']} listings past their application deadline.");
+})->purpose('Close expired job listings using the Thailand application calendar');
+
+Schedule::command(MonitoredScheduledTask::CloseExpiredListings->value)->everyMinute()->withoutOverlapping(5);
+
+Artisan::command(MonitoredScheduledTask::InterviewReminders->value, function (SendInterviewReminders $reminders, RecordScheduledTaskRun $runs): int {
+    $result = $runs->execute(MonitoredScheduledTask::InterviewReminders, static function () use ($reminders): array {
+        $delivery = $reminders->execute(report(...));
+
+        return ['processed' => $delivery['sent'], 'failed' => $delivery['failed']];
+    });
+    $this->info("Interview reminders sent for {$result['processed']} appointments, failed {$result['failed']}.");
+
+    return $result['failed'] === 0 ? 0 : 1;
+})->purpose('Send both participants an in-app reminder for interviews starting within an hour');
+
+Schedule::command(MonitoredScheduledTask::InterviewReminders->value)->everyMinute()->withoutOverlapping(5);
+
+Schedule::call(static function (OperationsRepository $operations, ClockInterface $clock): void {
+    $operations->pruneBefore($clock->now()->modify('-30 days'));
+})->name('prune-scheduled-task-runs')->dailyAt('03:30')->withoutOverlapping(15);

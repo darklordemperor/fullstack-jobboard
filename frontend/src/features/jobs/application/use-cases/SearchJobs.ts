@@ -3,6 +3,7 @@ import type {
   EmploymentType,
   JobListingSort,
   JobSearchResult,
+  PublicationWindow,
 } from "@/features/jobs/domain/entities/JobListing";
 
 export interface JobSearchFilters {
@@ -13,6 +14,7 @@ export interface JobSearchFilters {
   category?: string;
   savedOnly?: boolean;
   sort: JobListingSort;
+  postedWithinDays?: PublicationWindow;
   page: number;
   perPage: number;
 }

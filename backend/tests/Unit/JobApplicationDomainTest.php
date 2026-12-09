@@ -35,14 +35,17 @@ test('application follows the review lifecycle', function () {
         JobApplicationStatus::Shortlisted,
         new DateTimeImmutable('2026-10-29T02:00:00+00:00'),
     );
-    $hired = $shortlisted->transitionTo(
-        JobApplicationStatus::Hired,
+    $offered = $shortlisted->sendOffer('Start date to be agreed.', new DateTimeImmutable('2026-10-29T02:30:00+00:00'));
+    $hired = $offered->respondToOffer(
+        $offered->offer->id,
+        true,
         new DateTimeImmutable('2026-10-29T03:00:00+00:00'),
     );
 
     expect($application->status)->toBe(JobApplicationStatus::Submitted)
         ->and($reviewed->status)->toBe(JobApplicationStatus::Reviewing)
         ->and($shortlisted->status)->toBe(JobApplicationStatus::Shortlisted)
+        ->and($offered->status)->toBe(JobApplicationStatus::Shortlisted)
         ->and($hired->status)->toBe(JobApplicationStatus::Hired);
 });
 

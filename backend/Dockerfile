@@ -7,10 +7,12 @@ RUN apt-get update \
     git \
     nginx \
     unzip \
+    libicu-dev \
     libsqlite3-dev \
     libzip-dev \
     && docker-php-ext-install \
     bcmath \
+    intl \
     pcntl \
     pdo_mysql \
     pdo_sqlite \
@@ -18,6 +20,9 @@ RUN apt-get update \
     && pecl install redis \
     && docker-php-ext-enable redis \
     && rm -rf /var/lib/apt/lists/*
+
+ARG ENABLE_PCOV=0
+RUN if [ "$ENABLE_PCOV" = "1" ]; then pecl install pcov-1.0.12 && docker-php-ext-enable pcov; fi
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY docker/laravel/nginx.conf /etc/nginx/sites-available/default
