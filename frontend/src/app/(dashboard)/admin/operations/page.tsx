@@ -10,10 +10,16 @@ import type { components } from "@/infrastructure/http/generated/openapi";
 type Operations = components["schemas"]["AdminOperations"];
 type Run = components["schemas"]["ScheduledTaskRun"];
 
+function overdue(start: string, command: string) {
+  const minutes: Record<string, number> = { "files:scan-private": 10, "jobs:close-expired": 10, "applications:send-sla-reminders": 75, "interviews:send-reminders": 10 };
+  return Date.now() - Date.parse(start) > (minutes[command] ?? 1500) * 60000;
+}
+
 const taskDetails: Record<Operations["tasks"][number]["command"], { name: string; schedule: string; unit: string }> = {
-  "jobs:saved-search-digests": { name: "Saved search digests", schedule: "Daily at 08:00 Bangkok time", unit: "sent" },
   "jobs:close-expired": { name: "Close expired listings", schedule: "Every minute", unit: "closed" },
   "interviews:send-reminders": { name: "Interview reminders", schedule: "Every minute", unit: "appointments reminded" },
+  "files:scan-private": { name: "Private file scans", schedule: "Every minute", unit: "processed" },
+  "applications:send-sla-reminders": { name: "Recruiter reminders", schedule: "Hourly", unit: "sent" },
 };
 
 const statusLabels: Record<Run["status"], string> = {
@@ -115,8 +121,9 @@ export default function OperationsPage() {
                   const task = taskDetails[command];
                   return (
                     <article key={command} className="rounded-xl border border-slate-200 bg-white p-5">
-                      <h3 className="text-lg font-bold">{task.name}</h3>
-                      <p className="mt-1 text-sm text-slate-600">{task.schedule}</p>
+                      <h3 className="text-lg font-bold">{t(task.name)}</h3>
+                      <p className="mt-1 text-sm text-slate-600">{t(task.schedule)}</p>
+                      {runs[0] && overdue(runs[0].startedAt, command) && <p className="font-bold text-amber-800">{t("Execution overdue")}</p>}
                       {runs.length === 0 ? <p className="mt-4 text-sm text-slate-600">{t("No runs recorded.")}</p> : (
                         <ol aria-label={`${task.name} run history`} className="mt-3 divide-y divide-slate-100">
                           {runs.map((run, index) => (

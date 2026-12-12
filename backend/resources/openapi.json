@@ -3486,7 +3486,7 @@
               "type": "object",
               "required": ["command", "runs"],
               "properties": {
-                "command": { "type": "string", "enum": ["jobs:saved-search-digests", "jobs:close-expired", "interviews:send-reminders"] },
+                "command": { "type": "string", "enum": ["jobs:saved-search-digests", "jobs:close-expired", "interviews:send-reminders", "files:scan-private", "applications:send-sla-reminders"] },
                 "runs": { "type": "array", "items": { "$ref": "#/components/schemas/ScheduledTaskRun" } }
               }
             }

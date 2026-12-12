@@ -6,6 +6,10 @@ use App\Application\JobListings\UseCases\CloseExpiredJobListings;
 use App\Application\JobListings\UseCases\SendSavedJobSearchDigests;
 use App\Domain\Admin\Enums\MonitoredScheduledTask;
 use App\Domain\Admin\Repositories\OperationsRepository;
+use App\Infrastructure\Persistence\Eloquent\RecruitingSlaReminders;
+use App\Infrastructure\Storage\ClamAvScanner;
+use App\Infrastructure\Storage\PrivateFileScans;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -52,6 +56,26 @@ Artisan::command(MonitoredScheduledTask::InterviewReminders->value, function (Se
 })->purpose('Send both participants an in-app reminder for interviews starting within an hour');
 
 Schedule::command(MonitoredScheduledTask::InterviewReminders->value)->everyMinute()->withoutOverlapping(5);
+
+Artisan::command('files:scan-private', function (PrivateFileScans $files, ClamAvScanner $scanner, RecordScheduledTaskRun $runs): void {
+    $result = $runs->execute(MonitoredScheduledTask::PrivateScans, static function () use ($files, $scanner): array {
+        $failed = 0;
+
+        return ['processed' => $files->scanPending($scanner, $failed), 'failed' => $failed];
+    });
+    $this->info(sprintf('Updated %d private file scan results.', $result['processed']));
+})->purpose('Scan quarantined PDF uploads');
+
+Schedule::command('files:scan-private')->everyMinute()->withoutOverlapping(10);
+
+Artisan::command('applications:send-sla-reminders', function (RecruitingSlaReminders $reminders, RecordScheduledTaskRun $runs): void {
+    $result = $runs->execute(MonitoredScheduledTask::StageReminders, static fn ($at) => [
+        'processed' => $reminders->send(CarbonImmutable::instance($at)), 'failed' => 0,
+    ]);
+    $this->info(sprintf('Sent %d recruiting SLA reminders.', $result['processed']));
+})->purpose('Notify assigned recruiters of upcoming and missed application deadlines');
+
+Schedule::command('applications:send-sla-reminders')->hourly()->withoutOverlapping(15);
 
 Schedule::call(static function (OperationsRepository $operations, ClockInterface $clock): void {
     $operations->pruneBefore($clock->now()->modify('-30 days'));
