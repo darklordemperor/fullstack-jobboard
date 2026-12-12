@@ -19,7 +19,7 @@ function isDesktop() {
   return window.matchMedia(desktopQuery).matches;
 }
 
-type ActiveFilters = Pick<JobSearchFilters, "keyword" | "location" | "category" | "employmentTypes" | "salaryCap" | "salaryFloor" | "sort" | "postedWithinDays" | "savedOnly">;
+type ActiveFilters = Pick<JobSearchFilters, "keyword" | "location" | "category" | "employmentTypes" | "salaryCap" | "salaryFloor" | "sort" | "closingWithinDays" | "postedWithinDays" | "savedOnly">;
 
 interface JobSearchFilterPanelProps {
   language?: JobSearchLanguage;
@@ -41,6 +41,8 @@ export function JobSearchFilterPanel({ language = "en", filters, header, childre
     filters.salaryFloor !== undefined && `${jobSearchText(language, "At least")} ${formatSalary(filters.salaryFloor, "THB", language)}`,
     filters.sort === "salary_desc" && jobSearchText(language, "Highest salary first"),
     filters.sort === "relevance" && jobSearchText(language, "Best match"),
+    filters.sort === "closing_soon" && jobSearchText(language, "Closing soon"),
+    filters.closingWithinDays && jobSearchText(language, `Next ${filters.closingWithinDays} days`),
     filters.postedWithinDays && jobSearchText(language, `Last ${filters.postedWithinDays} days`),
     filters.savedOnly && jobSearchText(language, "Saved jobs only"),
   ].filter((chip): chip is string => typeof chip === "string" && chip.length > 0);
@@ -50,7 +52,7 @@ export function JobSearchFilterPanel({ language = "en", filters, header, childre
       {header}
       {chips.length > 0 ? (
         <ul aria-label={jobSearchText(language, "Active job filters")} className="flex flex-wrap gap-2">
-          {chips.map((chip) => (
+          {Array.from(new Set(chips)).map((chip) => (
             <li key={chip} className="max-w-full rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900 [overflow-wrap:anywhere]">
               {chip}
             </li>

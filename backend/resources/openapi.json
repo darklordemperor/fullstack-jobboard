@@ -1917,6 +1917,7 @@
           { "$ref": "#/components/parameters/SavedOnly" },
           { "$ref": "#/components/parameters/JobSort" },
           { "$ref": "#/components/parameters/PostedWithinDays" },
+          { "in": "query", "name": "closingWithinDays", "schema": { "type": "integer", "enum": [3, 7, 14] } },
           { "$ref": "#/components/parameters/Page" },
           { "$ref": "#/components/parameters/PerPage" }
         ],
@@ -3747,7 +3748,7 @@
         { "$ref": "#/components/schemas/SuccessEnvelope" },
         { "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/JobListingReportDetail" } } }
       ] },
-      "JobListingSearchSort": { "type": "string", "enum": ["newest", "salary_desc", "relevance"], "default": "newest" },
+      "JobListingSearchSort": { "type": "string", "enum": ["newest", "salary_desc", "relevance", "closing_soon"], "default": "newest" },
       "SavedJobSearchFilters": {
         "type": "object", "additionalProperties": false,
         "properties": {
@@ -3758,6 +3759,7 @@
           "salaryFloor": { "type": ["integer", "null"], "minimum": 0, "maximum": 10000000 },
           "category": { "type": ["string", "null"], "maxLength": 100 },
           "sort": { "$ref": "#/components/schemas/JobListingSearchSort" },
+          "closingWithinDays": { "type": ["integer", "null"], "enum": [3, 7, 14, null] },
           "postedWithinDays": { "type": ["integer", "null"], "enum": [7, 30, 90, null] }
         }
       },
@@ -4229,6 +4231,7 @@
         "additionalProperties": false,
         "required": ["id", "title", "employerName", "location", "employmentType", "category", "salary", "publishedAt"],
         "properties": {
+          "applicationDeadline": { "type": ["string","null"], "format": "date" },
           "id": { "type": "integer", "example": 42 },
           "title": { "type": "string", "example": "Senior Backend Engineer" },
           "employerName": { "type": "string", "example": "Acme Technology" },

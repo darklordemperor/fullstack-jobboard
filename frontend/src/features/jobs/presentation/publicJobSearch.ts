@@ -29,8 +29,9 @@ export function readPublicJobSearch(params: SearchParams): JobSearchFilters {
     employmentTypes: allowedTypes.filter((type) => types.includes(type)),
     salaryCap: salaryCap !== undefined && salaryCap <= 10_000_000 ? salaryCap : undefined,
     salaryFloor: salaryFloor !== undefined && salaryFloor <= 10_000_000 ? salaryFloor : undefined,
-    sort: params.sort === "salary_desc" || params.sort === "relevance" ? params.sort : "newest",
+    sort: params.sort === "closing_soon" || params.sort === "salary_desc" || params.sort === "relevance" ? params.sort : "newest",
     postedWithinDays: publicationWindows.find((days) => String(days) === params.postedWithinDays),
+    closingWithinDays: ([3, 7, 14] as const).find((days) => String(days) === params.closingWithinDays),
     page: Math.max(1, readInteger(params.page) ?? 1),
     perPage: 8,
   };
@@ -45,6 +46,7 @@ export function publicJobSearchHref(filters: JobSearchFilters, page: number): st
   if (filters.salaryFloor !== undefined) query.set("salaryFloor", String(filters.salaryFloor));
   if (filters.sort !== "newest") query.set("sort", filters.sort);
   if (filters.postedWithinDays) query.set("postedWithinDays", String(filters.postedWithinDays));
+  if (filters.closingWithinDays) query.set("closingWithinDays", String(filters.closingWithinDays));
   for (const type of filters.employmentTypes) query.append("employmentType", type);
   if (page > 1) query.set("page", String(page));
   return query.size ? "/jobs?" + query.toString() : "/jobs";

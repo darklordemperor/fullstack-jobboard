@@ -159,6 +159,7 @@ final readonly class EloquentSavedJobSearchRepository implements SavedJobSearchR
                 page: 1,
                 perPage: 8,
                 postedWithinDays: isset($filters['postedWithinDays']) ? (int) $filters['postedWithinDays'] : null,
+                closingWithinDays: isset($filters['closingWithinDays']) ? (int) $filters['closingWithinDays'] : null,
             ),
             digestEnabledAt: $row->digest_enabled_at === null ? null : new DateTimeImmutable($row->digest_enabled_at, new DateTimeZone('UTC')),
             lastDigestOn: $row->last_digest_on,

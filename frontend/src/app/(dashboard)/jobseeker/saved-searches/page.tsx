@@ -33,7 +33,8 @@ function SavedSearchEditor({ search, saving, onCancel, onSubmit }: {
       employmentTypes: (Object.keys(employmentTypeLabels) as EmploymentType[]).filter((type) => fields.has(type)),
       salaryFloor: number("salaryFloor"), salaryCap: number("salaryCap"),
       postedWithinDays: publicationWindows.find((days) => String(days) === value("postedWithinDays")) ?? null,
-      sort: sort === "salary_desc" || sort === "relevance" ? sort : "newest",
+      ...(value("closingWithinDays") && { closingWithinDays: ([3, 7, 14] as const).find((days) => String(days) === value("closingWithinDays")) }),
+      sort: sort === "closing_soon" || sort === "salary_desc" || sort === "relevance" ? sort : "newest",
     });
   }
 
@@ -49,9 +50,12 @@ function SavedSearchEditor({ search, saving, onCancel, onSubmit }: {
         <label className="grid gap-1 text-sm">{t("Date posted")}<select name="postedWithinDays" defaultValue={filters.postedWithinDays ?? ""} className={fieldClass}>
           <option value="">{t("Any time")}</option>{publicationWindows.map((days) => <option key={days} value={days}>{t(`Last ${days} days`)}</option>)}
         </select></label>
+        <label className="grid gap-1 text-sm">{t("Application deadline")}<select name="closingWithinDays" defaultValue={filters.closingWithinDays ?? ""} className={fieldClass}>
+          <option value="">{t("Any time")}</option>{([3, 7, 14] as const).map((days) => <option key={days} value={days}>{t(`Next ${days} days`)}</option>)}
+        </select></label>
         <label className="grid gap-1 text-sm">{t("Sort by")}<select name="sort" defaultValue={filters.sort ?? "newest"} className={fieldClass}>
           <option value="newest">{t("Newest first")}</option><option value="salary_desc">{t("Highest salary")}</option>
-            <option value="relevance">{t("Most relevant")}</option>
+            <option value="closing_soon">{t("Closing soon")}</option><option value="relevance">{t("Most relevant")}</option>
         </select></label>
         <fieldset className="flex flex-wrap gap-3 sm:col-span-2"><legend className="text-sm">{t("Job type")}</legend>
           {(Object.keys(employmentTypeLabels) as EmploymentType[]).map((type) => <label key={type} className="flex items-center gap-1 text-sm"><input name={type} type="checkbox" defaultChecked={filters.employmentTypes?.includes(type)} />{t(employmentTypeLabels[type])}</label>)}
@@ -65,6 +69,7 @@ function SavedSearchEditor({ search, saving, onCancel, onSubmit }: {
 function describeFilters({ filters }: SavedJobSearch, t: (text:string)=>string): string {
   const details = [
     filters.keyword,
+    filters.closingWithinDays && t(`Next ${filters.closingWithinDays} days`),
     filters.location,
     ...(filters.employmentTypes ?? []).map((type) => employmentTypeLabels[type]),
     filters.category,

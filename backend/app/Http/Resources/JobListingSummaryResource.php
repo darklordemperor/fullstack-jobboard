@@ -34,6 +34,7 @@ class JobListingSummaryResource extends JsonResource
                 'maximum' => $jobListing->salary->maximum,
                 'currency' => $jobListing->currency,
             ],
+            ...($jobListing->applicationDeadline ? ['applicationDeadline' => $jobListing->applicationDeadline] : []),
             'publishedAt' => $jobListing->publishedAt?->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z'),
         ];
     }

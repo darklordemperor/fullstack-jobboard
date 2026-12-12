@@ -25,6 +25,7 @@ final readonly class SearchJobListings
             perPage: $data->perPage,
             savedByUserId: $data->savedByUserId,
             postedWithinDays: $data->postedWithinDays,
+            closingWithinDays: $data->closingWithinDays,
         );
 
         return new SearchJobListingsResult(

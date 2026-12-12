@@ -1,7 +1,7 @@
 import type { ScreeningQuestion } from "./ScreeningQuestion";
 
 export type EmploymentType = "full_time" | "part_time" | "contract" | "remote";
-export type JobListingSort = "newest" | "salary_desc" | "relevance";
+export type JobListingSort = "newest" | "closing_soon" | "salary_desc" | "relevance";
 export const publicationWindows = [7, 30, 90] as const;
 export type PublicationWindow = typeof publicationWindows[number];
 
@@ -18,6 +18,7 @@ export interface JobListing {
     maximum: number;
     currency: string;
   };
+  applicationDeadline?: string | null;
   publishedAt: string;
 }
 

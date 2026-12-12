@@ -95,10 +95,18 @@ export default async function PublicJobsPage({ searchParams }: PageProps<"/jobs"
               </select>
             </label>
             <label className="grid gap-2 text-sm font-semibold">
+              {jobSearchText(language, "Application deadline")}
+              <select className={fieldClass} name="closingWithinDays" defaultValue={filters.closingWithinDays ?? ""}>
+                <option value="">{jobSearchText(language, "Any time")}</option>
+                {([3, 7, 14] as const).map((days) => <option key={days} value={days}>{jobSearchText(language, `Next ${days} days`)}</option>)}
+              </select>
+            </label>
+            <label className="grid gap-2 text-sm font-semibold">
               {jobSearchText(language, "Sort by")}
               <select className={fieldClass} name="sort" defaultValue={filters.sort}>
                 <option value="newest">{jobSearchText(language, "Newest first")}</option>
                 <option value="salary_desc">{jobSearchText(language, "Highest salary")}</option>
+                <option value="closing_soon">{jobSearchText(language, "Closing soon")}</option>
                 <option value="relevance">{jobSearchText(language, "Best match")}</option>
               </select>
             </label>

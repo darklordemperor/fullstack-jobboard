@@ -30,6 +30,7 @@ export function toPublishedJobListing(listing: JobListingSummaryDto): JobListing
     employmentType: listing.employmentType,
     category: listing.category,
     salary: { ...listing.salary },
+    ...(listing.applicationDeadline && { applicationDeadline: listing.applicationDeadline }),
     publishedAt: listing.publishedAt,
   };
 }
@@ -48,6 +49,7 @@ export class LaravelJobRepository implements JobRepository {
       savedOnly: filters.savedOnly,
       sort: filters.sort,
       ...(filters.postedWithinDays ? { postedWithinDays: filters.postedWithinDays } : {}),
+      ...(filters.closingWithinDays ? { closingWithinDays: filters.closingWithinDays } : {}),
       page: filters.page,
       perPage: filters.perPage,
     };

@@ -52,8 +52,9 @@ class SearchJobListingsRequest extends FormRequest
             'salaryCap' => ['nullable', 'integer', 'min:0', 'max:10000000'],
             'salaryFloor' => ['nullable', 'integer', 'min:0', 'max:10000000'],
             'category' => ['nullable', 'string', 'max:100'],
-            'sort' => ['nullable', Rule::in(['newest', 'salary_desc', 'relevance'])],
+            'sort' => ['nullable', Rule::in(['newest', 'closing_soon', 'salary_desc', 'relevance'])],
             'postedWithinDays' => ['nullable', 'integer', Rule::in([7, 30, 90])],
+            'closingWithinDays' => ['nullable', 'integer', Rule::in([3, 7, 14])],
         ];
     }
 }

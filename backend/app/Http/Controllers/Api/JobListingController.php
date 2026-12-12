@@ -58,6 +58,7 @@ class JobListingController extends Controller
             perPage: $request->integer('perPage', 12),
             savedByUserId: $savedByUserId,
             postedWithinDays: $request->filled('postedWithinDays') ? $request->integer('postedWithinDays') : null,
+            closingWithinDays: $request->filled('closingWithinDays') ? $request->integer('closingWithinDays') : null,
         ));
 
         return ApiResponse::success([

@@ -15,6 +15,7 @@ export interface JobSearchFilters {
   category?: string;
   savedOnly?: boolean;
   sort: JobListingSort;
+  closingWithinDays?: 3 | 7 | 14;
   postedWithinDays?: PublicationWindow;
   page: number;
   perPage: number;

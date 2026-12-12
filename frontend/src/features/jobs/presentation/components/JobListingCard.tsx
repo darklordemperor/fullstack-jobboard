@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { JobListing } from "@/features/jobs/domain/entities/JobListing";
 import { employmentTypeLabels, formatSalary } from "../jobListingPresentation";
 import { JobListingCompanyBadge } from "./JobListingCompanyBadge";
+import { Deadline } from "./Deadline";
 
 function postedLabel(publishedAt: string, language: JobSearchLanguage): string {
   const milliseconds = Date.now() - new Date(publishedAt).getTime();
@@ -61,7 +62,7 @@ export function JobListingCard({ language = "en", job, href, actions }: JobListi
                 {formatSalary(job.salary.maximum, job.salary.currency, language)}
               </p>
               <p className="mt-1 text-sm text-slate-500">
-                {postedLabel(job.publishedAt, language)}
+                {postedLabel(job.publishedAt, language)} {job.applicationDeadline && <Deadline date={job.applicationDeadline} language={language} />}
               </p>
             </div>
             <Link

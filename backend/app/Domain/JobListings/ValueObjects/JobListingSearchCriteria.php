@@ -21,6 +21,7 @@ final readonly class JobListingSearchCriteria
         public ?int $savedByUserId = null,
         public ?int $employerId = null,
         public ?int $postedWithinDays = null,
+        public ?int $closingWithinDays = null,
         public ?int $salaryFloor = null,
     ) {}
 }

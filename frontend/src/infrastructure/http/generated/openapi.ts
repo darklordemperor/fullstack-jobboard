@@ -2010,7 +2010,7 @@ export interface components {
          * @default newest
          * @enum {string}
          */
-        JobListingSearchSort: "newest" | "salary_desc" | "relevance";
+        JobListingSearchSort: "newest" | "salary_desc" | "relevance" | "closing_soon";
         SavedJobSearchFilters: {
             keyword?: string | null;
             location?: string | null;
@@ -2019,6 +2019,8 @@ export interface components {
             salaryFloor?: number | null;
             category?: string | null;
             sort?: components["schemas"]["JobListingSearchSort"];
+            /** @enum {integer|null} */
+            closingWithinDays?: 3 | 7 | 14 | null;
             /** @enum {integer|null} */
             postedWithinDays?: 7 | 30 | 90 | null;
         };
@@ -2432,6 +2434,8 @@ export interface components {
             currency: string;
         };
         JobListingSummary: {
+            /** Format: date */
+            applicationDeadline?: string | null;
             /** @example 42 */
             id: number;
             /** @example Senior Backend Engineer */
@@ -4857,6 +4861,7 @@ export interface operations {
                 savedOnly?: components["parameters"]["SavedOnly"];
                 sort?: components["parameters"]["JobSort"];
                 postedWithinDays?: components["parameters"]["PostedWithinDays"];
+                closingWithinDays?: 3 | 7 | 14;
                 page?: components["parameters"]["Page"];
                 perPage?: components["parameters"]["PerPage"];
             };

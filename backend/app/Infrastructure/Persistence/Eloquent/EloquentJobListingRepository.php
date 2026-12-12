@@ -6,6 +6,7 @@ use App\Domain\JobListings\Entities\JobListing as JobListingEntity;
 use App\Domain\JobListings\Enums\EmploymentType;
 use App\Domain\JobListings\Enums\JobListingStatus;
 use App\Domain\JobListings\Repositories\JobListingRepository;
+use App\Domain\JobListings\ValueObjects\JobListingDeadline;
 use App\Domain\JobListings\ValueObjects\JobListingFacets;
 use App\Domain\JobListings\ValueObjects\JobListingPage;
 use App\Domain\JobListings\ValueObjects\JobListingSearchCriteria;
@@ -79,6 +80,9 @@ final class EloquentJobListingRepository implements JobListingRepository
             ->when($criteria->salaryFloor !== null, fn (Builder $query) => $query->where('salary_maximum', '>=', $criteria->salaryFloor))
             ->when($criteria->salaryFloor !== null && $criteria->salaryCap !== null && $criteria->salaryFloor > $criteria->salaryCap, fn (Builder $query) => $query->whereRaw('1 = 0'))
             ->when($criteria->category, fn (Builder $query, string $category) => $query->where('category', $category))
+            ->when($criteria->closingWithinDays !== null, fn (Builder $query) => $query
+                ->where('job_listings.application_deadline', '<=', JobListingDeadline::today(
+                    ($asOf ?? Date::now('UTC')->toDateTimeImmutable())->modify("+{$criteria->closingWithinDays} days"))))
             ->when($criteria->postedWithinDays !== null, fn (Builder $query) => $query
                 ->where('job_listings.published_at', '>=', ($asOf ?? Date::now('UTC')->toDateTimeImmutable())
                     ->modify("-{$criteria->postedWithinDays} days")))
@@ -95,6 +99,12 @@ final class EloquentJobListingRepository implements JobListingRepository
     /** @param Builder<JobListingModel>|QueryBuilder $query */
     public function orderPublished(Builder|QueryBuilder $query, JobListingSearchCriteria $criteria): void
     {
+        if ($criteria->sort === 'closing_soon') {
+            $query->orderByRaw('job_listings.application_deadline IS NULL')->orderBy('job_listings.application_deadline')->orderByDesc('job_listings.id');
+
+            return;
+        }
+
         if ($criteria->sort === 'salary_desc') {
             $query->orderByDesc('job_listings.salary_maximum')->orderByDesc('job_listings.id');
 
