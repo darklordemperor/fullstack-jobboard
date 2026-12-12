@@ -1,10 +1,10 @@
 # JobBoard · Batch C
 
-Proposed on 2026-12-12 after `31c9191`. These ten tasks are ordered by estimated effort. None has started. Use the same IDs in the [task log](TASK_LOG.md) when implementation begins.
+Proposed on 2026-12-12 after `31c9191`. These ten tasks are ordered by estimated effort. See the [progress log](TASK_LOG.md) for current status. Use the same IDs in the [task log](TASK_LOG.md) when implementation begins.
 
 ## Phase A · Small improvements
 
-### C01 · Protect unsaved bookmark notes
+### C01 · Completed · Protect unsaved bookmark notes
 
 In [BookmarkNotes](../frontend/src/features/jobs/presentation/components/BookmarkNotes.tsx), filtering a note out of the list removes its form. Preserve edits while switching filters and warn before discarding them.
 

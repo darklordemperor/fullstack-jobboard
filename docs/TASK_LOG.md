@@ -575,3 +575,25 @@ Completed locally from `57b1258` through `31c9191`. The batch changed 60 files. 
 Use an isolated test database. For the normal Laravel suite run `docker compose --profile test run --rm backend-test` from the repository root. To include the ranking benchmark, add `-e BENCHMARK_RECOMMENDATIONS=1` before `backend-test`.
 
 From `frontend/`, use `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build`. With the isolated browser stack running, use `npx playwright test organizer.spec.ts discovery.spec.ts --project chromium` for the four focused journeys.
+
+## 2026-12-12 · Batch C · Reliability and reporting
+
+Each entry uses its unique Git subject prefix as the commit reference. Run git log --oneline --grep=C01 with the relevant ID to locate it. Backend tests use the isolated Compose test profile.
+
+### C01 · Protect unsaved bookmark notes
+
+**Status** — Completed locally
+
+**Goal** — A candidate can type a note, change priority filters, return, and save the original draft. A failed save also preserves the text.
+
+**Changes** — The form used uncontrolled fields that disappeared when a priority filter hid the row. Edits now live in a per-listing draft map. Failed writes retain drafts. Explicit discard and deletion of edited notes ask for confirmation. The browser warns when unloading a dirty page.
+
+**Verification** — Vitest batchC reproduced the missing draft before the change and passed after filtering, a rejected save and retry.
+
+**Follow-up** — Drafts live in memory for the current page. They are not written to browser storage.
+
+**Files**
+
+- [batchC.test.tsx](<../frontend/tests/batchC.test.tsx>)
+- [BookmarkNotes.tsx](<../frontend/src/features/jobs/presentation/components/BookmarkNotes.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
