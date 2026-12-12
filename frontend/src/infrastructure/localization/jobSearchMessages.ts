@@ -152,6 +152,7 @@ const thaiMessages = {
   "Former recruiter": "อดีตผู้สรรหา",
   "Fewest active applications": "มีใบสมัครที่กำลังดำเนินการน้อยที่สุด",
   "Due now": "ถึงเวลาตรวจแล้ว",
+  "Event types": "ประเภทกิจกรรม",
   "Retry": "ลองอีกครั้ง",
   "Offer approval": "การอนุมัติข้อเสนองาน",
   "Draft offer terms": "เงื่อนไขข้อเสนอฉบับร่าง",

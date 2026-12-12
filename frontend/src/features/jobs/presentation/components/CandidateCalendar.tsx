@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { apiClient } from "@/infrastructure/http/apiClient";
 import {
   useJobBoardText,
@@ -5,7 +6,7 @@ import {
 } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useState } from "react";
 
-type Entry = { key: string; kind: string; title: string; start: string; minutes: number };
+type Entry = { href?:string; key: string; kind: string; title: string; start: string; minutes: number };
 const timeZone = "Asia/Bangkok";
 const day = (date: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone }).format(date);
 const stamp = (date: Date) =>
@@ -67,10 +68,12 @@ export function CandidateCalendar() {
       setStatus("Retry");
     }
   }
+  const [kinds,setKinds]=useState(["Application deadline","Response deadline","Interview"]);
+  const selected=rows.filter(e=>kinds.includes(e.kind)&&(!monthly||dateKey(e).startsWith(month)));
   function download() {
     const link = document.createElement("a");
     link.href = URL.createObjectURL(
-      new Blob([calendarFile(rows.map((e) => ({ ...e, kind: t(e.kind) })))], {
+      new Blob([calendarFile(selected.map((e) => ({ ...e, kind: t(e.kind) })))], {
         type: "text/calendar;charset=utf-8",
       }),
     );
@@ -80,7 +83,7 @@ export function CandidateCalendar() {
   }
   const entry = (e: Entry) => (
     <p className="my-1 rounded bg-emerald-50 p-2 [overflow-wrap:anywhere]" key={e.key}>
-      <b>{t(e.kind)}</b> · {e.title} ·{" "}
+      <b>{t(e.kind)}</b> · {e.href?<Link className="underline" href={e.href}>{e.title}</Link>:e.title} ·{" "}
       {e.minutes ? new Date(e.start).toLocaleString(lang, { timeZone }) : e.start}
     </p>
   );
@@ -94,6 +97,9 @@ export function CandidateCalendar() {
       <summary className="cursor-pointer font-semibold text-emerald-900">
         {t("My calendar")} · {t("Bangkok time")}
       </summary>
+      {rows.length>0 && <fieldset className="my-3 flex flex-wrap gap-4"><legend className="sr-only">{t("Event types")}</legend>
+      {["Application deadline","Response deadline","Interview"].map(kind=><label key={kind}><input type="checkbox" checked={kinds.includes(kind)} onChange={e=>setKinds(e.target.checked?[...kinds,kind]:kinds.filter(k=>k!==kind))}/> {t(kind)}</label>)}
+      </fieldset>}
       <div className="my-3 flex flex-wrap gap-4">
         <button className="underline" onClick={() => toggle(!monthly)}>
           {t(monthly ? "Upcoming" : "Monthly")}
@@ -110,7 +116,7 @@ export function CandidateCalendar() {
         )}
         <button
           className="font-semibold text-emerald-800"
-          disabled={!rows.length || !!status}
+          disabled={!selected.length || !!status}
           onClick={download}
         >
           {t("Download calendar")} (.ics)
@@ -131,13 +137,13 @@ export function CandidateCalendar() {
                 className="min-h-16 border p-1"
               >
                 {i + 1}
-                {rows.filter((e) => dateKey(e) === month + "-" + String(i + 1).padStart(2, "0")).map(entry)}
+                {selected.filter((e) => dateKey(e) === month + "-" + String(i + 1).padStart(2, "0")).map(entry)}
               </div>
             ))}
           </div>
         </div>
-      ) : rows.length ? (
-        rows.map(entry)
+      ) : selected.length ? (
+        selected.map(entry)
       ) : (
         t("No upcoming events")
       )}

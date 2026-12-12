@@ -3754,6 +3754,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             items: {
+                                href?: string;
                                 key: string;
                                 title: string;
                                 kind: string;

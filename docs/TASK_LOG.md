@@ -640,3 +640,25 @@ Each entry uses its unique Git subject prefix as the commit reference. Run git l
 - [NextBoardTest.php](<../backend/tests/Feature/NextBoardTest.php>)
 - [DigestSchedule.tsx](<../frontend/src/features/jobs/presentation/components/DigestSchedule.tsx>)
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+
+### C04 · Add calendar filters and event links
+
+**Status** — Completed locally
+
+**Goal** — Both views honor the filters, inaccessible records cannot be opened, and candidates can export just the selected events.
+
+**Changes** — Candidate-scoped calendar results link to the listing, interview anchor or offer application. The agenda, month grid and iCalendar download share one selection. Monthly exports also respect the displayed month.
+
+**Verification** — Eight batchC frontend tests passed, including link targets and disabling empty exports. Added an ownership and link assertion to the calendar API test. Full Vitest initially found a duplicate deadline label on Browse. Render the filters only when the calendar has events. The rerun passed.
+
+**Follow-up** — Links use the existing signed-in detail pages and their access checks.
+
+**Files**
+
+- [CandidateOrganizer.php](<../backend/app/Infrastructure/Persistence/Eloquent/CandidateOrganizer.php>)
+- [openapi.json](<../backend/resources/openapi.json>)
+- [CandidateCalendar.tsx](<../frontend/src/features/jobs/presentation/components/CandidateCalendar.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [NextBoardTest.php](<../backend/tests/Feature/NextBoardTest.php>)
+- [batchC.test.tsx](<../frontend/tests/batchC.test.tsx>)
+- [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)

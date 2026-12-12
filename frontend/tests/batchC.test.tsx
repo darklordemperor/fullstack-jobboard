@@ -23,3 +23,14 @@ const cases=JSON.parse(readFileSync("../backend/tests/Fixtures/digest-schedule.j
 it.each(cases)("previews %s %s after %s",(zone,frequency,last,expected)=>{
 expect(nextDigest(zone,"08:00",frequency,last,new Date("2026-12-12T05:00Z"))).toContain(expected);
 });
+
+import { CandidateCalendar } from "@/features/jobs/presentation/components/CandidateCalendar";
+it("filters links and disables export when no selected events remain",async()=>{
+vi.spyOn(apiClient,"get").mockResolvedValue({data:{data:{items:[{key:"job-1",href:"/jobseeker/browse/1",title:"Design",kind:"Application deadline",start:"2027-05-05",minutes:0}]}}});
+const box=render(<CandidateCalendar/>).container.querySelector("details")!;
+box.open=true;fireEvent(box,new Event("toggle"));
+expect((await screen.findByRole("link")).getAttribute("href")).toBe("/jobseeker/browse/1");
+fireEvent.click(screen.getByRole("checkbox",{name:"Application deadline"}));
+expect(screen.queryByRole("link")).toBeNull();
+expect((screen.getByText(/Download calendar/) as HTMLButtonElement).disabled).toBe(true);
+});

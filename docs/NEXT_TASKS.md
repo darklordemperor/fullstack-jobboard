@@ -24,7 +24,7 @@ Compare [the preview](../frontend/src/features/jobs/presentation/components/Dige
 
 ## Phase B · Candidate tools
 
-### C04 · Add calendar filters and event links
+### C04 · Completed · Add calendar filters and event links
 
 Extend [the calendar](../frontend/src/features/jobs/presentation/components/CandidateCalendar.tsx) with filters for jobs, interviews, and offers. Let candidates open the associated detail page directly.
 

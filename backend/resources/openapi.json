@@ -483,6 +483,7 @@
                               "minutes"
                             ],
                             "properties": {
+                              "href":{"type":"string"},
                               "key": {
                                 "type": "string"
                               },
