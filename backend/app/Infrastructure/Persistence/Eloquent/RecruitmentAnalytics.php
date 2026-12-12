@@ -20,44 +20,51 @@ final class RecruitmentAnalytics
         $rows = DB::table('job_applications as a')->join('job_listings as j', 'j.id', '=', 'a.job_listing_id')
             ->leftJoin('users as u', 'u.id', '=', 'a.assigned_recruiter_id')
             ->where('j.employer_id', $owner)->where('a.created_at', '>=', $start->utc())->where('a.created_at', '<', $until->utc())
-            ->when(isset($filters['listing']), fn ($q) => $q->where('j.id', $filters['listing']))->select('a.id', 'j.title', 'a.status', 'a.created_at', 'a.status_changed_at', 'a.source', 'a.assigned_recruiter_id', 'u.name')
-            ->selectSub(DB::table('interviews')->whereColumn('job_application_id', 'a.id')->where('status', 'completed')->selectRaw('min(scheduled_at)'), 'interview')
-            ->selectSub(DB::table('job_offers')->whereColumn('job_application_id', 'a.id')->selectRaw('max(sent_at)'), 'offer')
-            ->selectSub(DB::table('job_offers')->whereColumn('job_application_id', 'a.id')->where('status', 'accepted')->selectRaw('count(*)'), 'accepted');
-        $applications = $hires = $timed = $seconds = $interviewed = $converted = $offered = $accepted = 0;
+            ->when(isset($filters['listing']), fn ($q) => $q->where('j.id', $filters['listing']));
+        $mysql = DB::connection()->getDriverName() === 'mysql';
+        $source = ($mysql ? 'binary ' : '')."coalesce(a.source,'untracked')";
+        $recruiter = $mysql ? "if(a.assigned_recruiter_id is null,'Unassigned',concat(coalesce(u.name,''),' #',a.assigned_recruiter_id))" : "case when a.assigned_recruiter_id is null then 'Unassigned' else coalesce(u.name,'') || ' #' || a.assigned_recruiter_id end";
+        foreach (['recruiter' => $recruiter, 'source' => $source, 'stage' => 'a.status'] as $key => $expr) {
+            if (isset($filters[$key])) {
+                $rows->whereRaw(($mysql && $key !== 'source' ? 'binary ' : '').$expr.' = ?', [$filters[$key]]);
+            }
+        }
         $page = (int) ($filters['page'] ?? 1);
-        $details = [];
+        $details = (clone $rows)->selectRaw("a.id,j.title,a.status as stage,$source as source,$recruiter as recruiter")->orderBy('a.created_at')->orderBy('a.id')->forPage($page, 20)->get()->all();
+        $interviews = DB::table('interviews')->where('status', 'completed')->groupBy('job_application_id')->selectRaw('job_application_id,min(scheduled_at) as first_interview');
+        $offers = DB::table('job_offers')->groupBy('job_application_id')->selectRaw("job_application_id,max(sent_at) as last_offer,max(case when status='accepted' then 1 else 0 end) as accepted");
+        $elapsed = $mysql ? 'timestampdiff(second,a.created_at,a.status_changed_at)' : '(julianday(a.status_changed_at)-julianday(a.created_at))*86400';
+        $groups = $rows->leftJoinSub($interviews, 'i', 'i.job_application_id', '=', 'a.id')->leftJoinSub($offers, 'o', 'o.job_application_id', '=', 'a.id')
+            ->selectRaw("$source as origin,$recruiter as recruiter,a.status,count(*) as n,min(coalesce(a.status_changed_at,a.created_at)) as oldest,
+count(i.first_interview) as interviewed,count(o.last_offer) as offered,
+sum(case when o.last_offer>=i.first_interview then 1 else 0 end) as converted,
+sum(coalesce(o.accepted,0)) as accepted,
+sum(case when a.status_changed_at>=a.created_at then $elapsed else 0 end) as elapsed_seconds,
+sum(case when a.status_changed_at>=a.created_at then 1 else 0 end) as timed")
+            ->groupByRaw("a.status,$source,$recruiter")->orderByRaw('min(a.id)')->get();
+        $applications = $hires = $timed = $seconds = $interviewed = $converted = $offered = $accepted = 0;
         $sources = $recruiters = $stages = [];
         $now = CarbonImmutable::now('UTC');
-        foreach ($rows->lazyById(500, 'a.id', 'id') as $row) {
-            $recruiter = $row->assigned_recruiter_id ? $row->name.' #'.$row->assigned_recruiter_id : 'Unassigned';
-            $source = $row->source ?? 'untracked';
-            if (($filters['stage'] ?? $row->status) !== $row->status || ($filters['source'] ?? $source) !== $source || ($filters['recruiter'] ?? $recruiter) !== $recruiter) {
-                continue;
-            }
-            if (intdiv($applications, 20) === $page - 1) {
-                $details[] = ['id' => $row->id, 'title' => $row->title, 'stage' => $row->status, 'source' => $source, 'recruiter' => $recruiter];
-            }
-            $applications++;
+        foreach ($groups as $row) {
+            $count = (int) $row->n;
+            $applications += $count;
             $hired = $row->status === 'hired';
-            $hires += (int) $hired;
-            $interviewed += (int) ($row->interview !== null);
-            $converted += (int) ($row->interview !== null && $row->offer !== null && $row->offer >= $row->interview);
-            $offered += (int) ($row->offer !== null);
-            $accepted += (int) ($row->accepted > 0);
-            $created = CarbonImmutable::parse($row->created_at, 'UTC');
-            $entered = CarbonImmutable::parse($row->status_changed_at ?? $row->created_at, 'UTC');
-            if ($hired && $row->status_changed_at && $entered >= $created) {
-                $seconds += $created->diffInSeconds($entered);
-                $timed++;
-            }
             $active = in_array($row->status, RecruitingSlaReminders::STAGES, true);
-            $this->add($sources, $row->source ?? 'untracked', $hired, $active);
-            $this->add($recruiters, $recruiter, $hired, $active);
+            $interviewed += (int) $row->interviewed;
+            $converted += (int) $row->converted;
+            $offered += (int) $row->offered;
+            $accepted += (int) $row->accepted;
+            if ($hired) {
+                $hires += $count;
+                $timed += (int) $row->timed;
+                $seconds += (float) $row->elapsed_seconds;
+            }
+            $this->add($sources, $row->origin, $hired, $active, $count);
+            $this->add($recruiters, $row->recruiter, $hired, $active, $count);
             if ($active) {
                 $stages[$row->status] ??= ['name' => $row->status, 'count' => 0, 'oldestDays' => 0];
-                $stages[$row->status]['count']++;
-                $stages[$row->status]['oldestDays'] = max($stages[$row->status]['oldestDays'], (int) $entered->diffInDays($now));
+                $stages[$row->status]['count'] += $count;
+                $stages[$row->status]['oldestDays'] = max($stages[$row->status]['oldestDays'], (int) CarbonImmutable::parse($row->oldest, 'UTC')->diffInDays($now));
             }
         }
 
@@ -68,12 +75,12 @@ final class RecruitmentAnalytics
             'sources' => array_values($sources), 'recruiters' => array_values($recruiters), 'stages' => array_values($stages)];
     }
 
-    private function add(array &$group, string $name, bool $hire, bool $active): void
+    private function add(array &$group, string $name, bool $hire, bool $active, int $count): void
     {
         $group[$name] ??= ['name' => $name, 'applications' => 0, 'hires' => 0, 'active' => 0];
-        $group[$name]['applications']++;
-        $group[$name]['hires'] += (int) $hire;
-        $group[$name]['active'] += (int) $active;
+        $group[$name]['applications'] += $count;
+        $group[$name]['hires'] += $hire ? $count : 0;
+        $group[$name]['active'] += $active ? $count : 0;
     }
 
     private static function rate(int $value, int $total): ?float

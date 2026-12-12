@@ -991,7 +991,7 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 
 **Goal** — Flag upcoming workload and leave conflicts for the next 7, 14 or 30 days and offer an owner-approved response.
 
-**Git** — Search for `D08 Forecast recruiting capacity and open redistribution`
+**Git** — 7c699b2
 
 **Status** — Completed locally
 
@@ -1012,3 +1012,23 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 - [page.tsx](<../frontend/src/app/(dashboard)/employer/workday/page.tsx>)
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+
+### D09 · Aggregate hiring metrics and paginate in SQL · 2026-12-12
+
+**Goal** — Reduce application data transferred to PHP while keeping detail pages, summaries and CSV totals consistent.
+
+**Git** — Search for `D09 Aggregate hiring metrics and paginate in SQL`
+
+**Status** — Completed locally
+
+**Changes** — Filter the Bangkok cohort and select the requested 20 details in SQL. Join one interview and offer summary per application to avoid inflated counts. Aggregate by source, recruiter and status, then combine those groups into the existing dashboard and CSV contract. First EXPLAIN reported a filesort for ID ordering. Order by submission time then ID and use the listing, creation time and ID index.
+
+**Verification** — Two analytics Pest tests passed with 22 assertions. Ran `docker compose -p dbatchnine -f compose.benchmark.yml run --rm -T benchmark php tests/Benchmarks/Analytics.php` on fresh MySQL. Three comparisons at 10k took 41.81, 28.25, 31.51 ms. At 100k they took 236.71, 239.52, 236.16 ms. Five queries each. Both final EXPLAIN checks selected applications_cohort without filesort. Checked hires, source totals and page length.
+
+**Follow-up** — Migrate before rollout. The synthetic benchmark uses a single listing with no interviews or offers. Use fresh isolated storage to repeat it.
+
+**Files**
+
+- [2026_12_12_202000_analytics_cohort_index.php](<../backend/database/migrations/2026_12_12_202000_analytics_cohort_index.php>)
+- [RecruitmentAnalytics.php](<../backend/app/Infrastructure/Persistence/Eloquent/RecruitmentAnalytics.php>)
+- [Analytics.php](<../backend/tests/Benchmarks/Analytics.php>)
