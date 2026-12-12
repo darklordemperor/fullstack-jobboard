@@ -2978,7 +2978,7 @@ export interface components {
         JobApplicationTimelineEvent: {
             key: string;
             /** @enum {string} */
-            type: "application_submitted" | "application_reviewing" | "application_shortlisted" | "application_rejected" | "application_hired" | "application_withdrawn" | "interview_scheduled" | "interview_rescheduled" | "interview_confirmed" | "interview_cancelled" | "interview_completed" | "interview_declined" | "interview_no_show" | "interview_reschedule_requested" | "interview_reschedule_accepted" | "interview_reschedule_rejected" | "offer_sent" | "offer_accepted" | "offer_declined" | "offer_cancelled" | "offer_revoked" | "offer_expired";
+            type: "application_submitted" | "application_reviewing" | "application_shortlisted" | "application_rejected" | "application_hired" | "application_withdrawn" | "interview_scheduled" | "interview_rescheduled" | "interview_confirmed" | "interview_cancelled" | "interview_completed" | "interview_declined" | "interview_no_show" | "interview_reschedule_requested" | "interview_reschedule_accepted" | "interview_reschedule_rejected" | "offer_sent" | "offer_accepted" | "offer_declined" | "offer_cancelled" | "offer_revoked" | "offer_expired" | "message_posted" | "onboarding_completed";
             /** Format: date-time */
             occurredAt: string;
             /** Format: date-time */

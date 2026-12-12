@@ -28,7 +28,7 @@ final readonly class GetJobApplicationDetail
     ) {}
 
     /** @return array{application: JobApplication, action: JobApplicationNextAction, relatedAt: ?DateTimeImmutable, timeline: JobApplicationTimelinePage} */
-    public function execute(int $applicationId, int $viewerId, UserRole $role, int $page): array
+    public function execute(int $applicationId, int $viewerId, UserRole $role, int $page, ?string $group = null): array
     {
         $application = $this->applications->findById($applicationId) ?? throw new JobApplicationNotFound;
         if (! $application->canBeViewedBy($viewerId, $role)) {
@@ -42,7 +42,7 @@ final readonly class GetJobApplicationDetail
             'application' => $application,
             'action' => $action,
             'relatedAt' => $relatedAt,
-            'timeline' => $this->timeline->page($applicationId, $page, 10, $now),
+            'timeline' => $this->timeline->page($applicationId, $page, 10, $now, $role === UserRole::Jobseeker, $group),
         ];
     }
 

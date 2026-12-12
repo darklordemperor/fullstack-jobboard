@@ -72,3 +72,17 @@ test('file maintenance retains live references and retries storage errors', func
     $this->assertDatabaseCount('candidate_resume_purges', 0);
     $this->artisan('accounts:purge-resumes')->assertSuccessful();
 });
+test('candidate activity combines milestones and hides message text and internal tasks', function () {
+    $u = User::factory()->create(['role' => 'jobseeker']);
+    $app = JobApplication::factory()->create(['applicant_id' => $u->id]);
+    $url = '/api/v1/job-applications/'.$app->id;
+    DB::table('application_messages')->insert(['job_application_id' => $app->id, 'author_id' => $u->id, 'author_name' => 'test', 'author_role' => 'jobseeker', 'client_key' => fake()->uuid(), 'body' => 'private text', 'created_at' => now()->subHour()]);
+    foreach (['jobseeker', 'employer'] as $role) {
+        DB::table('onboarding_tasks')->insert(['job_application_id' => $app->id, 'responsible' => $role, 'offer_key' => str_repeat('a', 32), 'title' => 'private task', 'due_on' => today(), 'completed_at' => now()]);
+    }
+    $this->actingAs($u)->getJson($url)->assertOk()->assertDontSee('private text')->assertDontSee('private task');
+    $this->getJson($url.'?group=message')->assertJsonPath('data.timeline.items.0.type', 'message_posted')->assertJsonCount(1, 'data.timeline.items');
+    $this->getJson($url.'?group=onboarding')->assertJsonCount(1, 'data.timeline.items');
+    $this->getJson($url.'?group=notes')->assertUnprocessable();
+    $this->actingAs(User::factory()->create(['role' => 'jobseeker']))->getJson($url.'?group=message')->assertForbidden();
+});

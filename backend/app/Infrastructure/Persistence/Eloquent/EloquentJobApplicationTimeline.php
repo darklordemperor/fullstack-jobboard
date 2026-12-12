@@ -44,7 +44,7 @@ final class EloquentJobApplicationTimeline implements JobApplicationTimeline
         }
     }
 
-    public function page(int $applicationId, int $page, int $perPage, DateTimeImmutable $now): JobApplicationTimelinePage
+    public function page(int $applicationId, int $page, int $perPage, DateTimeImmutable $now, bool $candidate = false, ?string $group = null): JobApplicationTimelinePage
     {
         $utc = new DateTimeZone('UTC');
         $offers = DB::table('job_offers')->where('job_application_id', $applicationId);
@@ -56,7 +56,11 @@ final class EloquentJobApplicationTimeline implements JobApplicationTimeline
             ->unionAll((clone $offers)->whereIn('status', ['pending', 'expired'])->where('expires_at', '<=', $now->setTimezone($utc)->format('Y-m-d H:i:s.u'))
                 ->selectRaw("id, 'outcome' as source, 'offer_expired' as type, expires_at as occurred_at, NULL as related_at"));
 
-        $paginator = DB::query()->fromSub($events, 'timeline')
+        if ($candidate) {
+            $events->unionAll(DB::table('application_messages')->where('job_application_id', $applicationId)->selectRaw("id,'message' as source,'message_posted' as type,created_at as occurred_at,NULL as related_at"))
+                ->unionAll(DB::table('onboarding_tasks')->where('job_application_id', $applicationId)->where('responsible', 'jobseeker')->whereNotNull('completed_at')->selectRaw("id,'onboarding' as source,'onboarding_completed' as type,completed_at as occurred_at,NULL as related_at"));
+        }
+        $paginator = DB::query()->fromSub($events, 'timeline')->when($group, fn ($q) => $q->where('type', 'like', $group.'_%'))
             ->orderByDesc('occurred_at')->orderByDesc('source')->orderByDesc('id')
             ->paginate(perPage: $perPage, page: $page);
 

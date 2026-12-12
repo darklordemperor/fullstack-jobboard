@@ -341,10 +341,10 @@ class JobApplicationController extends Controller
 
     public function show(Request $request, int $jobApplication, GetJobApplicationDetail $getDetail): JsonResponse
     {
-        $request->validate(['page' => ['sometimes', 'integer', 'min:1']]);
+        $request->validate(['group' => 'sometimes|in:application,interview,offer,message,onboarding', 'page' => ['sometimes', 'integer', 'min:1']]);
 
         try {
-            $detail = $getDetail->execute($jobApplication, RecruitingWorkspaceAccess::employerId($request), UserRole::from($request->user()->role), $request->integer('page', 1));
+            $detail = $getDetail->execute($jobApplication, RecruitingWorkspaceAccess::employerId($request), UserRole::from($request->user()->role), $request->integer('page', 1), $request->query('group'));
         } catch (JobApplicationNotFound $exception) {
             throw new NotFoundHttpException($exception->getMessage(), $exception);
         } catch (JobApplicationAccessDenied $exception) {

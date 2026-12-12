@@ -15,7 +15,7 @@ import type { JobApplicationDraft } from "@/features/applications/domain/entitie
 import type { HiringReportDates, JobHiringFunnel } from "@/features/applications/domain/entities/JobHiringFunnel";
 
 export interface JobApplicationRepository {
-  getDetail(applicationId: number, page: number): Promise<JobApplicationDetail>;
+  getDetail(applicationId: number, page: number, group?: string): Promise<JobApplicationDetail>;
   hiringFunnel(listingId: number, dates: HiringReportDates): Promise<JobHiringFunnel>;
   submit(jobListingId: number, input: SubmitJobApplicationInput): Promise<JobApplication>;
   getDraft(jobListingId: number): Promise<JobApplicationDraft | null>;

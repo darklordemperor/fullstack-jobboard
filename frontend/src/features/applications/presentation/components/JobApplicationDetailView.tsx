@@ -52,6 +52,7 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
   const [loadError, setLoadError] = useState<{ message: string; retry: boolean } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [group,setGroup]=useState("");
   const [page, setPage] = useState(1);
   const [reloadKey, setReloadKey] = useState(0);
   const [decision, setDecision] = useState<{ offerId: string; value: JobOfferDecision } | null>(null);
@@ -61,7 +62,7 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
 
   useEffect(() => {
     let active = true;
-    getJobApplicationDetail.execute(applicationId, page).then((data) => {
+    (group ? getJobApplicationDetail.execute(applicationId,page,group) : getJobApplicationDetail.execute(applicationId, page)).then((data) => {
       if (!active) return;
       setDetail(data);
       setLoadError(null);
@@ -75,7 +76,7 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
       if (active) setIsLoading(false);
     });
     return () => { active = false; };
-  }, [applicationId, page, reloadKey]);
+  }, [applicationId, page, reloadKey,group]);
 
   const refresh = () => {
     setPage(1);
@@ -157,14 +158,19 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
             </section>
 
             <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-              <JobApplicationTimeline timeline={detail.timeline} onPage={(nextPage) => { setIsLoading(true); setPage(nextPage); }} />
+              {!isEmployer && <label className="block rounded-xl bg-white p-4">{t("Activity type")}{" "}
+                <select value={group} onChange={e=>{setIsLoading(true);setPage(1);setGroup(e.target.value)}}>
+                  {["","application","interview","offer","message","onboarding"].map(k=><option key={k} value={k}>{t(k?k[0].toUpperCase()+k.slice(1):"All activity")}</option>)}
+                </select>
+              </label>}
+              <JobApplicationTimeline candidate={!isEmployer} offer={!!application.offer} onboarding={application.offer?.status==="accepted"} timeline={detail.timeline} onPage={(nextPage) => { setIsLoading(true); setPage(nextPage); }} />
               <ApplicationMessages key={application.id} applicationId={application.id} />
-              {application.offer?.status === "accepted" && <OnboardingChecklist applicationId={application.id} role={isEmployer ? "employer" : "jobseeker"} />}
+              {application.offer?.status === "accepted" && <div id="candidate-onboarding"><OnboardingChecklist applicationId={application.id} role={isEmployer ? "employer" : "jobseeker"} /></div>}
               {isEmployer && application.status === "shortlisted" && <OfferApprovalPanel applicationId={application.id} onChanged={refresh} />}
               {application.status === "shortlisted" && <InterviewChoicePanel applicationId={application.id} employer={isEmployer} />}
               <div className="min-w-0 space-y-5">
                 {application.offer || (isEmployer && application.status === "shortlisted") ? (
-                  <section aria-label={t("Job offer")} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                  <section id="candidate-offer" aria-label={t("Job offer")} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                     <JobOfferSection
                       applicationId={application.id}
                       offer={application.offer}

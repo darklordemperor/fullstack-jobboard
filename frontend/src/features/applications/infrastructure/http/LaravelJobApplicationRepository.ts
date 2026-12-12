@@ -77,11 +77,11 @@ export class LaravelJobApplicationRepository implements JobApplicationRepository
     });
   }
 
-  async getDetail(applicationId: number, page: number): Promise<JobApplicationDetail> {
+  async getDetail(applicationId: number, page: number, group?: string): Promise<JobApplicationDetail> {
     return this.execute(async () => {
       const { data: { data } } = await apiClient.get<components["schemas"]["JobApplicationDetailEnvelope"]>(
         `/api/v1/job-applications/${applicationId}`,
-        { params: { page } },
+        { params: group ? {page,group} : {page} },
       );
 
       return {

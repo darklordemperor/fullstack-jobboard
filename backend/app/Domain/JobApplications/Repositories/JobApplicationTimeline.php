@@ -7,5 +7,5 @@ use DateTimeImmutable;
 
 interface JobApplicationTimeline
 {
-    public function page(int $applicationId, int $page, int $perPage, DateTimeImmutable $now): JobApplicationTimelinePage;
+    public function page(int $applicationId, int $page, int $perPage, DateTimeImmutable $now, bool $candidate = false, ?string $group = null): JobApplicationTimelinePage;
 }

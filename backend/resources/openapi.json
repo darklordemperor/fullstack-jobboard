@@ -4123,7 +4123,7 @@
         "summary": "View an application and its recruitment timeline",
         "description": "Only the applicant and owner employer can view this application. Timeline events are ordered newest first.",
         "operationId": "getJobApplicationDetail",
-        "security": [{ "sanctumSession": [] }],
+        "security": [{ "sanctumSession": [] }, {"name":"group","in":"query","schema":{"type":"string","enum":["application","interview","offer","message","onboarding"]}}],
         "parameters": [{ "$ref": "#/components/parameters/JobApplicationId" }, { "$ref": "#/components/parameters/Page" }],
         "responses": {
           "200": { "description": "Application detail, next action, and timeline", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobApplicationDetailEnvelope" } } } },
@@ -5926,7 +5926,7 @@
         "required": ["key", "type", "occurredAt", "relatedAt"],
         "properties": {
           "key": { "type": "string" },
-          "type": { "type": "string", "enum": ["application_submitted", "application_reviewing", "application_shortlisted", "application_rejected", "application_hired", "application_withdrawn", "interview_scheduled", "interview_rescheduled", "interview_confirmed", "interview_cancelled", "interview_completed", "interview_declined", "interview_no_show", "interview_reschedule_requested", "interview_reschedule_accepted", "interview_reschedule_rejected", "offer_sent", "offer_accepted", "offer_declined", "offer_cancelled", "offer_revoked", "offer_expired"] },
+          "type": { "type": "string", "enum": ["application_submitted", "application_reviewing", "application_shortlisted", "application_rejected", "application_hired", "application_withdrawn", "interview_scheduled", "interview_rescheduled", "interview_confirmed", "interview_cancelled", "interview_completed", "interview_declined", "interview_no_show", "interview_reschedule_requested", "interview_reschedule_accepted", "interview_reschedule_rejected", "offer_sent", "offer_accepted", "offer_declined", "offer_cancelled", "offer_revoked", "offer_expired", "message_posted", "onboarding_completed"] },
           "occurredAt": { "type": "string", "format": "date-time" },
           "relatedAt": { "type": ["string", "null"], "format": "date-time" }
         }

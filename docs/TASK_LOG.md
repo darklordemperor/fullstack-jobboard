@@ -940,7 +940,7 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 
 **Goal** — Automatically remove queued resume files after closure, retry storage failures and preserve live references.
 
-**Git** — Search for `D06 Schedule safe retries for closed-account file removal`
+**Git** — 60ec5f8
 
 **Status** — Completed locally
 
@@ -955,3 +955,34 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 - [EloquentCandidateAccountClosure.php](<../backend/app/Infrastructure/Persistence/Eloquent/EloquentCandidateAccountClosure.php>)
 - [console.php](<../backend/routes/console.php>)
 - [BatchDTest.php](<../backend/tests/Feature/BatchDTest.php>)
+
+### D07 · Unify the candidate application timeline · 2026-12-12
+
+**Goal** — Let candidates review their hiring history in one place without revealing internal notes or employer-only tasks.
+
+**Git** — Search for `D07 Unify the candidate application timeline`
+
+**Status** — Completed locally
+
+**Changes** — Extend the existing status, interview and offer timeline with candidate-only message timestamps and completed candidate onboarding milestones. Filter the SQL union before pagination and link each group to its detail area. Message bodies, recruiter notes and employer checklist entries stay outside the timeline.
+
+**Verification** — Three Pest cases passed with 62 assertions for visibility, privacy, chronology and filters. 13 Vitest cases passed including link fallbacks. Reused existing activity translations after a duplicate-key warning.
+
+**Follow-up** — Interview events open the candidate schedule. Historical offers without a visible card fall back to the next-step section.
+
+**Files**
+
+- [JobApplicationTimeline.php](<../backend/app/Domain/JobApplications/Repositories/JobApplicationTimeline.php>)
+- [EloquentJobApplicationTimeline.php](<../backend/app/Infrastructure/Persistence/Eloquent/EloquentJobApplicationTimeline.php>)
+- [GetJobApplicationDetail.php](<../backend/app/Application/JobApplications/UseCases/GetJobApplicationDetail.php>)
+- [JobApplicationController.php](<../backend/app/Http/Controllers/Api/JobApplicationController.php>)
+- [openapi.json](<../backend/resources/openapi.json>)
+- [BatchDTest.php](<../backend/tests/Feature/BatchDTest.php>)
+- [JobApplicationRepository.ts](<../frontend/src/features/applications/application/ports/JobApplicationRepository.ts>)
+- [GetJobApplicationDetail.ts](<../frontend/src/features/applications/application/use-cases/GetJobApplicationDetail.ts>)
+- [LaravelJobApplicationRepository.ts](<../frontend/src/features/applications/infrastructure/http/LaravelJobApplicationRepository.ts>)
+- [JobApplication.ts](<../frontend/src/features/applications/domain/entities/JobApplication.ts>)
+- [JobApplicationTimeline.tsx](<../frontend/src/features/applications/presentation/components/JobApplicationTimeline.tsx>)
+- [JobApplicationDetailView.tsx](<../frontend/src/features/applications/presentation/components/JobApplicationDetailView.tsx>)
+- [batchD.test.tsx](<../frontend/tests/batchD.test.tsx>)
+- [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)

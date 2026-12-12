@@ -1,6 +1,8 @@
 import type { JobApplicationDetail, JobApplicationTimelineEvent } from "@/features/applications/domain/entities/JobApplication";
 
 const eventLabels: Record<JobApplicationTimelineEvent["type"], string> = {
+  message_posted: "Application message",
+  onboarding_completed: "Onboarding task completed",
   application_submitted: "Application submitted",
   application_reviewing: "Application moved to review",
   application_shortlisted: "Applicant shortlisted",
@@ -27,7 +29,15 @@ const eventLabels: Record<JobApplicationTimelineEvent["type"], string> = {
 
 const timestamp = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
-export function JobApplicationTimeline({ timeline, onPage }: { timeline: JobApplicationDetail["timeline"]; onPage: (page: number) => void }) {
+export function eventDestination(type: string, offer: boolean, onboarding: boolean) {
+  if(type.startsWith("message_"))return "#application-messages";
+  if(type.startsWith("interview_"))return "/jobseeker/interviews";
+  if(type.startsWith("onboarding_") && onboarding)return "#candidate-onboarding";
+  if(type.startsWith("offer_") && offer)return "#candidate-offer";
+  return "#application-next-step";
+}
+
+export function JobApplicationTimeline({ timeline, onPage, candidate, offer, onboarding }: { candidate?:boolean; offer?:boolean; onboarding?:boolean; timeline: JobApplicationDetail["timeline"]; onPage: (page: number) => void }) {
   const { items, pagination } = timeline;
   return (
     <section aria-labelledby="application-timeline-title" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
@@ -36,7 +46,7 @@ export function JobApplicationTimeline({ timeline, onPage }: { timeline: JobAppl
         <ol className="mt-4 divide-y divide-slate-100 border-l-2 border-emerald-200 pl-4">
           {items.map((event) => (
             <li key={event.key} className="py-3 first:pt-1 last:pb-1">
-              <p className="text-sm font-semibold text-slate-900">{eventLabels[event.type]}</p>
+              <p className="text-sm font-semibold text-slate-900">{candidate?<a className="underline" href={eventDestination(event.type,!!offer,!!onboarding)}>{eventLabels[event.type]}</a>:eventLabels[event.type]}</p>
               <time dateTime={event.occurredAt} className="text-xs text-slate-500">{timestamp.format(new Date(event.occurredAt))}</time>
               {event.relatedAt ? (
                 <p className="mt-1 text-xs text-slate-600">

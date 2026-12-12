@@ -33,3 +33,10 @@ it("restores a private draft and sends its revision when editing",async()=>{
  fireEvent.change(await screen.findByDisplayValue("old draft"),{target:{value:"new draft"}});
  await waitFor(()=>expect(put).toHaveBeenCalledWith("/api/v1/jobseeker/notes/7",expect.objectContaining({version:"3-1",mode:"draft",note:"new draft"})));
 });
+
+import {eventDestination} from "@/features/applications/presentation/components/JobApplicationTimeline";
+it("routes activity to available candidate sections",()=>{
+ expect(eventDestination("message_posted",false,false)).toBe("#application-messages");
+ expect(eventDestination("onboarding_completed",true,true)).toBe("#candidate-onboarding");
+ expect(eventDestination("offer_expired",false,false)).toBe("#application-next-step");
+});
