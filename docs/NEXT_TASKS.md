@@ -71,3 +71,9 @@ Extend [the scale test](../backend/tests/Feature/RecommendationScaleTest.php) to
 Extend [recruitment analytics](../backend/app/Infrastructure/Persistence/Eloquent/RecruitmentAnalytics.php) so employers can open the applications behind a stage, recruiter, or source metric and filter by listing.
 
 **Done when** — Paginated details, summary counts, and CSV exports reconcile for the selected period. Workspace permissions apply to every request, and switching workspaces clears the prior results.
+
+## Batch D · 2026-12-12
+
+[Implementation and verification](TASK_LOG.md)
+
+- [x] D01 · Navigate calendar months and remember the view

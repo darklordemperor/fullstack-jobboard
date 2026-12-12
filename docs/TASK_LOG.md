@@ -815,3 +815,27 @@ Checked a Git snapshot excluding unrelated local edits. The 41 changed files inc
 - Frontend `npm run typecheck`, `npm run lint`, `npm run generate:api-types` without drift and `npm run build` passed. `npm test` passed all 735 tests in 57 files after the calendar correction. jsdom printed non-fatal network errors.
 - Chromium ran `npx playwright test organizer.spec.ts discovery.spec.ts --project chromium` against isolated services. All four journeys passed. No full cross-browser run. SonarCloud was not run because SONAR_TOKEN was unavailable.
 - Deploy migrations before switching traffic and restart notification workers. No push or deployment was performed.
+
+## 2026-12-12 · Batch D · Candidate and recruiter workflows
+
+Each task commit begins with its ID. Tests listed per task ran locally on the working checkout unless specified. Backend checks use the isolated Compose test profile.
+
+### D01 · Navigate calendar months and remember the view · 2026-12-12
+
+**Goal** — Make dates and event counts easy to find across months without losing the selected display mode.
+
+**Git** — Search for `D01 Navigate calendar months and remember the view`
+
+**Status** — Completed locally
+
+**Changes** — Added today, previous and next month controls, a Bangkok date highlight and per-category counts before filtering. Only the display mode is saved on this browser. Storage failures leave the calendar usable.
+
+**Verification** — Vitest batchC and batchD passed 10 tests including December rollover, reopening and filtered exports.
+
+**Follow-up** — No migration required.
+
+**Files**
+
+- [CandidateCalendar.tsx](<../frontend/src/features/jobs/presentation/components/CandidateCalendar.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [batchD.test.tsx](<../frontend/tests/batchD.test.tsx>)

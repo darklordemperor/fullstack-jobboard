@@ -56,6 +56,14 @@ export function CandidateCalendar() {
     [status, setStatus] = useState("");
   const [month, setMonth] = useState(() => day(new Date()).slice(0, 7));
   const [monthly, toggle] = useState(false);
+  const today = day(new Date());
+  function changeView(value: boolean) {
+    toggle(value);
+    try { localStorage.setItem("calendar.view",value?"month":"agenda"); } catch { /* Storage can be disabled. */ }
+  }
+  function shift(offset: number) {
+    setMonth(new Date(Date.UTC(year,m-1+offset,1)).toISOString().slice(0,7));
+  }
   const [year, m] = month.split("-").map(Number);
   const total = new Date(year, m, 0).getDate();
   async function load() {
@@ -91,20 +99,25 @@ export function CandidateCalendar() {
     <details
       className="rounded-xl border border-slate-200 bg-white p-4 text-sm"
       onToggle={(e) => {
-        if (e.currentTarget.open) void load();
+        if (e.currentTarget.open) {
+          try { toggle(localStorage.getItem("calendar.view")==="month"); } catch { /* Keep local state. */ }
+          void load();
+        }
       }}
     >
       <summary className="cursor-pointer font-semibold text-emerald-900">
         {t("My calendar")} · {t("Bangkok time")}
       </summary>
       {rows.length>0 && <fieldset className="my-3 flex flex-wrap gap-4"><legend className="sr-only">{t("Event types")}</legend>
-      {["Application deadline","Response deadline","Interview"].map(kind=><label key={kind}><input type="checkbox" checked={kinds.includes(kind)} onChange={e=>setKinds(e.target.checked?[...kinds,kind]:kinds.filter(k=>k!==kind))}/> {t(kind)}</label>)}
+      {["Application deadline","Response deadline","Interview"].map(kind=><label key={kind}><input type="checkbox" checked={kinds.includes(kind)} onChange={e=>setKinds(e.target.checked?[...kinds,kind]:kinds.filter(k=>k!==kind))}/> {t(kind)} <span aria-hidden="true">({rows.filter(row=>row.kind===kind && (!monthly || dateKey(row).startsWith(month))).length})</span></label>)}
       </fieldset>}
       <div className="my-3 flex flex-wrap gap-4">
-        <button className="underline" onClick={() => toggle(!monthly)}>
+        <button className="underline" onClick={() => changeView(!monthly)}>
           {t(monthly ? "Upcoming" : "Monthly")}
         </button>
-        {monthly && (
+        <button onClick={()=>{setMonth(today.slice(0,7)); changeView(true);}}>{t("Today")}</button>
+        {monthly && <>
+          <button onClick={()=>shift(-1)}>{t("Previous month")}</button>
           <input
             type="month"
             aria-label={t("Monthly")}
@@ -113,7 +126,8 @@ export function CandidateCalendar() {
               if (e.target.value) setMonth(e.target.value);
             }}
           />
-        )}
+          <button onClick={()=>shift(1)}>{t("Next month")}</button>
+        </>}
         <button
           className="font-semibold text-emerald-800"
           disabled={!selected.length || !!status}
@@ -134,7 +148,8 @@ export function CandidateCalendar() {
               <div
                 key={i}
                 style={i ? {} : { gridColumnStart: new Date(year, m - 1, 1).getDay() + 1 }}
-                className="min-h-16 border p-1"
+                aria-current={today===month+"-"+String(i+1).padStart(2,"0")?"date":undefined}
+                className="min-h-16 border p-1 aria-[current=date]:bg-amber-100"
               >
                 {i + 1}
                 {selected.filter((e) => dateKey(e) === month + "-" + String(i + 1).padStart(2, "0")).map(entry)}
