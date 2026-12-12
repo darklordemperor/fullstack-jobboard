@@ -182,6 +182,10 @@ Route::prefix('jobseeker/resumes')->middleware('auth:sanctum')->group(function (
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/jobseeker/dismissed', [DiscoveryController::class, 'dismissed']);
     Route::delete('/jobseeker/dismissed/{jobListing}', [DiscoveryController::class, 'restore'])->whereNumber('jobListing');
+    Route::get('/jobseeker/recent', [DiscoveryController::class, 'recent']);
+    Route::delete('/jobseeker/recent', [DiscoveryController::class, 'forget']);
+    Route::put('/jobseeker/recent/{jobListing}', [DiscoveryController::class, 'visit'])->whereNumber('jobListing');
+    Route::delete('/jobseeker/recent/{jobListing}', [DiscoveryController::class, 'forget'])->whereNumber('jobListing');
     Route::get('/jobseeker/recommendations', [DiscoveryController::class, 'index']);
     Route::delete('/jobseeker/recommendations/{jobListing}', [DiscoveryController::class, 'dismiss'])->whereNumber('jobListing');
 });

@@ -18,6 +18,7 @@ import {
 import { JobApplicationForm } from "@/features/applications/presentation/components/JobApplicationForm";
 import { useJobseekerApplicationsStore } from "@/features/applications/presentation/store/jobseekerApplicationsStore";
 import { useAuthStore } from "@/features/auth/presentation/store/authStore";
+import {recordView} from "@/features/jobs/presentation/components/RecentViews";
 import { getJobListing } from "@/features/jobs/composition/jobDependencies";
 import type { JobListingDetails } from "@/features/jobs/domain/entities/JobListing";
 import { JobListingDetailsPanel } from "@/features/jobs/presentation/components/JobListingDetailsPanel";
@@ -77,6 +78,7 @@ function JobListingDetails() {
       .then((response) => {
         if (isCurrentRequest) {
           setJobListing(response);
+          void recordView(response.id);
         }
       })
       .catch(() => {

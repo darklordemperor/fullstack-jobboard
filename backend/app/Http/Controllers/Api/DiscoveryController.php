@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\Api\JobListings\ManageSavedJobListingsRequest;
+use App\Infrastructure\Persistence\Eloquent\CandidateOrganizer;
 use App\Infrastructure\Persistence\Eloquent\JobRecommendations;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -31,5 +32,24 @@ final class DiscoveryController
         $jobs->restore($request->user()->id, $jobListing);
 
         return ApiResponse::success(message: 'Restored');
+    }
+
+    public function recent(ManageSavedJobListingsRequest $request, CandidateOrganizer $jobs): JsonResponse
+    {
+        return ApiResponse::success(['items' => $jobs->recent($request->user()->id)])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function visit(ManageSavedJobListingsRequest $request, CandidateOrganizer $jobs, int $jobListing): JsonResponse
+    {
+        $jobs->visit($request->user()->id, $jobListing);
+
+        return ApiResponse::success(message: 'Viewed');
+    }
+
+    public function forget(ManageSavedJobListingsRequest $request, CandidateOrganizer $jobs, ?int $jobListing = null): JsonResponse
+    {
+        $jobs->forget($request->user()->id, $jobListing);
+
+        return ApiResponse::success(message: 'Removed');
     }
 }

@@ -22,6 +22,128 @@
     { "name": "Notifications", "description": "In-app notifications and read state" }
   ],
   "paths": {
+    "/jobseeker/recent/{jobListing}": {
+      "put": {
+        "operationId": "recordView",
+        "summary": "record view",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jobListing",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/EmptyOk"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeView",
+        "summary": "remove view",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jobListing",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/EmptyOk"
+          }
+        }
+      }
+    },
+    "/jobseeker/recent": {
+      "get": {
+        "operationId": "recentViews",
+        "summary": "recent views",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "title",
+                              "active"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "active": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "clearViews",
+        "summary": "clear views",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/EmptyOk"
+          }
+        }
+      }
+    },
     "/jobseeker/dismissed/{jobListing}": {
       "delete": {
         "operationId": "restoreJob",

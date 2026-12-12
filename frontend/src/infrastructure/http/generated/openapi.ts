@@ -4,6 +4,42 @@
  */
 
 export interface paths {
+    "/jobseeker/recent/{jobListing}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** record view */
+        put: operations["recordView"];
+        post?: never;
+        /** remove view */
+        delete: operations["removeView"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobseeker/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** recent views */
+        get: operations["recentViews"];
+        put?: never;
+        post?: never;
+        /** clear views */
+        delete: operations["clearViews"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobseeker/dismissed/{jobListing}": {
         parameters: {
             query?: never;
@@ -3485,6 +3521,74 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    recordView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobListing: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["EmptyOk"];
+        };
+    };
+    removeView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobListing: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["EmptyOk"];
+        };
+    };
+    recentViews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: {
+                                id: number;
+                                title: string;
+                                active: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    clearViews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["EmptyOk"];
+        };
+    };
     restoreJob: {
         parameters: {
             query?: never;

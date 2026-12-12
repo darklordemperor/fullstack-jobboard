@@ -21,3 +21,15 @@ test('dismissal history and undo belong to the current candidate', function () {
     $this->deleteJson($p.'/'.$id)->assertOk();
     $this->getJson($p)->assertJsonCount(0, 'data.items');
 });
+
+test('recent views are unique private and removable', function () {
+    $id = JobListing::factory()->published()->create()->id;
+    $p = '/api/v1/jobseeker/recent';
+    $a = User::factory()->create(['role' => 'jobseeker']);
+    $this->actingAs($a)->putJson($p.'/'.$id)->assertOk();
+    $this->putJson($p.'/'.$id)->assertOk();
+    $this->actingAs(User::factory()->create(['role' => 'jobseeker']))->deleteJson($p)->assertOk();
+    $this->actingAs($a)->getJson($p)->assertJsonCount(1, 'data.items')->assertJsonPath('data.items.0.active', true);
+    $this->deleteJson($p.'/'.$id)->assertOk();
+    $this->getJson($p)->assertJsonCount(0, 'data.items');
+});
