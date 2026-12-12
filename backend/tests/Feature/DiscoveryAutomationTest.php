@@ -72,6 +72,24 @@ test('only the latest pending offer triggers reminders and its expiry notifies t
     expect(app(DeadlineReminders::class)->current('expired:2:24', $job->employer_id))->toBeFalse();
 });
 
+test('workday escalation is opt in and records automatic assignment only once', function () {
+    $job = JobListing::factory()->published()->create();
+    $user = User::factory()->create(['role' => 'jobseeker']);
+    $id = DB::table('job_applications')->insertGetId(['job_listing_id' => $job->id, 'applicant_id' => $user->id, 'status' => 'submitted', 'cover_letter' => 'Test', 'created_at' => now()->subDays(3)]);
+    Sanctum::actingAs($user);
+    $path = '/api/v1/employer/workday';
+    $rules = ['enabled' => true, 'hours' => 24, 'automatic' => true];
+    $this->putJson("$path/assignment", $rules)->assertForbidden();
+    Sanctum::actingAs($job->employer);
+    $this->artisan('applications:send-sla-reminders')->assertSuccessful();
+    $this->getJson($path)->assertOk()->assertJsonPath('data.unassigned.0.applicationId', $id);
+    $this->putJson("$path/assignment", $rules)->assertOk();
+    $this->artisan('applications:send-sla-reminders')->assertSuccessful();
+    $this->artisan('applications:send-sla-reminders')->assertSuccessful();
+    $this->assertDatabaseHas('job_applications', ['id' => $id, 'assigned_recruiter_id' => $job->employer_id]);
+    expect(DB::table('recruiting_team_activity')->where('action', 'like', 'applications.auto_assigned.%')->count())->toBe(1);
+});
+
 test('private scans show failure then recovery and recruiter commands record completion', function () {
     $contents = "%PDF-1.4\n%%EOF";
     Storage::fake('local')->put('test.pdf', $contents);

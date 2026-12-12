@@ -2023,6 +2023,8 @@
         "responses": { "200": { "description": "Recruiter workday", "content": { "application/json": { "schema": {
           "type": "object", "required": ["data"], "properties": { "data": { "type": "object", "required": ["date", "assigned", "waitingForReply", "interviews", "pendingOffers"], "properties": {
             "date": { "type": "string", "format": "date" },
+            "unassigned":{"type":"array","items":{"$ref":"#/components/schemas/RecruitingWorkItem"}},
+            "assignment":{"oneOf":[{"$ref":"#/components/schemas/AssignmentRules"},{"type":"null"}]},
             "assigned": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingWorkItem" } },
             "waitingForReply": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingWorkItem" } },
             "interviews": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingWorkItem" } },
@@ -2043,6 +2045,9 @@
           } } }
         } } } } }
       }
+    },
+    "/employer/workday/assignment": {
+      "put":{"security":[{"sanctumSession":[],"xsrfToken":[]}],"operationId":"setAssignmentRules","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/AssignmentRules"}}}},"responses":{"200":{"description":"Assignment rules saved"}}}
     },
     "/employer/workday/stage-limits": {
       "put": {
@@ -3661,6 +3666,7 @@
         "type": "string",
         "enum": ["admin", "employer", "jobseeker"]
       },
+      "AssignmentRules":{"type":"object","required":["enabled","hours","automatic"],"properties":{"enabled":{"type":"boolean"},"hours":{"type":"integer","minimum":1,"maximum":720},"automatic":{"type":"boolean"}}},
       "EmploymentType": {
         "type": "string",
         "enum": ["full_time", "part_time", "contract", "remote"]

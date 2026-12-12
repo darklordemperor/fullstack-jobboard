@@ -244,6 +244,7 @@ Route::middleware(['auth:sanctum', RecruitingWorkspaceAccess::class.':applicatio
     Route::get('/employer/workday/availability', [RecruiterAvailabilityController::class, 'show']);
     Route::put('/employer/workday/availability', [RecruiterAvailabilityController::class, 'update']);
     Route::put('/employer/workday/stage-limits', [RecruiterWorkdayController::class, 'configure']);
+    Route::put('/employer/workday/assignment', [RecruiterWorkdayController::class, 'assignment']);
     Route::get('/employer/applications/{jobApplication}/notes', [RecruiterNoteController::class, 'index'])
         ->whereNumber('jobApplication');
     Route::post('/employer/applications/{jobApplication}/notes', [RecruiterNoteController::class, 'storeRecruiterNote'])

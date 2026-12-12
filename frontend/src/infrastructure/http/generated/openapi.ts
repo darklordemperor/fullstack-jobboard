@@ -820,6 +820,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employer/workday/assignment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setAssignmentRules"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employer/workday/stage-limits": {
         parameters: {
             query?: never;
@@ -1843,6 +1859,11 @@ export interface components {
         AdminAuditAction: "role_changed" | "user_suspended" | "user_reactivated" | "listing_reviewed" | "digest_retry_requested" | "appeal_resolved";
         /** @enum {string} */
         UserRole: "admin" | "employer" | "jobseeker";
+        AssignmentRules: {
+            enabled: boolean;
+            hours: number;
+            automatic: boolean;
+        };
         /** @enum {string} */
         EmploymentType: "full_time" | "part_time" | "contract" | "remote";
         /** @enum {string} */
@@ -5148,6 +5169,8 @@ export interface operations {
                         data: {
                             /** Format: date */
                             date: string;
+                            unassigned?: components["schemas"]["RecruitingWorkItem"][];
+                            assignment?: components["schemas"]["AssignmentRules"] | null;
                             assigned: components["schemas"]["RecruitingWorkItem"][];
                             waitingForReply: components["schemas"]["RecruitingWorkItem"][];
                             interviews: components["schemas"]["RecruitingWorkItem"][];
@@ -5179,6 +5202,28 @@ export interface operations {
                         };
                     };
                 };
+            };
+        };
+    };
+    setAssignmentRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentRules"];
+            };
+        };
+        responses: {
+            /** @description Assignment rules saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

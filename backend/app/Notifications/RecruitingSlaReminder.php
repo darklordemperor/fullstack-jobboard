@@ -12,6 +12,7 @@ final class RecruitingSlaReminder extends Notification
         private readonly string $jobTitle,
         private readonly bool $overdue,
         private readonly ?int $workspaceOwner,
+        private readonly bool $unassigned = false,
     ) {}
 
     public function via(object $notifiable): array
@@ -25,7 +26,7 @@ final class RecruitingSlaReminder extends Notification
 
         return [
             'type' => $this->overdue ? 'recruiting_sla_overdue' : 'recruiting_sla_due_soon',
-            'title' => __(($this->overdue ? 'Application SLA overdue' : 'Application SLA due within 24 hours'), [], $locale),
+            'title' => __($this->unassigned ? 'Application needs a recruiter' : ($this->overdue ? 'Application SLA overdue' : 'Application SLA due within 24 hours'), [], $locale),
             'message' => $this->jobTitle,
             'url' => $this->workspaceOwner === null
                 ? "/employer/applications/{$this->application}"

@@ -11,6 +11,7 @@ import { RecruiterAvailabilityEditor } from "@/features/interviews/presentation/
 type Envelope = operations["getRecruiterWorkday"]["responses"][200]["content"]["application/json"];
 const stages = { submitted: "Submitted", reviewing: "Reviewing", shortlisted: "Shortlisted" } as const;
 const sections = [
+  ["unassigned", "Unassigned applications", ""],
   ["assigned", "Assigned to me", ""],
   ["waitingForReply", "Messages waiting for a reply", "#application-messages"],
   ["interviews", "Today’s interviews", ""],
@@ -25,6 +26,7 @@ export default function RecruiterWorkdayPage() {
   const [error, setError] = useState(false);
   const [reload, setReload] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [assignmentStatus, setAssignmentStatus] = useState<"saved" | "error" | null>(null);
   const [saveError, setSaveError] = useState(false);
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [overduePage, setOverduePage] = useState(1);
@@ -47,6 +49,19 @@ export default function RecruiterWorkdayPage() {
     const entries = Array.from(new FormData(event.currentTarget), ([key, value]) => [key, String(value)]);
     setFilters(Object.fromEntries(entries.filter(([, value]) => value !== "")));
     setOverduePage(1);
+  }
+
+  async function saveAssignment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    setSaving(true);
+    setAssignmentStatus(null);
+    try {
+      await apiClient.get("/sanctum/csrf-cookie");
+      await apiClient.put("/api/v1/employer/workday/assignment", { hours: Number(fields.get("hours")), enabled: fields.has("enabled"), automatic: fields.has("automatic") });
+      setReload(value => value + 1);
+      setAssignmentStatus("saved");
+    } catch { setAssignmentStatus("error"); } finally { setSaving(false); }
   }
 
   async function saveLimits(event: FormEvent<HTMLFormElement>) {
@@ -74,6 +89,14 @@ export default function RecruiterWorkdayPage() {
       {!data && !error && <p role="status">{t("Loading today’s work…")}</p>}
       {data && <>
         <p className="text-sm text-slate-600"><time dateTime={data.date}>{new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-GB", { dateStyle: "long", timeZone: "Asia/Bangkok" }).format(new Date(data.date))}</time> · {t("Bangkok time")}</p>
+        {data.canConfigureStageLimits && <form onSubmit={saveAssignment} className="grid gap-3 rounded-lg border bg-white p-4 text-sm">
+          <h2 className="font-bold">{t("Assignment rules")}</h2>
+          <label><input type="checkbox" name="enabled" defaultChecked={data.assignment?.enabled} /> {t("Alert me about unassigned applications")}</label>
+          <label>{t("Hours before alert")} <input name="hours" type="number" className="w-24 rounded border p-2" required min={1} max={720} defaultValue={data.assignment?.hours ?? 24} /></label>
+          <label><input type="checkbox" name="automatic" defaultChecked={data.assignment?.automatic} /> {t("When alerts are enabled, rotate available recruiters after twice this interval")}</label>
+          <button disabled={saving} className="justify-self-start rounded bg-emerald-800 px-3 py-2 text-white">{t("Save assignment rules")}</button>
+          {assignmentStatus && <p role={assignmentStatus === "error" ? "alert" : "status"}>{t(assignmentStatus === "error" ? "Could not save assignment rules." : "Assignment rules saved.")}</p>}
+        </form>}
         <div className="grid gap-4 md:grid-cols-2">
           {sections.map(([key, title, fragment]) => (
             <section key={key} aria-labelledby={`workday-${key}`} className="min-w-0 rounded-lg border border-slate-200 bg-white p-4">

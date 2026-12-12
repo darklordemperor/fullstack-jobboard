@@ -6,6 +6,7 @@ use App\Application\JobListings\UseCases\CloseExpiredJobListings;
 use App\Application\JobListings\UseCases\SendSavedJobSearchDigests;
 use App\Domain\Admin\Enums\MonitoredScheduledTask;
 use App\Domain\Admin\Repositories\OperationsRepository;
+use App\Infrastructure\Persistence\Eloquent\AssignmentEscalation;
 use App\Infrastructure\Persistence\Eloquent\DeadlineReminders;
 use App\Infrastructure\Persistence\Eloquent\RecruitingSlaReminders;
 use App\Infrastructure\Storage\ClamAvScanner;
@@ -70,9 +71,9 @@ Artisan::command('files:scan-private', function (PrivateFileScans $files, ClamAv
 
 Schedule::command('files:scan-private')->everyMinute()->withoutOverlapping(10);
 
-Artisan::command('applications:send-sla-reminders', function (RecruitingSlaReminders $reminders, RecordScheduledTaskRun $runs): void {
+Artisan::command('applications:send-sla-reminders', function (RecruitingSlaReminders $reminders, AssignmentEscalation $escalation, RecordScheduledTaskRun $runs): void {
     $result = $runs->execute(MonitoredScheduledTask::StageReminders, static fn ($at) => [
-        'processed' => $reminders->send(CarbonImmutable::instance($at)), 'failed' => 0,
+        'processed' => $escalation->run(CarbonImmutable::instance($at)) + $reminders->send(CarbonImmutable::instance($at)), 'failed' => 0,
     ]);
     $this->info(sprintf('Sent %d recruiting SLA reminders.', $result['processed']));
 })->purpose('Notify assigned recruiters of upcoming and missed application deadlines');

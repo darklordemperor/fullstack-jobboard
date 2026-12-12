@@ -43,10 +43,13 @@ final class RecruiterWorkdayController
             ->whereColumn('approval.job_application_id', 'a.id')->where('approval.status', 'pending'))->orderByDesc('a.id');
         $stored = DB::table('recruiting_stage_limits')->where('employer_id', $workspace)->value('days');
         $limits = $stored === null ? null : json_decode($stored, true, flags: JSON_THROW_ON_ERROR);
+        $rule = DB::table('assignment_rules')->where('employer_id', $workspace)->first();
         $overdue = $limits === null ? null : $this->overdue($scoped, $limits, $filters);
 
         return ApiResponse::success([
             'date' => $today->toDateString(),
+            'unassigned' => $this->items((clone $scoped)->whereNull('a.assigned_recruiter_id')->whereIn('a.status', self::STAGES)->orderBy('a.created_at')),
+            'assignment' => $rule ? ['enabled' => (bool) $rule->enabled, 'hours' => (int) $rule->hours, 'automatic' => (bool) $rule->automatic] : null,
             'assigned' => $this->items($assigned),
             'waitingForReply' => $this->items($waitingForReply),
             'interviews' => $this->items($interviews),
@@ -61,6 +64,16 @@ final class RecruiterWorkdayController
                     ->distinct()->orderBy('assigned.name')->orderBy('assigned.id')->get(['assigned.id', 'assigned.name']),
             ],
         ])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function assignment(Request $request): JsonResponse
+    {
+        $workspace = RecruitingWorkspaceAccess::employerId($request);
+        abort_unless($request->user()->role === 'employer' && (int) $request->user()->id === $workspace, 403);
+        $rules = $request->validate(['enabled' => ['required', 'boolean'], 'hours' => ['required', 'integer', 'between:1,720'], 'automatic' => ['required', 'boolean']]);
+        DB::table('assignment_rules')->upsert([['employer_id' => $workspace] + $rules], ['employer_id'], ['enabled', 'hours', 'automatic']);
+
+        return ApiResponse::success($rules);
     }
 
     public function configure(Request $request): JsonResponse
