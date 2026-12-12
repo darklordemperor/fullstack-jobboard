@@ -28,6 +28,18 @@ final class CandidateOrganizer
 
     public function forget(int $user, ?int $id): void
     {
-        DB::table('recent_views')->where('user_id', $user)->when($id !== null, fn ($q) => $q->where('job_listing_id',$id))->delete();
+        DB::table('recent_views')->where('user_id', $user)->when($id !== null, fn ($q) => $q->where('job_listing_id', $id))->delete();
+    }
+
+    public function notes(int $user): array
+    {
+        return DB::table('saved_job_listings as s')->join('job_listings as j', 's.job_listing_id', '=', 'j.id')->where('s.user_id', $user)->whereNull('j.moderation_hidden_at')->whereIn('j.status', ['published', 'closed'])->latest('s.id')->get(['j.id', 'j.title', 's.priority', 's.note'])->all();
+    }
+
+    public function updateNote(int $user, int $listing, array $data): void
+    {
+        $row = DB::table('saved_job_listings')->where(['user_id' => $user, 'job_listing_id' => $listing]);
+        abort_unless($row->exists(), 404);
+        $row->update($data);
     }
 }

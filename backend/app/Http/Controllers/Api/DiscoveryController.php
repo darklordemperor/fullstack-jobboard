@@ -52,4 +52,17 @@ final class DiscoveryController
 
         return ApiResponse::success(message: 'Removed');
     }
+
+    public function notes(ManageSavedJobListingsRequest $request, CandidateOrganizer $jobs): JsonResponse
+    {
+        return ApiResponse::success(['items' => $jobs->notes($request->user()->id)])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function updateNote(ManageSavedJobListingsRequest $request, CandidateOrganizer $jobs, int $jobListing): JsonResponse
+    {
+        $data = $request->validate(['note' => 'present|nullable|string|max:2000', 'priority' => 'required|in:low,normal,high']);
+        $jobs->updateNote($request->user()->id, $jobListing, $data);
+
+        return ApiResponse::success(message: 'Saved');
+    }
 }

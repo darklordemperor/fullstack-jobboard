@@ -186,6 +186,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::delete('/jobseeker/recent', [DiscoveryController::class, 'forget']);
     Route::put('/jobseeker/recent/{jobListing}', [DiscoveryController::class, 'visit'])->whereNumber('jobListing');
     Route::delete('/jobseeker/recent/{jobListing}', [DiscoveryController::class, 'forget'])->whereNumber('jobListing');
+    Route::get('/jobseeker/notes', [DiscoveryController::class, 'notes']);
+    Route::put('/jobseeker/notes/{jobListing}', [DiscoveryController::class, 'updateNote'])->whereNumber('jobListing');
     Route::get('/jobseeker/recommendations', [DiscoveryController::class, 'index']);
     Route::delete('/jobseeker/recommendations/{jobListing}', [DiscoveryController::class, 'dismiss'])->whereNumber('jobListing');
 });

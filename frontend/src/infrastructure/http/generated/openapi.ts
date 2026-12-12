@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/jobseeker/notes/{jobListing}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** update bookmark note */
+        put: operations["updateBookmarkNote"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobseeker/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** list bookmark notes */
+        get: operations["listBookmarkNotes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobseeker/recent/{jobListing}": {
         parameters: {
             query?: never;
@@ -3521,6 +3555,58 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    updateBookmarkNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobListing: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note: string | null;
+                    /** @enum {string} */
+                    priority: "low" | "normal" | "high";
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["EmptyOk"];
+        };
+    };
+    listBookmarkNotes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: {
+                                id: number;
+                                title: string;
+                                note: string | null;
+                                /** @enum {string} */
+                                priority: "low" | "normal" | "high";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
     recordView: {
         parameters: {
             query?: never;

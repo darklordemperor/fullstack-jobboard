@@ -33,3 +33,16 @@ test('recent views are unique private and removable', function () {
     $this->deleteJson($p.'/'.$id)->assertOk();
     $this->getJson($p)->assertJsonCount(0, 'data.items');
 });
+
+test('bookmark notes are private and can be erased', function () {
+    $id = JobListing::factory()->published()->create()->id;
+    $p = '/api/v1/jobseeker/notes';
+    $a = User::factory()->create(['role' => 'jobseeker']);
+    $data = ['note' => 'private', 'priority' => 'high'];
+    $this->actingAs($a)->postJson('/api/v1/jobseeker/saved-jobs/'.$id)->assertSuccessful();
+    $this->putJson($p.'/'.$id, $data)->assertOk();
+    $this->getJson($p)->assertJsonPath('data.items.0.note', 'private');
+    $this->actingAs(User::factory()->create(['role' => 'jobseeker']))->putJson($p.'/'.$id, $data)->assertNotFound();
+    $this->actingAs($a)->putJson($p.'/'.$id, ['note' => null, 'priority' => 'low'])->assertOk();
+    $this->getJson($p)->assertJsonPath('data.items.0.note', null);
+});
