@@ -19,7 +19,10 @@ final class LaravelInterviewNotifier implements InterviewNotifier
     public function notifyBothOfReminder(Interview $interview): void
     {
         foreach ([$interview->candidateId => 'jobseeker', $interview->employerId => 'employer'] as $userId => $workspace) {
-            $this->database->send(User::query()->findOrFail($userId), new InterviewReminder($interview, $workspace));
+            $recipient = User::query()->findOrFail($userId);
+            if ($recipient->in_app_interviews) {
+                $this->database->send($recipient, new InterviewReminder($interview, $workspace));
+            }
         }
     }
 

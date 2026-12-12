@@ -18,7 +18,8 @@ final class InterviewReminder extends Notification
     /** @return array<string, string> */
     public function toDatabase(object $notifiable): array
     {
-        $localTime = $this->interview->scheduledAt->setTimezone(new DateTimeZone($this->interview->timezone))->format('M j, Y g:i A T');
+        $timezone = $notifiable->notification_timezone ?? $this->interview->timezone;
+        $localTime = $this->interview->scheduledAt->setTimezone(new DateTimeZone($timezone))->format('M j, Y g:i A T');
         $locale = $notifiable instanceof HasLocalePreference ? $notifiable->preferredLocale() : null;
 
         return [

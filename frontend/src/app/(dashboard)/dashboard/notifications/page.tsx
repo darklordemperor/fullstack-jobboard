@@ -28,6 +28,12 @@ const types = {
 };
 
 type Preferences = components["schemas"]["NotificationPreferences"];
+const preferenceRows = [
+  { label: "Application messages", email: "emailApplicationMessages", inApp: "inAppApplicationMessages" },
+  { label: "Application updates", email: "emailApplicationUpdates", inApp: "inAppApplicationUpdates" },
+  { label: "Interviews", email: "emailInterviews", inApp: "inAppInterviews" },
+  { label: "Job offers", email: "emailOffers", inApp: "inAppOffers" },
+] as const;
 const control = "rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium disabled:opacity-60";
 
 export default function NotificationHistoryPage() {
@@ -60,7 +66,7 @@ export default function NotificationHistoryPage() {
     notificationPreferences.get().then((response) => {
       if (current) setPreferences(response);
     }).catch(() => {
-      if (current) setPreferencesError("Email preferences could not be loaded.");
+      if (current) setPreferencesError("Notification preferences could not be loaded.");
     });
     return () => { current = false; };
   }, [preferencesReload]);
@@ -96,7 +102,7 @@ export default function NotificationHistoryPage() {
       setPreferences(await notificationPreferences.update(preferences));
       setPreferencesSaved(true);
     } catch {
-      setPreferencesError("Email preferences could not be saved.");
+      setPreferencesError("Notification preferences could not be saved.");
     } finally {
       setSaving(false);
     }
@@ -106,27 +112,39 @@ export default function NotificationHistoryPage() {
     <main className="mx-auto max-w-4xl space-y-6 px-5 py-8">
       <h1 className="text-2xl font-bold text-slate-950">{t("Notifications")}</h1>
       <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-        <h2 className="font-bold">{t("Email preferences")}</h2>
+        <h2 className="font-bold">{t("Notification preferences")}</h2>
         {preferencesError && <p role="alert" className="text-sm text-rose-700">{t(preferencesError)}</p>}
         {preferences ? (
           <form onSubmit={(event) => { event.preventDefault(); void savePreferences(); }}>
             <fieldset disabled={saving} className="space-y-3">
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={preferences.emailInterviews} onChange={(event) => {
-                  setPreferences({ ...preferences, emailInterviews: event.target.checked });
+              {preferenceRows.map(({ label, email, inApp }) => (
+                <fieldset key={label} className="flex flex-wrap gap-x-5 gap-y-2 border-b border-slate-200 pb-3">
+                  <legend className="mb-1 text-sm font-semibold">{t(label)}</legend>
+                  {([{ field: email, name: "Email" }, { field: inApp, name: "In-app" }] as const).map(({ field, name }) => (
+                    <label key={field} className="inline-flex min-h-11 items-center gap-2 text-sm">
+                      <input type="checkbox" checked={preferences[field] ?? false} onChange={(event) => {
+                        setPreferences({ ...preferences, [field]: event.target.checked });
+                        setPreferencesSaved(false);
+                      }} />
+                      {t(name)}
+                    </label>
+                  ))}
+                </fieldset>
+              ))}
+              <label className="grid max-w-sm gap-2 text-sm font-semibold">
+                {t("Interview reminder time zone")}
+                <select className={control} value={preferences.timezone ?? ""} onChange={(event) => {
+                  setPreferences({ ...preferences, timezone: event.target.value || null });
                   setPreferencesSaved(false);
-                }} />
-                {t("Email me about interviews")}
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={preferences.emailOffers} onChange={(event) => {
-                  setPreferences({ ...preferences, emailOffers: event.target.checked });
-                  setPreferencesSaved(false);
-                }} />
-                {t("Email me about job offers")}
+                }}>
+                  <option value="">{t("Use the interview time zone")}</option>
+                  {Array.from(new Set(["UTC", ...Intl.supportedValuesOf("timeZone"), ...(preferences.timezone ? [preferences.timezone] : [])])).map((zone) => (
+                    <option key={zone} value={zone}>{zone}</option>
+                  ))}
+                </select>
               </label>
               <button type="submit" className={control}>{saving ? t("Saving…") : t("Save preferences")}</button>
-              {preferencesSaved && <p role="status" className="text-sm text-emerald-800">{t("Email preferences saved.")}</p>}
+              {preferencesSaved && <p role="status" className="text-sm text-emerald-800">{t("Notification preferences saved.")}</p>}
             </fieldset>
           </form>
         ) : preferencesError ? (
@@ -134,7 +152,7 @@ export default function NotificationHistoryPage() {
             setPreferencesError("");
             setPreferencesReload((value) => value + 1);
           }}>{t("Try again")}</button>
-        ) : <p role="status" className="text-sm">{t("Loading email preferences…")}</p>}
+        ) : <p role="status" className="text-sm">{t("Loading notification preferences…")}</p>}
       </section>
 
       <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">

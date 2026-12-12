@@ -22,12 +22,20 @@ final class LaravelJobApplicationNotifier implements JobApplicationNotifier
         $notifyRecruiter = ! $toApplicant && $assigned !== null && $assigned !== $application->employerId
             && $this->teams->permissions($application->employerId, $assigned, false)?->manageApplications;
         $recipient = User::query()->find($toApplicant ? $application->applicantId : ($notifyRecruiter ? $assigned : $application->employerId));
-        $recipient?->notifyNow(new ApplicationMessageReceived(
+        if ($recipient === null) {
+            return;
+        }
+
+        $notification = new ApplicationMessageReceived(
             $application->id,
             $application->jobTitle,
             $toApplicant ? 'jobseeker' : 'employer',
             $notifyRecruiter ? $application->employerId : null,
-        ));
+        );
+        if ($notification->prefersInApp($recipient)) {
+            $recipient->notifyNow($notification, ['database']);
+        }
+        $recipient->notify($notification);
     }
 
     public function notifyEmployerOfNewApplication(JobApplication $application): void

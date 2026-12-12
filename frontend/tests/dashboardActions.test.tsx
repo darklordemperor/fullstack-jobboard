@@ -37,7 +37,7 @@ const actions: Action[] = [
   { route: team, button: "Revoke access", confirm: true, endpoint: /team\/members\/\d+$/, success: /Recruiter access revoked/, error: /Change rejected/ },
   { route: "jobseeker/career-profile", button: "Save career profile", fields: [["Experience summary","API testing"]], endpoint: /career-profile$/, success: /Career profile saved/, error: /Change rejected|Email unavailable/ },
   { route: "employer/company-profile", button: "Save and publish", fields: [["Company name","Test Company"],["About the company","We build hiring software."]], endpoint: /company-profile$/, success: /Company profile published/, error: /Change rejected/ },
-  { route: "dashboard/notifications", button: "Save preferences", endpoint: /notifications\/preferences$/, success: /Email preferences saved/, error: /Email preferences could not be saved/ },
+  { route: "dashboard/notifications", button: "Save preferences", endpoint: /notifications\/preferences$/, success: /Notification preferences saved/, error: /Notification preferences could not be saved/ },
   { route: "dashboard/notifications", button: "Mark all as read", endpoint: /notifications\/read-all$/, error: /read status could not be updated/ },
   { route: "jobseeker/saved-searches", button: "Turn off digest", endpoint: /saved-searches\/\d+$/, error: /Change rejected/ },
   { route: "jobseeker/saved-searches", button: "Remove", confirm: true, endpoint: /saved-searches\/\d+$/, error: /Change rejected/ },

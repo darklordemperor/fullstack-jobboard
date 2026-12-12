@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use App\Infrastructure\Notifications\IdempotentApplicationMailChannel;
+use App\Notifications\ApplicationMessageReceived;
 use App\Notifications\JobApplicationStatusChangedNotification;
 use Illuminate\Support\Str;
 
@@ -34,6 +36,29 @@ test('notification preferences are personal and filtered history keeps the globa
         ->assertOk()->assertJsonPath('data.items.0.type', 'job_offer')
         ->assertJsonPath('data.pagination.total', 1)->assertJsonPath('data.unreadCount', 2);
     $this->actingAs($other)->getJson($preferences)->assertOk()->assertJsonPath('data.emailOffers', false);
+});
+
+test('message and application channels can be configured independently', function () {
+    $user = User::factory()->create();
+    $url = '/api/v1/notifications/preferences';
+    $this->actingAs($user)->putJson($url, [
+        'emailInterviews' => false,
+        'emailOffers' => false,
+        'emailApplicationMessages' => true,
+        'inAppApplicationMessages' => false,
+        'emailApplicationUpdates' => false,
+        'inAppApplicationUpdates' => true,
+        'timezone' => 'Asia/Calcutta',
+    ])->assertOk()->assertJsonPath('data.emailApplicationMessages', true)
+        ->assertJsonPath('data.inAppApplicationMessages', false)
+        ->assertJsonPath('data.timezone', 'Asia/Calcutta');
+
+    $user->refresh();
+    $message = new ApplicationMessageReceived(42, 'Engineer', 'jobseeker');
+    expect($message->prefersInApp($user))->toBeFalse()
+        ->and($message->via($user))->toBe([IdempotentApplicationMailChannel::class]);
+    $update = new JobApplicationStatusChangedNotification('Engineer', 'shortlisted');
+    expect($update->via($user))->toBe(['database']);
 });
 
 test('authenticated user can list paginated notifications and unread count', function () {

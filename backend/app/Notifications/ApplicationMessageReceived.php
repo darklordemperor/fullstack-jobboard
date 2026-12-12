@@ -2,26 +2,39 @@
 
 namespace App\Notifications;
 
-use Illuminate\Notifications\Notification;
+use Illuminate\Notifications\Messages\MailMessage;
 
-final class ApplicationMessageReceived extends Notification
+final class ApplicationMessageReceived extends ApplicationNotification
 {
     public function __construct(private readonly int $applicationId, private readonly string $jobTitle, private readonly string $recipientWorkspace, private readonly ?int $workspaceId = null) {}
 
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return array_values(array_diff(parent::via($notifiable), ['database']));
+    }
+
+    protected function emailPreference(): string
+    {
+        return 'email_application_messages';
     }
 
     public function toArray(object $notifiable): array
     {
         return [
             'type' => 'application_message',
-            'title' => __('New application message'),
-            'message' => __('You have a new message about :job.', ['job' => $this->jobTitle]),
+            'title' => $this->translate($notifiable, 'New application message'),
+            'message' => $this->translate($notifiable, 'You have a new message about :job.', ['job' => $this->jobTitle]),
             'url' => $this->workspaceId === null
                 ? "/{$this->recipientWorkspace}/applications/{$this->applicationId}#application-messages"
                 : "/employer/messages/{$this->workspaceId}/{$this->applicationId}",
         ];
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        $content = $this->toArray($notifiable);
+
+        return (new MailMessage)->subject($content['title'])->line($content['message'])
+            ->action($this->translate($notifiable, 'View application'), $this->dashboardUrl($content['url']));
     }
 }

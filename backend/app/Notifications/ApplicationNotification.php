@@ -15,23 +15,40 @@ abstract class ApplicationNotification extends Notification implements ShouldQue
     /** @return list<string> */
     public function via(object $notifiable): array
     {
-        if ($this->emailPreference() === null) {
-            return ['mail', 'database'];
+        $channels = [];
+        if ($this->prefersEmail($notifiable)) {
+            $channels[] = $this->emailPreference() === 'email_application_updates' ? 'mail' : IdempotentApplicationMailChannel::class;
         }
 
-        return $this->prefersEmail($notifiable) ? [IdempotentApplicationMailChannel::class, 'database'] : ['database'];
+        if ($this->prefersInApp($notifiable)) {
+            $channels[] = 'database';
+        }
+
+        return $channels;
     }
 
     public function prefersEmail(object $recipient): bool
     {
         $preference = $this->emailPreference();
 
-        return $preference === null || (bool) ($recipient->{$preference} ?? false);
+        return (bool) ($recipient->{$preference} ?? ($preference === 'email_application_updates'));
     }
 
-    protected function emailPreference(): ?string
+    public function prefersInApp(object $recipient): bool
     {
-        return null;
+        $preference = str_replace('email_', 'in_app_', $this->emailPreference());
+
+        return (bool) ($recipient->{$preference} ?? true);
+    }
+
+    public function shouldSend(object $recipient, string $channel): bool
+    {
+        return $channel === 'database' ? $this->prefersInApp($recipient) : $this->prefersEmail($recipient);
+    }
+
+    protected function emailPreference(): string
+    {
+        return 'email_application_updates';
     }
 
     protected function translate(object $recipient, string $message, array $parameters = []): string

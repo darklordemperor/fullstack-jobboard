@@ -2881,6 +2881,24 @@ export interface components {
         NotificationPreferences: {
             emailInterviews: boolean;
             emailOffers: boolean;
+            emailApplicationUpdates: boolean;
+            emailApplicationMessages: boolean;
+            inAppInterviews: boolean;
+            inAppOffers: boolean;
+            inAppApplicationUpdates: boolean;
+            inAppApplicationMessages: boolean;
+            timezone: string | null;
+        };
+        UpdateNotificationPreferences: {
+            emailInterviews: boolean;
+            emailOffers: boolean;
+            emailApplicationUpdates?: boolean;
+            emailApplicationMessages?: boolean;
+            inAppInterviews?: boolean;
+            inAppOffers?: boolean;
+            inAppApplicationUpdates?: boolean;
+            inAppApplicationMessages?: boolean;
+            timezone?: string | null;
         };
         NotificationPreferencesEnvelope: components["schemas"]["SuccessEnvelope"] & {
             data: components["schemas"]["NotificationPreferences"];
@@ -4601,7 +4619,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["NotificationPreferences"];
+                "application/json": components["schemas"]["UpdateNotificationPreferences"];
             };
         };
         responses: {

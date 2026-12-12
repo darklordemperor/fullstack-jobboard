@@ -1676,7 +1676,7 @@
         "security": [{ "sanctumSession": [], "xsrfToken": [] }],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NotificationPreferences" } } }
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateNotificationPreferences" } } }
         },
         "responses": {
           "200": { "$ref": "#/components/responses/NotificationPreferencesOk" },
@@ -4809,8 +4809,25 @@
         ]
       },
       "NotificationPreferences": {
+        "type": "object", "additionalProperties": false,
+        "required": ["emailInterviews", "emailOffers", "emailApplicationUpdates", "emailApplicationMessages", "inAppInterviews", "inAppOffers", "inAppApplicationUpdates", "inAppApplicationMessages", "timezone"],
+        "properties": {
+          "emailInterviews": { "type": "boolean" }, "emailOffers": { "type": "boolean" },
+          "emailApplicationUpdates": { "type": "boolean" }, "emailApplicationMessages": { "type": "boolean" },
+          "inAppInterviews": { "type": "boolean" }, "inAppOffers": { "type": "boolean" },
+          "inAppApplicationUpdates": { "type": "boolean" }, "inAppApplicationMessages": { "type": "boolean" },
+          "timezone": { "type": ["string", "null"], "maxLength": 64 }
+        }
+      },
+      "UpdateNotificationPreferences": {
         "type": "object", "additionalProperties": false, "required": ["emailInterviews", "emailOffers"],
-        "properties": { "emailInterviews": { "type": "boolean" }, "emailOffers": { "type": "boolean" } }
+        "properties": {
+          "emailInterviews": { "type": "boolean" }, "emailOffers": { "type": "boolean" },
+          "emailApplicationUpdates": { "type": "boolean" }, "emailApplicationMessages": { "type": "boolean" },
+          "inAppInterviews": { "type": "boolean" }, "inAppOffers": { "type": "boolean" },
+          "inAppApplicationUpdates": { "type": "boolean" }, "inAppApplicationMessages": { "type": "boolean" },
+          "timezone": { "type": ["string", "null"], "maxLength": 64 }
+        }
       },
       "NotificationPreferencesEnvelope": {
         "allOf": [
