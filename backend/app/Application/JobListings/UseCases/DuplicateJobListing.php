@@ -31,6 +31,7 @@ final readonly class DuplicateJobListing
                 salary: $source->salary,
                 currency: $source->currency,
                 hiringTarget: $source->hiringTarget,
+                workMode: $source->workMode,
                 screeningQuestions: $source->screeningQuestions,
             );
         });

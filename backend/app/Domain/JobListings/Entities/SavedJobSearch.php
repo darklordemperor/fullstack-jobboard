@@ -52,6 +52,7 @@ final readonly class SavedJobSearch
             'category' => $this->criteria->category,
             'sort' => $this->criteria->sort,
             'postedWithinDays' => $this->criteria->postedWithinDays,
+            'workMode' => $this->criteria->workMode,
             'closingWithinDays' => $this->criteria->closingWithinDays,
         ];
     }

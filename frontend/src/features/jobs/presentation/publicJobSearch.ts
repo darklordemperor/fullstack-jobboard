@@ -23,6 +23,7 @@ export function readPublicJobSearch(params: SearchParams): JobSearchFilters {
   const salaryFloor = readInteger(params.salaryFloor);
 
   return {
+    workMode: params.workMode === "onsite" || params.workMode === "hybrid" || params.workMode === "remote" ? params.workMode : undefined,
     keyword: readText(params.keyword),
     location: readText(params.location),
     category: readText(params.category),
@@ -39,6 +40,7 @@ export function readPublicJobSearch(params: SearchParams): JobSearchFilters {
 
 export function publicJobSearchHref(filters: JobSearchFilters, page: number): string {
   const query = new URLSearchParams();
+  if (filters.workMode) query.set("workMode", filters.workMode);
   if (filters.keyword) query.set("keyword", filters.keyword);
   if (filters.location) query.set("location", filters.location);
   if (filters.category) query.set("category", filters.category);

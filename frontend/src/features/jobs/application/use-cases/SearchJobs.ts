@@ -1,5 +1,6 @@
 import type { JobRepository } from "@/features/jobs/application/ports/JobRepository";
 import type {
+  WorkMode,
   EmploymentType,
   JobListingSort,
   JobSearchResult,
@@ -9,6 +10,7 @@ import type {
 export interface JobSearchFilters {
   keyword?: string;
   location?: string;
+  workMode?: WorkMode;
   employmentTypes: EmploymentType[];
   salaryCap?: number;
   salaryFloor?: number;

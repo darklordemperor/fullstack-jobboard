@@ -19,7 +19,7 @@ function isDesktop() {
   return window.matchMedia(desktopQuery).matches;
 }
 
-type ActiveFilters = Pick<JobSearchFilters, "keyword" | "location" | "category" | "employmentTypes" | "salaryCap" | "salaryFloor" | "sort" | "closingWithinDays" | "postedWithinDays" | "savedOnly">;
+type ActiveFilters = Pick<JobSearchFilters, "keyword" | "location" | "category" | "employmentTypes" | "salaryCap" | "salaryFloor" | "sort" | "workMode" | "closingWithinDays" | "postedWithinDays" | "savedOnly">;
 
 interface JobSearchFilterPanelProps {
   language?: JobSearchLanguage;
@@ -42,6 +42,7 @@ export function JobSearchFilterPanel({ language = "en", filters, header, childre
     filters.sort === "salary_desc" && jobSearchText(language, "Highest salary first"),
     filters.sort === "relevance" && jobSearchText(language, "Best match"),
     filters.sort === "closing_soon" && jobSearchText(language, "Closing soon"),
+    filters.workMode && jobSearchText(language, {onsite:"On-site",hybrid:"Hybrid",remote:"Remote"}[filters.workMode]),
     filters.closingWithinDays && jobSearchText(language, `Next ${filters.closingWithinDays} days`),
     filters.postedWithinDays && jobSearchText(language, `Last ${filters.postedWithinDays} days`),
     filters.savedOnly && jobSearchText(language, "Saved jobs only"),

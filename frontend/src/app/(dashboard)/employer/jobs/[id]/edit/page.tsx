@@ -136,6 +136,7 @@ export default function EditEmployerJobPage() {
                 description: job.description,
                 location: job.location,
                 employmentType: job.employmentType,
+                workMode: job.workMode ?? null,
                 category: job.category,
                 salaryMinimum: job.salary.minimum,
                 salaryMaximum: job.salary.maximum,

@@ -45,7 +45,7 @@ it("validates a new listing, edits screening questions and exposes server field 
   submit(); await screen.findByText("Title is required.");
   fill(/^Job title/, "Engineer"); fill(/^Location/, "Bangkok"); fill(/^Category/, "Engineering");
   fill(/^Description/, "Build reliable application services and maintain the team's frontend test suite.");
-  fill(/^Employment type/, "remote"); fill(/^Minimum salary/, "3000"); fill(/^Maximum salary/, "2000");
+  fill(/^Employment type/, "full_time"); fill(/^Work mode/, "remote"); fill(/^Minimum salary/, "3000"); fill(/^Maximum salary/, "2000");
   fill(/^Hiring target/, "2"); fill(/^Application deadline/, "2032-01-01");
   fireEvent.click(screen.getByText("Add screening question"));
   submit(); await screen.findByText(/Maximum salary must/);
@@ -58,5 +58,61 @@ it("validates a new listing, edits screening questions and exposes server field 
   submit(); await screen.findByText("The job listing could not be saved. Please try again.");
   submit();
   await waitFor(() => expect(save).toHaveBeenCalledTimes(3));
-  expect(save.mock.lastCall?.[0]).toMatchObject({ title: "Engineer", hiringTarget: 2, employmentType: "remote" });
+  expect(save.mock.lastCall?.[0]).toMatchObject({ title: "Engineer", hiringTarget: 2, employmentType: "full_time", workMode: "remote" });
+});
+
+import { searchJobs, getJobListing } from "@/features/jobs/composition/jobDependencies";
+import { useSavedJobsStore } from "@/features/jobs/presentation/store/savedJobsStore";
+
+it("retries a failed search and compares saved listings across results", async () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  window.history.replaceState(null, "", "/jobseeker/browse?location=Rayong&category=Engineering&workMode=hybrid&closingWithinDays=7&sort=closing_soon");
+  const jobs = [1,2,3,4].map(id => ({id,title:"Engineer "+id,location:"Rayong",employerName:"Lab",employmentType:"full_time" as const,
+    workMode:"hybrid" as const,category:"Engineering",salary:{minimum:100,maximum:200,currency:"THB"},publishedAt:"2026-12-01",applicationDeadline:"2030-02-01"}));
+  const search = vi.spyOn(searchJobs,"execute").mockRejectedValueOnce(new Error("offline")).mockImplementation(async filters => ({
+    items:jobs, facets:{employmentTypes:[],categories:[],locations:[]}, pagination:{currentPage:filters.page,perPage:4,lastPage:2,total:8}
+  }));
+  const details = vi.spyOn(getJobListing,"execute").mockImplementation(async id => {
+    if(id===1) throw {response:{status:410}};
+    return {...jobs[id-1],status:"published",createdAt:"",updatedAt:"",description:"Developer"};
+  });
+  const state = useSavedJobsStore.getState();
+  const toggle = vi.fn();
+  useSavedJobsStore.setState({savedJobIds:[1,2,3,4],status:"ready",toggleSavedJob:toggle});
+  try {
+    render(<Browse />);
+    fireEvent.click(await screen.findByText("Try again"));
+    await screen.findByText("Engineer 1");
+    expect(search).toHaveBeenLastCalledWith(expect.objectContaining({workMode:"hybrid",closingWithinDays:7,sort:"closing_soon"}));
+    fireEvent.click(screen.getByText("Next"));
+    await waitFor(()=>expect(search).toHaveBeenLastCalledWith(expect.objectContaining({page:2})));
+    fireEvent.click(await screen.findByText("Previous"));
+    await waitFor(()=>expect(search).toHaveBeenLastCalledWith(expect.objectContaining({page:1})));
+    fill(/^Maximum starting salary/,"90000");
+    fill(/^Desired minimum salary/,"60000");
+    fill(/^Maximum starting salary/,"");
+    fill(/^Desired minimum salary/,"");
+    fill(/^Work mode/,"onsite");
+    expect(location.search).toContain("workMode=onsite");
+    fill(/^Application deadline/,"");
+    expect(location.search).not.toContain("closingWithinDays");
+    const savedOnly = screen.getByRole<HTMLButtonElement>("button",{name:/Saved only/});
+    act(()=>useSavedJobsStore.setState({pendingJobIds:[4]}));
+    expect(savedOnly.disabled).toBe(true);
+    act(()=>useSavedJobsStore.setState({pendingJobIds:[]}));
+    fireEvent.click(savedOnly);
+    const checks = await screen.findAllByLabelText(/Compare job/);
+    checks.slice(0,3).forEach(box=>fireEvent.click(box));
+    expect((checks[3] as HTMLInputElement).disabled).toBe(true);
+    fireEvent.click(await screen.findByText("Remove from comparison"));
+    expect((checks[3] as HTMLInputElement).disabled).toBe(false);
+    fireEvent.click(checks[1]);
+    fireEvent.click(screen.getAllByLabelText("Remove bookmark")[0]);
+    expect(toggle).toHaveBeenCalledWith(1);
+  } finally {
+    cleanup();
+    useSavedJobsStore.setState(state);
+    search.mockRestore();
+    details.mockRestore();
+  }
 });

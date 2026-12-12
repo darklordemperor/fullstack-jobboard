@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Date;
     'description',
     'location',
     'employment_type',
+    'work_mode',
     'category',
     'salary_minimum',
     'salary_maximum',

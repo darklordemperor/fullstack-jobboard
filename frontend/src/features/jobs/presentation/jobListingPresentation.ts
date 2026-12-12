@@ -6,6 +6,8 @@ export const employmentTypeLabels: Record<EmploymentType, string> = {
   part_time: "Part-time",
   contract: "Contract",
   remote: "Remote",
+  internship: "Internship",
+  temporary: "Temporary",
 };
 
 export function formatSalary(amount: number, currency: string, language: JobSearchLanguage = "en"): string {

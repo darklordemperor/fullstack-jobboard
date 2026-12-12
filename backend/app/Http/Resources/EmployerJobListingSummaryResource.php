@@ -23,6 +23,7 @@ class EmployerJobListingSummaryResource extends JsonResource
             'id' => $jobListing->id,
             'title' => $jobListing->title,
             'location' => $jobListing->location,
+            ...($jobListing->workMode ? ['workMode' => $jobListing->workMode] : []),
             'employmentType' => $jobListing->employmentType->value,
             'category' => $jobListing->category,
             'salary' => [

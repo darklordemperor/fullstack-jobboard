@@ -6,6 +6,7 @@ export interface EmployerJobInput {
   description: string;
   location: string;
   employmentType: EmployerEmploymentType;
+  workMode?: "onsite" | "hybrid" | "remote" | null;
   category: string;
   salaryMinimum: number;
   salaryMaximum: number;

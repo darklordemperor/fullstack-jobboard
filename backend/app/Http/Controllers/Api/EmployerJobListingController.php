@@ -146,6 +146,8 @@ class EmployerJobListingController extends Controller
             salaryMaximum: $request->integer('salaryMaximum'),
             hiringTarget: $request->validated('hiringTarget') === null ? null : $request->integer('hiringTarget'),
             hasHiringTarget: array_key_exists('hiringTarget', $request->validated()),
+            workMode: $request->validated('employmentType') === 'remote' ? 'remote' : $request->validated('workMode'),
+            hasWorkMode: $request->validated('employmentType') === 'remote' || array_key_exists('workMode', $request->validated()),
             applicationDeadline: $request->validated('applicationDeadline'),
             hasApplicationDeadline: array_key_exists('applicationDeadline', $request->validated()),
             screeningQuestions: $request->has('screeningQuestions')

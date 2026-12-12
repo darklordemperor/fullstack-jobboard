@@ -35,6 +35,7 @@ class StoreJobListingRequest extends FormRequest
             'salaryMinimum' => ['required', 'integer', 'min:0', 'max:10000000'],
             'salaryMaximum' => ['required', 'integer', 'gte:salaryMinimum', 'max:10000000'],
             'hiringTarget' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:4294967295'],
+            'workMode' => ['sometimes', 'nullable', 'in:onsite,hybrid,remote', 'exclude_if:employmentType,remote'],
             'applicationDeadline' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'after_or_equal:'.JobListingDeadline::today(Date::now('UTC'))],
         ] + self::screeningRules();
     }

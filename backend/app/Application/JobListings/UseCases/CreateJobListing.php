@@ -24,6 +24,7 @@ final readonly class CreateJobListing
             currency: 'THB',
             hiringTarget: $data->hiringTarget,
             applicationDeadline: $data->applicationDeadline,
+            workMode: $data->workMode,
             screeningQuestions: $data->screeningQuestions ?? [],
         );
     }

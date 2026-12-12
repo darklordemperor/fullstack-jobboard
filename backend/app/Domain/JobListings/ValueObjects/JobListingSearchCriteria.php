@@ -22,6 +22,7 @@ final readonly class JobListingSearchCriteria
         public ?int $employerId = null,
         public ?int $postedWithinDays = null,
         public ?int $closingWithinDays = null,
+        public ?string $workMode = null,
         public ?int $salaryFloor = null,
     ) {}
 }

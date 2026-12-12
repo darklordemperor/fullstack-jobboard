@@ -28,8 +28,10 @@ function SavedSearchEditor({ search, saving, onCancel, onSubmit }: {
     const value = (key: string) => String(fields.get(key) ?? "").trim();
     const number = (key: string) => value(key) ? Number(value(key)) : null;
     const sort = value("sort");
+    const workMode = value("workMode");
     void onSubmit(search, value("name"), {
       keyword: value("keyword") || null, location: value("location") || null, category: value("category") || null,
+      ...((workMode === "hybrid" || workMode === "onsite" || workMode === "remote") && { workMode }),
       employmentTypes: (Object.keys(employmentTypeLabels) as EmploymentType[]).filter((type) => fields.has(type)),
       salaryFloor: number("salaryFloor"), salaryCap: number("salaryCap"),
       postedWithinDays: publicationWindows.find((days) => String(days) === value("postedWithinDays")) ?? null,
@@ -53,6 +55,11 @@ function SavedSearchEditor({ search, saving, onCancel, onSubmit }: {
         <label className="grid gap-1 text-sm">{t("Application deadline")}<select name="closingWithinDays" defaultValue={filters.closingWithinDays ?? ""} className={fieldClass}>
           <option value="">{t("Any time")}</option>{([3, 7, 14] as const).map((days) => <option key={days} value={days}>{t(`Next ${days} days`)}</option>)}
         </select></label>
+        <label className="grid gap-1 text-sm">{t("Work mode")}<select name="workMode" defaultValue={filters.workMode ?? ""} className={fieldClass}>
+          <option value="">{t("Any work mode")}</option><option value="onsite">{t("On-site")}</option>
+            <option value="hybrid">{t("Hybrid")}</option>
+            <option value="remote">{t("Remote")}</option>
+        </select></label>
         <label className="grid gap-1 text-sm">{t("Sort by")}<select name="sort" defaultValue={filters.sort ?? "newest"} className={fieldClass}>
           <option value="newest">{t("Newest first")}</option><option value="salary_desc">{t("Highest salary")}</option>
             <option value="closing_soon">{t("Closing soon")}</option><option value="relevance">{t("Most relevant")}</option>
@@ -69,6 +76,7 @@ function SavedSearchEditor({ search, saving, onCancel, onSubmit }: {
 function describeFilters({ filters }: SavedJobSearch, t: (text:string)=>string): string {
   const details = [
     filters.keyword,
+    filters.workMode && t({onsite:"On-site",hybrid:"Hybrid",remote:"Remote"}[filters.workMode]),
     filters.closingWithinDays && t(`Next ${filters.closingWithinDays} days`),
     filters.location,
     ...(filters.employmentTypes ?? []).map((type) => employmentTypeLabels[type]),

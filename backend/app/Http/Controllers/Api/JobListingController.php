@@ -58,6 +58,7 @@ class JobListingController extends Controller
             perPage: $request->integer('perPage', 12),
             savedByUserId: $savedByUserId,
             postedWithinDays: $request->filled('postedWithinDays') ? $request->integer('postedWithinDays') : null,
+            workMode: $request->validated('workMode'),
             closingWithinDays: $request->filled('closingWithinDays') ? $request->integer('closingWithinDays') : null,
         ));
 

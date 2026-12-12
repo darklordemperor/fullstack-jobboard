@@ -47,7 +47,8 @@ class SearchJobListingsRequest extends FormRequest
         return [
             'keyword' => ['nullable', 'string', 'max:100'],
             'location' => ['nullable', 'string', 'max:100'],
-            'employmentTypes' => ['nullable', 'array', 'max:4'],
+            'workMode' => ['nullable', 'in:onsite,hybrid,remote'],
+            'employmentTypes' => ['nullable', 'array', 'max:6'],
             'employmentTypes.*' => [Rule::enum(EmploymentType::class)],
             'salaryCap' => ['nullable', 'integer', 'min:0', 'max:10000000'],
             'salaryFloor' => ['nullable', 'integer', 'min:0', 'max:10000000'],

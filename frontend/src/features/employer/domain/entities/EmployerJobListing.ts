@@ -5,6 +5,8 @@ export type EmployerEmploymentType =
   | "full_time"
   | "part_time"
   | "contract"
+  | "internship"
+  | "temporary"
   | "remote";
 
 export interface EmployerJobListingSummary {
@@ -12,6 +14,7 @@ export interface EmployerJobListingSummary {
   title: string;
   location: string;
   employmentType: EmployerEmploymentType;
+  workMode?: "onsite" | "hybrid" | "remote" | null;
   category: string;
   salary: {
     minimum: number;

@@ -65,6 +65,7 @@ function BrowseJobsWithFilters() {
   searchIdentity.delete("sort");
   searchIdentity.delete("postedWithinDays");
   searchIdentity.delete("closingWithinDays");
+  searchIdentity.delete("workMode");
 
   return (
     <BrowseJobs
@@ -85,7 +86,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
   const [salaryCap, setSalaryCap] = useState(initial.salaryCap);
   const [salaryFloor, setSalaryFloor] = useState(initial.salaryFloor);
   const [category, setCategory] = useState(initial.category ?? "");
-  const { sort, closingWithinDays, postedWithinDays } = initial;
+  const { sort, workMode, closingWithinDays, postedWithinDays } = initial;
   const [page, setPage] = useState(initial.page);
   const [result, setResult] = useState<JobSearchResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -120,6 +121,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
           category,
           savedOnly: showSavedOnly || undefined,
           sort,
+          workMode,
           closingWithinDays,
           postedWithinDays,
           page,
@@ -151,6 +153,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
     keyword,
     location,
     page,
+    workMode,
     closingWithinDays,
     postedWithinDays,
     reloadToken,
@@ -168,7 +171,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
 
   const resetPage = (): void => setPage(1);
 
-  function updateSearchOption(field: "closingWithinDays" | "sort" | "postedWithinDays", value: string) {
+  function updateSearchOption(field: "workMode" | "closingWithinDays" | "sort" | "postedWithinDays", value: string) {
     const url = new URL(window.location.href);
     if (value && value !== "newest") url.searchParams.set(field, value);
     else url.searchParams.delete(field);
@@ -199,6 +202,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
     salaryCap,
     salaryFloor,
     sort,
+    workMode,
     closingWithinDays,
     postedWithinDays,
   };
@@ -273,6 +277,19 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
                 >
                   <option value="">{jobSearchText(language, "Any time")}</option>
                   {([3, 7, 14] as const).map((days) => <option key={days} value={days}>{jobSearchText(language, `Next ${days} days`)}</option>)}
+                </select>
+              </label>
+              <label className="block">
+                <span className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Work mode")}</span>
+                <select
+                  value={workMode ?? ""}
+                  onChange={(event) => updateSearchOption("workMode", event.target.value)}
+                  className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:ring-4 focus:ring-emerald-100"
+                >
+                  <option value="">{jobSearchText(language, "Any work mode")}</option>
+                  <option value="onsite">{jobSearchText(language, "On-site")}</option>
+                  <option value="hybrid">{jobSearchText(language, "Hybrid")}</option>
+                  <option value="remote">{jobSearchText(language, "Remote")}</option>
                 </select>
               </label>
 

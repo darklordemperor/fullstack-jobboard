@@ -35,6 +35,7 @@ final readonly class JobListing
         public ?string $applicationDeadline = null,
         public array $screeningQuestions = [],
         public bool $hasCompanyLogo = false,
+        public ?string $workMode = null,
     ) {}
 
     public function screening(): ScreeningQuestionnaire
@@ -65,6 +66,7 @@ final readonly class JobListing
         ?int $hiringTarget,
         ?string $applicationDeadline,
         ?array $screeningQuestions = null,
+        ?string $workMode = null,
     ): self {
         if ($this->status === JobListingStatus::Closed) {
             throw new DomainException('Closed job listings cannot be edited.');
@@ -107,6 +109,7 @@ final readonly class JobListing
             applicationDeadline: $applicationDeadline,
             screeningQuestions: $screeningQuestions ?? $this->screeningQuestions,
             hasCompanyLogo: $this->hasCompanyLogo,
+            workMode: $workMode,
         );
     }
 
@@ -143,6 +146,7 @@ final readonly class JobListing
             applicationDeadline: $this->applicationDeadline,
             screeningQuestions: $this->screeningQuestions,
             hasCompanyLogo: $this->hasCompanyLogo,
+            workMode: $this->workMode,
         );
     }
 
@@ -171,6 +175,7 @@ final readonly class JobListing
             applicationDeadline: $this->applicationDeadline,
             screeningQuestions: $this->screeningQuestions,
             hasCompanyLogo: $this->hasCompanyLogo,
+            workMode: $this->workMode,
         );
     }
 }

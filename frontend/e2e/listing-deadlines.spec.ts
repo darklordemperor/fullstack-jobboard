@@ -12,6 +12,7 @@ test("an employer can publish and extend a deadline shown on the public listing"
   await expect(page).toHaveURL("/employer/jobs");
   await page.goto("/employer/jobs/new");
   await page.getByLabel("Job title").fill(title);
+  await page.getByRole("combobox", {name:"Work mode", exact:true}).selectOption("remote");
   await page.getByLabel("Location").fill("Bangkok");
   await page.getByLabel("Category").fill("Engineering");
   await page.getByLabel("Description").fill("Build products and improve hiring analytics across the engineering team.");
@@ -27,11 +28,12 @@ test("an employer can publish and extend a deadline shown on the public listing"
   await page.goto(`/jobs/${id}`);
   await expect(page.getByText("Application deadline", { exact: true })).toBeVisible();
   const posting = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? "{}");
-  expect(posting).toMatchObject({ "@type": "JobPosting", title, employmentType: "FULL_TIME" });
+  expect(posting).toMatchObject({ "@type": "JobPosting", title, employmentType: "FULL_TIME", jobLocationType: "TELECOMMUTE" });
   await expect(page.locator(`time[datetime="${deadline}"]`)).toBeVisible();
 
   await page.goto(`/employer/jobs/${id}/edit`);
   await expect(page.getByLabel("Application deadline", { exact: true })).toHaveValue(deadline);
+  await expect(page.getByRole("combobox", {name:"Work mode", exact:true})).toHaveValue("remote");
   await page.getByLabel("Application deadline", { exact: true }).fill(extension);
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page).toHaveURL("/employer/jobs");

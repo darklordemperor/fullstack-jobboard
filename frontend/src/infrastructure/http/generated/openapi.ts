@@ -1864,8 +1864,10 @@ export interface components {
             hours: number;
             automatic: boolean;
         };
+        /** @enum {string|null} */
+        WorkMode: "onsite" | "hybrid" | "remote" | null;
         /** @enum {string} */
-        EmploymentType: "full_time" | "part_time" | "contract" | "remote";
+        EmploymentType: "full_time" | "part_time" | "contract" | "remote" | "internship" | "temporary";
         /** @enum {string} */
         JobListingStatus: "draft" | "published" | "closed";
         /** @enum {string} */
@@ -2045,6 +2047,7 @@ export interface components {
                 title: string;
                 description: string;
                 location: string;
+                workMode?: components["schemas"]["WorkMode"];
                 employmentType: components["schemas"]["EmploymentType"];
                 category: string;
                 salaryMinimum: number;
@@ -2087,6 +2090,7 @@ export interface components {
         SavedJobSearchFilters: {
             keyword?: string | null;
             location?: string | null;
+            workMode?: components["schemas"]["WorkMode"];
             employmentTypes?: components["schemas"]["EmploymentType"][];
             salaryCap?: number | null;
             salaryFloor?: number | null;
@@ -2224,6 +2228,7 @@ export interface components {
             description: string;
             /** @example Remote */
             location: string;
+            workMode?: components["schemas"]["WorkMode"];
             employmentType: components["schemas"]["EmploymentType"];
             /** @example IT */
             category: string;
@@ -2557,6 +2562,7 @@ export interface components {
             companyLogoUrl?: string;
             /** @example Remote */
             location: string;
+            workMode?: components["schemas"]["WorkMode"];
             employmentType: components["schemas"]["EmploymentType"];
             /** @example IT */
             category: string;
@@ -2571,6 +2577,7 @@ export interface components {
             title: string;
             /** @example Remote */
             location: string;
+            workMode?: components["schemas"]["WorkMode"];
             employmentType: components["schemas"]["EmploymentType"];
             /** @example IT */
             category: string;
@@ -2622,6 +2629,7 @@ export interface components {
             description: string;
             /** @example Remote */
             location: string;
+            workMode?: components["schemas"]["WorkMode"];
             employmentType: components["schemas"]["EmploymentType"];
             /** @example IT */
             category: string;
@@ -4988,6 +4996,7 @@ export interface operations {
                 /** @example Remote */
                 location?: components["parameters"]["Location"];
                 employmentTypes?: components["parameters"]["EmploymentTypes"];
+                workMode?: components["schemas"]["WorkMode"];
                 /** @example 90000 */
                 salaryCap?: components["parameters"]["SalaryCap"];
                 /** @description Minimum desired monthly salary. Matches listings whose salary maximum reaches this amount. */

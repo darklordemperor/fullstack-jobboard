@@ -102,6 +102,15 @@ export default async function PublicJobsPage({ searchParams }: PageProps<"/jobs"
               </select>
             </label>
             <label className="grid gap-2 text-sm font-semibold">
+              {jobSearchText(language, "Work mode")}
+              <select className={fieldClass} name="workMode" defaultValue={filters.workMode ?? ""}>
+                <option value="">{jobSearchText(language, "Any work mode")}</option>
+                <option value="onsite">{jobSearchText(language, "On-site")}</option>
+                <option value="hybrid">{jobSearchText(language, "Hybrid")}</option>
+                <option value="remote">{jobSearchText(language, "Remote")}</option>
+              </select>
+            </label>
+            <label className="grid gap-2 text-sm font-semibold">
               {jobSearchText(language, "Sort by")}
               <select className={fieldClass} name="sort" defaultValue={filters.sort}>
                 <option value="newest">{jobSearchText(language, "Newest first")}</option>

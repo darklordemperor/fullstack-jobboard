@@ -105,3 +105,21 @@ test('private scans show failure then recovery and recruiter commands record com
     $this->artisan('applications:send-sla-reminders')->assertSuccessful();
     $this->assertDatabaseHas('scheduled_task_runs', ['command' => 'applications:send-sla-reminders', 'status' => 'succeeded']);
 });
+
+test('instant search notifications use both channels and keep a history across several batches', function () {
+    $candidate = User::factory()->create(['role' => 'jobseeker']);
+    Sanctum::actingAs($candidate);
+    $path = '/api/v1/jobseeker/saved-searches';
+    $id = $this->postJson($path, ['name' => 'Remote', 'filters' => ['workMode' => 'remote']])->assertCreated()->json('data.id');
+    $this->patchJson("$path/$id", ['digestEnabled' => true, 'delivery' => ['frequency' => 'instant']])->assertUnprocessable();
+    $this->patchJson("$path/$id", ['digestEnabled' => true, 'delivery' => ['frequency' => 'instant', 'time' => '23:59', 'timezone' => 'Asia/Bangkok', 'channel' => 'both']])->assertOk();
+    foreach ([1, 2] as $n) {
+        $this->travel(1)->minutes();
+        JobListing::factory()->published()->create(['employment_type' => 'full_time', 'work_mode' => 'remote', 'published_at' => now()]);
+        $this->artisan('jobs:saved-search-digests --scheduled')->assertSuccessful();
+        $this->artisan('jobs:saved-search-digests --scheduled')->assertSuccessful();
+        $this->assertDatabaseCount('notifications', $n);
+        $this->assertDatabaseCount('notification_mail_receipts', $n);
+        $this->getJson($path)->assertJsonCount($n, 'data.items.0.history')->assertJsonPath('data.items.0.history.0.channel', 'both');
+    }
+});

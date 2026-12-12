@@ -146,7 +146,7 @@ final class EloquentJobListingModerationRepository implements JobListingModerati
                 'title' => $listing->title,
                 'description' => $listing->description,
                 'location' => $listing->location,
-                'employmentType' => $listing->employmentType->value,
+                'employmentType' => $listing->employmentType->value, 'workMode' => $listing->workMode,
                 'category' => $listing->category,
                 'salaryMinimum' => $listing->salary->minimum,
                 'salaryMaximum' => $listing->salary->maximum,

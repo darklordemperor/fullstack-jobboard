@@ -99,6 +99,7 @@ final class FakeJobListingRepository implements JobListingRepository
         ?int $hiringTarget = null,
         ?string $applicationDeadline = null,
         array $screeningQuestions = [],
+        ?string $workMode = null,
     ): JobListing {
         $now = new DateTimeImmutable;
         $jobListing = new JobListing(
@@ -119,6 +120,7 @@ final class FakeJobListingRepository implements JobListingRepository
             hiringTarget: $hiringTarget,
             applicationDeadline: $applicationDeadline,
             screeningQuestions: $screeningQuestions,
+            workMode: $workMode,
         );
         $this->items[$jobListing->id] = $jobListing;
 

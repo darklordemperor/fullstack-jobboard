@@ -29,7 +29,7 @@ final class SavedJobSearchRequest extends FormRequest
 
         $rules = [
             'name' => ['required', 'string', 'max:100'],
-            'filters' => ['present', 'array:keyword,location,employmentTypes,salaryCap,salaryFloor,category,sort,closingWithinDays,postedWithinDays'],
+            'filters' => ['present', 'array:keyword,location,employmentTypes,salaryCap,salaryFloor,category,sort,workMode,closingWithinDays,postedWithinDays'],
         ];
         if ($this->isMethod('POST')) {
             $rules['digestEnabled'] = ['sometimes', 'boolean'];

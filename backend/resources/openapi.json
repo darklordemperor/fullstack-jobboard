@@ -1911,6 +1911,7 @@
           { "$ref": "#/components/parameters/Keyword" },
           { "$ref": "#/components/parameters/Location" },
           { "$ref": "#/components/parameters/EmploymentTypes" },
+          { "name":"workMode","in":"query","schema":{"$ref":"#/components/schemas/WorkMode"} },
           { "$ref": "#/components/parameters/SalaryCap" },
           { "$ref": "#/components/parameters/SalaryFloor" },
           { "$ref": "#/components/parameters/Category" },
@@ -3317,7 +3318,7 @@
         "explode": true,
         "schema": {
           "type": "array",
-          "maxItems": 4,
+          "maxItems": 6,
           "items": { "$ref": "#/components/schemas/EmploymentType" }
         }
       },
@@ -3667,9 +3668,10 @@
         "enum": ["admin", "employer", "jobseeker"]
       },
       "AssignmentRules":{"type":"object","required":["enabled","hours","automatic"],"properties":{"enabled":{"type":"boolean"},"hours":{"type":"integer","minimum":1,"maximum":720},"automatic":{"type":"boolean"}}},
+      "WorkMode": { "type":["string","null"],"enum":["onsite","hybrid","remote",null] },
       "EmploymentType": {
         "type": "string",
-        "enum": ["full_time", "part_time", "contract", "remote"]
+        "enum": ["full_time", "part_time", "contract", "remote", "internship", "temporary"]
       },
       "JobListingStatus": {
         "type": "string",
@@ -3833,6 +3835,7 @@
             "required": ["title", "description", "location", "employmentType", "category", "salaryMinimum", "salaryMaximum", "currency", "hiringTarget"],
             "properties": {
               "title": { "type": "string" }, "description": { "type": "string" }, "location": { "type": "string" },
+              "workMode": { "$ref":"#/components/schemas/WorkMode" },
               "employmentType": { "$ref": "#/components/schemas/EmploymentType" }, "category": { "type": "string" },
               "salaryMinimum": { "type": "integer" }, "salaryMaximum": { "type": "integer" }, "currency": { "type": "string" },
               "hiringTarget": { "type": ["integer", "null"] },
@@ -3870,7 +3873,8 @@
         "properties": {
           "keyword": { "type": ["string", "null"], "maxLength": 100 },
           "location": { "type": ["string", "null"], "maxLength": 100 },
-          "employmentTypes": { "type": "array", "maxItems": 4, "items": { "$ref": "#/components/schemas/EmploymentType" } },
+          "workMode":{"$ref":"#/components/schemas/WorkMode"},
+          "employmentTypes": { "type": "array", "maxItems": 6, "items": { "$ref": "#/components/schemas/EmploymentType" } },
           "salaryCap": { "type": ["integer", "null"], "minimum": 0, "maximum": 10000000 },
           "salaryFloor": { "type": ["integer", "null"], "minimum": 0, "maximum": 10000000 },
           "category": { "type": ["string", "null"], "maxLength": 100 },
@@ -4011,6 +4015,7 @@
           "title": { "type": "string", "maxLength": 150, "example": "Senior Backend Engineer" },
           "description": { "type": "string", "minLength": 50, "maxLength": 20000, "example": "Build reliable payment services and mentor the engineering team." },
           "location": { "type": "string", "maxLength": 100, "example": "Remote" },
+          "workMode": { "$ref":"#/components/schemas/WorkMode" },
           "employmentType": { "$ref": "#/components/schemas/EmploymentType" },
           "category": { "type": "string", "maxLength": 100, "example": "IT" },
           "salaryMinimum": { "type": "integer", "minimum": 0, "maximum": 10000000, "example": 90000 },
@@ -4363,6 +4368,7 @@
           "employerName": { "type": "string", "example": "Acme Technology" },
           "companyLogoUrl": { "type": "string", "format": "uri-reference", "description": "Relative public logo URL when the employer has uploaded one.", "example": "/api/v1/companies/12/logo" },
           "location": { "type": "string", "example": "Remote" },
+          "workMode": { "$ref":"#/components/schemas/WorkMode" },
           "employmentType": { "$ref": "#/components/schemas/EmploymentType" },
           "category": { "type": "string", "example": "IT" },
           "salary": { "$ref": "#/components/schemas/Salary" },
@@ -4377,6 +4383,7 @@
           "id": { "type": "integer", "example": 42 },
           "title": { "type": "string", "example": "Senior Backend Engineer" },
           "location": { "type": "string", "example": "Remote" },
+          "workMode": { "$ref":"#/components/schemas/WorkMode" },
           "employmentType": { "$ref": "#/components/schemas/EmploymentType" },
           "category": { "type": "string", "example": "IT" },
           "salary": { "$ref": "#/components/schemas/Salary" },
@@ -4429,6 +4436,7 @@
           "title": { "type": "string", "example": "Senior Backend Engineer" },
           "description": { "type": "string", "example": "Build reliable payment services and mentor the engineering team." },
           "location": { "type": "string", "example": "Remote" },
+          "workMode": { "$ref":"#/components/schemas/WorkMode" },
           "employmentType": { "$ref": "#/components/schemas/EmploymentType" },
           "category": { "type": "string", "example": "IT" },
           "salary": { "$ref": "#/components/schemas/Salary" },

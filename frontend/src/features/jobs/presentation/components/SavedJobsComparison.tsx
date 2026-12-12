@@ -46,6 +46,7 @@ export function SavedJobsComparison({ ids, onRemove }: { ids: number[]; onRemove
     ["Monthly salary", (job: JobListingDetails) => `${formatSalary(job.salary.minimum, job.salary.currency, language)} – ${formatSalary(job.salary.maximum, job.salary.currency, language)}`],
     ["Location", (job: JobListingDetails) => job.location],
     ["Employment type", (job: JobListingDetails) => t(employmentTypeLabels[job.employmentType])],
+    ["Work mode", (job: JobListingDetails) => job.workMode ? t({ onsite:"On-site", hybrid:"Hybrid", remote:"Remote" }[job.workMode]) : "—"],
     ["Application deadline", (job: JobListingDetails) => job.applicationDeadline ? formatJobDate(job.applicationDeadline, language, true) : "—"],
   ] as const;
 

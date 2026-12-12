@@ -49,6 +49,7 @@ export function JobListingCard({ language = "en", job, href, actions }: JobListi
             </span>
             <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
               {jobSearchText(language, employmentTypeLabels[job.employmentType])}
+              {job.workMode && job.employmentType !== "remote" && " · " + jobSearchText(language, {onsite:"On-site",hybrid:"Hybrid",remote:"Remote"}[job.workMode])}
             </span>
             <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
               {job.category}

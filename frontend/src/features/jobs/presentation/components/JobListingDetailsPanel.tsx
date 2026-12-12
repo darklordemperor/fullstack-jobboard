@@ -7,7 +7,7 @@ import { employmentTypeLabels, formatSalary } from "../jobListingPresentation";
 
 interface JobListingDetailsPanelProps {
   language?: JobSearchLanguage;
-  jobListing: Pick<JobListingDetails, "title" | "employerName" | "company" | "description" | "location" | "employmentType" | "category" | "salary" | "applicationDeadline" | "screeningQuestions"> & {
+  jobListing: Pick<JobListingDetails, "title" | "employerName" | "company" | "description" | "location" | "workMode" | "employmentType" | "category" | "salary" | "applicationDeadline" | "screeningQuestions"> & {
     publishedAt: string | null;
   };
   bookmark?: ReactNode;
@@ -22,6 +22,7 @@ export function JobListingDetailsPanel({ language = "en", jobListing, bookmark, 
         <div className="flex flex-wrap gap-2">
           <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
             {jobSearchText(language, employmentTypeLabels[jobListing.employmentType])}
+              {jobListing.workMode && jobListing.employmentType !== "remote" && " · " + jobSearchText(language, {onsite:"On-site",hybrid:"Hybrid",remote:"Remote"}[jobListing.workMode])}
           </span>
           <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
             {jobListing.category}

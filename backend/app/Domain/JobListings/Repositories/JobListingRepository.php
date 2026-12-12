@@ -56,6 +56,7 @@ interface JobListingRepository
         ?int $hiringTarget = null,
         ?string $applicationDeadline = null,
         array $screeningQuestions = [],
+        ?string $workMode = null,
     ): JobListing;
 
     public function save(JobListing $jobListing): JobListing;

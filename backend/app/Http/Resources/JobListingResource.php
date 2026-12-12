@@ -26,6 +26,7 @@ class JobListingResource extends JsonResource
             'title' => $jobListing->title,
             'description' => $jobListing->description,
             'location' => $jobListing->location,
+            ...($jobListing->workMode ? ['workMode' => $jobListing->workMode] : []),
             'employmentType' => $jobListing->employmentType->value,
             'category' => $jobListing->category,
             'salary' => [

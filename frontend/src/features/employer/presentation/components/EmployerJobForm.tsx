@@ -1,5 +1,6 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useId, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -33,6 +34,7 @@ const fieldNames = new Set<keyof EmployerJobFormValues>([
   "description",
   "location",
   "employmentType",
+  "workMode",
   "category",
   "salaryMinimum",
   "salaryMaximum",
@@ -49,6 +51,7 @@ export function EmployerJobForm({
   submitLabel,
   onSubmit,
 }: EmployerJobFormProps) {
+  const t = useJobBoardText();
   const [requestError, setRequestError] = useState<string | null>(null);
   const descriptionId = useId();
   const {
@@ -119,9 +122,20 @@ export function EmployerJobForm({
             <option value="full_time">Full-time</option>
             <option value="part_time">Part-time</option>
             <option value="contract">Contract</option>
-            <option value="remote">Remote</option>
+            <option value="internship">{t("Internship")}</option>
+            <option value="temporary">{t("Temporary")}</option>
+            {defaultValues.employmentType === "remote" && <option value="remote">{t("Legacy remote · type unspecified")}</option>}
           </select>
           {errors.employmentType ? <span className="mt-1 block text-sm text-rose-600">{errors.employmentType.message}</span> : null}
+        </label>
+
+        <label>
+          <span className="text-sm font-semibold text-slate-800">{t("Work mode")}</span>
+          <select {...register("workMode", { setValueAs: value => value || null })} className={inputClassName}>
+            <option value="">{t("Unspecified")}</option>
+            <option value="onsite">{t("On-site")}</option><option value="hybrid">{t("Hybrid")}</option><option value="remote">{t("Remote")}</option>
+          </select>
+          {errors.workMode && <span role="alert">{errors.workMode.message}</span>}
         </label>
 
         <div className="grid grid-cols-2 gap-3">

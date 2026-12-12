@@ -44,6 +44,7 @@ final readonly class UpdateJobListing
                 updatedAt: $now,
                 hiringTarget: $data->hasHiringTarget ? $data->hiringTarget : $jobListing->hiringTarget,
                 applicationDeadline: $data->hasApplicationDeadline ? $data->applicationDeadline : $jobListing->applicationDeadline,
+                workMode: $data->hasWorkMode ? $data->workMode : $jobListing->workMode,
                 screeningQuestions: $data->screeningQuestions,
             );
 

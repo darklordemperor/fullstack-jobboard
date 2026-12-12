@@ -19,5 +19,7 @@ final readonly class JobListingData
         public ?string $applicationDeadline = null,
         public bool $hasApplicationDeadline = false,
         public ?array $screeningQuestions = null,
+        public ?string $workMode = null,
+        public bool $hasWorkMode = false,
     ) {}
 }

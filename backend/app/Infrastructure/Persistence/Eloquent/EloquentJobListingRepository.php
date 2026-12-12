@@ -72,10 +72,18 @@ final class EloquentJobListingRepository implements JobListingRepository
                 });
             })
             ->when($criteria->location, fn (Builder $query, string $location) => $query->where('location', $location))
-            ->when($criteria->employmentTypes !== [], fn (Builder $query) => $query->whereIn(
-                'employment_type',
-                array_map(fn (EmploymentType $type): string => $type->value, $criteria->employmentTypes),
-            ))
+            ->when($criteria->workMode, fn (Builder $query, string $mode) => $query->where(function (Builder $q) use ($mode) {
+                $q->where('work_mode', $mode);
+                if ($mode === 'remote') {
+                    $q->orWhere('employment_type', 'remote');
+                }
+            }))
+            ->when($criteria->employmentTypes !== [], fn (Builder $query) => $query->where(function (Builder $q) use ($criteria) {
+                $q->whereIn('employment_type', array_map(fn (EmploymentType $type): string => $type->value, $criteria->employmentTypes));
+                if (in_array(EmploymentType::Remote, $criteria->employmentTypes, true)) {
+                    $q->orWhere('work_mode', 'remote');
+                }
+            }))
             ->when($criteria->salaryCap !== null, fn (Builder $query) => $query->where('salary_minimum', '<=', $criteria->salaryCap))
             ->when($criteria->salaryFloor !== null, fn (Builder $query) => $query->where('salary_maximum', '>=', $criteria->salaryFloor))
             ->when($criteria->salaryFloor !== null && $criteria->salaryCap !== null && $criteria->salaryFloor > $criteria->salaryCap, fn (Builder $query) => $query->whereRaw('1 = 0'))
@@ -234,6 +242,7 @@ final class EloquentJobListingRepository implements JobListingRepository
         ?int $hiringTarget = null,
         ?string $applicationDeadline = null,
         array $screeningQuestions = [],
+        ?string $workMode = null,
     ): JobListingEntity {
         $model = JobListingModel::query()->create([
             'employer_id' => $employerId,
@@ -241,6 +250,7 @@ final class EloquentJobListingRepository implements JobListingRepository
             'description' => $description,
             'location' => $location,
             'employment_type' => $employmentType,
+            'work_mode' => $employmentType === EmploymentType::Remote ? 'remote' : $workMode,
             'category' => $category,
             'salary_minimum' => $salary->minimum,
             'salary_maximum' => $salary->maximum,
@@ -262,6 +272,7 @@ final class EloquentJobListingRepository implements JobListingRepository
             'description' => $jobListing->description,
             'location' => $jobListing->location,
             'employment_type' => $jobListing->employmentType,
+            'work_mode' => $jobListing->workMode,
             'category' => $jobListing->category,
             'salary_minimum' => $jobListing->salary->minimum,
             'salary_maximum' => $jobListing->salary->maximum,
@@ -294,6 +305,7 @@ final class EloquentJobListingRepository implements JobListingRepository
             description: $model->description,
             location: $model->location,
             employmentType: $model->employment_type,
+            workMode: $model->employment_type === EmploymentType::Remote ? 'remote' : $model->work_mode,
             category: $model->category,
             salary: new SalaryRange($model->salary_minimum, $model->salary_maximum),
             currency: $model->currency,
