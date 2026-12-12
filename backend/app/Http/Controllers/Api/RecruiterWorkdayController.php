@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Domain\JobListings\Repositories\RecruitingTeamRepository;
 use App\Http\Middleware\RecruitingWorkspaceAccess;
 use App\Infrastructure\Persistence\Eloquent\AssignmentEscalation;
+use App\Infrastructure\Persistence\Eloquent\RecruiterForecast;
 use App\Infrastructure\Persistence\Eloquent\RecruitingSlaReminders;
 use App\Infrastructure\Persistence\Eloquent\RecruitmentAnalytics;
 use App\Infrastructure\Persistence\Eloquent\WorkloadRebalance;
@@ -190,11 +191,20 @@ final class RecruiterWorkdayController
     {
         $owner = RecruitingWorkspaceAccess::employerId($request);
         abort_unless($request->user()->role === 'employer' && (int) $request->user()->id === $owner, 403);
-        $data = $request->validate(['excluded' => 'present|array', 'excluded.*' => 'integer|min:1|distinct', 'token' => 'sometimes|string|size:64']);
+        $data = $request->validate(['date' => 'sometimes|date_format:Y-m-d|after_or_equal:'.CarbonImmutable::now('Asia/Bangkok')->subDay()->toDateString().'|before_or_equal:'.CarbonImmutable::now('Asia/Bangkok')->addDays(30)->toDateString(), 'excluded' => 'present|array', 'excluded.*' => 'integer|min:1|distinct', 'token' => 'sometimes|string|size:64']);
         try {
-            return ApiResponse::success($service->plan($owner, $data['excluded'], $data['token'] ?? null))->header('Cache-Control', 'private, no-store');
+            return ApiResponse::success($service->plan($owner, $data['excluded'], $data['token'] ?? null, $data['date'] ?? null))->header('Cache-Control', 'private, no-store');
         } catch (\DomainException) {
             return ApiResponse::error('Refresh the preview.', 409);
         }
+    }
+
+    public function forecast(Request $request, RecruiterForecast $service): JsonResponse
+    {
+        $owner = RecruitingWorkspaceAccess::employerId($request);
+        abort_unless($request->user()->role === 'employer' && (int) $request->user()->id === $owner, 403);
+        $request->validate(['days' => 'required|integer|in:7,14,30']);
+
+        return ApiResponse::success(['items' => $service->days($owner, $this->teams->applicationAssignees($owner), $request->integer('days'))])->header('Cache-Control', 'private, no-store');
     }
 }

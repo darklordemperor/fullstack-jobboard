@@ -11,9 +11,9 @@ final readonly class WorkloadRebalance
 {
     public function __construct(private RecruitingTeamRepository $teams, private RecruiterAvailability $availability, private ManageApplicationAssignment $assignment) {}
 
-    public function plan(int $owner, array $excluded, ?string $token): array
+    public function plan(int $owner, array $excluded, ?string $token, ?string $date = null): array
     {
-        return DB::transaction(function () use ($owner, $excluded, $token) {
+        return DB::transaction(function () use ($owner, $excluded, $token, $date) {
             $now = CarbonImmutable::now('UTC');
             $rule = DB::table('assignment_rules')->where('employer_id', $owner)->lockForUpdate()->first();
             $caps = json_decode($rule->capacities ?? '{}', true, flags: JSON_THROW_ON_ERROR);
@@ -33,6 +33,20 @@ final readonly class WorkloadRebalance
                 $raw = DB::table('recruiter_availability')->where('user_id', $member)->lockForUpdate()->value('rules');
                 $rules[$member] = $raw ? json_decode($raw, true, flags: JSON_THROW_ON_ERROR) : null;
                 $available[$member] = $this->availability->allows($owner, $now->toIso8601String(), 1, $rules[$member], lock: true);
+            }
+            if ($date) {
+                $forecast = (new RecruiterForecast)->days($owner, $this->teams->applicationAssignees($owner), 30);
+                if (! in_array($date, array_column($forecast, 'date'), true)) {
+                    throw new \DomainException('Forecast expired.');
+                }
+                foreach ($forecast as $day) {
+                    if ($day['date'] !== $date) {
+                        continue;
+                    }
+                    $id = $day['member'];
+                    $available[$id] = $available[$id] && ! $day['off'];
+                    $caps[$id] = $day['capacity'];
+                }
             }
             $before = $loads;
             $blocked = [];
@@ -58,7 +72,7 @@ final readonly class WorkloadRebalance
                 $loads[$target]++;
                 $moves[] = ['id' => $row->id, 'title' => $row->title, 'from' => $names[$from] ?? '#'.$from, 'to' => $names[$target], 'target' => $target, 'reason' => $away ? 'Unavailable recruiter' : 'Over capacity'];
             }
-            $version = hash('sha256', json_encode([$owner, $rows, $excluded, $names, $caps, $rules, $available, $moves], JSON_THROW_ON_ERROR));
+            $version = hash('sha256', json_encode([$owner, $date, $rows, $excluded, $names, $caps, $rules, $available, $moves], JSON_THROW_ON_ERROR));
             if ($token !== null) {
                 if (! hash_equals($version, $token)) {
                     throw new \DomainException('Preview changed.');

@@ -960,7 +960,7 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 
 **Goal** — Let candidates review their hiring history in one place without revealing internal notes or employer-only tasks.
 
-**Git** — Search for `D07 Unify the candidate application timeline`
+**Git** — c37f19b
 
 **Status** — Completed locally
 
@@ -985,4 +985,30 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 - [JobApplicationTimeline.tsx](<../frontend/src/features/applications/presentation/components/JobApplicationTimeline.tsx>)
 - [JobApplicationDetailView.tsx](<../frontend/src/features/applications/presentation/components/JobApplicationDetailView.tsx>)
 - [batchD.test.tsx](<../frontend/tests/batchD.test.tsx>)
+- [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+
+### D08 · Forecast recruiting capacity and open redistribution · 2026-12-12
+
+**Goal** — Flag upcoming workload and leave conflicts for the next 7, 14 or 30 days and offer an owner-approved response.
+
+**Git** — Search for `D08 Forecast recruiting capacity and open redistribution`
+
+**Status** — Completed locally
+
+**Changes** — Owner-only 7, 14 and 30-day projections use current active counts, assigned interview minutes, weekly schedules and leave. Reduce daily capacity in proportion to booked time. A risk opens a dated proposal. Recompute the forecast on approval, include the date in the snapshot and check current availability before moving work.
+
+**Verification** — Corrected a missing fixture applicant. The isolated forecast test passed 12 assertions for all horizons, role enforcement, scheduled minutes, leave and proactive moves.
+
+**Follow-up** — These are planning estimates. Open applications stay constant. Missing schedules use eight hours per day. Interviews count on the assigned recruiter’s local start date. Approval reassigns immediately.
+
+**Files**
+
+- [RecruiterForecast.php](<../backend/app/Infrastructure/Persistence/Eloquent/RecruiterForecast.php>)
+- [WorkloadRebalance.php](<../backend/app/Infrastructure/Persistence/Eloquent/WorkloadRebalance.php>)
+- [RecruiterWorkdayController.php](<../backend/app/Http/Controllers/Api/RecruiterWorkdayController.php>)
+- [api.php](<../backend/routes/api.php>)
+- [openapi.json](<../backend/resources/openapi.json>)
+- [BatchDTest.php](<../backend/tests/Feature/BatchDTest.php>)
+- [page.tsx](<../frontend/src/app/(dashboard)/employer/workday/page.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)

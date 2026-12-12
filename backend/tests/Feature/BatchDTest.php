@@ -86,3 +86,27 @@ test('candidate activity combines milestones and hides message text and internal
     $this->getJson($url.'?group=notes')->assertUnprocessable();
     $this->actingAs(User::factory()->create(['role' => 'jobseeker']))->getJson($url.'?group=message')->assertForbidden();
 });
+test('forecast flags leave and interviews for active applications before redistribution', function () {
+    $this->travelTo(now('UTC')->setTime(3, 0));
+
+    $job = JobListing::factory()->published()->create();
+    $owner = $job->employer_id;
+    $recruiter = User::factory()->create(['role' => 'employer']);
+    DB::table('recruiting_team_members')->insert(['owner_id' => $owner, 'member_id' => $recruiter->id, 'invited_email' => $recruiter->email, 'manage_applications' => true, 'manage_listings' => false, 'status' => 'active']);
+    foreach ([$owner, $owner] as $assigned) {
+        $id = DB::table('job_applications')->insertGetId(['job_listing_id' => $job->id, 'applicant_id' => User::factory()->create(['role' => 'jobseeker'])->id, 'assigned_recruiter_id' => $assigned, 'status' => 'submitted', 'cover_letter' => 'Test', 'created_at' => now()->subDays(3)]);
+    }
+
+    $tomorrow = now('Asia/Bangkok')->addDay()->toDateString();
+    DB::table('recruiter_availability')->insert(['user_id' => $owner, 'rules' => json_encode(['timezone' => 'Asia/Bangkok', 'weekdays' => range(1, 7), 'opensAt' => '08:00', 'closesAt' => '17:00', 'daysOff' => [$tomorrow], 'bufferMinutes' => 0])]);
+    DB::table('interviews')->insert(['employer_id' => $owner, 'job_application_id' => $id, 'candidate_id' => DB::table('job_applications')->where('id', $id)->value('applicant_id'), 'scheduled_at' => now('UTC')->addDay(), 'timezone' => 'Asia/Bangkok', 'duration_minutes' => 60, 'location' => 'Online']);
+    $url = '/api/v1/employer/workday/forecast?days=';
+    $this->actingAs($recruiter)->getJson($url.'7', ['X-Recruiting-Workspace' => (string) $owner])->assertForbidden();
+    $this->actingAs($job->employer)->getJson($url.'8')->assertUnprocessable();
+    foreach ([7, 14, 30] as $days) {
+        $rows = $this->getJson($url.$days)->assertJsonCount(2 * $days, 'data.items')->json('data.items');
+        $row = collect($rows)->where('member', $owner)->firstWhere('date', $tomorrow);
+        expect($row['risk'])->toBeTrue()->and($row['interviewMinutes'])->toBe(60);
+    }
+    $this->postJson('/api/v1/employer/workday/rebalance', ['date' => $tomorrow, 'excluded' => []])->assertJsonCount(2, 'data.moves');
+});

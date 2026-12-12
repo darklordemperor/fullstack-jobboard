@@ -22,6 +22,110 @@
     { "name": "Notifications", "description": "In-app notifications and read state" }
   ],
   "paths": {
+    "/employer/workday/forecast": {
+      "get": {
+        "operationId": "recruiterForecast",
+        "summary": "recruiter forecast",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "member",
+                              "name",
+                              "date",
+                              "timezone",
+                              "active",
+                              "interviewMinutes",
+                              "off",
+                              "capacity",
+                              "risk"
+                            ],
+                            "properties": {
+                              "member": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "date": {
+                                "type": "string"
+                              },
+                              "timezone": {
+                                "type": "string"
+                              },
+                              "active": {
+                                "type": "integer"
+                              },
+                              "interviewMinutes": {
+                                "type": "integer"
+                              },
+                              "off": {
+                                "type": "boolean"
+                              },
+                              "capacity": {
+                                "oneOf": [
+                                  {
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "risk": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                7,
+                14,
+                30
+              ]
+            }
+          }
+        ]
+      }
+    },
     "/employer/workday/rebalance": {
       "post": {
         "operationId": "rebalanceWorkday",
@@ -49,6 +153,10 @@
                   },
                   "token": {
                     "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date"
                   }
                 }
               }

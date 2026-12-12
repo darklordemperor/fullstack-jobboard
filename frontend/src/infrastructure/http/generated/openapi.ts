@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/employer/workday/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** recruiter forecast */
+        get: operations["recruiterForecast"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employer/workday/rebalance": {
         parameters: {
             query?: never;
@@ -3688,6 +3705,42 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    recruiterForecast: {
+        parameters: {
+            query: {
+                days: 7 | 14 | 30;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: {
+                                member: number;
+                                name: string;
+                                date: string;
+                                timezone: string;
+                                active: number;
+                                interviewMinutes: number;
+                                off: boolean;
+                                capacity: number | null;
+                                risk: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
     rebalanceWorkday: {
         parameters: {
             query?: never;
@@ -3700,6 +3753,8 @@ export interface operations {
                 "application/json": {
                     excluded: number[];
                     token?: string;
+                    /** Format: date */
+                    date?: string;
                 };
             };
         };

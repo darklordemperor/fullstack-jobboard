@@ -172,12 +172,23 @@ function Rebalance({ refresh }: {refresh:()=>void}) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  async function request(ids: number[], token?: string) {
+  type Forecast = operations["recruiterForecast"]["responses"][200]["content"]["application/json"]["data"]["items"];
+  const [forecast,setForecast]=useState<Forecast>();
+  const [date,setDate]=useState<string>();
+  async function predict(days:number) {
+    setBusy(true);setFailed(false);setPlan(undefined);setExcluded([]);setDate(undefined);setForecast(undefined);
+    try {
+      const response=await apiClient.get("/api/v1/employer/workday/forecast",{params:{days}});
+      setForecast(response.data.data.items);
+    } catch { setFailed(true); } finally { setBusy(false); }
+  }
+  async function request(ids: number[], token?: string, targetDate=date) {
+    setDate(targetDate || undefined);
     setBusy(true);
     setFailed(false);
     setExcluded(ids);
     try {
-      const response = await apiClient.post("/api/v1/employer/workday/rebalance", {excluded:ids, token});
+      const response = await apiClient.post("/api/v1/employer/workday/rebalance", {excluded:ids, token, date:targetDate||undefined});
       if (token) refresh();
       else setPlan(response.data.data);
     } catch {
@@ -187,7 +198,17 @@ function Rebalance({ refresh }: {refresh:()=>void}) {
   }
 
   return <fieldset disabled={busy} className="space-y-3 rounded-lg border bg-white p-4 text-sm">
-    <button className="font-bold underline" onClick={()=>void request([])}>{t("Preview workload redistribution")}</button>
+    <h2 className="font-semibold">{t("Capacity forecast")}</h2>
+    <p>{t("Current assignments held constant. Interview minutes reduce daily capacity. Days off have zero capacity.")}</p>
+    {[7,14,30].map(days=><button className="mr-2 rounded border p-2" key={days} onClick={()=>void predict(days)}>{days} {t("Days")}</button>)}
+    {forecast && <div className="max-h-80 overflow-auto">
+      {forecast.map(row=><div className={row.risk?"border-l-4 border-amber-600 bg-amber-50 p-2":"border-b p-2"} key={row.member+"-"+row.date}>
+        {row.date} · {row.name} ({row.timezone}) · {t("Active applications")} {row.active} / {row.capacity??"∞"} · {t("Interviews")} {row.interviewMinutes} min {row.off && t("Day off")}
+        {row.risk && <button className="ml-2 font-semibold underline" onClick={()=>void request([],undefined,row.date)}>{t("Capacity risk · preview moves")}</button>}
+      </div>)}
+    </div>}
+    {date && <p>{t("Planning for")} {date} · {t("Approved moves take effect immediately.")}</p>}
+    <button className="font-bold underline" onClick={()=>void request([],undefined,"")}>{t("Preview workload redistribution")}</button>
     {failed && <p role="alert">{t("Refresh the workload preview and try again.")}</p>}
     {excluded.length>0 && <p>{t("Excluded applications")} {excluded.map(id=><button key={id} className="px-2 underline" onClick={()=>void request(excluded.filter(other=>other!==id))}>{t("Restore application")} #{id}</button>)}</p>}
     {plan && <p>{t("Active applications")} · {t("Before and after")}</p>}

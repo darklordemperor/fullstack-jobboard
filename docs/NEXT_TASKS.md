@@ -89,3 +89,5 @@ Extend [recruitment analytics](../backend/app/Infrastructure/Persistence/Eloquen
 - [x] D06 · Schedule safe retries for closed-account file removal
 
 - [x] D07 · Unify the candidate application timeline
+
+- [x] D08 · Forecast recruiting capacity and open redistribution
