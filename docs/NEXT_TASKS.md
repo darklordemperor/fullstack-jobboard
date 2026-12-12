@@ -30,7 +30,7 @@ Extend [the calendar](../frontend/src/features/jobs/presentation/components/Cand
 
 **Done when** — Both views honor the filters, inaccessible records cannot be opened, and candidates can export just the selected events.
 
-### C05 · Give candidates control over viewing history
+### C05 · Completed · Give candidates control over viewing history
 
 Add a profile setting to pause and resume [recent job tracking](../backend/app/Infrastructure/Persistence/Eloquent/CandidateOrganizer.php). Keep clearing history a separate action.
 

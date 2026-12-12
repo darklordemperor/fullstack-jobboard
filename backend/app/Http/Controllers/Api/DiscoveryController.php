@@ -70,4 +70,15 @@ final class DiscoveryController
     {
         return ApiResponse::success(['items' => $jobs->calendar($request->user()->id)])->header('Cache-Control', 'private, no-store');
     }
+
+    public function historySetting(ManageSavedJobListingsRequest $request): JsonResponse
+    {
+        $user = $request->user();
+        if ($request->isMethod('PUT')) {
+            $data = $request->validate(['enabled' => 'required|boolean']);
+            $user->forceFill(['track_recent' => $data['enabled']])->save();
+        }
+
+        return ApiResponse::success(['enabled' => (bool) $user->refresh()->track_recent])->header('Cache-Control', 'private, no-store');
+    }
 }

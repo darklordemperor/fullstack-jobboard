@@ -164,3 +164,20 @@ test('digest previews agree with the scheduled due day', function () {
         expect($search->dueDay($next->modify('-1 minute'), true))->toBeNull()->and($search->dueDay($next, true))->toBe($next->format('Y-m-d'));
     }
 });
+
+test('history tracking pauses across sessions independently of clearing', function () {
+    $user = User::factory()->create(['role' => 'jobseeker']);
+    $p = '/api/v1/jobseeker/history-setting';
+    $visits = '/api/v1/jobseeker/recent';
+    $this->actingAs($user)->getJson($p)->assertJsonPath('data.enabled', true);
+    $this->putJson($visits.'/'.JobListing::factory()->published()->create()->id)->assertOk();
+    $this->putJson($p, ['enabled' => false])->assertOk();
+    $path = $visits.'/'.JobListing::factory()->published()->create()->id;
+    $this->actingAs($user->fresh())->putJson($path)->assertOk();
+    $this->getJson($visits)->assertJsonCount(1, 'data.items');
+    $this->putJson($p, ['enabled' => true])->assertOk();
+    $this->putJson($path)->assertOk();
+    $this->getJson($visits)->assertJsonCount(2, 'data.items');
+    $this->deleteJson($visits)->assertOk();
+    $this->getJson($visits)->assertJsonCount(0, 'data.items');
+});

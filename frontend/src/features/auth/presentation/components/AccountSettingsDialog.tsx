@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { isPointerOutsideDialogRect } from "@/components/ui/ConfirmActionDialog";
 import type { UpdateProfileData } from "@/features/auth/application/dto/AuthCredentials";
 import { AuthRequestError } from "@/features/auth/application/errors/AuthRequestError";
+import {HistorySetting} from "./HistorySetting";
 import type { User } from "@/features/auth/domain/entities/User";
 
 export interface AccountSettingsFormValues {
@@ -389,6 +390,7 @@ export function AccountSettingsDialog({
       {...({ closedby: "any" } as Record<string, string>)}
       className="m-auto w-full max-w-lg rounded-xl border border-slate-200 bg-white p-0 shadow-xl"
     >
+      {isOpen && user.role==="jobseeker"&&<HistorySetting/>}
       <AccountSettingsDialogForm
         titleId={titleId}
         descriptionId={descriptionId}

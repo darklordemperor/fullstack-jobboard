@@ -12,7 +12,9 @@ final class CandidateOrganizer
     {
         abort_unless(JobListing::query()->acceptingApplications()->whereKey($id)->exists(), 404);
         DB::transaction(function () use ($user, $id) {
-            DB::table('users')->where('id', $user)->lockForUpdate()->first();
+            if (! DB::table('users')->where('id', $user)->lockForUpdate()->value('track_recent')) {
+                return;
+            }
             DB::table('recent_views')->upsert([['user_id' => $user, 'job_listing_id' => $id, 'seen_at' => now()->format('Y-m-d H:i:s.u')]], ['user_id', 'job_listing_id'], ['seen_at']);
             $views = DB::table('recent_views')->where('user_id', $user);
             $keep = (clone $views)->latest('seen_at')->orderByDesc('job_listing_id')->limit(30)->pluck('job_listing_id');

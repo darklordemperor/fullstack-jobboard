@@ -662,3 +662,28 @@ Each entry uses its unique Git subject prefix as the commit reference. Run git l
 - [NextBoardTest.php](<../backend/tests/Feature/NextBoardTest.php>)
 - [batchC.test.tsx](<../frontend/tests/batchC.test.tsx>)
 - [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+
+### C05 · Give candidates control over viewing history
+
+**Status** — Completed locally
+
+**Goal** — The API honors the preference across devices. Pausing creates no new entries, resuming records new visits, and clearing affects only the signed-in candidate.
+
+**Changes** — Persist the opt-out on the user. Check it inside the visit transaction and provide a settings control separate from clearing existing history.
+
+**Verification** — NextBoardTest passed 3 cases with 19 assertions including pause, resume and isolation.
+
+**Follow-up** — Migrate before deploying. Existing accounts default to recording.
+
+**Files**
+
+- [2026_12_12_1910000_recent_history_preference.php](<../backend/database/migrations/2026_12_12_1910000_recent_history_preference.php>)
+- [CandidateOrganizer.php](<../backend/app/Infrastructure/Persistence/Eloquent/CandidateOrganizer.php>)
+- [api.php](<../backend/routes/api.php>)
+- [DiscoveryController.php](<../backend/app/Http/Controllers/Api/DiscoveryController.php>)
+- [openapi.json](<../backend/resources/openapi.json>)
+- [HistorySetting.tsx](<../frontend/src/features/auth/presentation/components/HistorySetting.tsx>)
+- [AccountSettingsDialog.tsx](<../frontend/src/features/auth/presentation/components/AccountSettingsDialog.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [NextBoardTest.php](<../backend/tests/Feature/NextBoardTest.php>)
+- [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
