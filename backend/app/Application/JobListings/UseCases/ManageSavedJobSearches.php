@@ -31,4 +31,10 @@ final readonly class ManageSavedJobSearches
     {
         return $this->searches->remove($id, $userId);
     }
+
+    /** @param array<string, mixed> $filters */
+    public function replace(int $id, int $userId, string $name, array $filters): ?SavedJobSearch
+    {
+        return $this->searches->replace($id, $userId, $name, $filters);
+    }
 }

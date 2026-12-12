@@ -17,15 +17,17 @@ final class SavedJobSearchRequest extends FormRequest
         if ($this->isMethod('PATCH')) {
             return ['digestEnabled' => ['required', 'boolean']];
         }
-        if (! $this->isMethod('POST')) {
+        if (! $this->isMethod('POST') && ! $this->isMethod('PUT')) {
             return [];
         }
 
         $rules = [
             'name' => ['required', 'string', 'max:100'],
-            'filters' => ['present', 'array:keyword,location,employmentTypes,salaryCap,category,sort,postedWithinDays'],
-            'digestEnabled' => ['sometimes', 'boolean'],
+            'filters' => ['present', 'array:keyword,location,employmentTypes,salaryCap,salaryFloor,category,sort,postedWithinDays'],
         ];
+        if ($this->isMethod('POST')) {
+            $rules['digestEnabled'] = ['sometimes', 'boolean'];
+        }
         foreach (SearchJobListingsRequest::filterRules() as $key => $filterRules) {
             $rules["filters.{$key}"] = $filterRules;
         }

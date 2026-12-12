@@ -81,6 +81,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
     EmploymentType[]
   >(initial.employmentTypes);
   const [salaryCap, setSalaryCap] = useState(initial.salaryCap);
+  const [salaryFloor, setSalaryFloor] = useState(initial.salaryFloor);
   const [category, setCategory] = useState(initial.category ?? "");
   const { sort, postedWithinDays } = initial;
   const [page, setPage] = useState(initial.page);
@@ -111,6 +112,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
           location,
           employmentTypes: selectedEmploymentTypes,
           salaryCap,
+          salaryFloor,
           category,
           savedOnly: showSavedOnly || undefined,
           sort,
@@ -147,6 +149,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
     postedWithinDays,
     reloadToken,
     salaryCap,
+    salaryFloor,
     selectedEmploymentTypes,
     showSavedOnly,
     sort,
@@ -188,6 +191,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
     category: category || undefined,
     employmentTypes: selectedEmploymentTypes,
     salaryCap,
+    salaryFloor,
     sort,
     postedWithinDays,
   };
@@ -308,6 +312,17 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
                   placeholder={jobSearchText(language, "Any salary")}
                   className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
                 />
+              </label>
+
+              <label className="block">
+                <span className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Desired minimum salary (THB / month)")}</span>
+                <input value={salaryFloor ?? ""} type="number" min={0} max={10_000_000}
+                  className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+                  onChange={(event) => {
+                    const value = event.target.valueAsNumber;
+                    setSalaryFloor(Number.isInteger(value) && value >= 0 && value <= 10_000_000 ? value : undefined);
+                    resetPage();
+                  }} />
               </label>
 
               <label className="block">

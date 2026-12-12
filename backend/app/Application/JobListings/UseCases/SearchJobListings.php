@@ -18,6 +18,7 @@ final readonly class SearchJobListings
             location: $data->location,
             employmentTypes: $data->employmentTypes,
             salaryCap: $data->salaryCap,
+            salaryFloor: $data->salaryFloor,
             category: $data->category,
             sort: $data->sort,
             page: $data->page,

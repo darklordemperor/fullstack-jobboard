@@ -1184,7 +1184,8 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
+        /** Edit the saved search while retaining digest delivery history */
+        put: operations["replaceSavedJobSearch"];
         post?: never;
         /** Delete the candidate's saved search and stop future digests */
         delete: operations["deleteSavedJobSearch"];
@@ -2015,10 +2016,15 @@ export interface components {
             location?: string | null;
             employmentTypes?: components["schemas"]["EmploymentType"][];
             salaryCap?: number | null;
+            salaryFloor?: number | null;
             category?: string | null;
             sort?: components["schemas"]["JobListingSearchSort"];
             /** @enum {integer|null} */
             postedWithinDays?: 7 | 30 | 90 | null;
+        };
+        ReplaceSavedJobSearchRequest: {
+            name: string;
+            filters: components["schemas"]["SavedJobSearchFilters"];
         };
         SaveJobSearchRequest: {
             name: string;
@@ -3214,6 +3220,8 @@ export interface components {
         EmploymentTypes: components["schemas"]["EmploymentType"][];
         /** @example 90000 */
         SalaryCap: number;
+        /** @description Minimum desired monthly salary. Matches listings whose salary maximum reaches this amount. */
+        SalaryFloor: number;
         /** @example IT */
         Category: string;
         /**
@@ -4838,6 +4846,8 @@ export interface operations {
                 employmentTypes?: components["parameters"]["EmploymentTypes"];
                 /** @example 90000 */
                 salaryCap?: components["parameters"]["SalaryCap"];
+                /** @description Minimum desired monthly salary. Matches listings whose salary maximum reaches this amount. */
+                salaryFloor?: components["parameters"]["SalaryFloor"];
                 /** @example IT */
                 category?: components["parameters"]["Category"];
                 /**
@@ -5666,6 +5676,34 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
             419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    replaceSavedJobSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                search: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceSavedJobSearchRequest"];
+            };
+        };
+        responses: {
+            /** @description Search updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedJobSearchEnvelope"];
+                };
+            };
+            404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationError"];
         };
     };

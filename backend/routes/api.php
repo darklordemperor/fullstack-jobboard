@@ -188,6 +188,7 @@ Route::prefix('jobseeker/saved-searches')->middleware('auth:sanctum')->group(fun
     Route::get('/', [SavedJobSearchController::class, 'index']);
     Route::post('/', [SavedJobSearchController::class, 'store']);
     Route::patch('/{search}', [SavedJobSearchController::class, 'update'])->whereNumber('search');
+    Route::put('/{search}', [SavedJobSearchController::class, 'replace'])->whereNumber('search');
     Route::delete('/{search}', [SavedJobSearchController::class, 'destroy'])->whereNumber('search');
 });
 

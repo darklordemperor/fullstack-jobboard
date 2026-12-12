@@ -76,6 +76,8 @@ final class EloquentJobListingRepository implements JobListingRepository
                 array_map(fn (EmploymentType $type): string => $type->value, $criteria->employmentTypes),
             ))
             ->when($criteria->salaryCap !== null, fn (Builder $query) => $query->where('salary_minimum', '<=', $criteria->salaryCap))
+            ->when($criteria->salaryFloor !== null, fn (Builder $query) => $query->where('salary_maximum', '>=', $criteria->salaryFloor))
+            ->when($criteria->salaryFloor !== null && $criteria->salaryCap !== null && $criteria->salaryFloor > $criteria->salaryCap, fn (Builder $query) => $query->whereRaw('1 = 0'))
             ->when($criteria->category, fn (Builder $query, string $category) => $query->where('category', $category))
             ->when($criteria->postedWithinDays !== null, fn (Builder $query) => $query
                 ->where('job_listings.published_at', '>=', ($asOf ?? Date::now('UTC')->toDateTimeImmutable())

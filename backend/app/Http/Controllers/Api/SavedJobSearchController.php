@@ -47,4 +47,12 @@ final class SavedJobSearchController extends Controller
 
         return ApiResponse::success(message: 'Saved search removed.');
     }
+
+    public function replace(SavedJobSearchRequest $request, int $search, ManageSavedJobSearches $searches): JsonResponse
+    {
+        $updated = $searches->replace($search, (int) $request->user()->getAuthIdentifier(), $request->validated('name'), $request->validated('filters'))
+            ?? throw new NotFoundHttpException('Saved search not found.');
+
+        return ApiResponse::success(SavedJobSearchResource::make($updated), 'Saved search updated.');
+    }
 }

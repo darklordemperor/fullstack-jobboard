@@ -43,6 +43,7 @@ export class LaravelJobRepository implements JobRepository {
       location: filters.location,
       employmentTypes: filters.employmentTypes,
       salaryCap: filters.salaryCap,
+      ...(filters.salaryFloor !== undefined && { salaryFloor: filters.salaryFloor }),
       category: filters.category,
       savedOnly: filters.savedOnly,
       sort: filters.sort,

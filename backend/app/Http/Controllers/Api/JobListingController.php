@@ -51,6 +51,7 @@ class JobListingController extends Controller
             location: $request->validated('location'),
             employmentTypes: $employmentTypes,
             salaryCap: $request->filled('salaryCap') ? $request->integer('salaryCap') : null,
+            salaryFloor: $request->filled('salaryFloor') ? $request->integer('salaryFloor') : null,
             category: $request->validated('category'),
             sort: $request->validated('sort') ?? 'newest',
             page: $request->integer('page', 1),

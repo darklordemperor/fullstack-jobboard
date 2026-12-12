@@ -43,6 +43,14 @@ export const savedJobSearches = {
     });
   },
 
+  replace(id: number, input: Schemas["ReplaceSavedJobSearchRequest"]): Promise<SavedJobSearch> {
+    return request(async () => {
+      await apiClient.get("/sanctum/csrf-cookie");
+      const response = await apiClient.put<Schemas["SavedJobSearchEnvelope"]>(`${endpoint}/${id}`, input);
+      return response.data.data;
+    });
+  },
+
   remove(id: number): Promise<void> {
     return request(async () => {
       await apiClient.get("/sanctum/csrf-cookie");

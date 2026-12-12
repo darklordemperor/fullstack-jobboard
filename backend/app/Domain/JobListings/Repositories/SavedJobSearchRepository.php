@@ -16,6 +16,9 @@ interface SavedJobSearchRepository
 
     public function updateDigest(int $id, int $userId, bool $enabled, DateTimeImmutable $at): ?SavedJobSearch;
 
+    /** @param array<string, mixed> $filters */
+    public function replace(int $id, int $userId, string $name, array $filters): ?SavedJobSearch;
+
     public function remove(int $id, int $userId): bool;
 
     /** @return iterable<int> */

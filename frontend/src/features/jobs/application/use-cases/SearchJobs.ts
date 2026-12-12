@@ -11,6 +11,7 @@ export interface JobSearchFilters {
   location?: string;
   employmentTypes: EmploymentType[];
   salaryCap?: number;
+  salaryFloor?: number;
   category?: string;
   savedOnly?: boolean;
   sort: JobListingSort;

@@ -61,6 +61,23 @@ final readonly class EloquentSavedJobSearchRepository implements SavedJobSearchR
         return $this->searches()->where('user_id', $userId)->where('id', $id)->delete() > 0;
     }
 
+    public function replace(int $id, int $userId, string $name, array $filters): ?SavedJobSearch
+    {
+        return DB::transaction(function () use ($id, $userId, $name, $filters): ?SavedJobSearch {
+            $owned = $this->searches()->where('user_id', $userId)->where('id', $id);
+            $row = $owned->lockForUpdate()->first();
+            if ($row === null) {
+                return null;
+            }
+
+            $row->name = $name;
+            $row->filters = json_encode($filters, JSON_THROW_ON_ERROR);
+            $owned->update(['name' => $row->name, 'filters' => $row->filters]);
+
+            return $this->entity($row);
+        }, attempts: 3);
+    }
+
     public function enabledIds(string $day): iterable
     {
         foreach ($this->searches()->whereNotNull('digest_enabled_at')->where(function (Builder $query) use ($day): void {
@@ -136,6 +153,7 @@ final readonly class EloquentSavedJobSearchRepository implements SavedJobSearchR
                 location: $filters['location'] ?? null,
                 employmentTypes: array_values(array_map(EmploymentType::from(...), array_unique($filters['employmentTypes'] ?? []))),
                 salaryCap: isset($filters['salaryCap']) ? (int) $filters['salaryCap'] : null,
+                salaryFloor: isset($filters['salaryFloor']) ? (int) $filters['salaryFloor'] : null,
                 category: $filters['category'] ?? null,
                 sort: $filters['sort'] ?? 'newest',
                 page: 1,

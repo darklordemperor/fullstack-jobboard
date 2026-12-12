@@ -50,6 +50,7 @@ class SearchJobListingsRequest extends FormRequest
             'employmentTypes' => ['nullable', 'array', 'max:4'],
             'employmentTypes.*' => [Rule::enum(EmploymentType::class)],
             'salaryCap' => ['nullable', 'integer', 'min:0', 'max:10000000'],
+            'salaryFloor' => ['nullable', 'integer', 'min:0', 'max:10000000'],
             'category' => ['nullable', 'string', 'max:100'],
             'sort' => ['nullable', Rule::in(['newest', 'salary_desc', 'relevance'])],
             'postedWithinDays' => ['nullable', 'integer', Rule::in([7, 30, 90])],

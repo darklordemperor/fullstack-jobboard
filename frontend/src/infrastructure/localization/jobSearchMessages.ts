@@ -1,6 +1,9 @@
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Edit saved search": "แก้ไขการค้นหาที่บันทึกไว้",
+  "At least": "อย่างน้อย",
+  "Desired minimum salary (THB / month)": "เงินเดือนขั้นต่ำที่ต้องการ (บาทต่อเดือน)",
   "Moderation appeals": "คำขอทบทวนประกาศ",
   "Unread only": "เฉพาะที่ยังไม่ได้อ่าน",
   "Unread": "ยังไม่ได้อ่าน",
@@ -196,8 +199,6 @@ const thaiMessages = {
   "Messages could not be loaded.": "โหลดข้อความไม่ได้",
   "The message could not be sent. Try again.": "ส่งข้อความไม่ได้ โปรดลองอีกครั้ง",
   "The conversation could not be marked as read.": "ทำเครื่องหมายว่าอ่านแล้วไม่ได้",
-  "Email preferences could not be loaded.": "โหลดการตั้งค่าอีเมลไม่ได้",
-  "Email preferences could not be saved.": "บันทึกการตั้งค่าอีเมลไม่ได้",
   "Notification history could not be loaded.": "โหลดประวัติการแจ้งเตือนไม่ได้",
   "The read status could not be updated.": "อัปเดตสถานะการอ่านไม่ได้",
   "New applications": "ใบสมัครใหม่",
@@ -296,11 +297,7 @@ const thaiMessages = {
   "View details →": "ดูรายละเอียด →",
   "Loading notifications…": "กำลังโหลดการแจ้งเตือน…",
   "Notifications could not be loaded.": "โหลดการแจ้งเตือนไม่ได้",
-  "Email preferences": "การตั้งค่าอีเมล",
-  "Email me about interviews": "รับอีเมลเกี่ยวกับการสัมภาษณ์",
-  "Email me about job offers": "รับอีเมลเกี่ยวกับข้อเสนองาน",
   "Save preferences": "บันทึกการตั้งค่า",
-  "Email preferences saved.": "บันทึกการตั้งค่าอีเมลแล้ว",
   "Notification history": "ประวัติการแจ้งเตือน",
   "Notification type": "ประเภทการแจ้งเตือน",
   "All types": "ทุกประเภท",

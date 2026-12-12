@@ -24,6 +24,7 @@ final readonly class SavedJobSearch
             'location' => $this->criteria->location,
             'employmentTypes' => array_map(fn ($type): string => $type->value, $this->criteria->employmentTypes),
             'salaryCap' => $this->criteria->salaryCap,
+            'salaryFloor' => $this->criteria->salaryFloor,
             'category' => $this->criteria->category,
             'sort' => $this->criteria->sort,
             'postedWithinDays' => $this->criteria->postedWithinDays,

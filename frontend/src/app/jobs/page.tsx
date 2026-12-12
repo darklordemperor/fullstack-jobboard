@@ -84,6 +84,10 @@ export default async function PublicJobsPage({ searchParams }: PageProps<"/jobs"
               <input className={fieldClass} type="number" name="salaryCap" min={0} max={10_000_000} defaultValue={filters.salaryCap} />
             </label>
             <label className="grid gap-2 text-sm font-semibold">
+              {jobSearchText(language, "Desired minimum salary (THB / month)")}
+              <input className={fieldClass} type="number" name="salaryFloor" min={0} max={10_000_000} defaultValue={filters.salaryFloor} />
+            </label>
+            <label className="grid gap-2 text-sm font-semibold">
               {jobSearchText(language, "Date posted")}
               <select className={fieldClass} name="postedWithinDays" defaultValue={filters.postedWithinDays ?? ""}>
                 <option value="">{jobSearchText(language, "Any time")}</option>

@@ -1912,6 +1912,7 @@
           { "$ref": "#/components/parameters/Location" },
           { "$ref": "#/components/parameters/EmploymentTypes" },
           { "$ref": "#/components/parameters/SalaryCap" },
+          { "$ref": "#/components/parameters/SalaryFloor" },
           { "$ref": "#/components/parameters/Category" },
           { "$ref": "#/components/parameters/SavedOnly" },
           { "$ref": "#/components/parameters/JobSort" },
@@ -2468,6 +2469,12 @@
     },
     "/jobseeker/saved-searches/{search}": {
       "parameters": [{ "name": "search", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }],
+      "put": {
+        "operationId": "replaceSavedJobSearch", "summary": "Edit the saved search while retaining digest delivery history",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReplaceSavedJobSearchRequest" } } } },
+        "responses": { "200": { "description": "Search updated", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SavedJobSearchEnvelope" } } } }, "404": { "$ref": "#/components/responses/NotFound" }, "422": { "$ref": "#/components/responses/ValidationError" } }
+      },
       "patch": {
         "tags": ["Job Listings"], "summary": "Enable or pause the saved search's daily in-app digest", "operationId": "updateSavedJobSearchDigest",
         "security": [{ "sanctumSession": [], "xsrfToken": [] }],
@@ -3204,6 +3211,12 @@
         "schema": { "type": "integer", "minimum": 0, "maximum": 10000000 },
         "example": 90000
       },
+      "SalaryFloor": {
+        "name": "salaryFloor",
+        "in": "query",
+        "description": "Minimum desired monthly salary. Matches listings whose salary maximum reaches this amount.",
+        "schema": { "type": "integer", "minimum": 0, "maximum": 10000000 }
+      },
       "Category": {
         "name": "category",
         "in": "query",
@@ -3742,9 +3755,17 @@
           "location": { "type": ["string", "null"], "maxLength": 100 },
           "employmentTypes": { "type": "array", "maxItems": 4, "items": { "$ref": "#/components/schemas/EmploymentType" } },
           "salaryCap": { "type": ["integer", "null"], "minimum": 0, "maximum": 10000000 },
+          "salaryFloor": { "type": ["integer", "null"], "minimum": 0, "maximum": 10000000 },
           "category": { "type": ["string", "null"], "maxLength": 100 },
           "sort": { "$ref": "#/components/schemas/JobListingSearchSort" },
           "postedWithinDays": { "type": ["integer", "null"], "enum": [7, 30, 90, null] }
+        }
+      },
+      "ReplaceSavedJobSearchRequest": {
+        "type": "object", "required": ["name", "filters"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "filters": { "$ref": "#/components/schemas/SavedJobSearchFilters" }
         }
       },
       "SaveJobSearchRequest": {
