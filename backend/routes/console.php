@@ -8,6 +8,7 @@ use App\Domain\Admin\Enums\MonitoredScheduledTask;
 use App\Domain\Admin\Repositories\OperationsRepository;
 use App\Infrastructure\Persistence\Eloquent\AssignmentEscalation;
 use App\Infrastructure\Persistence\Eloquent\DeadlineReminders;
+use App\Infrastructure\Persistence\Eloquent\MaintenanceOperations;
 use App\Infrastructure\Persistence\Eloquent\RecruitingSlaReminders;
 use App\Infrastructure\Storage\ClamAvScanner;
 use App\Infrastructure\Storage\PrivateFileScans;
@@ -59,6 +60,16 @@ Artisan::command(MonitoredScheduledTask::InterviewReminders->value, function (Se
 })->purpose('Send both participants an in-app reminder for interviews starting within an hour');
 
 Schedule::command(MonitoredScheduledTask::InterviewReminders->value)->everyMinute()->withoutOverlapping(5);
+
+Artisan::command(MonitoredScheduledTask::ResumePurge->value, function (MaintenanceOperations $maintenance, RecordScheduledTaskRun $runs): int {
+    $task = MonitoredScheduledTask::ResumePurge;
+    $result = $runs->execute($task, static fn (DateTimeImmutable $now): array => $maintenance->run($task, $now));
+    $this->info(sprintf('Removed %d queued resumes.', $result['processed']));
+
+    return (int) ($result['failed'] > 0);
+})->purpose('Purge resume files queued by closed candidate accounts');
+
+Schedule::command(MonitoredScheduledTask::ResumePurge->value)->everyFiveMinutes()->withoutOverlapping(15);
 
 Artisan::command('files:scan-private', function (PrivateFileScans $files, ClamAvScanner $scanner, RecordScheduledTaskRun $runs): void {
     $result = $runs->execute(MonitoredScheduledTask::PrivateScans, static function () use ($files, $scanner): array {

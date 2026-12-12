@@ -913,7 +913,7 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 
 **Goal** — Recover private edits after reopening a bookmark without overwriting changes made on another device.
 
-**Git** — Search for `D05 Recover private bookmark drafts and detect stale writes`
+**Git** — 695e7b5
 
 **Status** — Completed locally
 

@@ -11,7 +11,7 @@ type Operations = components["schemas"]["AdminOperations"];
 type Run = components["schemas"]["ScheduledTaskRun"];
 
 function overdue(start: string, command: string) {
-  const minutes: Record<string, number> = { "jobs:saved-search-digests": 10, "files:scan-private": 10, "jobs:close-expired": 10, "applications:send-sla-reminders": 75, "jobs:deadline-reminders": 15, "interviews:send-reminders": 10 };
+  const minutes: Record<string, number> = { "jobs:saved-search-digests": 10, "files:scan-private": 10, "jobs:close-expired": 10, "applications:send-sla-reminders": 75, "jobs:deadline-reminders": 15, "accounts:purge-resumes": 15, "interviews:send-reminders": 10 };
   return Date.now() - Date.parse(start) > (minutes[command] ?? 1500) * 60000;
 }
 
@@ -21,6 +21,7 @@ const taskDetails: Record<Operations["tasks"][number]["command"], { name: string
   "interviews:send-reminders": { name: "Interview reminders", schedule: "Every minute", unit: "appointments reminded" },
   "files:scan-private": { name: "Private file scans", schedule: "Every minute", unit: "processed" },
   "applications:send-sla-reminders": { name: "Recruiter reminders", schedule: "Hourly", unit: "sent" },
+  "accounts:purge-resumes": { name: "Closed-account resume purge", schedule: "Every five minutes", unit: "purged" },
   "jobs:deadline-reminders": { name: "Deadline reminders", schedule: "Every five minutes", unit: "sent" },
 };
 

@@ -2071,7 +2071,7 @@ export interface components {
         AdminOperations: {
             tasks: {
                 /** @enum {string} */
-                command: "jobs:saved-search-digests" | "jobs:close-expired" | "interviews:send-reminders" | "files:scan-private" | "applications:send-sla-reminders" | "jobs:deadline-reminders";
+                command: "jobs:saved-search-digests" | "jobs:close-expired" | "interviews:send-reminders" | "accounts:purge-resumes" | "files:scan-private" | "applications:send-sla-reminders" | "jobs:deadline-reminders";
                 runs: components["schemas"]["ScheduledTaskRun"][];
             }[];
             failedQueue: {

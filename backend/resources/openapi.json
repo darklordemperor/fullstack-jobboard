@@ -5013,7 +5013,7 @@
               "type": "object",
               "required": ["command", "runs"],
               "properties": {
-                "command": { "type": "string", "enum": ["jobs:saved-search-digests", "jobs:close-expired", "interviews:send-reminders", "files:scan-private", "applications:send-sla-reminders", "jobs:deadline-reminders"] },
+                "command": { "type": "string", "enum": ["jobs:saved-search-digests", "jobs:close-expired", "interviews:send-reminders", "accounts:purge-resumes", "files:scan-private", "applications:send-sla-reminders", "jobs:deadline-reminders"] },
                 "runs": { "type": "array", "items": { "$ref": "#/components/schemas/ScheduledTaskRun" } }
               }
             }
