@@ -70,7 +70,9 @@
                       "type": "object",
                       "required": [
                         "moves",
-                        "token"
+                        "token",
+                        "blocked",
+                        "totals"
                       ],
                       "properties": {
                         "moves": {
@@ -109,6 +111,54 @@
                         },
                         "token": {
                           "type": "string"
+                        },
+                        "blocked": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "title",
+                              "reason"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "totals": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "name",
+                              "before",
+                              "after"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "before": {
+                                "type": "integer"
+                              },
+                              "after": {
+                                "type": "integer"
+                              }
+                            }
+                          }
                         }
                       }
                     }

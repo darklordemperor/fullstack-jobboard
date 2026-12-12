@@ -3721,6 +3721,17 @@ export interface operations {
                                 reason: string;
                             }[];
                             token: string;
+                            blocked: {
+                                id: number;
+                                title: string;
+                                reason: string;
+                            }[];
+                            totals: {
+                                id: number;
+                                name: string;
+                                before: number;
+                                after: number;
+                            }[];
                         };
                     };
                 };

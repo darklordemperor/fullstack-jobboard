@@ -844,7 +844,7 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 
 **Goal** — Let employers refine one filter at a time and identify the selected cohort in exported data.
 
-**Git** — Search for `D02 Remove individual hiring filters and label CSV exports`
+**Git** — 165e56c
 
 **Status** — Completed locally
 
@@ -860,3 +860,26 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 - [page.tsx](<../frontend/src/app/(dashboard)/employer/analytics/page.tsx>)
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [batchD.test.tsx](<../frontend/tests/batchD.test.tsx>)
+
+### D03 · Explain and confirm proposed workload moves · 2026-12-12
+
+**Goal** — Make workload changes reviewable before approval, including exclusions and applications that cannot move.
+
+**Git** — Search for `D03 Explain and confirm proposed workload moves`
+
+**Status** — Completed locally
+
+**Changes** — Compute before and after counts from the locked workload snapshot. Distinguish unavailable colleagues from exhausted capacity. Each excluded ID can be restored independently. Confirmation lists the exact moves before submitting the original concurrency token.
+
+**Verification** — Isolated Pest passed 8 assertions for totals, restored assignments, access and missing destinations.
+
+**Follow-up** — No migration required.
+
+**Files**
+
+- [WorkloadRebalance.php](<../backend/app/Infrastructure/Persistence/Eloquent/WorkloadRebalance.php>)
+- [openapi.json](<../backend/resources/openapi.json>)
+- [page.tsx](<../frontend/src/app/(dashboard)/employer/workday/page.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [BatchDTest.php](<../backend/tests/Feature/BatchDTest.php>)
+- [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)

@@ -34,6 +34,8 @@ final readonly class WorkloadRebalance
                 $rules[$member] = $raw ? json_decode($raw, true, flags: JSON_THROW_ON_ERROR) : null;
                 $available[$member] = $this->availability->allows($owner, $now->toIso8601String(), 1, $rules[$member], lock: true);
             }
+            $before = $loads;
+            $blocked = [];
             $moves = [];
             foreach ($rows as $row) {
                 $from = $row->assigned_recruiter_id;
@@ -48,6 +50,8 @@ final readonly class WorkloadRebalance
                     }
                 }
                 if ($target === null) {
+                    $blocked[] = ['id' => $row->id, 'title' => $row->title, 'reason' => in_array(true, array_diff_key($available, [$from => true]), true) ? 'No remaining capacity' : 'No available colleague'];
+
                     continue;
                 }
                 $loads[$from]--;
@@ -65,7 +69,12 @@ final readonly class WorkloadRebalance
                 }
             }
 
-            return ['moves' => $moves, 'token' => $version];
+            $totals = [];
+            foreach ($before as $id => $count) {
+                $totals[] = ['id' => $id, 'name' => $names[$id] ?? '#'.$id, 'before' => $count, 'after' => $loads[$id]];
+            }
+
+            return ['blocked' => $blocked, 'totals' => $totals, 'moves' => $moves, 'token' => $version];
         }, 3);
     }
 }

@@ -189,11 +189,16 @@ function Rebalance({ refresh }: {refresh:()=>void}) {
   return <fieldset disabled={busy} className="space-y-3 rounded-lg border bg-white p-4 text-sm">
     <button className="font-bold underline" onClick={()=>void request([])}>{t("Preview workload redistribution")}</button>
     {failed && <p role="alert">{t("Refresh the workload preview and try again.")}</p>}
-    {excluded.length>0 && <p>{t("Excluded applications")} {excluded.join(", ")}</p>}
+    {excluded.length>0 && <p>{t("Excluded applications")} {excluded.map(id=><button key={id} className="px-2 underline" onClick={()=>void request(excluded.filter(other=>other!==id))}>{t("Restore application")} #{id}</button>)}</p>}
+    {plan && <p>{t("Active applications")} · {t("Before and after")}</p>}
+    {plan?.totals.map(row=><p key={row.id}>{row.name} #{row.id} · {row.before} → {row.after}</p>)}
+    {plan?.blocked.map(row=><p key={row.id}>#{row.id} {row.title} · {t(row.reason)}</p>)}
     {plan?.moves.map(move=><p key={move.id}>
       #{move.id} {move.title} · {move.from} → {move.to} · {t(move.reason)}
       <button className="ml-3 underline" onClick={()=>void request([...excluded,move.id])}>{t("Exclude and recalculate")}</button>
     </p>)}
-    {plan && (plan.moves.length ? <button className="rounded bg-emerald-800 p-2 text-white" onClick={()=>void request(excluded,plan.token)}>{t("Apply moves")}</button> : <p>{t("No eligible moves")}</p>)}
+    {plan && (plan.moves.length ? <button className="rounded bg-emerald-800 p-2 text-white" onClick={()=>{
+      if(window.confirm([t("Apply moves")+" ("+plan.moves.length+")",...plan.moves.map(m=>"#"+m.id+" "+m.from+" → "+m.to)].join("\n"))) void request(excluded,plan.token);
+    }}>{t("Apply moves")}</button> : <p>{t("No eligible moves")}</p>)}
   </fieldset>;
 }
