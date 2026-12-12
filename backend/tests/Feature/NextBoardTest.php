@@ -77,8 +77,10 @@ test('quiet hours defer across midnight, bypass deadlines and suppress retries',
     $next = function () use (&$count) {
         $count++;
     };
+    $middleware = $notice->middleware($u, 'database')[0];
+    $this->travel(8)->hours();
     foreach ([1, 2] as $try) {
-        $notice->middleware($u, 'database')[0]->handle(new stdClass, $next);
+        $middleware->handle(new SendQueuedNotifications($u, $notice, ['database']), $next);
     }
     expect($count)->toBe(1);
     $this->getJson('/api/v1/notifications/deferred')->assertJsonCount(1, 'data.items');
@@ -205,4 +207,28 @@ test('closure erases only the exported organizer and invalidates delayed work', 
     foreach (['saved_job_listings', 'recent_views', 'dismissed_recommendations', 'notification_deferrals'] as $table) {
         expect(DB::table($table)->pluck('user_id')->all())->toBe([$b->id]);
     }
+});
+
+test('deferred attempts respect preferences and expose failures without replaying success', function () {
+    $u = User::factory()->create(['in_app_application_messages' => true]);
+    $n = new ApplicationMessageReceived(1, 'Job', 'jobseeker');
+    $job = new SendQueuedNotifications($u, $n, ['database']);
+    foreach (['retry', 'skip'] as $id) {
+        $n->id = $id;
+        $m = QuietHours::record($u, $n, 'database', now()->toImmutable());
+        if ($id === 'skip') {
+            DB::table('users')->where('id', $u->id)->update(['in_app_application_messages' => false]);
+        } else {
+            expect(fn () => $m->handle($job, fn () => throw new RuntimeException('retry')))->toThrow(RuntimeException::class);
+            expect(DB::table('notification_deferrals')->value('outcome'))->toBe('failed');
+        }
+        $count = 0;
+        foreach ([1, 2] as $i) {
+            $m->handle($job, function () use (&$count) {
+                $count++;
+            });
+        }
+        expect($count)->toBe($id === 'skip' ? 0 : 1);
+    }
+    $this->actingAs($u)->getJson('/api/v1/notifications/deferred')->assertJsonPath('data.items.0.outcome', 'suppressed')->assertJsonPath('data.items.1.outcome','processed');
 });

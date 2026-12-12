@@ -46,7 +46,7 @@ Review private notes, priorities, recent views, dismissed recommendations, and d
 
 ## Phase C · Operational reliability
 
-### C07 · Track deferred notification outcomes
+### C07 · Completed · Track deferred notification outcomes
 
 Extend [quiet-hours processing](../backend/app/Infrastructure/Notifications/QuietHours.php) to distinguish pending, processed, suppressed, and failed attempts. Recheck the recipient’s current settings before dispatch.
 

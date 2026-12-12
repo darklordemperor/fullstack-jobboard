@@ -108,6 +108,6 @@ class NotificationController extends Controller
 
     public function deferred(Request $request): JsonResponse
     {
-        return ApiResponse::success(['items' => DB::table('notification_deferrals')->where('user_id', $request->user()->id)->latest('id')->limit(30)->get(['id', 'notice', 'channel', 'resume_at', 'processed_at'])])->header('Cache-Control', 'private, no-store');
+        return ApiResponse::success(['items' => DB::table('notification_deferrals')->where('user_id', $request->user()->id)->latest('id')->limit(30)->get(['id', 'notice', 'channel', 'resume_at', 'processed_at', 'outcome'])])->header('Cache-Control', 'private, no-store');
     }
 }

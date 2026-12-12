@@ -96,7 +96,7 @@ export default function NotificationHistoryPage() {
     }
   }
 
-  const [history,setHistory]=useState<{id:number;notice:string;channel:string;resume_at:string;processed_at:string|null}[]>();
+  const [history,setHistory]=useState<{id:number;notice:string;channel:string;resume_at:string;processed_at:string|null;outcome:"processed"|"pending"|"failed"|"suppressed"}[]>();
   const [deferError,setDeferError]=useState(false);
   async function loadHistory(){
     setDeferError(false);
@@ -164,7 +164,7 @@ export default function NotificationHistoryPage() {
               </fieldset>
               <details onToggle={e=>{if(e.currentTarget.open)void loadHistory()}}>
               <summary className="cursor-pointer font-semibold">{t("Deferred notifications")}</summary>
-              {deferError?<button type="button" onClick={()=>void loadHistory()}>{t("Retry")}</button>:history?.length===0?t("No deferrals"):history?.map(item=><p key={item.id}>{item.notice} · {t(item.channel)} · {t(item.processed_at?"Processed":"Scheduled")} · {new Date((item.processed_at??item.resume_at).replace(" ","T")+"Z").toLocaleString()}</p>)}
+              {deferError?<button type="button" onClick={()=>void loadHistory()}>{t("Retry")}</button>:history?.length===0?t("No deferrals"):history?.map(item=><p key={item.id}>{item.notice} · {t(item.channel)} · {t(({processed:"Processed",pending:"Scheduled",failed:"Processing failed",suppressed:"Skipped by current settings"})[item.outcome])} · {new Date((item.processed_at??item.resume_at).replace(" ","T")+"Z").toLocaleString()}</p>)}
               </details>
               <button type="submit" className={control}>{saving ? t("Saving…") : t("Save preferences")}</button>
               {preferencesSaved && <p role="status" className="text-sm text-emerald-800">{t("Notification preferences saved.")}</p>}

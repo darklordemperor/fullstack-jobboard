@@ -2,6 +2,7 @@
 
 namespace App\Infrastructure\Notifications;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -42,14 +43,33 @@ final readonly class QuietHours
 
     public function handle(object $job, \Closure $next): void
     {
-        DB::transaction(function () use ($job, $next) {
-            $row = DB::table('notification_deferrals')->where('delivery_key', $this->key);
-            $entry = $row->lockForUpdate()->first();
-            if (! $entry || $entry->processed_at) {
-                return;
-            }
-            $next($job);
-            $row->update(['processed_at' => now('UTC')]);
-        });
+        $row = DB::table('notification_deferrals')->where('delivery_key', $this->key);
+        try {
+            DB::transaction(function () use ($job, $next, $row) {
+                $user = User::query()->lockForUpdate()->find($job->notifiables->first()->id);
+                $entry = (clone $row)->lockForUpdate()->first();
+                if (! $entry || $entry->processed_at) {
+                    return;
+                }
+                if (! $user || $user->id != $entry->user_id || $user->isSuspended() || ! $job->notification->shouldSend($user, $job->channels[0])) {
+                    $row->update(['outcome' => 'suppressed', 'processed_at' => now('UTC')]);
+
+                    return;
+                }
+                $until = $job->notification->withDelay($user, $job->channels[0]);
+                if ($until) {
+                    $row->update(['outcome' => 'pending', 'resume_at' => $until]);
+                    $job->release($until);
+
+                    return;
+                }
+                $job->notifiables->first()->setRawAttributes($user->getAttributes(), true);
+                $next($job);
+                $row->update(['outcome' => 'processed', 'processed_at' => now('UTC')]);
+            });
+        } catch (\Throwable $failure) {
+            $row->whereNull('processed_at')->update(['outcome' => 'failed']);
+            throw $failure;
+        }
     }
 }

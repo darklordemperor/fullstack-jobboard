@@ -36,7 +36,7 @@ final class CandidateDataExportController
                 'bookmarks' => $owned('saved_job_listings', ['job_listing_id', 'note', 'priority']),
                 'recent' => $owned('recent_views', ['job_listing_id', 'seen_at']),
                 'dismissed' => $owned('dismissed_recommendations', ['job_listing_id']),
-                'deferrals' => $owned('notification_deferrals', ['notice', 'channel', 'resume_at', 'processed_at'], 'id'),
+                'deferrals' => $owned('notification_deferrals', ['notice', 'channel', 'resume_at', 'processed_at', 'outcome'], 'id'),
             ],
             'profile' => [
                 'name' => $user->name, 'email' => $user->email, 'language' => $user->preferredLocale(),

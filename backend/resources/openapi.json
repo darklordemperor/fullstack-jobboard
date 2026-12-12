@@ -501,7 +501,7 @@
                               "notice",
                               "channel",
                               "resume_at",
-                              "processed_at"
+                              "outcome", "processed_at"
                             ],
                             "properties": {
                               "id": {
@@ -516,6 +516,7 @@
                               "resume_at": {
                                 "type": "string"
                               },
+                              "outcome": {"type":"string","enum":["pending","processed","suppressed","failed"]},
                               "processed_at": {
                                 "oneOf": [
                                   {
@@ -3410,7 +3411,7 @@
             "content": { "application/json": { "schema": {
               "type": "object", "required": ["profile", "applications", "organizer"],
               "properties": {
-                "organizer": {"type":"object","required":["tracking","bookmarks","recent","dismissed","deferrals"],"properties":{"tracking":{"type":"boolean"},"bookmarks":{"type":"array","items":{"type":"object","required":["job_listing_id","note","priority"],"properties":{"job_listing_id":{"type":"integer"},"note":{"oneOf":[{"type":"string"},{"type":"null"}]},"priority":{"type":"string"}}}},"recent":{"type":"array","items":{"type":"object","required":["job_listing_id","seen_at"],"properties":{"job_listing_id":{"type":"integer"},"seen_at":{"type":"string"}}}},"dismissed":{"type":"array","items":{"type":"object","required":["job_listing_id"],"properties":{"job_listing_id":{"type":"integer"}}}},"deferrals":{"type":"array","items":{"type":"object","required":["notice","channel","resume_at","processed_at"],"properties":{"notice":{"type":"string"},"channel":{"type":"string"},"resume_at":{"type":"string"},"processed_at":{"oneOf":[{"type":"string"},{"type":"null"}]}}}}}},
+                "organizer": {"type":"object","required":["tracking","bookmarks","recent","dismissed","deferrals"],"properties":{"tracking":{"type":"boolean"},"bookmarks":{"type":"array","items":{"type":"object","required":["job_listing_id","note","priority"],"properties":{"job_listing_id":{"type":"integer"},"note":{"oneOf":[{"type":"string"},{"type":"null"}]},"priority":{"type":"string"}}}},"recent":{"type":"array","items":{"type":"object","required":["job_listing_id","seen_at"],"properties":{"job_listing_id":{"type":"integer"},"seen_at":{"type":"string"}}}},"dismissed":{"type":"array","items":{"type":"object","required":["job_listing_id"],"properties":{"job_listing_id":{"type":"integer"}}}},"deferrals":{"type":"array","items":{"type":"object","required":["notice","channel","resume_at","processed_at","outcome"],"properties":{"notice":{"type":"string"},"channel":{"type":"string"},"resume_at":{"type":"string"},"outcome":{"type":"string","enum":["pending","processed","suppressed","failed"]},"processed_at":{"oneOf":[{"type":"string"},{"type":"null"}]}}}}}},
                 "profile": { "type": "object", "required": ["name", "email", "language", "career"], "properties": {
                   "name": { "type": "string" }, "email": { "type": "string", "format": "email" }, "language": { "type": "string" },
                   "career": { "oneOf": [{ "$ref": "#/components/schemas/CareerProfile" }, { "type": "null" }] }

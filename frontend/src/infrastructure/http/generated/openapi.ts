@@ -3833,6 +3833,8 @@ export interface operations {
                                 notice: string;
                                 channel: string;
                                 resume_at: string;
+                                /** @enum {string} */
+                                outcome: "pending" | "processed" | "suppressed" | "failed";
                                 processed_at: string | null;
                             }[];
                         };
@@ -6636,6 +6638,8 @@ export interface operations {
                                 notice: string;
                                 channel: string;
                                 resume_at: string;
+                                /** @enum {string} */
+                                outcome: "pending" | "processed" | "suppressed" | "failed";
                                 processed_at: string | null;
                             }[];
                         };

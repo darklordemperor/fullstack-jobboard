@@ -711,3 +711,27 @@ Each entry uses its unique Git subject prefix as the commit reference. Run git l
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [NextBoardTest.php](<../backend/tests/Feature/NextBoardTest.php>)
 - [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+
+### C07 · Track deferred notification outcomes
+
+**Status** — Completed locally
+
+**Goal** — A preference change during a delay is honored, failed jobs are visible, and replaying an attempt cannot duplicate a successful notification. Show delivery confirmation only when supported by provider evidence.
+
+**Changes** — Backfill processed attempts and persist pending, suppressed, failed or processed outcomes in history and export. Lock the recipient and attempt, check current channel settings and quiet time, release extended delays, and propagate exceptions for retry. Terminal records block replay.
+
+**Verification** — Four targeted Pest tests passed with 25 assertions including a changed channel, simulated exception, successful retry and repeated invocation.
+
+**Follow-up** — Migrate and restart workers. Processed means the handler returned. External provider receipts and exactly-once behavior across a process crash are not established.
+
+**Files**
+
+- [QuietHours.php](<../backend/app/Infrastructure/Notifications/QuietHours.php>)
+- [NotificationController.php](<../backend/app/Http/Controllers/Api/NotificationController.php>)
+- [CandidateDataExportController.php](<../backend/app/Http/Controllers/Api/CandidateDataExportController.php>)
+- [openapi.json](<../backend/resources/openapi.json>)
+- [page.tsx](<../frontend/src/app/(dashboard)/dashboard/notifications/page.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [NextBoardTest.php](<../backend/tests/Feature/NextBoardTest.php>)
+- [2026_12_12_192000_deferral_outcomes.php](<../backend/database/migrations/2026_12_12_192000_deferral_outcomes.php>)
+- [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
