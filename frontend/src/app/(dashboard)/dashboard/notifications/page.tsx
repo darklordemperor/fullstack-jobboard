@@ -23,6 +23,7 @@ const types = {
   interview_status_changed: "Interview updates",
   interview_reschedule_proposal: "Interview reschedule requests",
   interview_reminder: "Interview reminders",
+  saved_deadline: "Saved job deadlines",
   job_offer: "Job offers",
   saved_job_search_digest: "Saved search digests",
 };
@@ -32,6 +33,7 @@ const preferenceRows = [
   { label: "Application messages", email: "emailApplicationMessages", inApp: "inAppApplicationMessages" },
   { label: "Application updates", email: "emailApplicationUpdates", inApp: "inAppApplicationUpdates" },
   { label: "Interviews", email: "emailInterviews", inApp: "inAppInterviews" },
+  { label: "Saved job deadlines", email: "emailDeadlines", inApp: "inAppDeadlines" },
   { label: "Job offers", email: "emailOffers", inApp: "inAppOffers" },
 ] as const;
 const control = "rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium disabled:opacity-60";

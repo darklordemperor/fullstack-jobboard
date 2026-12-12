@@ -1,4 +1,7 @@
 {
+    "Applications close within 24 hours": "ปิดรับสมัครภายใน 24 ชั่วโมง",
+    "Applications close within 72 hours": "ปิดรับสมัครภายใน 72 ชั่วโมง",
+    "View details": "ดูรายละเอียด",
     "Application SLA overdue": "ใบสมัครเกินกำหนดดำเนินการ",
     "Application SLA due within 24 hours": "ใบสมัครใกล้ครบกำหนดภายใน 24 ชั่วโมง",
   "Hello!": "สวัสดี",

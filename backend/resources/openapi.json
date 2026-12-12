@@ -3486,7 +3486,7 @@
               "type": "object",
               "required": ["command", "runs"],
               "properties": {
-                "command": { "type": "string", "enum": ["jobs:saved-search-digests", "jobs:close-expired", "interviews:send-reminders", "files:scan-private", "applications:send-sla-reminders"] },
+                "command": { "type": "string", "enum": ["jobs:saved-search-digests", "jobs:close-expired", "interviews:send-reminders", "files:scan-private", "applications:send-sla-reminders", "jobs:deadline-reminders"] },
                 "runs": { "type": "array", "items": { "$ref": "#/components/schemas/ScheduledTaskRun" } }
               }
             }
@@ -4812,6 +4812,7 @@
         "type": "object", "additionalProperties": false,
         "required": ["emailInterviews", "emailOffers", "emailApplicationUpdates", "emailApplicationMessages", "inAppInterviews", "inAppOffers", "inAppApplicationUpdates", "inAppApplicationMessages", "timezone"],
         "properties": {
+          "emailDeadlines": { "type": "boolean" }, "inAppDeadlines": { "type": "boolean" },
           "emailInterviews": { "type": "boolean" }, "emailOffers": { "type": "boolean" },
           "emailApplicationUpdates": { "type": "boolean" }, "emailApplicationMessages": { "type": "boolean" },
           "inAppInterviews": { "type": "boolean" }, "inAppOffers": { "type": "boolean" },
@@ -4822,6 +4823,7 @@
       "UpdateNotificationPreferences": {
         "type": "object", "additionalProperties": false, "required": ["emailInterviews", "emailOffers"],
         "properties": {
+          "emailDeadlines": { "type": "boolean" }, "inAppDeadlines": { "type": "boolean" },
           "emailInterviews": { "type": "boolean" }, "emailOffers": { "type": "boolean" },
           "emailApplicationUpdates": { "type": "boolean" }, "emailApplicationMessages": { "type": "boolean" },
           "inAppInterviews": { "type": "boolean" }, "inAppOffers": { "type": "boolean" },

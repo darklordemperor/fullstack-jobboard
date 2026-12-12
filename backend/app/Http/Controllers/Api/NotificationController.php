@@ -13,6 +13,8 @@ class NotificationController extends Controller
 {
     private const CHANNEL_PREFERENCES = [
         'emailInterviews' => 'email_interviews',
+        'emailDeadlines' => 'email_deadlines',
+        'inAppDeadlines' => 'in_app_deadlines',
         'emailOffers' => 'email_offers',
         'emailApplicationUpdates' => 'email_application_updates',
         'emailApplicationMessages' => 'email_application_messages',

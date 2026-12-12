@@ -1748,7 +1748,7 @@ export interface components {
         AdminOperations: {
             tasks: {
                 /** @enum {string} */
-                command: "jobs:saved-search-digests" | "jobs:close-expired" | "interviews:send-reminders" | "files:scan-private" | "applications:send-sla-reminders";
+                command: "jobs:saved-search-digests" | "jobs:close-expired" | "interviews:send-reminders" | "files:scan-private" | "applications:send-sla-reminders" | "jobs:deadline-reminders";
                 runs: components["schemas"]["ScheduledTaskRun"][];
             }[];
             failedQueue: {
@@ -2879,6 +2879,8 @@ export interface components {
             data: components["schemas"]["Notification"];
         };
         NotificationPreferences: {
+            emailDeadlines?: boolean;
+            inAppDeadlines?: boolean;
             emailInterviews: boolean;
             emailOffers: boolean;
             emailApplicationUpdates: boolean;
@@ -2890,6 +2892,8 @@ export interface components {
             timezone: string | null;
         };
         UpdateNotificationPreferences: {
+            emailDeadlines?: boolean;
+            inAppDeadlines?: boolean;
             emailInterviews: boolean;
             emailOffers: boolean;
             emailApplicationUpdates?: boolean;

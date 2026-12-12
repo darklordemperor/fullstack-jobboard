@@ -9,4 +9,5 @@ enum MonitoredScheduledTask: string
     case InterviewReminders = 'interviews:send-reminders';
     case PrivateScans = 'files:scan-private';
     case StageReminders = 'applications:send-sla-reminders';
+    case Deadlines = 'jobs:deadline-reminders';
 }

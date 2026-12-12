@@ -6,6 +6,7 @@ use App\Application\JobListings\UseCases\CloseExpiredJobListings;
 use App\Application\JobListings\UseCases\SendSavedJobSearchDigests;
 use App\Domain\Admin\Enums\MonitoredScheduledTask;
 use App\Domain\Admin\Repositories\OperationsRepository;
+use App\Infrastructure\Persistence\Eloquent\DeadlineReminders;
 use App\Infrastructure\Persistence\Eloquent\RecruitingSlaReminders;
 use App\Infrastructure\Storage\ClamAvScanner;
 use App\Infrastructure\Storage\PrivateFileScans;
@@ -76,6 +77,13 @@ Artisan::command('applications:send-sla-reminders', function (RecruitingSlaRemin
 })->purpose('Notify assigned recruiters of upcoming and missed application deadlines');
 
 Schedule::command('applications:send-sla-reminders')->hourly()->withoutOverlapping(15);
+
+Artisan::command('jobs:deadline-reminders', function (DeadlineReminders $reminders, RecordScheduledTaskRun $runs): void {
+    $runs->execute(MonitoredScheduledTask::Deadlines, static fn ($at) => [
+        'processed' => $reminders->send(CarbonImmutable::instance($at)), 'failed' => 0,
+    ]);
+});
+Schedule::command('jobs:deadline-reminders')->everyFiveMinutes()->withoutOverlapping(15);
 
 Schedule::call(static function (OperationsRepository $operations, ClockInterface $clock): void {
     $operations->pruneBefore($clock->now()->modify('-30 days'));

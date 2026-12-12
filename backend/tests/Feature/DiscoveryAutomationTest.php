@@ -1,8 +1,36 @@
 <?php
 
+use App\Infrastructure\Persistence\Eloquent\DeadlineReminders;
 use App\Infrastructure\Storage\ClamAvScanner;
 use App\Infrastructure\Storage\PrivateFileScans;
+use App\Models\JobListing;
+use App\Models\User;
+use App\Notifications\DeadlineNotification;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
+
+test('closing windows sort undated jobs last and saved reminders respect edits and applications', function () {
+    Notification::fake();
+    $candidate = User::factory()->create(['role' => 'jobseeker']);
+    Sanctum::actingAs($candidate);
+    $today = now('Asia/Bangkok');
+    $later = JobListing::factory()->published()->create(['application_deadline' => $today->copy()->addDays(7)->toDateString()]);
+    $job = JobListing::factory()->published()->create(['application_deadline' => $today->toDateString()]);
+    JobListing::factory()->published()->create();
+    $this->getJson('/api/v1/job-listings?sort=closing_soon')->assertOk()->assertJsonPath('data.items.0.id', $job->id)->assertJsonPath('data.items.1.id', $later->id);
+    $this->getJson('/api/v1/job-listings?closingWithinDays=3')->assertOk()->assertJsonCount(1, 'data.items');
+    $this->postJson("/api/v1/jobseeker/saved-jobs/{$job->id}")->assertSuccessful();
+    $this->artisan('jobs:deadline-reminders')->assertSuccessful();
+    $this->artisan('jobs:deadline-reminders')->assertSuccessful();
+    Notification::assertSentToTimes($candidate, DeadlineNotification::class, 1);
+    $job->update(['application_deadline' => $today->copy()->addDays(2)->toDateString()]);
+    $this->artisan('jobs:deadline-reminders')->assertSuccessful();
+    Notification::assertSentToTimes($candidate, DeadlineNotification::class, 2);
+    DB::table('job_applications')->insert(['job_listing_id' => $job->id, 'applicant_id' => $candidate->id, 'cover_letter' => 'Example', 'created_at' => now()]);
+    expect(app(DeadlineReminders::class)->current(DB::table('deadline_deliveries')->orderByDesc('event')->value('event'), $candidate->id))->toBeFalse();
+});
 
 test('private scans show failure then recovery and recruiter commands record completion', function () {
     $contents = "%PDF-1.4\n%%EOF";
