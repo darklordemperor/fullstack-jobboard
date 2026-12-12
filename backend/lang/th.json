@@ -1,6 +1,8 @@
 {
     "Applications close within 24 hours": "ปิดรับสมัครภายใน 24 ชั่วโมง",
     "Applications close within 72 hours": "ปิดรับสมัครภายใน 72 ชั่วโมง",
+    "Offer expires within 24 hours": "ข้อเสนอจะหมดอายุภายใน 24 ชั่วโมง",
+    "Offer expired without a response": "ข้อเสนอหมดอายุโดยไม่มีการตอบกลับ",
     "View details": "ดูรายละเอียด",
     "Application SLA overdue": "ใบสมัครเกินกำหนดดำเนินการ",
     "Application SLA due within 24 hours": "ใบสมัครใกล้ครบกำหนดภายใน 24 ชั่วโมง",

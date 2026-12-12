@@ -32,6 +32,24 @@ test('closing windows sort undated jobs last and saved reminders respect edits a
     expect(app(DeadlineReminders::class)->current(DB::table('deadline_deliveries')->orderByDesc('event')->value('event'), $candidate->id))->toBeFalse();
 });
 
+test('only the latest pending offer triggers reminders and its expiry notifies the employer once', function () {
+    Notification::fake();
+    $job = JobListing::factory()->published()->create();
+    $user = User::factory()->create(['role' => 'jobseeker']);
+    $id = DB::table('job_applications')->insertGetId(['job_listing_id' => $job->id, 'applicant_id' => $user->id, 'status' => 'shortlisted', 'cover_letter' => 'Test', 'created_at' => now()]);
+    foreach (['first', 'second'] as $key) {
+        DB::table('job_offers')->insert(['job_application_id' => $id, 'offer_key' => $key, 'terms' => 'Job', 'status' => 'pending', 'sent_at' => now(), 'expires_at' => now()->addHour()]);
+    }
+    $this->artisan('jobs:deadline-reminders')->assertSuccessful();
+    Notification::assertSentToTimes($user, DeadlineNotification::class, 1);
+    $this->travel(2)->hours();
+    $this->artisan('jobs:deadline-reminders')->assertSuccessful();
+    $this->artisan('jobs:deadline-reminders')->assertSuccessful();
+    Notification::assertSentToTimes($job->employer, DeadlineNotification::class, 1);
+    DB::table('job_offers')->where('offer_key', 'second')->update(['status' => 'revoked']);
+    expect(app(DeadlineReminders::class)->current('expired:2:24', $job->employer_id))->toBeFalse();
+});
+
 test('private scans show failure then recovery and recruiter commands record completion', function () {
     $contents = "%PDF-1.4\n%%EOF";
     Storage::fake('local')->put('test.pdf', $contents);

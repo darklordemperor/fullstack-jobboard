@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { JobOffer } from "@/features/applications/domain/entities/JobApplication";
 import { jobDateTimeFormatter } from "@/infrastructure/localization/jobSearchLanguage";
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
@@ -23,6 +23,17 @@ const statusStyles: Record<JobOffer["status"], string> = {
   expired: "border-slate-200 bg-slate-50",
 };
 
+function OfferCountdown({ expires }: { expires: string }) {
+  const t = useJobBoardText();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const minutes = Math.ceil((Date.parse(expires) - now) / 60000);
+  return <span className="block text-amber-900">{minutes > 0 ? t("Time remaining") + " · " + Math.floor(minutes / 60) + " " + t("hours") + " " + minutes % 60 + " " + t("minutes") : t("Job offer expired")}</span>;
+}
+
 export function JobOfferCard({ offer, children }: { offer: JobOffer; children?: ReactNode }) {
   const t = useJobBoardText();
   const formatter = jobDateTimeFormatter(useJobSearchLanguage());
@@ -39,6 +50,7 @@ export function JobOfferCard({ offer, children }: { offer: JobOffer; children?: 
       {offer.expiresAt ? (
         <p className="mt-2 text-sm font-semibold text-slate-800">
           {t("Response deadline")} <time dateTime={offer.expiresAt}>{formatter.format(new Date(offer.expiresAt))}</time> ({formatter.resolvedOptions().timeZone})
+          {offer.status === "pending" && <OfferCountdown expires={offer.expiresAt} />}
         </p>
       ) : null}
       <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-800 [overflow-wrap:anywhere]">{offer.terms}</p>

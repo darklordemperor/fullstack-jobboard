@@ -24,6 +24,8 @@ const thaiMessages = {
   "Deadline reminders": "แจ้งเตือนก่อนครบกำหนด",
   "Hourly": "ทุกชั่วโมง",
   "Saved job deadlines": "วันปิดรับสมัครงานที่บันทึกไว้",
+  "Time remaining": "เวลาที่เหลือ",
+  "hours": "ชั่วโมง",
   "Every minute": "ทุกนาที",
   "Every five minutes": "ทุกห้านาที",
   "Retry": "ลองอีกครั้ง",

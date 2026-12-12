@@ -21,13 +21,33 @@ final class DeadlineReminders
                 ->whereColumn('a.applicant_id', 's.user_id')->whereColumn('a.job_listing_id', 'j.id'));
     }
 
+    private static function offers()
+    {
+        return DB::table('job_offers as o')->join('job_applications as a', 'a.id', '=', 'o.job_application_id')
+            ->join('job_listings as j', 'j.id', '=', 'a.job_listing_id')
+            ->where('a.status', 'shortlisted')->whereIn('o.status', ['pending', 'expired'])
+            ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('job_offers as newer')
+                ->whereColumn('newer.job_application_id', 'a.id')->whereColumn('newer.id', '>', 'o.id'));
+    }
+
     public function current(string $event, int $user): bool
     {
         [$kind,$id,$value] = explode(':', $event);
         if ($kind === 'saved') {
             return self::bookmarks()->where('s.user_id', $user)->where('j.id', $id)->where('j.application_deadline', $value)->exists();
         }
-        return false;
+        $query = self::offers()->where('o.id', $id);
+
+        if ($kind !== 'expired') {
+            return $query->where('a.applicant_id', $user)->where('o.status', 'pending')->where('o.expires_at', '>', now('UTC'))->exists();
+        }
+        $offer = $query->where('o.expires_at', '<=', now('UTC'))->first(['j.employer_id', 'a.assigned_recruiter_id']);
+        if (! $offer) {
+            return false;
+        }
+
+        return $user === (int) $offer->employer_id || ($user === (int) $offer->assigned_recruiter_id &&
+            $this->teams->applicationAssignees($offer->employer_id, $user) !== []);
     }
 
     public function send(CarbonImmutable $now): int
@@ -45,6 +65,20 @@ final class DeadlineReminders
             $sent += $this->deliver($row->user_id, new DeadlineNotification("saved:{$row->id}:{$row->application_deadline}:{$hours}",
                 $hours === 24 ? 'Applications close within 24 hours' : 'Applications close within 72 hours',
                 $row->title.' · '.$row->application_deadline, "/jobseeker/browse/{$row->id}"));
+        }
+        $offers = self::offers()->whereBetween('o.expires_at', [$now->subDay(), $now->addDay()])
+            ->select('o.id', 'o.expires_at', 'a.applicant_id', 'a.assigned_recruiter_id', 'a.id as application', 'j.employer_id', 'j.title');
+        foreach ($offers->lazyById(100, 'o.id', 'id') as $offer) {
+            $expired = CarbonImmutable::parse($offer->expires_at, 'UTC') <= $now;
+            if ($expired && $offer->assigned_recruiter_id && $offer->assigned_recruiter_id !== $offer->employer_id) {
+                $sent += $this->deliver($offer->assigned_recruiter_id, new DeadlineNotification("expired:{$offer->id}:24",
+                    'Offer expired without a response', $offer->title,
+                    "/employer/messages/{$offer->employer_id}/{$offer->application}?view=application"));
+            }
+            $sent += $this->deliver($expired ? $offer->employer_id : $offer->applicant_id,
+                new DeadlineNotification(($expired ? 'expired' : 'offer').":{$offer->id}:24",
+                    $expired ? 'Offer expired without a response' : 'Offer expires within 24 hours',
+                    $offer->title, ($expired ? '/employer' : '/jobseeker')."/applications/{$offer->application}"));
         }
 
         return $sent;
