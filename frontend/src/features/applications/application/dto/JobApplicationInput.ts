@@ -5,6 +5,7 @@ export type JobOfferDecision = "accept" | "decline";
 
 export interface SubmitJobApplicationInput {
   coverLetter: string;
+  source?: string;
   resume?: ResumeUploadInput;
   draftResumeRevision?: string;
   savedResumeId?: number;

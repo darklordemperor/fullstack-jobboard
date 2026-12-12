@@ -41,8 +41,9 @@ final class EloquentJobApplicationRepository implements JobApplicationRepository
         ?ResumeAttachment $resume,
         ?CareerProfile $careerProfile = null,
         array $screeningResponses = [],
+        ?string $source = null,
     ): JobApplicationEntity {
-        return DB::transaction(function () use ($jobListingId, $applicantId, $coverLetter, $resume, $careerProfile, $screeningResponses): JobApplicationEntity {
+        return DB::transaction(function () use ($jobListingId, $applicantId, $coverLetter, $resume, $careerProfile, $screeningResponses, $source): JobApplicationEntity {
             $listing = JobListing::query()->lockForUpdate()->find($jobListingId) ?? throw new JobListingNotFound;
             $listing->employer()->lockForUpdate()->first(['id']);
 
@@ -57,6 +58,7 @@ final class EloquentJobApplicationRepository implements JobApplicationRepository
                 'cover_letter' => $coverLetter,
                 'career_profile' => $careerProfile?->toArray(),
                 'screening_responses' => $screeningResponses,
+                'source' => $source,
                 'resume_path' => $resume?->path,
                 'resume_original_name' => $resume?->originalName,
                 'resume_mime_type' => $resume?->mimeType,

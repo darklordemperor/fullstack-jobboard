@@ -21,6 +21,7 @@ interface JobApplicationRepository
         ?ResumeAttachment $resume,
         ?CareerProfile $careerProfile = null,
         array $screeningResponses = [],
+        ?string $source = null,
     ): JobApplication;
 
     public function searchByEmployerJob(

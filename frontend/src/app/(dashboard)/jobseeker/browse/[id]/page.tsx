@@ -19,6 +19,7 @@ import { JobApplicationForm } from "@/features/applications/presentation/compone
 import { useJobseekerApplicationsStore } from "@/features/applications/presentation/store/jobseekerApplicationsStore";
 import { useAuthStore } from "@/features/auth/presentation/store/authStore";
 import {recordView} from "@/features/jobs/presentation/components/RecentViews";
+import { readApplicationCampaign } from "@/features/jobs/presentation/applicationCampaign";
 import { getJobListing } from "@/features/jobs/composition/jobDependencies";
 import type { JobListingDetails } from "@/features/jobs/domain/entities/JobListing";
 import { JobListingDetailsPanel } from "@/features/jobs/presentation/components/JobListingDetailsPanel";
@@ -38,6 +39,8 @@ function JobListingDetails() {
   const language = useJobSearchLanguage();
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
+  const campaign = readApplicationCampaign(searchParams.get("campaign"));
+  const source = campaign ? `campaign:${campaign}` : searchParams.get("source") === "search" ? "search" : undefined;
   const fromApplications = searchParams.get("from") === "applications";
   const historyHref = fromApplications
     ? applicationHistoryHref(readApplicationHistoryFilters(searchParams))
@@ -206,7 +209,7 @@ function JobListingDetails() {
                     onSubmit={async (values) => {
                       const created = await submitJobApplication.execute(
                         jobListing.id,
-                        values,
+                        { ...values, source },
                       );
                       recordApplication(created);
                       setHasSubmittedApplication(true);

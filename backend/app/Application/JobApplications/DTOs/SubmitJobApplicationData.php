@@ -16,5 +16,6 @@ final readonly class SubmitJobApplicationData
         public ?int $savedResumeId = null,
         public ?CareerProfile $careerProfile = null,
         public ?ScreeningSubmission $screening = null,
+        public ?string $source = null,
     ) {}
 }

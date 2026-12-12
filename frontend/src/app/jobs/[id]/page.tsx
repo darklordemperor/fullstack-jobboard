@@ -8,6 +8,7 @@ import { getPublicJobListing } from "@/features/jobs/composition/publicJobDepend
 import { JobListingDetailsPanel } from "@/features/jobs/presentation/components/JobListingDetailsPanel";
 import { jobPosting } from "@/features/jobs/presentation/jobPosting";
 import { publicJobUrl } from "@/features/jobs/presentation/publicJobUrl";
+import { readApplicationCampaign } from "@/features/jobs/presentation/applicationCampaign";
 
 export const dynamic = "force-dynamic";
 
@@ -30,11 +31,14 @@ export async function generateMetadata({ params }: PageProps<"/jobs/[id]">): Pro
   return { title, description: summary, alternates: { canonical }, openGraph: { title, description: summary, url: canonical } };
 }
 
-export default async function PublicJobDetailsPage({ params }: PageProps<"/jobs/[id]">) {
+export default async function PublicJobDetailsPage({ params, searchParams }: PageProps<"/jobs/[id]">) {
   const language = await readJobSearchLanguageCookie();
   const listing = await getListing((await params).id);
   const structured = jobPosting(listing);
-  const applicationPath = "/jobseeker/browse/" + listing.id;
+  const attribution = await searchParams;
+  const campaign = readApplicationCampaign(attribution.campaign);
+  const sourceQuery = campaign ? `?campaign=${campaign}` : attribution.source === "search" ? "?source=search" : "";
+  const applicationPath = `/jobseeker/browse/${listing.id}${sourceQuery}`;
 
   return (
     <main className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8">

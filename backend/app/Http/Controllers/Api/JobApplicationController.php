@@ -84,6 +84,7 @@ class JobApplicationController extends Controller
                 savedResumeId: $request->has('savedResumeId') ? $request->integer('savedResumeId') : null,
                 careerProfile: $request->careerProfile(),
                 screening: $request->screening(),
+                source: $request->validated('source'),
             ));
         } catch (JobListingNotFound $exception) {
             throw new NotFoundHttpException($exception->getMessage(), $exception);

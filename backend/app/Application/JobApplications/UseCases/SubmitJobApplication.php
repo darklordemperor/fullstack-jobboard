@@ -58,6 +58,7 @@ final readonly class SubmitJobApplication
                     resume: $attachment,
                     careerProfile: $data->careerProfile,
                     screeningResponses: $responses,
+                    source: $data->source,
                 );
                 $this->drafts->delete($data->jobListingId, $data->applicantId);
                 $unused = $draft?->resume?->path === $attachment?->path ? null : $draft?->resume;

@@ -489,7 +489,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
                       language={language}
                       key={job.id}
                       job={job}
-                      href={`/jobseeker/browse/${job.id}`}
+                      href={`/jobseeker/browse/${job.id}${keyword.trim() ? "?source=search" : ""}`}
                       actions={<>
                         {showSavedOnly && isBookmarked ? <label className="flex items-center gap-1 text-sm">
                           <input type="checkbox" checked={comparedSavedJobs.includes(job.id)} aria-label={`${jobSearchText(language, "Compare job")} ${job.title}`}

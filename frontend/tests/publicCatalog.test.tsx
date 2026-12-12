@@ -24,7 +24,7 @@ it.each([0, 1, 17])("handles public catalog availability and pagination for %i r
     items: total === 17 ? [job] : [], pagination: paginate(total), facets: { locations: [], categories: [], employmentTypes: ["remote"] },
   });
   const result = html(await PublicJobs(params("", { location: "Bangkok", category: "Tech", page: "2", salaryCap: "50000", postedWithinDays: "7" })));
-  expect(result).toContain(total === 17 ? 'href="/jobs/42"' : total === 0 ? "No jobs match" : "no listings on this page");
+  expect(result).toContain(total === 17 ? 'href="/jobs/42?source=search"' : total === 0 ? "No jobs match" : "no listings on this page");
   expect(result).toContain("Bangkok");
   expect(result).toContain("Next");
 });

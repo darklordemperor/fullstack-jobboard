@@ -129,7 +129,7 @@ export default async function PublicJobsPage({ searchParams }: PageProps<"/jobs"
 
         <section hidden={invalidSalary} aria-labelledby="public-job-results" className="min-w-0 space-y-4">
           <h2 id="public-job-results" className="text-lg font-bold">{jobResultCount(language, pagination.total)}</h2>
-          {items.map((job) => <JobListingCard language={language} key={job.id} job={job} href={"/jobs/" + job.id} />)}
+          {items.map((job) => <JobListingCard language={language} key={job.id} job={job} href={`/jobs/${job.id}?source=search`} />)}
           {items.length === 0 && (
             <p className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-slate-600">
               {pagination.total === 0 ? jobSearchText(language, "No jobs match these filters.") : jobSearchText(language, "There are no listings on this page.")}

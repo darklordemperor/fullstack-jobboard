@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'cover_letter',
     'career_profile',
     'screening_responses',
+    'source',
     'resume_path',
     'resume_original_name',
     'resume_mime_type',

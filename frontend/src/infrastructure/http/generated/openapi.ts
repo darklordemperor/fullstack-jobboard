@@ -2475,6 +2475,7 @@ export interface components {
             resume?: string;
             /** @description Attach the saved draft PDF instead of uploading a file. */
             draftResumeRevision?: string;
+            source?: string;
             /** @description Attach a snapshot of a library resume owned by the candidate. */
             savedResumeId?: number;
             /** @description Optional career information approved by the applicant. This creates an immutable snapshot. */

@@ -4571,6 +4571,7 @@
           "coverLetter": { "type": "string", "minLength": 50, "maxLength": 5000, "example": "I have five years of experience building reliable backend services and working with product teams." },
           "resume": { "type": "string", "format": "binary", "description": "Optional PDF, maximum 5 MiB" },
           "draftResumeRevision": { "type": "string", "pattern": "^[a-f0-9]{32}$", "description": "Attach the saved draft PDF instead of uploading a file." },
+          "source": { "type": "string", "pattern": "^(search|campaign:[a-z0-9][a-z0-9_-]{0,64})$" },
           "savedResumeId": { "type": "integer", "minimum": 1, "description": "Attach a snapshot of a library resume owned by the candidate." },
           "careerProfile": { "$ref": "#/components/schemas/CareerProfileFields", "description": "Optional career information approved by the applicant. This creates an immutable snapshot." },
           "screeningVersion": { "$ref": "#/components/schemas/ScreeningVersion", "description": "The version displayed with the questions. Required for listings that have screening questions." },

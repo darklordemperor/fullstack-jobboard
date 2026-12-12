@@ -25,6 +25,7 @@ class StoreJobApplicationRequest extends FormRequest
             'resume' => ['nullable', File::types(['pdf'])->max(5 * 1024)],
             'draftResumeRevision' => ['sometimes', 'string', 'regex:/\A[a-f0-9]{32}\z/', 'prohibits:resume'],
             'savedResumeId' => ['sometimes', 'integer', 'min:1', 'prohibits:resume,draftResumeRevision'],
+            'source' => ['sometimes', 'string', 'regex:/\A(?:search|campaign:[a-z0-9][a-z0-9_-]{0,64})\z/'],
         ] + self::careerProfileRules() + self::screeningRules();
     }
 

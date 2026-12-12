@@ -99,6 +99,7 @@ export class LaravelJobApplicationRepository implements JobApplicationRepository
         coverLetter: input.coverLetter,
       };
       payload.append("coverLetter", request.coverLetter);
+      if (input.source) payload.append("source", input.source);
       appendResume(payload, input.resume);
       appendCareerProfile(payload, input.careerProfile);
       appendScreening(payload, input);
