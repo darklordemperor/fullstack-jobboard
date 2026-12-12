@@ -2047,6 +2047,14 @@
         } } } } }
       }
     },
+    "/jobseeker/recommendations": {
+      "get":{"security":[{"sanctumSession":[]}],"operationId":"getJobRecommendations","responses":{"200":{"description":"Ranked open jobs","content":{"application/json":{"schema":{
+        "type":"object","required":["data"],"properties":{"data":{"type":"object","required":["items"],"properties":{"items":{"type":"array","items":{"$ref":"#/components/schemas/Recommendation"}}}}}
+      }}}},"403":{"description":"Jobseeker only"}}}
+    },
+    "/jobseeker/recommendations/{jobListing}":{
+      "delete":{"security":[{"sanctumSession":[],"xsrfToken":[]}],"operationId":"dismissJobRecommendation","parameters":[{"in":"path","name":"jobListing","required":true,"schema":{"type":"integer"}}],"responses":{"200":{"description":"Dismissed"},"404":{"description":"Listing unavailable"}}}
+    },
     "/employer/workday/assignment": {
       "put":{"security":[{"sanctumSession":[],"xsrfToken":[]}],"operationId":"setAssignmentRules","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/AssignmentRules"}}}},"responses":{"200":{"description":"Assignment rules saved"}}}
     },
@@ -3666,6 +3674,11 @@
       "UserRole": {
         "type": "string",
         "enum": ["admin", "employer", "jobseeker"]
+      },
+      "Recommendation":{
+        "type":"object","required":["id","score","reasons","title","employer","location","salary"],
+        "properties":{"id":{"type":"integer"},"title":{"type":"string"},"employer":{"type":"string"},"location":{"type":"string"},"salary":{"$ref":"#/components/schemas/Salary"},
+          "score":{"type":"integer","minimum":0,"maximum":100},"reasons":{"type":"array","items":{"type":"string","enum":["skills","category","location","employment","mode","salary"]}}}
       },
       "AssignmentRules":{"type":"object","required":["enabled","hours","automatic"],"properties":{"enabled":{"type":"boolean"},"hours":{"type":"integer","minimum":1,"maximum":720},"automatic":{"type":"boolean"}}},
       "WorkMode": { "type":["string","null"],"enum":["onsite","hybrid","remote",null] },

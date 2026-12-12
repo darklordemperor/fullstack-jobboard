@@ -820,6 +820,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobseeker/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getJobRecommendations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobseeker/recommendations/{jobListing}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["dismissJobRecommendation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employer/workday/assignment": {
         parameters: {
             query?: never;
@@ -1859,6 +1891,15 @@ export interface components {
         AdminAuditAction: "role_changed" | "user_suspended" | "user_reactivated" | "listing_reviewed" | "digest_retry_requested" | "appeal_resolved";
         /** @enum {string} */
         UserRole: "admin" | "employer" | "jobseeker";
+        Recommendation: {
+            id: number;
+            title: string;
+            employer: string;
+            location: string;
+            salary: components["schemas"]["Salary"];
+            score: number;
+            reasons: ("skills" | "category" | "location" | "employment" | "mode" | "salary")[];
+        };
         AssignmentRules: {
             enabled: boolean;
             hours: number;
@@ -5211,6 +5252,64 @@ export interface operations {
                         };
                     };
                 };
+            };
+        };
+    };
+    getJobRecommendations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ranked open jobs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: components["schemas"]["Recommendation"][];
+                        };
+                    };
+                };
+            };
+            /** @description Jobseeker only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    dismissJobRecommendation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobListing: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dismissed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Listing unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

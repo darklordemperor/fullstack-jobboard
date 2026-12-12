@@ -1,12 +1,35 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { Recommendations } from "@/features/jobs/presentation/components/Recommendations";
 import { Deadline } from "@/features/jobs/presentation/components/Deadline";
 import { readPublicJobSearch, publicJobSearchHref } from "@/features/jobs/presentation/publicJobSearch";
 import { apiClient } from "@/infrastructure/http/apiClient";
 import { jobPosting } from "@/features/jobs/presentation/jobPosting";
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.useRealTimers(); });
+
+it("retries ranking, shows reasons, bookmarks and dismisses an item", async () => {
+  const job = { id: 9, title: "Engineer", salary: {minimum: 10, maximum: 20, currency: "THB"}, reasons: ["skills","mode"], score: 40 };
+  const get = vi.spyOn(apiClient, "get").mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValueOnce({data:{data:{items:[job,{ ...job, id: 10, score: 0, reasons: [] }]}}})
+    .mockResolvedValueOnce({}).mockResolvedValueOnce({data:{data:{items:[]}}});
+  const remove = vi.spyOn(apiClient, "delete").mockResolvedValue({});
+  const toggle = vi.fn();
+  render(<Recommendations saved={[10]} pending={[]} toggle={toggle} />);
+  fireEvent.click(screen.getByText("Recommended for you"));
+  fireEvent.click(await screen.findByText("Retry"));
+  expect(await screen.findByText("40% Match")).toBeTruthy();
+  expect(screen.getByText(/Skills or keywords/)).toBeTruthy();
+  expect(screen.getByText("Recently published")).toBeTruthy();
+  expect(screen.getByText("Remove bookmark")).toBeTruthy();
+  fireEvent.click(screen.getByText("Save job"));
+  expect(toggle).toHaveBeenCalledWith(9);
+  fireEvent.click(screen.getAllByText("Not interested")[0]);
+  await waitFor(() => expect(remove).toHaveBeenCalledWith("/api/v1/jobseeker/recommendations/9"));
+  expect(await screen.findByText("No more recommendations right now.")).toBeTruthy();
+  expect(get).toHaveBeenCalledWith("/sanctum/csrf-cookie");
+});
 
 it("changes the badge at Bangkok midnight, including an expired listing", () => {
   vi.useFakeTimers();

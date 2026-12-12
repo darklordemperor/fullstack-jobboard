@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Requests\Api\JobListings\ManageSavedJobListingsRequest;
+use App\Infrastructure\Persistence\Eloquent\JobRecommendations;
+use App\Support\ApiResponse;
+use Illuminate\Http\JsonResponse;
+
+final class DiscoveryController
+{
+    public function index(ManageSavedJobListingsRequest $request, JobRecommendations $jobs): JsonResponse
+    {
+        return ApiResponse::success(['items' => $jobs->forCandidate($request->user()->id)])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function dismiss(ManageSavedJobListingsRequest $request, int $jobListing, JobRecommendations $jobs): JsonResponse
+    {
+        abort_unless($jobs->dismiss($request->user()->id, $jobListing), 404);
+
+        return ApiResponse::success(message: 'Recommendation dismissed.');
+    }
+}

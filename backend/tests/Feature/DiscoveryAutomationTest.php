@@ -90,6 +90,29 @@ test('workday escalation is opt in and records automatic assignment only once', 
     expect(DB::table('recruiting_team_activity')->where('action', 'like', 'applications.auto_assigned.%')->count())->toBe(1);
 });
 
+test('recommendations explain weighted matches, honor independent work mode and isolate dismissals', function () {
+    $path = '/api/v1/jobseeker/recommendations';
+    $this->getJson($path)->assertUnauthorized();
+    $job = JobListing::factory()->published()->create(['title' => 'Laravel engineer', 'employment_type' => 'full_time', 'work_mode' => 'remote', 'category' => 'Tech', 'location' => 'Bangkok', 'salary_minimum' => 50000, 'salary_maximum' => 90000]);
+    $other = JobListing::factory()->published()->create(['employment_type' => 'internship', 'work_mode' => 'onsite']);
+    JobListing::factory()->closed()->create();
+    JobListing::factory()->published()->create(['application_deadline' => now()->subDays(3)->toDateString()]);
+    Sanctum::actingAs($job->employer);
+    $this->getJson($path)->assertForbidden();
+    $candidate = User::factory()->create(['role' => 'jobseeker']);
+    Sanctum::actingAs($candidate);
+    $this->getJson($path)->assertOk()->assertJsonCount(2, 'data.items')->assertJsonPath('data.items.0.score', 0);
+    $this->getJson('/api/v1/job-listings?employmentTypes[]=full_time&workMode=remote')->assertJsonCount(1, 'data.items')->assertJsonPath('data.items.0.workMode', 'remote');
+    $this->postJson('/api/v1/jobseeker/saved-searches', ['name' => 'My jobs', 'filters' => ['category' => 'Tech', 'location' => 'Bangkok', 'employmentTypes' => ['full_time'], 'workMode' => 'remote', 'salaryFloor' => 60000]])->assertCreated();
+    DB::table('career_profiles')->insert(['jobseeker_id' => $candidate->id, 'details' => json_encode(['skills' => ['Laravel']])]);
+    $this->getJson($path)->assertOk()->assertJsonPath('data.items.0.id', $job->id)->assertJsonPath('data.items.0.score', 100)->assertJsonCount(6, 'data.items.0.reasons');
+    $this->deleteJson("$path/{$job->id}")->assertOk();
+    DB::table('job_applications')->insert(['job_listing_id' => $other->id, 'applicant_id' => $candidate->id, 'cover_letter' => 'Test', 'created_at' => now()]);
+    $this->getJson($path)->assertJsonCount(0, 'data.items');
+    Sanctum::actingAs(User::factory()->create(['role' => 'jobseeker']));
+    $this->getJson($path)->assertJsonCount(2, 'data.items');
+});
+
 test('private scans show failure then recovery and recruiter commands record completion', function () {
     $contents = "%PDF-1.4\n%%EOF";
     Storage::fake('local')->put('test.pdf', $contents);

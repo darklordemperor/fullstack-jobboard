@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Api\Auth\RegisteredUserController;
 use App\Http\Controllers\Api\CareerProfileController;
 use App\Http\Controllers\Api\CompanyProfileController;
+use App\Http\Controllers\Api\DiscoveryController;
 use App\Http\Controllers\Api\EmployerJobListingController;
 use App\Http\Controllers\Api\InterviewController;
 use App\Http\Controllers\Api\InterviewFeedbackController;
@@ -176,6 +177,11 @@ Route::prefix('jobseeker/resumes')->middleware('auth:sanctum')->group(function (
     Route::post('/', [SavedResumeController::class, 'store']);
     Route::get('/{resume}/download', [SavedResumeController::class, 'download'])->whereNumber('resume');
     Route::delete('/{resume}', [SavedResumeController::class, 'destroy'])->whereNumber('resume');
+});
+
+Route::middleware('auth:sanctum')->group(function (): void {
+    Route::get('/jobseeker/recommendations', [DiscoveryController::class, 'index']);
+    Route::delete('/jobseeker/recommendations/{jobListing}', [DiscoveryController::class, 'dismiss'])->whereNumber('jobListing');
 });
 
 Route::prefix('jobseeker/saved-jobs')->middleware('auth:sanctum')->group(function (): void {

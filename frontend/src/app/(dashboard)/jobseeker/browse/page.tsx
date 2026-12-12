@@ -16,6 +16,7 @@ import { useSavedJobsStore } from "@/features/jobs/presentation/store/savedJobsS
 import { JobListingCard } from "@/features/jobs/presentation/components/JobListingCard";
 import { JobSearchFilterPanel } from "@/features/jobs/presentation/components/JobSearchFilterPanel";
 import { SaveJobSearchForm } from "@/features/jobs/presentation/components/SaveJobSearchForm";
+import { Recommendations } from "@/features/jobs/presentation/components/Recommendations";
 import { SavedJobsComparison } from "@/features/jobs/presentation/components/SavedJobsComparison";
 import { employmentTypeLabels } from "@/features/jobs/presentation/jobListingPresentation";
 import { readPublicJobSearch } from "@/features/jobs/presentation/publicJobSearch";
@@ -234,6 +235,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
           </div>
         </section>
 
+        {!showSavedOnly && <Recommendations saved={savedJobIds} pending={pendingJobIds} toggle={toggleSavedJob} />}
         <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
           <JobSearchFilterPanel
             language={language}
