@@ -169,6 +169,7 @@ const thaiMessages = {
   "Today": "วันนี้",
   "Previous month": "เดือนก่อนหน้า",
   "Next month": "เดือนถัดไป",
+  "Remove filter": "ลบตัวกรอง",
   "Retry": "ลองอีกครั้ง",
   "Offer approval": "การอนุมัติข้อเสนองาน",
   "Draft offer terms": "เงื่อนไขข้อเสนอฉบับร่าง",

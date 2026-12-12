@@ -7,7 +7,7 @@ import { apiClient } from "@/infrastructure/http/apiClient";
 import {
   keys,
   metrics,
-  exportReport,
+  dimensions, removeFilter, type Filters, exportReport,
   type Metric,
   type Report,
 } from "@/features/employer/presentation/recruitmentReport";
@@ -16,9 +16,9 @@ const day = (ago: number) =>
     new Date(Date.now() - ago * 86400000),
   );
 const periods = ["current", "previous"] as const;
-function download(data: Report, period: "current" | "previous") {
+function download(data: Report, period: "current" | "previous", filters: Filters) {
   const anchor = document.createElement("a");
-  anchor.href = URL.createObjectURL(new Blob([exportReport(data, period)], { type: "text/csv;charset=utf-8" }));
+  anchor.href = URL.createObjectURL(new Blob([exportReport(data, period, filters)], { type: "text/csv;charset=utf-8" }));
   anchor.download = "recruitment-" + data[period].from + "-" + data[period].to + ".csv";
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
@@ -31,7 +31,6 @@ function Dashboard() {
   const [metric, select] = useState<Metric>("applications");
   const [period, compare] = useState<"current" | "previous">("current");
   const [group, split] = useState<"sources" | "recruiters">("sources");
-  type Filters = {listing?: string; stage?: string; recruiter?: string; source?: string; page?: number};
   const [filters, setFilters] = useState<Filters>({});
   function drill(next: Filters) {
     setProblem("");
@@ -96,7 +95,7 @@ function Dashboard() {
           <button
             type="button"
             className="rounded-lg border px-5 py-2 font-semibold"
-            onClick={() => download(data, period)}
+            onClick={() => download(data, period, filters)}
           >
             CSV ↓
           </button>
@@ -162,13 +161,18 @@ function Dashboard() {
           <section className="space-y-4 rounded-xl border bg-white p-4">
             <div className="flex flex-wrap gap-3">
               <select aria-label={t("All listings")} className="max-w-full rounded border p-2" value={filters.listing ?? ""}
-                onChange={e=>drill({listing:e.target.value || undefined})}>
+                onChange={e=>drill({...filters,page:1,listing:e.target.value || undefined})}>
                 <option value="">{t("All listings")}</option>
                 {data.listings.map(job=><option key={job.id} value={job.id}>{job.title} #{job.id}</option>)}
               </select>
               <button className="underline" onClick={()=>drill({})}>{t("Clear filters")}</button>
             </div>
-            <p>{[filters.stage, filters.source, filters.recruiter].filter(Boolean).join(" · ")}</p>
+            <div className="flex flex-wrap gap-2">
+              {dimensions.map(key=>filters[key] && <button key={key} className="rounded-full bg-emerald-50 px-3 py-2"
+                onClick={()=>drill(removeFilter(filters,key))}>
+                {t("Remove filter")} · {t(key[0].toUpperCase()+key.slice(1))} · {filters[key]} ×
+              </button>)}
+            </div>
             <h2 className="text-lg font-bold">{t("Stage backlog")}</h2>
             {rows.stages.length === 0
               ? t("No activity")

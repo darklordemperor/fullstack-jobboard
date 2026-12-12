@@ -18,11 +18,19 @@ export function cell(value: string | number | null) {
   const text = String(value ?? "");
   return '"' + (/^\s*[=+\-@]/.test(text) ? "'" : "") + text.replaceAll('"', '""') + '"';
 }
-export function exportReport(data: Report, selected?: "current" | "previous") {
+export type Filters = {listing?: string; stage?: string; recruiter?: string; source?: string; page?: number};
+export const dimensions = ["listing","stage","source","recruiter"] as const;
+export function removeFilter(filters: Filters,key: typeof dimensions[number]) {
+  return {...filters,[key]:undefined,page:1};
+}
+export function exportReport(data: Report, selected?: "current" | "previous", filters: Filters={}) {
   const rows: (string | number | null)[][] = [
     ["From", "To", "Group", "Name", "Value", "Applications", "Hires", "Active", "Oldest days"],
   ];
-  for (const p of selected ? [data[selected]] : [data.current, data.previous]) {
+  for (const p of selected  ? [data[selected]] : [data.current, data.previous]) {
+    for (const key of dimensions) {
+      if(filters[key]) rows.push([p.from,p.to,"Filter",key,filters[key]!,null,null,null,null]);
+    }
     for (const k of keys) rows.push([p.from, p.to, "Metric", metrics[k], p[k], null, null, null, null]);
     for (const g of ["sources", "recruiters"] as const)
       for (const r of p[g])

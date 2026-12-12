@@ -824,7 +824,7 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 
 **Goal** — Make dates and event counts easy to find across months without losing the selected display mode.
 
-**Git** — Search for `D01 Navigate calendar months and remember the view`
+**Git** — 7d94a15
 
 **Status** — Completed locally
 
@@ -837,5 +837,26 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 **Files**
 
 - [CandidateCalendar.tsx](<../frontend/src/features/jobs/presentation/components/CandidateCalendar.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [batchD.test.tsx](<../frontend/tests/batchD.test.tsx>)
+
+### D02 · Remove individual hiring filters and label CSV exports · 2026-12-12
+
+**Goal** — Let employers refine one filter at a time and identify the selected cohort in exported data.
+
+**Git** — Search for `D02 Remove individual hiring filters and label CSV exports`
+
+**Status** — Completed locally
+
+**Changes** — Added one control per filter. Removing a dimension resets pagination while preserving other dimensions. Listing changes and page navigation keep active filters. CSV rows record filter values using the existing formula escaping.
+
+**Verification** — 11 Vitest cases passed, including single-filter removal and a formula-like source label.
+
+**Follow-up** — No migration required.
+
+**Files**
+
+- [recruitmentReport.ts](<../frontend/src/features/employer/presentation/recruitmentReport.ts>)
+- [page.tsx](<../frontend/src/app/(dashboard)/employer/analytics/page.tsx>)
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [batchD.test.tsx](<../frontend/tests/batchD.test.tsx>)

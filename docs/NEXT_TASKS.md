@@ -77,3 +77,5 @@ Extend [recruitment analytics](../backend/app/Infrastructure/Persistence/Eloquen
 [Implementation and verification](TASK_LOG.md)
 
 - [x] D01 · Navigate calendar months and remember the view
+
+- [x] D02 · Remove individual hiring filters and label CSV exports
