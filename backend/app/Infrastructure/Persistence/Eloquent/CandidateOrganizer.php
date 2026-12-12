@@ -36,14 +36,31 @@ final class CandidateOrganizer
 
     public function notes(int $user): array
     {
-        return DB::table('saved_job_listings as s')->join('job_listings as j', 's.job_listing_id', '=', 'j.id')->where('s.user_id', $user)->whereNull('j.moderation_hidden_at')->whereIn('j.status', ['published', 'closed'])->latest('s.id')->get(['j.id', 'j.title', 's.priority', 's.note'])->all();
+        return DB::table('saved_job_listings as s')->join('job_listings as j', 's.job_listing_id', '=', 'j.id')->where('s.user_id', $user)->whereNull('j.moderation_hidden_at')->whereIn('j.status', ['published', 'closed'])->latest('s.id')->get(['j.id', 'j.title', 's.priority', 's.note', 's.draft', 's.revision', 's.id as bookmark'])->map(function ($r) {
+            $r->draft = $r->draft ? json_decode($r->draft, true, flags: JSON_THROW_ON_ERROR) : null;
+            $r->version = $r->bookmark.'-'.$r->revision;
+            unset($r->bookmark,$r->revision);
+
+            return $r;
+        })->all();
     }
 
-    public function updateNote(int $user, int $listing, array $data): void
+    public function updateNote(int $user, int $listing, array $data): string
     {
         $row = DB::table('saved_job_listings')->where(['user_id' => $user, 'job_listing_id' => $listing]);
-        abort_unless($row->exists(), 404);
-        $row->update($data);
+        $state = (clone $row)->first(['id', 'revision']);
+        abort_unless($state, 404);
+        abort_if($data['version'] !== $state->id.'-'.$state->revision, 409);
+        $content = ['note' => $data['note'], 'priority' => $data['priority']];
+        $values = match ($data['mode'] ?? 'save') {
+            'draft' => ['draft' => json_encode($content, JSON_THROW_ON_ERROR)],
+            'discard' => ['draft' => null],
+            default => $content + ['draft' => null],
+        };
+        $changed = $row->where('id', $state->id)->where('revision', $state->revision)->update($values + ['revision' => $state->revision + 1]);
+        abort_unless($changed, 409);
+
+        return $state->id.'-'.($state->revision + 1);
     }
 
     public function calendar(int $user): array

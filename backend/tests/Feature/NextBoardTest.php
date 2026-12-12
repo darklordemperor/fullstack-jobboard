@@ -48,10 +48,11 @@ test('bookmark notes are private and can be erased', function () {
     $a = User::factory()->create(['role' => 'jobseeker']);
     $data = ['note' => 'private', 'priority' => 'high'];
     $this->actingAs($a)->postJson('/api/v1/jobseeker/saved-jobs/'.$id)->assertSuccessful();
+    $data['version'] = $this->getJson($p)->json('data.items.0.version');
     $this->putJson($p.'/'.$id, $data)->assertOk();
     $this->getJson($p)->assertJsonPath('data.items.0.note', 'private');
     $this->actingAs(User::factory()->create(['role' => 'jobseeker']))->putJson($p.'/'.$id, $data)->assertNotFound();
-    $this->actingAs($a)->putJson($p.'/'.$id, ['note' => null, 'priority' => 'low'])->assertOk();
+    $this->actingAs($a)->putJson($p.'/'.$id, ['version' => $this->getJson($p)->json('data.items.0.version'), 'note' => null, 'priority' => 'low'])->assertOk();
     $this->getJson($p)->assertJsonPath('data.items.0.note', null);
 });
 

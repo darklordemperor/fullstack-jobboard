@@ -36,3 +36,16 @@ test('deferred history scopes and pages Bangkok schedules', function () {
     $this->getJson($p.'&channel=in_app')->assertJsonPath('data.total', 0);
     $this->getJson($p.'&channel=invalid')->assertUnprocessable();
 });
+test('private drafts survive reload and competing writes require a fresh version', function () {
+    $id = JobListing::factory()->published()->create()->id;
+    $u = User::factory()->create(['role' => 'jobseeker']);
+    $this->actingAs($u)->postJson('/api/v1/jobseeker/saved-jobs/'.$id)->assertSuccessful();
+    $p = '/api/v1/jobseeker/notes';
+    $draft = ['version' => $this->getJson($p)->json('data.items.0.version'), 'note' => 'work', 'priority' => 'high', 'mode' => 'draft'];
+    $this->putJson($p.'/'.$id, $draft)->assertOk();
+    $row = $this->getJson($p)->assertJsonPath('data.items.0.note', null)->assertJsonPath('data.items.0.draft.note', 'work')->json('data.items.0');
+    $this->putJson($p.'/'.$id, $draft)->assertStatus(409);
+    $this->actingAs(User::factory()->create(['role' => 'jobseeker']))->getJson($p)->assertJsonCount(0, 'data.items');
+    $this->actingAs($u)->putJson($p.'/'.$id, ['mode' => 'discard', 'version' => $row['version']] + $draft)->assertOk();
+    $this->getJson($p)->assertJsonPath('data.items.0.draft', null);
+});

@@ -995,7 +995,8 @@
                 "type": "object",
                 "required": [
                   "note",
-                  "priority"
+                  "priority",
+                  "version"
                 ],
                 "properties": {
                   "note": {
@@ -1016,6 +1017,17 @@
                       "normal",
                       "high"
                     ]
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "discard",
+                      "save"
+                    ]
                   }
                 }
               }
@@ -1024,7 +1036,33 @@
         },
         "responses": {
           "200": {
-            "$ref": "#/components/responses/EmptyOk"
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "version"
+                      ],
+                      "properties": {
+                        "version": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Bookmark changed"
           }
         }
       }
@@ -1063,7 +1101,9 @@
                               "id",
                               "title",
                               "note",
-                              "priority"
+                              "priority",
+                              "version",
+                              "draft"
                             ],
                             "properties": {
                               "id": {
@@ -1089,6 +1129,38 @@
                                   "low",
                                   "normal",
                                   "high"
+                                ]
+                              },
+                              "version": {
+                                "type": "string"
+                              },
+                              "draft": {
+                                "oneOf": [
+                                  {
+                                    "type": "object",
+                                    "required": [
+                                      "note",
+                                      "priority"
+                                    ],
+                                    "properties": {
+                                      "note": {
+                                        "oneOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "priority": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
                                 ]
                               }
                             }

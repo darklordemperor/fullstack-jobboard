@@ -3992,11 +3992,33 @@ export interface operations {
                     note: string | null;
                     /** @enum {string} */
                     priority: "low" | "normal" | "high";
+                    version: string;
+                    /** @enum {string} */
+                    mode?: "draft" | "discard" | "save";
                 };
             };
         };
         responses: {
-            200: components["responses"]["EmptyOk"];
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            version: string;
+                        };
+                    };
+                };
+            };
+            /** @description Bookmark changed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     listBookmarkNotes: {
@@ -4022,6 +4044,11 @@ export interface operations {
                                 note: string | null;
                                 /** @enum {string} */
                                 priority: "low" | "normal" | "high";
+                                version: string;
+                                draft: {
+                                    note: string | null;
+                                    priority: string;
+                                } | null;
                             }[];
                         };
                     };

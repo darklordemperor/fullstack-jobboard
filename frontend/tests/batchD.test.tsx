@@ -24,3 +24,12 @@ it("drops one dimension and includes active filters in safe CSV cells",()=>{
  const csv=exportReport({current:period,previous:period,listings:[]},"current",filters);
  expect(csv).toContain('"listing","7"');expect(csv).toContain("'=test");expect(csv).not.toContain('"stage"');
 });
+
+it("restores a private draft and sends its revision when editing",async()=>{
+ vi.spyOn(apiClient,"get").mockResolvedValue({data:{data:{items:[{id:7,title:"Designer",priority:"low",version:"3-1",draft:{note:"old draft",priority:"high"}}]}}});
+ const put=vi.spyOn(apiClient,"put").mockResolvedValue({data:{data:{version:"3-2"}}});
+ const box=render(<BookmarkNotes/>).container.querySelector("details")!;
+ box.open=true;fireEvent(box,new Event("toggle"));
+ fireEvent.change(await screen.findByDisplayValue("old draft"),{target:{value:"new draft"}});
+ await waitFor(()=>expect(put).toHaveBeenCalledWith("/api/v1/jobseeker/notes/7",expect.objectContaining({version:"3-1",mode:"draft",note:"new draft"})));
+});

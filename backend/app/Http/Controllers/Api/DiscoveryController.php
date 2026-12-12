@@ -60,10 +60,10 @@ final class DiscoveryController
 
     public function updateNote(ManageSavedJobListingsRequest $request, CandidateOrganizer $jobs, int $jobListing): JsonResponse
     {
-        $data = $request->validate(['note' => 'present|nullable|string|max:2000', 'priority' => 'required|in:low,normal,high']);
-        $jobs->updateNote($request->user()->id, $jobListing, $data);
+        $data = $request->validate(['note' => 'present|nullable|string|max:2000', 'priority' => 'required|in:low,normal,high', 'mode' => 'sometimes|in:save,draft,discard', 'version' => 'required|string|max:60']);
+        $version = $jobs->updateNote($request->user()->id, $jobListing, $data);
 
-        return ApiResponse::success(message: 'Saved');
+        return ApiResponse::success(['version' => $version]);
     }
 
     public function calendar(ManageSavedJobListingsRequest $request, CandidateOrganizer $jobs): JsonResponse

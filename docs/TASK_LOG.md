@@ -888,7 +888,7 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 
 **Goal** — Find a deferred notification by outcome, channel and date beyond the first page and understand recorded failures.
 
-**Git** — Search for `D04 Page and filter deferred notification attempts`
+**Git** — a0966de
 
 **Status** — Completed locally
 
@@ -907,4 +907,31 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [BatchDTest.php](<../backend/tests/Feature/BatchDTest.php>)
 - [2026_12_12_200000_deferral_failure_time.php](<../backend/database/migrations/2026_12_12_200000_deferral_failure_time.php>)
+- [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+
+### D05 · Recover private bookmark drafts and detect stale writes · 2026-12-12
+
+**Goal** — Recover private edits after reopening a bookmark without overwriting changes made on another device.
+
+**Git** — Search for `D05 Recover private bookmark drafts and detect stale writes`
+
+**Status** — Completed locally
+
+**Changes** — Store unfinished text and priority on the private saved listing. Serialize debounced writes per bookmark. Each draft, discard and save checks bookmark ID and revision in the database. A 409 preserves local text for copying before reload. Saving clears the draft, and removing the bookmark or closing the account removes its draft.
+
+**Verification** — Two Pest tests passed with 14 assertions for reload, stale writes, deletion and isolation. All 12 focused browser component tests passed, including revision submission.
+
+**Follow-up** — Migrate and deploy API and client together. PUT needs the version returned by GET. Recovery covers acknowledged writes. Closing a tab inside the 400 ms debounce window can lose the last keystrokes.
+
+**Files**
+
+- [2026_12_12_201000_bookmark_drafts.php](<../backend/database/migrations/2026_12_12_201000_bookmark_drafts.php>)
+- [CandidateOrganizer.php](<../backend/app/Infrastructure/Persistence/Eloquent/CandidateOrganizer.php>)
+- [DiscoveryController.php](<../backend/app/Http/Controllers/Api/DiscoveryController.php>)
+- [NextBoardTest.php](<../backend/tests/Feature/NextBoardTest.php>)
+- [openapi.json](<../backend/resources/openapi.json>)
+- [BatchDTest.php](<../backend/tests/Feature/BatchDTest.php>)
+- [BookmarkNotes.tsx](<../frontend/src/features/jobs/presentation/components/BookmarkNotes.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [batchD.test.tsx](<../frontend/tests/batchD.test.tsx>)
 - [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)

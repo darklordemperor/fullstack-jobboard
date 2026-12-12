@@ -83,3 +83,5 @@ Extend [recruitment analytics](../backend/app/Infrastructure/Persistence/Eloquen
 - [x] D03 · Explain and confirm proposed workload moves
 
 - [x] D04 · Page and filter deferred notification attempts
+
+- [x] D05 · Recover private bookmark drafts and detect stale writes
