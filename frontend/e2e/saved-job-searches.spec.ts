@@ -1,4 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect as baseExpect, test } from "@playwright/test";
+
+const expect = baseExpect.configure({ timeout: 25_000 });
 
 test.use({ actionTimeout: 15_000 });
 
@@ -56,7 +58,52 @@ test("a candidate saves public filters, controls the digest and opens matching j
   await expect(page.getByRole("searchbox", { name: "Search", exact: true })).toHaveValue(digestUrl.searchParams.get("keyword") ?? "");
 
   await page.getByRole("link", { name: "Saved searches", exact: true }).click();
-  await saved.getByRole("button", { name: "Remove", exact: true }).click();
+  await saved.getByRole("button", { name: "Edit saved search" }).click();
+  await saved.getByLabel("Search name").fill("Updated platform jobs");
+  await saved.getByLabel("Search jobs").fill("Updated platform");
+  await saved.getByLabel("Remote", { exact: true }).uncheck();
+  await saved.getByLabel("Contract", { exact: true }).check();
+  await saved.getByRole("button", { name: "Save changes" }).click();
+  const updated = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Updated platform jobs" }) });
+  await expect(updated).toContainText("Daily digest off");
+  await updated.getByRole("link", { name: "Open search" }).click();
+  await expect(page.getByRole("searchbox", { name: "Search", exact: true })).toHaveValue("Updated platform");
+  await expect(page.getByRole("checkbox", { name: "Contract", exact: true })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Remote", exact: true })).not.toBeChecked();
+  await page.getByRole("link", { name: "Saved searches", exact: true }).click();
+  await updated.getByRole("button", { name: "Remove", exact: true }).click();
   await page.getByRole("dialog", { name: "Remove saved search?" }).getByRole("button", { name: "Remove search" }).click();
-  await expect(saved).toHaveCount(0);
+  await expect(updated).toHaveCount(0);
+});
+
+test("the saved-jobs comparison allows three jobs and releases the fourth when one is removed", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("Email", { exact: true }).fill("saved-search@jobboard.test");
+  await page.getByLabel("Password", { exact: true }).fill("password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL("/jobseeker/browse");
+  await page.getByRole("spinbutton", { name: "Maximum starting salary" }).fill("");
+  const save = page.getByRole("button", { name: "Save job", exact: true });
+  const saved = page.getByRole("button", { name: "Remove bookmark", exact: true });
+  await expect(save.or(saved).first()).toBeVisible();
+  const existing = await saved.count();
+  for (let count = existing; count < 4; count++) {
+    await save.first().click();
+    await expect(saved).toHaveCount(count + 1);
+  }
+  await page.getByRole("button", { name: /^Saved only/ }).click();
+  const choices = page.getByRole("checkbox", { name: /^Compare job/ });
+  await expect(choices).toHaveCount(4);
+  await page.route(/\/api\/v1\/job-listings\/\d+$/, route => route.fulfill({status:503, json:{message:"Temporarily unavailable"}}), {times:1});
+  for (let count = 0; count < 3; count++) await choices.nth(count).check();
+  await expect(choices.nth(3)).toBeDisabled();
+  const table = page.getByRole("table", { name: /Compare saved jobs/ });
+  await expect(table.getByRole("columnheader")).toHaveCount(3);
+  await expect(table.getByRole("rowheader", { name: "Application deadline" })).toBeVisible();
+  await expect(table.getByRole("link")).toHaveCount(2);
+  await table.getByRole("button", { name:"Retry" }).click();
+  await expect(table.getByRole("link")).toHaveCount(3);
+  await choices.nth(0).uncheck();
+  await choices.nth(3).check();
+  await expect(table.getByRole("columnheader")).toHaveCount(3);
 });

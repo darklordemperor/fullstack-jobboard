@@ -2,11 +2,16 @@ import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
   "Edit saved search": "แก้ไขการค้นหาที่บันทึกไว้",
+  "Compare saved jobs": "เปรียบเทียบงานที่บันทึกไว้",
+  "Select up to three saved jobs to compare.": "เลือกงานที่บันทึกไว้ได้สูงสุดสามตำแหน่ง",
+  "Compare job": "เลือกเปรียบเทียบงาน",
   "At least": "อย่างน้อย",
   "Desired minimum salary (THB / month)": "เงินเดือนขั้นต่ำที่ต้องการ (บาทต่อเดือน)",
   "Moderation appeals": "คำขอทบทวนประกาศ",
   "Unread only": "เฉพาะที่ยังไม่ได้อ่าน",
   "Unread": "ยังไม่ได้อ่าน",
+  "Remove from comparison": "นำออกจากการเปรียบเทียบ",
+  "Could not load this job": "โหลดงานนี้ไม่ได้",
   "Retry": "ลองอีกครั้ง",
   "Offer approval": "การอนุมัติข้อเสนองาน",
   "Draft offer terms": "เงื่อนไขข้อเสนอฉบับร่าง",

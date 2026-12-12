@@ -16,6 +16,7 @@ import { useSavedJobsStore } from "@/features/jobs/presentation/store/savedJobsS
 import { JobListingCard } from "@/features/jobs/presentation/components/JobListingCard";
 import { JobSearchFilterPanel } from "@/features/jobs/presentation/components/JobSearchFilterPanel";
 import { SaveJobSearchForm } from "@/features/jobs/presentation/components/SaveJobSearchForm";
+import { SavedJobsComparison } from "@/features/jobs/presentation/components/SavedJobsComparison";
 import { employmentTypeLabels } from "@/features/jobs/presentation/jobListingPresentation";
 import { readPublicJobSearch } from "@/features/jobs/presentation/publicJobSearch";
 
@@ -91,6 +92,8 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
   const [reloadToken, setReloadToken] = useState(0);
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const savedJobIds = useSavedJobsStore((state) => state.savedJobIds);
+  const [comparedJobs, setComparedJobs] = useState<number[]>([]);
+  const comparedSavedJobs = comparedJobs.filter((id) => savedJobIds.includes(id));
   const pendingJobIds = useSavedJobsStore((state) => state.pendingJobIds);
   const loadSavedJobs = useSavedJobsStore((state) => state.loadSavedJobs);
   const toggleSavedJob = useSavedJobsStore((state) => state.toggleSavedJob);
@@ -366,6 +369,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
               <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
+                  disabled={pendingJobIds.length > 0}
                   aria-pressed={showSavedOnly}
                   onClick={() => {
                     setShowSavedOnly((current) => !current);
@@ -429,6 +433,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
               </div>
             )}
 
+            {showSavedOnly && <SavedJobsComparison ids={comparedSavedJobs} onRemove={id => setComparedJobs(previous => previous.filter(value => value !== id))} />}
             {!isLoading && !error && (
               <div className="space-y-4">
                 {visibleItems.map((job) => {
@@ -441,7 +446,14 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
                       key={job.id}
                       job={job}
                       href={`/jobseeker/browse/${job.id}`}
-                      actions={
+                      actions={<>
+                        {showSavedOnly && isBookmarked ? <label className="flex items-center gap-1 text-sm">
+                          <input type="checkbox" checked={comparedSavedJobs.includes(job.id)} aria-label={`${jobSearchText(language, "Compare job")} ${job.title}`}
+                            disabled={comparedSavedJobs.length >= 3 && !comparedSavedJobs.includes(job.id)} onChange={(event) => {
+                              const checked = event.target.checked;
+                              setComparedJobs(checked ? [...comparedSavedJobs, job.id] : comparedSavedJobs.filter((id) => id !== job.id));
+                            }} />{jobSearchText(language, "Compare job")}
+                        </label> : null}
                         <button
                           type="button"
                           disabled={isBookmarkPending}
@@ -461,7 +473,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
                             <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
                           </svg>
                         </button>
-                      }
+                      </>}
                     />
                   );
                 })}
