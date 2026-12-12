@@ -217,7 +217,61 @@
     "/employer/workday/analytics": {
       "get": {
         "operationId": "recruitmentAnalytics",
-        "parameters":[{"name":"from","in":"query","required":true,"schema":{"type":"string","format":"date"}},{"name":"to","in":"query","required":true,"schema":{"type":"string","format":"date"}}],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "listing",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recruiter",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "summary": "recruitment analytics",
         "security": [
           {
@@ -239,7 +293,8 @@
                       "type": "object",
                       "required": [
                         "current",
-                        "previous"
+                        "previous",
+                        "listings"
                       ],
                       "properties": {
                         "current": {
@@ -258,7 +313,10 @@
                             "daysToHire",
                             "sources",
                             "recruiters",
-                            "stages"
+                            "stages",
+                            "items",
+                            "page",
+                            "lastPage"
                           ],
                           "properties": {
                             "from": {
@@ -395,6 +453,42 @@
                                   }
                                 }
                               }
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "title",
+                                  "stage",
+                                  "source",
+                                  "recruiter"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "stage": {
+                                    "type": "string"
+                                  },
+                                  "source": {
+                                    "type": "string"
+                                  },
+                                  "recruiter": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "page": {
+                              "type": "integer"
+                            },
+                            "lastPage": {
+                              "type": "integer"
                             }
                           }
                         },
@@ -414,7 +508,10 @@
                             "daysToHire",
                             "sources",
                             "recruiters",
-                            "stages"
+                            "stages",
+                            "items",
+                            "page",
+                            "lastPage"
                           ],
                           "properties": {
                             "from": {
@@ -550,6 +647,60 @@
                                     "type": "integer"
                                   }
                                 }
+                              }
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "id",
+                                  "title",
+                                  "stage",
+                                  "source",
+                                  "recruiter"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "stage": {
+                                    "type": "string"
+                                  },
+                                  "source": {
+                                    "type": "string"
+                                  },
+                                  "recruiter": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "page": {
+                              "type": "integer"
+                            },
+                            "lastPage": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        "listings": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "title"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "title": {
+                                "type": "string"
                               }
                             }
                           }

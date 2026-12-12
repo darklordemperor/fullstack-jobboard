@@ -782,3 +782,36 @@ Each entry uses its unique Git subject prefix as the commit reference. Run git l
 
 - [compose.benchmark.yml](<../compose.benchmark.yml>)
 - [Recommendations.php](<../backend/tests/Benchmarks/Recommendations.php>)
+
+### C10 · Add hiring funnel drill-downs
+
+**Status** — Completed locally
+
+**Goal** — Paginated details, summary counts, and CSV exports reconcile for the selected period. Workspace permissions apply to every request, and switching workspaces clears the prior results.
+
+**Changes** — Apply listing, recruiter, source and stage filters to the same Bangkok cohort that supplies totals and 20-row application pages. Open a group to narrow the report. Changing workspace remounts the dashboard, aborts the old request and drops its filters. CSV uses full selected-period totals across pages. Regenerated the API types.
+
+**Verification** — Two focused Pest cases passed with 22 assertions including a 21-row cohort, boundary dates, workspace denial and a second page. Added a Vitest check for period-specific CSV totals. Chromium downloaded the report.
+
+**Follow-up** — Pages use stable application ID ordering. Each request recomputes the cohort, so live changes can affect later pages.
+
+**Files**
+
+- [RecruitmentAnalytics.php](<../backend/app/Infrastructure/Persistence/Eloquent/RecruitmentAnalytics.php>)
+- [RecruiterWorkdayController.php](<../backend/app/Http/Controllers/Api/RecruiterWorkdayController.php>)
+- [openapi.json](<../backend/resources/openapi.json>)
+- [NextBoardTest.php](<../backend/tests/Feature/NextBoardTest.php>)
+- [recruitmentReport.ts](<../frontend/src/features/employer/presentation/recruitmentReport.ts>)
+- [page.tsx](<../frontend/src/app/(dashboard)/employer/analytics/page.tsx>)
+- [batchC.test.tsx](<../frontend/tests/batchC.test.tsx>)
+- [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+
+## Batch C verification · 2026-12-12
+
+Checked a Git snapshot excluding unrelated local edits. The 41 changed files include one candidate account prerequisite and ten task commits. Each task includes the log and checklist. Use `git log --oneline b8d80f9..HEAD` for the sequence.
+
+- Isolated Compose backend-test ran `vendor/bin/pest --compact` with 182 passed and 4,301 assertions. The opt-in SQLite scale test was skipped. C09 ran the separate MySQL and Redis harness.
+- `vendor/bin/pint --test` passed after correcting prerequisite import order and benchmark spacing.
+- Frontend `npm run typecheck`, `npm run lint`, `npm run generate:api-types` without drift and `npm run build` passed. `npm test` passed all 735 tests in 57 files after the calendar correction. jsdom printed non-fatal network errors.
+- Chromium ran `npx playwright test organizer.spec.ts discovery.spec.ts --project chromium` against isolated services. All four journeys passed. No full cross-browser run. SonarCloud was not run because SONAR_TOKEN was unavailable.
+- Deploy migrations before switching traffic and restart notification workers. No push or deployment was performed.

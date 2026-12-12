@@ -16,10 +16,10 @@ const day = (ago: number) =>
     new Date(Date.now() - ago * 86400000),
   );
 const periods = ["current", "previous"] as const;
-function download(data: Report) {
+function download(data: Report, period: "current" | "previous") {
   const anchor = document.createElement("a");
-  anchor.href = URL.createObjectURL(new Blob([exportReport(data)], { type: "text/csv;charset=utf-8" }));
-  anchor.download = "recruitment-" + data.current.from + "-" + data.current.to + ".csv";
+  anchor.href = URL.createObjectURL(new Blob([exportReport(data, period)], { type: "text/csv;charset=utf-8" }));
+  anchor.download = "recruitment-" + data[period].from + "-" + data[period].to + ".csv";
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
 }
@@ -31,10 +31,17 @@ function Dashboard() {
   const [metric, select] = useState<Metric>("applications");
   const [period, compare] = useState<"current" | "previous">("current");
   const [group, split] = useState<"sources" | "recruiters">("sources");
+  type Filters = {listing?: string; stage?: string; recruiter?: string; source?: string; page?: number};
+  const [filters, setFilters] = useState<Filters>({});
+  function drill(next: Filters) {
+    setProblem("");
+    setData(undefined);
+    setFilters(next);
+  }
   useEffect(() => {
     const abort = new AbortController();
     apiClient
-      .get<{ data: Report }>("/api/v1/employer/workday/analytics", { params: dates, signal: abort.signal })
+      .get<{ data: Report }>("/api/v1/employer/workday/analytics", { params: {...dates,...filters}, signal: abort.signal })
       .then((response) => {
         if (!abort.signal.aborted) setData(response.data.data);
       })
@@ -42,7 +49,7 @@ function Dashboard() {
         if (!abort.signal.aborted) setProblem("Could not load analytics");
       });
     return () => abort.abort();
-  }, [dates]);
+  }, [dates, filters]);
   const rows = data?.[period];
   const max = Math.max(1, data?.current[metric] ?? 0, data?.previous[metric] ?? 0);
   const value = (v: number | null, k: Metric) =>
@@ -66,6 +73,7 @@ function Dashboard() {
             return;
           }
           setProblem("");
+          setFilters({...filters,page:1});
           setDates({ from, to });
         }}
       >
@@ -88,7 +96,7 @@ function Dashboard() {
           <button
             type="button"
             className="rounded-lg border px-5 py-2 font-semibold"
-            onClick={() => download(data)}
+            onClick={() => download(data, period)}
           >
             CSV ↓
           </button>
@@ -145,20 +153,29 @@ function Dashboard() {
                 key={p}
                 aria-pressed={period === p}
                 className="rounded border px-4 py-2 aria-pressed:bg-emerald-800 aria-pressed:text-white"
-                onClick={() => compare(p)}
+                onClick={() => {compare(p); if ((filters.page ?? 1)>1) drill({...filters,page:1});}}
               >
                 {t(p === "current" ? "Current period" : "Previous period")}
               </button>
             ))}
           </div>
           <section className="space-y-4 rounded-xl border bg-white p-4">
+            <div className="flex flex-wrap gap-3">
+              <select aria-label={t("All listings")} className="max-w-full rounded border p-2" value={filters.listing ?? ""}
+                onChange={e=>drill({listing:e.target.value || undefined})}>
+                <option value="">{t("All listings")}</option>
+                {data.listings.map(job=><option key={job.id} value={job.id}>{job.title} #{job.id}</option>)}
+              </select>
+              <button className="underline" onClick={()=>drill({})}>{t("Clear filters")}</button>
+            </div>
+            <p>{[filters.stage, filters.source, filters.recruiter].filter(Boolean).join(" · ")}</p>
             <h2 className="text-lg font-bold">{t("Stage backlog")}</h2>
             {rows.stages.length === 0
               ? t("No activity")
               : rows.stages.map((s) => (
                   <div key={s.name}>
                     <p>
-                      {t(s.name[0].toUpperCase() + s.name.slice(1))} · {s.count} · {t("Oldest (days)")}{" "}
+                      <button onClick={()=>drill({...filters,stage:s.name,page:1})} className="underline">{t(s.name[0].toUpperCase() + s.name.slice(1))} · {s.count}</button> · {t("Oldest (days)")}{" "}
                       {s.oldestDays}
                     </p>
                     <div
@@ -200,7 +217,8 @@ function Dashboard() {
               <tbody>
                 {rows[group].map((r) => (
                   <tr key={r.name} className="border-t">
-                    <th className="p-2">{r.name}</th>
+                    <th className="p-2"><button className="underline"
+                      onClick={()=>drill({...filters,[group==="sources"?"source":"recruiter"]:r.name,page:1})}>{r.name}</button></th>
                     <td>{r.applications}</td>
                     <td>{r.active}</td>
                     <td>{r.hires}</td>
@@ -210,6 +228,18 @@ function Dashboard() {
               </tbody>
             </table>
             {!rows[group].length && <p>{t("No activity")}</p>}
+          </section>
+          <section className="space-y-3 rounded-xl border bg-white p-4">
+            <h2 className="font-bold">{t("Applications")} · {rows.applications}</h2>
+            {rows.items.map(item=><p key={item.id}>
+              <Link className="underline" href={"/employer/applications/"+item.id}>#{item.id} {item.title}</Link>
+              {" · "}{t(item.stage)} · {item.source} · {item.recruiter}
+            </p>)}
+            <div className="flex gap-3">
+              <button disabled={rows.page<=1} onClick={()=>drill({...filters,page:rows.page-1})}>{t("Previous")}</button>
+              {rows.page} / {rows.lastPage}
+              <button disabled={rows.page>=rows.lastPage} onClick={()=>drill({...filters,page:rows.page+1})}>{t("Next")}</button>
+            </div>
           </section>
         </>
       )}

@@ -257,3 +257,18 @@ test('only owners can apply current rebalance plans with exclusions once', funct
     $this->assertDatabaseHas('job_applications', ['id' => $id, 'assigned_recruiter_id' => $owner]);
     $this->assertDatabaseHas('recruiting_team_activity', ['subject_id' => $plan['moves'][0]['id'], 'action' => 'applications.rebalanced.'.$recruiter->id]);
 });
+
+test('analytics details reconcile with scoped periods and listing filters', function () {
+    $job = JobListing::factory()->published()->create();
+    $other = JobListing::factory()->published()->create();
+    $path = '/api/v1/employer/workday/analytics?from=2026-02-02&to=2026-02-02&listing='.$job->id;
+    foreach (range(1, 22) as $i) {
+        DB::table('job_applications')->insert(['job_listing_id' => $job->id, 'applicant_id' => User::factory()->create()->id, 'status' => 'submitted', 'cover_letter' => 'Test', 'source' => 'search', 'created_at' => $i === 22 ? '2026-02-01 16:59:59' : '2026-02-01 17:00:00']);
+    }
+    $this->actingAs($other->employer)->getJson($path)->assertJsonCount(0, 'data.current.items');
+    $this->getJson($path, ['X-Recruiting-Workspace' => (string) $job->employer_id])->assertForbidden();
+    $this->actingAs($job->employer)->getJson($path.'&stage=submitted&source=search&recruiter=Unassigned')->assertOk()->assertJsonPath('data.current.applications', 21)->assertJsonPath('data.current.stages.0.count', 21)->assertJsonPath('data.current.sources.0.applications', 21)->assertJsonPath('data.current.recruiters.0.applications', 21)->assertJsonCount(20, 'data.current.items')->assertJsonCount(1, 'data.previous.items');
+    $this->getJson($path.'&page=2')->assertJsonCount(1, 'data.current.items')->assertJsonPath('data.current.lastPage', 2);
+    $this->getJson($path.'&source=else')->assertJsonCount(0, 'data.current.items');
+    $this->getJson($path.'&page=0')->assertUnprocessable();
+});

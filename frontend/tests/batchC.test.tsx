@@ -34,3 +34,13 @@ fireEvent.click(screen.getByRole("checkbox",{name:"Application deadline"}));
 expect(screen.queryByRole("link")).toBeNull();
 expect((screen.getByText(/Download calendar/) as HTMLButtonElement).disabled).toBe(true);
 });
+
+import {exportReport,type Report} from "@/features/employer/presentation/recruitmentReport";
+it("exports full filtered counts for the selected period even on page two",()=>{
+  const period={from:"2026-02-02",to:"2026-02-02",applications:21,hires:0,interviewed:0,offers:0,accepted:0,hireRate:0,daysToHire:null,interviewRate:null,acceptanceRate:null,sources:[{name:"search",applications:21,active:21,hires:0}],recruiters:[],stages:[{name:"submitted",count:21,oldestDays:1}],items:[],page:2,lastPage:2};
+  const report:Report={listings:[],current:period,previous:{...period,from:"2026-02-01",to:"2026-02-01"}};
+  const csv=exportReport(report,"current");
+  expect(csv).toContain('"Applications","21"');
+  expect(csv).toContain('"search","","21"');
+  expect(csv).not.toContain("2026-02-01");
+});

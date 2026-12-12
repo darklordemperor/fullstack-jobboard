@@ -159,12 +159,12 @@ final class RecruiterWorkdayController
     public function analytics(Request $request, RecruitmentAnalytics $report): JsonResponse
     {
         abort_unless($request->user()->role === 'employer', 403);
-        $data = $request->validate(['from' => 'required|date_format:Y-m-d', 'to' => 'required|date_format:Y-m-d|after_or_equal:from']);
+        $data = $request->validate(['from' => 'required|date_format:Y-m-d', 'to' => 'required|date_format:Y-m-d|after_or_equal:from', 'listing' => 'sometimes|integer|min:1', 'page' => 'sometimes|integer|min:1|max:1000000', 'stage' => 'sometimes|string|max:50', 'source' => 'sometimes|string|max:255', 'recruiter' => 'sometimes|string|max:300']);
         $start = CarbonImmutable::parse($data['from'], 'Asia/Bangkok');
         $end = CarbonImmutable::parse($data['to'], 'Asia/Bangkok');
         abort_if($start->diffInDays($end) > 365, 422);
 
-        return ApiResponse::success($report->compare(RecruitingWorkspaceAccess::employerId($request), $start, $end))->header('Cache-Control', 'private, no-store');
+        return ApiResponse::success($report->compare(RecruitingWorkspaceAccess::employerId($request), $start, $end, $data))->header('Cache-Control', 'private, no-store');
     }
 
     private function decisions(int $owner): array

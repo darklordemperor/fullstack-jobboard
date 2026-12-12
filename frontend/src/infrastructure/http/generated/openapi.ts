@@ -3786,6 +3786,11 @@ export interface operations {
             query: {
                 from: string;
                 to: string;
+                listing?: number;
+                page?: number;
+                stage?: string;
+                source?: string;
+                recruiter?: string;
             };
             header?: never;
             path?: never;
@@ -3830,6 +3835,15 @@ export interface operations {
                                     count: number;
                                     oldestDays: number;
                                 }[];
+                                items: {
+                                    id: number;
+                                    title: string;
+                                    stage: string;
+                                    source: string;
+                                    recruiter: string;
+                                }[];
+                                page: number;
+                                lastPage: number;
                             };
                             previous: {
                                 from: string;
@@ -3860,7 +3874,20 @@ export interface operations {
                                     count: number;
                                     oldestDays: number;
                                 }[];
+                                items: {
+                                    id: number;
+                                    title: string;
+                                    stage: string;
+                                    source: string;
+                                    recruiter: string;
+                                }[];
+                                page: number;
+                                lastPage: number;
                             };
+                            listings: {
+                                id: number;
+                                title: string;
+                            }[];
                         };
                     };
                 };

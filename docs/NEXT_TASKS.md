@@ -1,6 +1,6 @@
 # JobBoard · Batch C
 
-Proposed on 2026-12-12 after `31c9191`. These ten tasks are ordered by estimated effort. See the [progress log](TASK_LOG.md) for current status. Use the same IDs in the [task log](TASK_LOG.md) when implementation begins.
+Proposed on 2026-12-12 after `31c9191`. These ten tasks are ordered by estimated effort. See the [progress log](TASK_LOG.md) for current status. All ten tasks are complete locally.
 
 ## Phase A · Small improvements
 
@@ -40,7 +40,7 @@ Add a profile setting to pause and resume [recent job tracking](../backend/app/I
 
 Review private notes, priorities, recent views, dismissed recommendations, and deferred notification metadata. Define which data is exported, deleted, or retained and explain it in the account settings.
 
-**Dependency** — The checkout has pending work in `CandidateDataExportController.php` and `EloquentCandidateAccountClosure.php`. Review those changes separately before integrating this task. They are outside the committed baseline above.
+**Dependency** — The candidate download and closure prerequisites were reviewed and committed separately before C06.
 
 **Done when** — Two-account tests prove isolation, exports include the agreed fields, and closure clears the agreed records without allowing delayed notifications to reappear.
 
@@ -66,7 +66,7 @@ Extend [the scale test](../backend/tests/Feature/RecommendationScaleTest.php) to
 
 **Done when** — Record repeated cold and warm timings at 10,000 and 100,000 listings, median and 95th percentile latency, query counts, and peak memory. Confirm ranking parity, refresh deduplication, and removal of closed or hidden jobs.
 
-### C10 · Add hiring funnel drill-downs
+### C10 · Completed · Add hiring funnel drill-downs
 
 Extend [recruitment analytics](../backend/app/Infrastructure/Persistence/Eloquent/RecruitmentAnalytics.php) so employers can open the applications behind a stage, recruiter, or source metric and filter by listing.
 
