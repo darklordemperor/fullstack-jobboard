@@ -71,7 +71,7 @@ final readonly class AssignmentEscalation
             if (! $this->availability->allows($owner, $now->toIso8601String(), 1, $this->availability->rules($member))) {
                 continue;
             }
-            $this->decision($application, $owner, 'Least active workload · #'.$member.' · '.($loads[$member] ?? 0), $now);
+            $this->decision($application, $owner, 'Least active workload', $now, $member, $loads[$member] ?? 0);
             $this->assignment->assign($application, $owner, $owner, $member);
             DB::table('assignment_rules')->where('employer_id', $owner)->update(['last_member' => $member]);
             $this->teams->record($owner, $owner, 'Automatic assignment', "applications.auto_assigned.{$member}", $application, $now);
@@ -81,9 +81,9 @@ final readonly class AssignmentEscalation
         $this->decision($application, $owner, $full === count($members) ? 'At capacity' : 'No available recruiter', $now);
     }
 
-    private function decision(int $id, int $owner, string $reason, CarbonImmutable $now): void
+    private function decision(int $id, int $owner, string $reason, CarbonImmutable $now, ?int $member = null, ?int $active = null): void
     {
-        DB::table('assignment_decisions')->updateOrInsert(['application_id' => $id], ['employer_id' => $owner, 'reason' => $reason, 'decided_at' => $now]);
+        DB::table('assignment_decisions')->updateOrInsert(['application_id' => $id], ['employer_id' => $owner, 'code' => $member !== null ? 'least_loaded' : ($reason === 'At capacity' ? 'capacity' : 'unavailable'), 'recruiter_id' => $member, 'active_count' => $active, 'reason' => $reason, 'decided_at' => $now]);
     }
 
     public static function loads(int $owner): array

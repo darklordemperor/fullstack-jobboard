@@ -2853,7 +2853,7 @@
             "date": { "type": "string", "format": "date" },
             "unassigned":{"type":"array","items":{"$ref":"#/components/schemas/RecruitingWorkItem"}},
             "workloads":{"type":"array","items":{"type":"object","required":["id","name","active","capacity"],"properties":{"id":{"type":"integer"},"name":{"type":"string"},"active":{"type":"integer"},"capacity":{"oneOf":[{"type":"integer"},{"type":"null"}]}}}},
-            "decisions":{"type":"array","items":{"type":"object","required":["application_id","reason","decided_at"],"properties":{"application_id":{"type":"integer"},"reason":{"type":"string"},"decided_at":{"type":"string"}}}},
+            "decisions":{"type":"array","items":{"type":"object","required":["application_id","reason","decided_at"],"properties":{"application_id":{"type":"integer"},"reason":{"type":"string"},"decided_at":{"type":"string"},"code":{"type":"string"},"recruiterName":{"type":["string","null"]},"recruiter_id":{"type":["integer","null"]},"active_count":{"type":["integer","null"]}}}},
             "assignment":{"oneOf":[{"$ref":"#/components/schemas/AssignmentRules"},{"type":"null"}]},
             "assigned": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingWorkItem" } },
             "waitingForReply": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingWorkItem" } },

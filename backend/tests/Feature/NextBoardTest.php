@@ -97,7 +97,9 @@ test('zero capacity retains work for manual review until a slot opens', function
     $this->putJson($p, $rules)->assertOk();
     $this->artisan('applications:send-sla-reminders')->assertSuccessful();
     $this->assertDatabaseHas('job_applications', ['id' => $id, 'assigned_recruiter_id' => $owner]);
-    $this->getJson('/api/v1/employer/workday')->assertJsonPath('data.workloads.0.active', 1);
+    $this->getJson('/api/v1/employer/workday')->assertJsonPath('data.workloads.0.active', 1)->assertJsonPath('data.decisions.0.code', 'least_loaded')->assertJsonPath('data.decisions.0.recruiterName', $job->employer->name);
+    DB::table('assignment_decisions')->where('application_id', $id)->update(['code' => null, 'recruiter_id' => null, 'reason' => "Least active workload · #$owner · 4"]);
+    $this->getJson('/api/v1/employer/workday')->assertJsonPath('data.decisions.0.active_count', 4);
 });
 
 test('warm recommendations exclude closed jobs and react to new listings', function () {

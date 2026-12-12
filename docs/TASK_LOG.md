@@ -597,3 +597,26 @@ Each entry uses its unique Git subject prefix as the commit reference. Run git l
 - [batchC.test.tsx](<../frontend/tests/batchC.test.tsx>)
 - [BookmarkNotes.tsx](<../frontend/src/features/jobs/presentation/components/BookmarkNotes.tsx>)
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+
+### C02 · Make recruiter assignment reasons readable
+
+**Status** — Completed locally
+
+**Goal** — English and Thai views explain selection, full capacity, and unavailability. Existing records still display correctly.
+
+**Changes** — Stored reason code, recruiter ID and active count separately. Owner responses resolve names against current workspace membership. The workday translates capacity and availability messages and handles legacy decision strings.
+
+**Verification** — Pest NextBoardTest filtered by capacity passed 11 assertions including a legacy record and a current recruiter name.
+
+**Follow-up** — Apply the decision fields migration. Former team members use a fallback label.
+
+**Files**
+
+- [2026_12_12_190000_decision_fields.php](<../backend/database/migrations/2026_12_12_190000_decision_fields.php>)
+- [AssignmentEscalation.php](<../backend/app/Infrastructure/Persistence/Eloquent/AssignmentEscalation.php>)
+- [RecruiterWorkdayController.php](<../backend/app/Http/Controllers/Api/RecruiterWorkdayController.php>)
+- [openapi.json](<../backend/resources/openapi.json>)
+- [page.tsx](<../frontend/src/app/(dashboard)/employer/workday/page.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [NextBoardTest.php](<../backend/tests/Feature/NextBoardTest.php>)
+- [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)

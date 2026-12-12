@@ -149,6 +149,8 @@ const thaiMessages = {
   "Completed interviews followed by offers. Acceptance counts applications with an accepted offer.": "นับการสัมภาษณ์ที่เสร็จสิ้นและได้ข้อเสนอ อัตราตอบรับนับใบสมัครที่ตอบรับข้อเสนอ",
   "No activity": "ไม่มีกิจกรรม",
   "Discard unsaved changes?": "ละทิ้งการเปลี่ยนแปลงที่ยังไม่ได้บันทึกหรือไม่",
+  "Former recruiter": "อดีตผู้สรรหา",
+  "Fewest active applications": "มีใบสมัครที่กำลังดำเนินการน้อยที่สุด",
   "Retry": "ลองอีกครั้ง",
   "Offer approval": "การอนุมัติข้อเสนองาน",
   "Draft offer terms": "เงื่อนไขข้อเสนอฉบับร่าง",

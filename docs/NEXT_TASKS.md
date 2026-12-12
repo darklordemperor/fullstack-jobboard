@@ -10,7 +10,7 @@ In [BookmarkNotes](../frontend/src/features/jobs/presentation/components/Bookmar
 
 **Done when** — A candidate can type a note, change priority filters, return, and save the original draft. A failed save also preserves the text.
 
-### C02 · Make recruiter assignment reasons readable
+### C02 · Completed · Make recruiter assignment reasons readable
 
 The [assignment service](../backend/app/Infrastructure/Persistence/Eloquent/AssignmentEscalation.php) combines a reason, recruiter ID, and active count into a string. Return a reason code and separate fields so the workday page can display a recruiter name and localized explanation.
 

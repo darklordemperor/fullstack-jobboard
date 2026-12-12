@@ -55,7 +55,7 @@ final class RecruiterWorkdayController
             'date' => $today->toDateString(),
             'unassigned' => $this->items((clone $scoped)->whereNull('a.assigned_recruiter_id')->whereIn('a.status', self::STAGES)->orderBy('a.created_at')),
             'workloads' => $actor === $workspace ? $this->workloads($workspace, $rule) : [],
-            'decisions' => $actor === $workspace ? DB::table('assignment_decisions')->where('employer_id', $workspace)->latest('decided_at')->limit(20)->get(['application_id', 'reason', 'decided_at']) : [],
+            'decisions' => $actor === $workspace ? $this->decisions($workspace) : [],
             'assignment' => $rule ? ['enabled' => (bool) $rule->enabled, 'hours' => (int) $rule->hours, 'automatic' => (bool) $rule->automatic] : null,
             'assigned' => $this->items($assigned),
             'waitingForReply' => $this->items($waitingForReply),
@@ -164,5 +164,24 @@ final class RecruiterWorkdayController
         abort_if($start->diffInDays($end) > 365, 422);
 
         return ApiResponse::success($report->compare(RecruitingWorkspaceAccess::employerId($request), $start, $end))->header('Cache-Control', 'private, no-store');
+    }
+
+    private function decisions(int $owner): array
+    {
+        $names = array_column($this->teams->applicationAssignees($owner), 'name', 'id');
+
+        return DB::table('assignment_decisions')->where('employer_id', $owner)->latest('decided_at')->limit(20)->get(['application_id', 'reason', 'decided_at', 'code', 'recruiter_id', 'active_count'])->map(function ($row) use ($names) {
+            if (! $row->code && preg_match('/^Least active workload · #(\d+) · (\d+)$/u', $row->reason, $matches)) {
+                $row->code = 'least_loaded';
+                $row->recruiter_id = (int) $matches[1];
+                $row->active_count = (int) $matches[2];
+            }
+            $row->code ??= match ($row->reason) {
+                'At capacity' => 'capacity','No available recruiter' => 'unavailable',default => 'legacy'
+            };
+            $row->recruiterName = $names[$row->recruiter_id] ?? null;
+
+            return $row;
+        })->all();
     }
 }

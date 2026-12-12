@@ -5706,6 +5706,10 @@ export interface operations {
                                 application_id: number;
                                 reason: string;
                                 decided_at: string;
+                                code?: string;
+                                recruiterName?: string | null;
+                                recruiter_id?: number | null;
+                                active_count?: number | null;
                             }[];
                             assignment?: components["schemas"]["AssignmentRules"] | null;
                             assigned: components["schemas"]["RecruitingWorkItem"][];

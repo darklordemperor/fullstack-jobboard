@@ -97,7 +97,7 @@ export default function RecruiterWorkdayPage() {
           {data.workloads?.map(row=><label key={row.id} className="flex flex-wrap items-center justify-between gap-3">{row.name} · {row.active} {t("Active applications")}
           <span>{t("Capacity")} <input className="w-24 rounded border px-2 py-1" name={"capacity-"+row.id} type="number" min="0" max="10000" placeholder="∞" defaultValue={row.capacity??""}/></span></label>)}
           {data.workloads?.length?<p>{t("Blank means unlimited. Zero pauses automatic assignment.")}</p>:null}
-          {!!data.decisions?.length&&<details><summary>{t("Assignment decisions")}</summary>{data.decisions.map(d=><p key={d.application_id}>#{d.application_id} · {t(d.reason)} · {d.decided_at} UTC</p>)}</details>}
+          {!!data.decisions?.length&&<details><summary>{t("Assignment decisions")}</summary>{data.decisions.map(d=><p key={d.application_id}>#{d.application_id} · {d.code==="least_loaded" ? [d.recruiterName??t("Former recruiter"),t("Fewest active applications"),d.active_count].join(" · ") : t(d.code==="capacity"?"At capacity":d.code==="unavailable"?"No available recruiter":d.reason)} · {d.decided_at} UTC</p>)}</details>}
           <button disabled={saving} className="justify-self-start rounded bg-emerald-800 px-3 py-2 text-white">{t("Save assignment rules")}</button>
           {assignmentStatus && <p role={assignmentStatus === "error" ? "alert" : "status"}>{t(assignmentStatus === "error" ? "Could not save assignment rules." : "Assignment rules saved.")}</p>}
         </form>}
