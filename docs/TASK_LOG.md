@@ -735,3 +735,26 @@ Each entry uses its unique Git subject prefix as the commit reference. Run git l
 - [NextBoardTest.php](<../backend/tests/Feature/NextBoardTest.php>)
 - [2026_12_12_192000_deferral_outcomes.php](<../backend/database/migrations/2026_12_12_192000_deferral_outcomes.php>)
 - [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+
+### C08 · Rebalance existing recruiter workloads
+
+**Status** — Completed locally
+
+**Goal** — The preview shows proposed moves and reasons. Applying it rechecks availability, permissions, and concurrent changes, respects manual exclusions, and records each move.
+
+**Changes** — Propose moves for unavailable or over-limit recruiters, newest assignment IDs first, choosing the least loaded eligible destination with room. Exclusions trigger a new preview. Lock workspace records, recompute the snapshot and reject outdated tokens before assigning and recording each move.
+
+**Verification** — Pest owner workflow passed 9 assertions covering permission loss, exclusion, replay, authorization and activity.
+
+**Follow-up** — Uses the current availability window and active SLA stages. Work stays in place if no qualified target has capacity.
+
+**Files**
+
+- [WorkloadRebalance.php](<../backend/app/Infrastructure/Persistence/Eloquent/WorkloadRebalance.php>)
+- [RecruiterWorkdayController.php](<../backend/app/Http/Controllers/Api/RecruiterWorkdayController.php>)
+- [api.php](<../backend/routes/api.php>)
+- [openapi.json](<../backend/resources/openapi.json>)
+- [NextBoardTest.php](<../backend/tests/Feature/NextBoardTest.php>)
+- [page.tsx](<../frontend/src/app/(dashboard)/employer/workday/page.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)

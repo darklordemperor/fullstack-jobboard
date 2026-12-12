@@ -89,6 +89,7 @@ export default function RecruiterWorkdayPage() {
       {!data && !error && <p role="status">{t("Loading today’s work…")}</p>}
       {data && <>
         <p className="text-sm text-slate-600"><time dateTime={data.date}>{new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-GB", { dateStyle: "long", timeZone: "Asia/Bangkok" }).format(new Date(data.date))}</time> · {t("Bangkok time")}</p>
+        {data.canConfigureStageLimits && <Rebalance key={reload} refresh={()=>setReload(v=>v+1)} />}
         {data.canConfigureStageLimits && <form onSubmit={saveAssignment} className="grid gap-3 rounded-lg border bg-white p-4 text-sm">
           <h2 className="font-bold">{t("Assignment rules")}</h2>
           <label><input type="checkbox" name="enabled" defaultChecked={data.assignment?.enabled} /> {t("Alert me about unassigned applications")}</label>
@@ -160,4 +161,39 @@ export default function RecruiterWorkdayPage() {
       </>}
     </main>
   );
+}
+
+type Plan = operations["rebalanceWorkday"]["responses"][200]["content"]["application/json"]["data"];
+
+function Rebalance({ refresh }: {refresh:()=>void}) {
+  const t = useJobBoardText();
+  const [plan, setPlan] = useState<Plan>();
+  const [excluded, setExcluded] = useState<number[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function request(ids: number[], token?: string) {
+    setBusy(true);
+    setFailed(false);
+    setExcluded(ids);
+    try {
+      const response = await apiClient.post("/api/v1/employer/workday/rebalance", {excluded:ids, token});
+      if (token) refresh();
+      else setPlan(response.data.data);
+    } catch {
+      setFailed(true);
+      setPlan(undefined);
+    } finally { setBusy(false); }
+  }
+
+  return <fieldset disabled={busy} className="space-y-3 rounded-lg border bg-white p-4 text-sm">
+    <button className="font-bold underline" onClick={()=>void request([])}>{t("Preview workload redistribution")}</button>
+    {failed && <p role="alert">{t("Refresh the workload preview and try again.")}</p>}
+    {excluded.length>0 && <p>{t("Excluded applications")} {excluded.join(", ")}</p>}
+    {plan?.moves.map(move=><p key={move.id}>
+      #{move.id} {move.title} · {move.from} → {move.to} · {t(move.reason)}
+      <button className="ml-3 underline" onClick={()=>void request([...excluded,move.id])}>{t("Exclude and recalculate")}</button>
+    </p>)}
+    {plan && (plan.moves.length ? <button className="rounded bg-emerald-800 p-2 text-white" onClick={()=>void request(excluded,plan.token)}>{t("Apply moves")}</button> : <p>{t("No eligible moves")}</p>)}
+  </fieldset>;
 }

@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/employer/workday/rebalance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** rebalance workday */
+        post: operations["rebalanceWorkday"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobseeker/history-setting": {
         parameters: {
             query?: never;
@@ -3671,6 +3688,45 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    rebalanceWorkday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    excluded: number[];
+                    token?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            moves: {
+                                id: number;
+                                title: string;
+                                from: string;
+                                to: string;
+                                target: number;
+                                reason: string;
+                            }[];
+                            token: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
     getHistorySetting: {
         parameters: {
             query?: never;

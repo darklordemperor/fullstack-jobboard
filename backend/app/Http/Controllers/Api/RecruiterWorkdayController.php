@@ -7,6 +7,7 @@ use App\Http\Middleware\RecruitingWorkspaceAccess;
 use App\Infrastructure\Persistence\Eloquent\AssignmentEscalation;
 use App\Infrastructure\Persistence\Eloquent\RecruitingSlaReminders;
 use App\Infrastructure\Persistence\Eloquent\RecruitmentAnalytics;
+use App\Infrastructure\Persistence\Eloquent\WorkloadRebalance;
 use App\Support\ApiResponse;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -183,5 +184,17 @@ final class RecruiterWorkdayController
 
             return $row;
         })->all();
+    }
+
+    public function rebalance(Request $request, WorkloadRebalance $service): JsonResponse
+    {
+        $owner = RecruitingWorkspaceAccess::employerId($request);
+        abort_unless($request->user()->role === 'employer' && (int) $request->user()->id === $owner, 403);
+        $data = $request->validate(['excluded' => 'present|array', 'excluded.*' => 'integer|min:1|distinct', 'token' => 'sometimes|string|size:64']);
+        try {
+            return ApiResponse::success($service->plan($owner, $data['excluded'], $data['token'] ?? null))->header('Cache-Control', 'private, no-store');
+        } catch (\DomainException) {
+            return ApiResponse::error('Refresh the preview.', 409);
+        }
     }
 }

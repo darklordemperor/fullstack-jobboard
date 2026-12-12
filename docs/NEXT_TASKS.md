@@ -52,7 +52,7 @@ Extend [quiet-hours processing](../backend/app/Infrastructure/Notifications/Quie
 
 **Done when** — A preference change during a delay is honored, failed jobs are visible, and replaying an attempt cannot duplicate a successful notification. Show delivery confirmation only when supported by provider evidence.
 
-### C08 · Rebalance existing recruiter workloads
+### C08 · Completed · Rebalance existing recruiter workloads
 
 The [assignment service](../backend/app/Infrastructure/Persistence/Eloquent/AssignmentEscalation.php) handles unassigned applications. Add an owner-only preview for redistributing already assigned work when a recruiter goes on leave or reaches capacity.
 

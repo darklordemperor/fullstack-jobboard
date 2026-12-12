@@ -230,5 +230,30 @@ test('deferred attempts respect preferences and expose failures without replayin
         }
         expect($count)->toBe($id === 'skip' ? 0 : 1);
     }
-    $this->actingAs($u)->getJson('/api/v1/notifications/deferred')->assertJsonPath('data.items.0.outcome', 'suppressed')->assertJsonPath('data.items.1.outcome','processed');
+    $this->actingAs($u)->getJson('/api/v1/notifications/deferred')->assertJsonPath('data.items.0.outcome', 'suppressed')->assertJsonPath('data.items.1.outcome', 'processed');
+});
+
+test('only owners can apply current rebalance plans with exclusions once', function () {
+
+    $job = JobListing::factory()->published()->create();
+    $owner = $job->employer_id;
+    $recruiter = User::factory()->create(['role' => 'employer']);
+    DB::table('recruiting_team_members')->insert(['owner_id' => $owner, 'member_id' => $recruiter->id, 'invited_email' => $recruiter->email, 'manage_applications' => true, 'manage_listings' => false, 'status' => 'active']);
+    foreach ([$owner, $owner] as $assigned) {
+        $id = DB::table('job_applications')->insertGetId(['job_listing_id' => $job->id, 'applicant_id' => User::factory()->create(['role' => 'jobseeker'])->id, 'assigned_recruiter_id' => $assigned, 'status' => 'submitted', 'cover_letter' => 'Test', 'created_at' => now()->subDays(3)]);
+    }
+
+    $url = '/api/v1/employer/workday/rebalance';
+    $this->actingAs($recruiter)->postJson($url, ['excluded' => []], ['X-Recruiting-Workspace' => (string) $owner])->assertForbidden();
+    $this->actingAs($job->employer)->putJson('/api/v1/employer/workday/assignment', ['hours' => 1, 'automatic' => false, 'enabled' => true, 'capacities' => [$owner => 0]])->assertOk();
+    $input = ['excluded' => [$id]];
+    $plan = $this->postJson($url, $input)->assertOk()->assertJsonCount(1, 'data.moves')->json('data');
+    $apply = $input + ['token' => $plan['token']];
+    DB::table('recruiting_team_members')->where('owner_id', $owner)->update(['manage_applications' => false]);
+    $this->postJson($url, $apply)->assertStatus(409);
+    DB::table('recruiting_team_members')->where('owner_id', $owner)->update(['manage_applications' => true]);
+    $this->postJson($url, $apply)->assertOk();
+    $this->postJson($url, $apply)->assertStatus(409);
+    $this->assertDatabaseHas('job_applications', ['id' => $id, 'assigned_recruiter_id' => $owner]);
+    $this->assertDatabaseHas('recruiting_team_activity', ['subject_id' => $plan['moves'][0]['id'], 'action' => 'applications.rebalanced.'.$recruiter->id]);
 });
