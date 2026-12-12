@@ -20,10 +20,11 @@ const pageLinkClass = "rounded-md border border-slate-200 px-3 py-2 text-sm font
 export default async function PublicJobsPage({ searchParams }: PageProps<"/jobs">) {
   const language = await readJobSearchLanguageCookie();
   const filters = readPublicJobSearch(await searchParams);
+  const invalidSalary=filters.salaryFloor != null && filters.salaryCap != null && filters.salaryFloor > filters.salaryCap;
   let result: JobSearchResult;
 
   try {
-    result = await searchPublicJobs.execute(filters);
+    result = await searchPublicJobs.execute(invalidSalary ? {...filters,salaryFloor:undefined,salaryCap:undefined}:filters);
   } catch {
     return (
       <main className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8">
@@ -119,13 +120,14 @@ export default async function PublicJobsPage({ searchParams }: PageProps<"/jobs"
                 <option value="relevance">{jobSearchText(language, "Best match")}</option>
               </select>
             </label>
+            {invalidSalary && <p role="alert" className="text-red-700">{jobSearchText(language,"Minimum salary cannot exceed the salary ceiling.")}</p>}
             <button type="submit" className="rounded-md bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800">{jobSearchText(language, "Apply filters")}</button>
             <button type="submit" formAction="/jobseeker/browse" name="saveSearch" value="1" className="rounded-md border border-slate-300 px-4 py-2.5 text-sm font-bold text-emerald-800 hover:bg-emerald-50">{jobSearchText(language, "Save this search")}</button>
             <Link href="/jobs" className="text-center text-sm font-semibold text-emerald-700 hover:underline">{jobSearchText(language, "Clear filters")}</Link>
           </form>
         </JobSearchFilterPanel>
 
-        <section aria-labelledby="public-job-results" className="min-w-0 space-y-4">
+        <section hidden={invalidSalary} aria-labelledby="public-job-results" className="min-w-0 space-y-4">
           <h2 id="public-job-results" className="text-lg font-bold">{jobResultCount(language, pagination.total)}</h2>
           {items.map((job) => <JobListingCard language={language} key={job.id} job={job} href={"/jobs/" + job.id} />)}
           {items.length === 0 && (

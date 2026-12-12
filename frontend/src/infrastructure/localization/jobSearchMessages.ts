@@ -93,6 +93,7 @@ const thaiMessages = {
   "Could not save assignment rules.": "ไม่สามารถบันทึกกฎมอบหมายงาน",
   "Assignment rules saved.": "บันทึกกฎมอบหมายงานแล้ว",
   "jobs": "งาน",
+  "Minimum salary cannot exceed the salary ceiling.": "เงินเดือนขั้นต่ำต้องไม่เกินเพดานเงินเดือน",
   "Retry": "ลองอีกครั้ง",
   "Offer approval": "การอนุมัติข้อเสนองาน",
   "Draft offer terms": "เงื่อนไขข้อเสนอฉบับร่าง",

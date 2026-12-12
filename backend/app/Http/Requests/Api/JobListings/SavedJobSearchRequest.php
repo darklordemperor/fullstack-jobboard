@@ -34,7 +34,7 @@ final class SavedJobSearchRequest extends FormRequest
         if ($this->isMethod('POST')) {
             $rules['digestEnabled'] = ['sometimes', 'boolean'];
         }
-        foreach (SearchJobListingsRequest::filterRules() as $key => $filterRules) {
+        foreach (SearchJobListingsRequest::filterRules($this->filled('filters.salaryCap') ? 'filters.salaryCap' : null) as $key => $filterRules) {
             $rules["filters.{$key}"] = $filterRules;
         }
 

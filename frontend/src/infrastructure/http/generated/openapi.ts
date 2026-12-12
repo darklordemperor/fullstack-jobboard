@@ -3413,7 +3413,7 @@ export interface components {
         EmploymentTypes: components["schemas"]["EmploymentType"][];
         /** @example 90000 */
         SalaryCap: number;
-        /** @description Minimum desired monthly salary. Matches listings whose salary maximum reaches this amount. */
+        /** @description Minimum desired monthly salary. Must not exceed salaryCap when both are supplied. Matches listings whose salary maximum reaches this amount. */
         SalaryFloor: number;
         /** @example IT */
         Category: string;
@@ -5040,7 +5040,7 @@ export interface operations {
                 workMode?: components["schemas"]["WorkMode"];
                 /** @example 90000 */
                 salaryCap?: components["parameters"]["SalaryCap"];
-                /** @description Minimum desired monthly salary. Matches listings whose salary maximum reaches this amount. */
+                /** @description Minimum desired monthly salary. Must not exceed salaryCap when both are supplied. Matches listings whose salary maximum reaches this amount. */
                 salaryFloor?: components["parameters"]["SalaryFloor"];
                 /** @example IT */
                 category?: components["parameters"]["Category"];

@@ -21,12 +21,16 @@ function SavedSearchEditor({ search, saving, onCancel, onSubmit }: {
 }) {
   const t = useJobBoardText();
   const { filters } = search;
+  const [invalid, setInvalid] = useState(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const value = (key: string) => String(fields.get(key) ?? "").trim();
     const number = (key: string) => value(key) ? Number(value(key)) : null;
+    const low=number("salaryFloor"), high=number("salaryCap");
+    if (low != null && high != null && low>high) {setInvalid(true);return;}
+    setInvalid(false);
     const sort = value("sort");
     const workMode = value("workMode");
     void onSubmit(search, value("name"), {
@@ -42,6 +46,7 @@ function SavedSearchEditor({ search, saving, onCancel, onSubmit }: {
 
   return (
     <form onSubmit={submit} className="w-full space-y-3 border-t border-slate-200 pt-4">
+      {invalid && <p role="alert" className="text-red-700">{t("Minimum salary cannot exceed the salary ceiling.")}</p>}
       <fieldset disabled={saving} className="grid gap-3 sm:grid-cols-2">
         {([ ["name", "Search name", search.name], ["keyword", "Search jobs", filters.keyword], ["location", "Location", filters.location], ["category", "Category", filters.category] ] as const).map(([key, label, value]) => (
           <label key={key} className="grid gap-1 text-sm">{t(label)}<input className={fieldClass} name={key} defaultValue={value ?? ""} required={key === "name"} maxLength={100} /></label>

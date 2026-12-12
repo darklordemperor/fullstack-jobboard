@@ -3339,7 +3339,7 @@
       "SalaryFloor": {
         "name": "salaryFloor",
         "in": "query",
-        "description": "Minimum desired monthly salary. Matches listings whose salary maximum reaches this amount.",
+        "description": "Minimum desired monthly salary. Must not exceed salaryCap when both are supplied. Matches listings whose salary maximum reaches this amount.",
         "schema": { "type": "integer", "minimum": 0, "maximum": 10000000 }
       },
       "Category": {

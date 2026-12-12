@@ -86,6 +86,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
   >(initial.employmentTypes);
   const [salaryCap, setSalaryCap] = useState(initial.salaryCap);
   const [salaryFloor, setSalaryFloor] = useState(initial.salaryFloor);
+  const invalidSalary = salaryCap != null && salaryFloor != null && salaryFloor > salaryCap;
   const [category, setCategory] = useState(initial.category ?? "");
   const { sort, workMode, closingWithinDays, postedWithinDays } = initial;
   const [page, setPage] = useState(initial.page);
@@ -109,6 +110,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
     let isCurrentRequest = true;
 
     const timeout = window.setTimeout(async () => {
+      if (invalidSalary) { setIsLoading(false); setResult(null); setError(null); return; }
       setIsLoading(true);
       setError(null);
 
@@ -158,6 +160,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
     closingWithinDays,
     postedWithinDays,
     reloadToken,
+    invalidSalary,
     salaryCap,
     salaryFloor,
     selectedEmploymentTypes,
@@ -382,7 +385,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
                 </select>
               </label>
             </div>
-            {!showSavedOnly ? (
+            {invalidSalary ? <p role="alert" className="text-red-700">{jobSearchText(language,"Minimum salary cannot exceed the salary ceiling.")}</p> : !showSavedOnly ? (
               <SaveJobSearchForm
                 initialOpen={showSaveForm}
                 filters={searchFilters}
@@ -469,7 +472,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
             )}
 
             {showSavedOnly && <SavedJobsComparison ids={comparedSavedJobs} onRemove={id => setComparedJobs(previous => previous.filter(value => value !== id))} />}
-            {!isLoading && !error && (
+            {!invalidSalary && !isLoading && !error && (
               <div className="space-y-4">
                 {visibleItems.map((job) => {
                   const isBookmarked = savedJobIds.includes(job.id);
