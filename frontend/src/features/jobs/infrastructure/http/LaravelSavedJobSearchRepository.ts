@@ -35,10 +35,10 @@ export const savedJobSearches = {
     });
   },
 
-  setDigest(id: number, digestEnabled: boolean): Promise<SavedJobSearch> {
+  setDigest(id: number, digestEnabled: boolean, delivery?: Schemas["SearchDelivery"]): Promise<SavedJobSearch> {
     return request(async () => {
       await apiClient.get("/sanctum/csrf-cookie");
-      const response = await apiClient.patch<Schemas["SavedJobSearchEnvelope"]>(`${endpoint}/${id}`, { digestEnabled });
+      const response = await apiClient.patch<Schemas["SavedJobSearchEnvelope"]>(`${endpoint}/${id}`, { digestEnabled, ...(delivery && { delivery }) });
       return response.data.data;
     });
   },

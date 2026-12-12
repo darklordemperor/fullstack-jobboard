@@ -2477,7 +2477,7 @@
         "responses": { "200": { "description": "Search updated", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SavedJobSearchEnvelope" } } } }, "404": { "$ref": "#/components/responses/NotFound" }, "422": { "$ref": "#/components/responses/ValidationError" } }
       },
       "patch": {
-        "tags": ["Job Listings"], "summary": "Enable or pause the saved search's daily in-app digest", "operationId": "updateSavedJobSearchDigest",
+        "tags": ["Job Listings"], "summary": "Configure or pause saved search delivery", "operationId": "updateSavedJobSearchDigest",
         "security": [{ "sanctumSession": [], "xsrfToken": [] }],
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SavedJobSearchDigestRequest" } } } },
         "responses": {
@@ -3778,15 +3778,20 @@
           "digestEnabled": { "type": "boolean", "default": false }
         }
       },
+      "SearchDelivery": {
+        "type":"object","required":["frequency","time","timezone","channel"],"additionalProperties":false,
+        "properties":{"frequency":{"type":"string","enum":["instant","daily","weekly"]},"time":{"type":"string","example":"08:00"},"timezone":{"type":"string"},"channel":{"type":"string","enum":["in_app","email","both"]}}
+      },
       "SavedJobSearchDigestRequest": {
-        "type": "object", "required": ["digestEnabled"], "properties": { "digestEnabled": { "type": "boolean" } }
+        "type": "object", "required": ["digestEnabled"], "properties": { "delivery":{"$ref":"#/components/schemas/SearchDelivery"}, "digestEnabled": { "type": "boolean" } }
       },
       "SavedJobSearch": {
         "type": "object", "required": ["id", "name", "filters", "digestEnabled", "url"],
         "properties": {
           "id": { "type": "integer" }, "name": { "type": "string" },
           "filters": { "$ref": "#/components/schemas/SavedJobSearchFilters" },
-          "digestEnabled": { "type": "boolean" }, "url": { "type": "string", "example": "/jobseeker/browse?savedSearch=1&keyword=platform" }
+          "history":{"type":"array","maxItems":5,"items":{"type":"object","required":["at","count","channel"],"properties":{"at":{"type":"string","format":"date-time"},"count":{"type":"integer"},"channel":{"type":"string","enum":["in_app","email","both"]}}}},
+          "delivery":{"oneOf":[{"$ref":"#/components/schemas/SearchDelivery"},{"type":"null"}]}, "lastDigestOn":{"type":["string","null"],"format":"date"}, "digestEnabled": { "type": "boolean" }, "url": { "type": "string", "example": "/jobseeker/browse?savedSearch=1&keyword=platform" }
         }
       },
       "SavedJobSearchEnvelope": { "allOf": [

@@ -22,9 +22,9 @@ final readonly class ManageSavedJobSearches
         return $this->searches->create($userId, $name, $filters, $enabled ? $this->clock->now() : null);
     }
 
-    public function updateDigest(int $id, int $userId, bool $enabled): ?SavedJobSearch
+    public function updateDigest(int $id, int $userId, bool $enabled, ?array $delivery = null): ?SavedJobSearch
     {
-        return $this->searches->updateDigest($id, $userId, $enabled, $this->clock->now());
+        return $this->searches->updateDigest($id, $userId, $enabled, $this->clock->now(), $delivery);
     }
 
     public function remove(int $id, int $userId): bool

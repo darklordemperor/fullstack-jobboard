@@ -1191,7 +1191,7 @@ export interface paths {
         delete: operations["deleteSavedJobSearch"];
         options?: never;
         head?: never;
-        /** Enable or pause the saved search's daily in-app digest */
+        /** Configure or pause saved search delivery */
         patch: operations["updateSavedJobSearchDigest"];
         trace?: never;
     };
@@ -2034,13 +2034,33 @@ export interface components {
             /** @default false */
             digestEnabled: boolean;
         };
+        SearchDelivery: {
+            /** @enum {string} */
+            frequency: "instant" | "daily" | "weekly";
+            /** @example 08:00 */
+            time: string;
+            timezone: string;
+            /** @enum {string} */
+            channel: "in_app" | "email" | "both";
+        };
         SavedJobSearchDigestRequest: {
+            delivery?: components["schemas"]["SearchDelivery"];
             digestEnabled: boolean;
         };
         SavedJobSearch: {
             id: number;
             name: string;
             filters: components["schemas"]["SavedJobSearchFilters"];
+            history?: {
+                /** Format: date-time */
+                at: string;
+                count: number;
+                /** @enum {string} */
+                channel: "in_app" | "email" | "both";
+            }[];
+            delivery?: components["schemas"]["SearchDelivery"] | null;
+            /** Format: date */
+            lastDigestOn?: string | null;
             digestEnabled: boolean;
             /** @example /jobseeker/browse?savedSearch=1&keyword=platform */
             url: string;

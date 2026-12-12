@@ -39,9 +39,9 @@ final readonly class EloquentSavedJobSearchRepository implements SavedJobSearchR
         return $this->entity((object) (['id' => $id] + $values));
     }
 
-    public function updateDigest(int $id, int $userId, bool $enabled, DateTimeImmutable $at): ?SavedJobSearch
+    public function updateDigest(int $id, int $userId, bool $enabled, DateTimeImmutable $at, ?array $delivery = null): ?SavedJobSearch
     {
-        return DB::transaction(function () use ($id, $userId, $enabled, $at): ?SavedJobSearch {
+        return DB::transaction(function () use ($id, $userId, $enabled, $at, $delivery): ?SavedJobSearch {
             $row = $this->searches()->where('user_id', $userId)->lockForUpdate()->find($id);
             if ($row === null) {
                 return null;
@@ -50,7 +50,10 @@ final readonly class EloquentSavedJobSearchRepository implements SavedJobSearchR
             $row->digest_enabled_at = $enabled
                 ? $row->digest_enabled_at ?? $at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s')
                 : null;
-            $this->searches()->where('id', $id)->update(['digest_enabled_at' => $row->digest_enabled_at]);
+            if ($delivery !== null) {
+                $row->delivery = json_encode($delivery, JSON_THROW_ON_ERROR);
+            }
+            $this->searches()->where('id', $id)->update(['digest_enabled_at' => $row->digest_enabled_at, 'delivery' => $row->delivery]);
 
             return $this->entity($row);
         }, attempts: 3);
@@ -81,7 +84,7 @@ final readonly class EloquentSavedJobSearchRepository implements SavedJobSearchR
     public function enabledIds(string $day): iterable
     {
         foreach ($this->searches()->whereNotNull('digest_enabled_at')->where(function (Builder $query) use ($day): void {
-            $query->whereNull('last_digest_on')->orWhere('last_digest_on', '<', $day);
+            $query->whereNotNull('delivery')->orWhereNull('last_digest_on')->orWhere('last_digest_on', '<', $day);
         })->select('id')->lazyById() as $row) {
             yield (int) $row->id;
         }
@@ -130,9 +133,11 @@ final readonly class EloquentSavedJobSearchRepository implements SavedJobSearchR
         return ['id' => $id, 'count' => $count, 'titles' => $titles];
     }
 
-    public function markDigestSent(int $id, string $day): void
+    public function markDigestSent(SavedJobSearch $search, string $day, int $count, DateTimeImmutable $at): void
     {
-        $this->searches()->where('id', $id)->update(['last_digest_on' => $day]);
+        $record = ['at' => $at->format(DATE_ATOM), 'count' => $count, 'channel' => $search->delivery['channel'] ?? 'in_app'];
+        $this->searches()->where('id', $search->id)->update(['last_digest_on' => $day,
+            'delivery_history' => json_encode(array_slice([$record, ...$search->history], 0, 5), JSON_THROW_ON_ERROR)]);
     }
 
     private function searches(): Builder
@@ -163,6 +168,8 @@ final readonly class EloquentSavedJobSearchRepository implements SavedJobSearchR
             ),
             digestEnabledAt: $row->digest_enabled_at === null ? null : new DateTimeImmutable($row->digest_enabled_at, new DateTimeZone('UTC')),
             lastDigestOn: $row->last_digest_on,
+            history: isset($row->delivery_history) ? json_decode($row->delivery_history, true, flags: JSON_THROW_ON_ERROR) : [],
+            delivery: isset($row->delivery) ? json_decode($row->delivery, true, flags: JSON_THROW_ON_ERROR) : null,
         );
     }
 }

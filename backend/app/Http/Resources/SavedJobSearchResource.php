@@ -19,6 +19,9 @@ final class SavedJobSearchResource extends JsonResource
             'id' => $search->id,
             'name' => $search->name,
             'filters' => $search->filters(),
+            'delivery' => $search->delivery,
+            'lastDigestOn' => $search->lastDigestOn,
+            'history' => $search->history,
             'digestEnabled' => $search->digestEnabledAt !== null,
             'url' => SavedJobSearchUrl::for($search),
         ];

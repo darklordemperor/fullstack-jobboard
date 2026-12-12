@@ -33,7 +33,7 @@ final class SavedJobSearchController extends Controller
 
     public function update(SavedJobSearchRequest $request, int $search, ManageSavedJobSearches $searches): JsonResponse
     {
-        $updated = $searches->updateDigest($search, (int) $request->user()->getAuthIdentifier(), $request->boolean('digestEnabled'))
+        $updated = $searches->updateDigest($search, (int) $request->user()->getAuthIdentifier(), $request->boolean('digestEnabled'), $request->validated('delivery'))
             ?? throw new NotFoundHttpException('Saved search not found.');
 
         return ApiResponse::success(SavedJobSearchResource::make($updated), 'Digest preference saved.');

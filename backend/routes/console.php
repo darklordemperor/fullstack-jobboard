@@ -20,9 +20,10 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Artisan::command(MonitoredScheduledTask::SavedSearchDigest->value, function (SendSavedJobSearchDigests $digests, RecordScheduledTaskRun $runs): int {
-    $result = $runs->execute(MonitoredScheduledTask::SavedSearchDigest, static function (DateTimeImmutable $at) use ($digests): array {
-        $delivery = $digests->execute(report(...), cutoff: $at);
+Artisan::command(MonitoredScheduledTask::SavedSearchDigest->value.' {--scheduled}', function (SendSavedJobSearchDigests $digests, RecordScheduledTaskRun $runs): int {
+    $scheduled = (bool) $this->option('scheduled');
+    $result = $runs->execute(MonitoredScheduledTask::SavedSearchDigest, static function (DateTimeImmutable $at) use ($digests, $scheduled): array {
+        $delivery = $digests->execute(report(...), cutoff: $at, scheduled: $scheduled);
 
         return ['processed' => $delivery['sent'], 'failed' => $delivery['failed'], 'failedSearchIds' => $delivery['failedSearchIds']];
     });
@@ -31,8 +32,8 @@ Artisan::command(MonitoredScheduledTask::SavedSearchDigest->value, function (Sen
     return $result['failed'] === 0 ? 0 : 1;
 })->purpose('Send in-app digests for opted-in saved job searches');
 
-Schedule::command(MonitoredScheduledTask::SavedSearchDigest->value)
-    ->dailyAt('08:00')
+Schedule::command(MonitoredScheduledTask::SavedSearchDigest->value, ['--scheduled'])
+    ->everyMinute()
     ->timezone(SendSavedJobSearchDigests::TIME_ZONE)
     ->withoutOverlapping(60);
 

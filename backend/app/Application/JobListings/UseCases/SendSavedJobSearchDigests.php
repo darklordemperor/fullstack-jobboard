@@ -24,7 +24,7 @@ final readonly class SendSavedJobSearchDigests
      * @param  list<int>|null  $searchIds
      * @return array{sent: int, failed: int, failedSearchIds: list<int>}
      */
-    public function execute(callable $onFailure, ?array $searchIds = null, ?DateTimeImmutable $cutoff = null): array
+    public function execute(callable $onFailure, ?array $searchIds = null, ?DateTimeImmutable $cutoff = null, bool $scheduled = false): array
     {
         $at = $this->clock->now();
         $day = $at->setTimezone(new DateTimeZone(self::TIME_ZONE))->format('Y-m-d');
@@ -34,8 +34,9 @@ final readonly class SendSavedJobSearchDigests
 
         foreach ($searchIds ?? $this->searches->enabledIds($day) as $id) {
             try {
-                $delivered = $this->searches->withDigestLock($id, function (SavedJobSearch $search) use ($cutoff, $day): bool {
-                    if ($search->lastDigestOn !== null && $search->lastDigestOn >= $day) {
+                $delivered = $this->searches->withDigestLock($id, function (SavedJobSearch $search) use ($cutoff, $at, $scheduled): bool {
+                    $day = $search->dueDay($at, $scheduled);
+                    if ($day === null) {
                         return false;
                     }
                     $matches = $this->searches->claimMatches($search, $cutoff);
@@ -44,7 +45,7 @@ final readonly class SendSavedJobSearchDigests
                     }
 
                     $this->notifier->notify($search, $matches['id'], $matches['count'], $matches['titles']);
-                    $this->searches->markDigestSent($search->id, $day);
+                    $this->searches->markDigestSent($search, $day, $matches['count'], $at);
 
                     return true;
                 });

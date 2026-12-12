@@ -32,6 +32,28 @@ test('closing windows sort undated jobs last and saved reminders respect edits a
     expect(app(DeadlineReminders::class)->current(DB::table('deadline_deliveries')->orderByDesc('event')->value('event'), $candidate->id))->toBeFalse();
 });
 
+test('weekly delivery observes local time and deduplicates matches', function () {
+    $this->travelTo(now()->utc()->setTime(0, 30));
+    Sanctum::actingAs(User::factory()->create(['role' => 'jobseeker']));
+    $base = '/api/v1/jobseeker/saved-searches';
+    $id = $this->postJson($base, ['name' => 'Daily', 'filters' => []])->assertCreated()->json('data.id');
+    $delivery = ['frequency' => 'weekly', 'time' => '08:00', 'timezone' => 'Asia/Bangkok', 'channel' => 'in_app'];
+    $this->patchJson("$base/$id", ['digestEnabled' => true, 'delivery' => $delivery])->assertOk()->assertJsonPath('data.delivery.frequency', 'weekly');
+    JobListing::factory()->published()->create(['published_at' => now()]);
+    $this->artisan('jobs:saved-search-digests')->assertSuccessful();
+    $this->assertDatabaseCount('notifications', 0);
+    $this->travel(1)->hours();
+    $this->artisan('jobs:saved-search-digests')->assertSuccessful();
+    $this->assertDatabaseCount('notifications', 1);
+    JobListing::factory()->published()->create(['published_at' => now()]);
+    $this->travel(1)->days();
+    $this->artisan('jobs:saved-search-digests')->assertSuccessful();
+    $this->assertDatabaseCount('notifications', 1);
+    $this->travel(6)->days();
+    $this->artisan('jobs:saved-search-digests')->assertSuccessful();
+    $this->assertDatabaseCount('notifications', 2);
+});
+
 test('only the latest pending offer triggers reminders and its expiry notifies the employer once', function () {
     Notification::fake();
     $job = JobListing::factory()->published()->create();
