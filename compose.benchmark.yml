@@ -1,0 +1,45 @@
+# Use a fresh Compose project. No host ports or persistent service data.
+services:
+  bench-mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: isolated
+      MYSQL_DATABASE: ranking_bench
+      MYSQL_USER: bench
+      MYSQL_PASSWORD: local
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysql", "-ubench", "-plocal", "ranking_bench", "-e", "SELECT 1"]
+      interval: 2s
+      timeout: 4s
+      retries: 45
+  bench-redis:
+    image: redis:7-alpine
+    tmpfs:
+      - /data
+  benchmark:
+    build: ./backend
+    image: dashboard-api-backend-test
+    volumes:
+      - ./backend:/var/www/html
+    env_file: ./backend/.env.testing
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: bench-mysql
+      DB_DATABASE: ranking_bench
+      DB_USERNAME: bench
+      DB_PASSWORD: local
+      DB_PORT: 3306
+      REDIS_HOST: bench-redis
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+    depends_on:
+      bench-mysql:
+        condition: service_healthy
+      bench-redis:
+        condition: service_started
+    command: php tests/Benchmarks/Recommendations.php
+networks:
+  default:
+    internal: true

@@ -60,7 +60,7 @@ The [assignment service](../backend/app/Infrastructure/Persistence/Eloquent/Assi
 
 ## Phase D · Scale and reporting
 
-### C09 · Benchmark recommendations with MySQL and Redis
+### C09 · Completed · Benchmark recommendations with MySQL and Redis
 
 Extend [the scale test](../backend/tests/Feature/RecommendationScaleTest.php) to exercise the MySQL query path, shared Redis cache, and a real queue worker on isolated data.
 

@@ -758,3 +758,27 @@ Each entry uses its unique Git subject prefix as the commit reference. Run git l
 - [page.tsx](<../frontend/src/app/(dashboard)/employer/workday/page.tsx>)
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+
+### C09 · Benchmark recommendations with MySQL and Redis
+
+**Status** — Completed locally
+
+**Goal** — Record repeated cold and warm timings at 10,000 and 100,000 listings, median and 95th percentile latency, query counts, and peak memory. Confirm ranking parity, refresh deduplication, and removal of closed or hidden jobs.
+
+**Changes** — Use compose.benchmark.yml with a fresh project, internal network, temporary MySQL 8 and Redis 7 storage, and an actual Laravel queue worker. Run `docker compose -p batchcbench -f compose.benchmark.yml up --build --exit-code-from benchmark` then `docker compose -p batchcbench -f compose.benchmark.yml down`. Five cold rankings bypass the result cache and alternate with five warm reads at each size.
+
+**Verification** — Both sizes passed ranking parity, one queued refresh for two stale reads, worker completion with no failed jobs and removal after moderation or closure. Times in milliseconds, peak PHP allocation 38 MiB throughout.
+
+| Listings | Mode | Median | p95 | SQL per call |
+| --- | --- | --- | --- | --- |
+| 10,000 | Cold | 215.12 | 302.18 | 18 |
+| 10,000 | Warm | 8.29 | 9.19 | 7 |
+| 100,000 | Cold | 12115.36 | 12601.31 | 107 |
+| 100,000 | Warm | 35.29 | 35.63 | 7 |
+
+**Follow-up** — The nearest-rank p95 is the maximum of five local samples. The 12-second cold path warrants query-plan profiling before production scale. This run used the working checkout.
+
+**Files**
+
+- [compose.benchmark.yml](<../compose.benchmark.yml>)
+- [Recommendations.php](<../backend/tests/Benchmarks/Recommendations.php>)
