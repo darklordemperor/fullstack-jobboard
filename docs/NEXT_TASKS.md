@@ -85,3 +85,5 @@ Extend [recruitment analytics](../backend/app/Infrastructure/Persistence/Eloquen
 - [x] D04 · Page and filter deferred notification attempts
 
 - [x] D05 · Recover private bookmark drafts and detect stale writes
+
+- [x] D06 · Schedule safe retries for closed-account file removal

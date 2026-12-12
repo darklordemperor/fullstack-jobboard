@@ -64,7 +64,7 @@ Schedule::command(MonitoredScheduledTask::InterviewReminders->value)->everyMinut
 Artisan::command(MonitoredScheduledTask::ResumePurge->value, function (MaintenanceOperations $maintenance, RecordScheduledTaskRun $runs): int {
     $task = MonitoredScheduledTask::ResumePurge;
     $result = $runs->execute($task, static fn (DateTimeImmutable $now): array => $maintenance->run($task, $now));
-    $this->info(sprintf('Removed %d queued resumes.', $result['processed']));
+    $this->info(sprintf('Removed %d queued resumes. Failed %d. Still queued %d.', $result['processed'], $result['failed'], DB::table('candidate_resume_purges')->count()));
 
     return (int) ($result['failed'] > 0);
 })->purpose('Purge resume files queued by closed candidate accounts');

@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 final class EloquentCandidateAccountClosure implements CandidateAccountClosure
@@ -85,16 +86,28 @@ final class EloquentCandidateAccountClosure implements CandidateAccountClosure
     {
         $purged = 0;
         foreach (DB::table('candidate_resume_purges')->when($only !== null, fn ($query) => $query->where('id', $only))->lazyById(100) as $record) {
-            if (DB::table('job_applications')->where('resume_path', $record->path)->exists()
-                || DB::table('job_application_drafts')->where('resume_path', $record->path)->exists()
-                || DB::table('saved_resumes')->where('path', $record->path)->exists()) {
-                continue;
-            }
-            $storage->delete($record->path);
-            if ($storage->exists(new ResumeAttachment($record->path, 'resume.pdf', 'application/pdf', 1))) {
-                throw new \RuntimeException('A queued resume could not be removed.');
-            }
-            $purged += DB::table('candidate_resume_purges')->where('id', $record->id)->delete();
+            $purged += DB::transaction(function () use ($record, $storage) {
+                $pending = DB::table('candidate_resume_purges')->where('id', $record->id);
+                $locked = (clone $pending)->lockForUpdate()->first();
+                if (! $locked) {
+                    return 0;
+                }
+                $references = ['job_applications' => 'resume_path', 'job_application_drafts' => 'resume_path', 'saved_resumes' => 'path'];
+                if (Schema::hasTable('application_message_attachments')) {
+                    $references['application_message_attachments'] = 'path';
+                }
+                foreach ($references as $table => $column) {
+                    if (DB::table($table)->where($column, $locked->path)->lockForUpdate()->first([$column])) {
+                        return 0;
+                    }
+                }
+                $storage->delete($locked->path);
+                if ($storage->exists(new ResumeAttachment($locked->path, 'resume.pdf', 'application/pdf', 1))) {
+                    throw new \RuntimeException('A queued resume could not be removed.');
+                }
+
+                return $pending->delete();
+            });
         }
 
         return $purged;

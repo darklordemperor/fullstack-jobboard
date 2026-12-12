@@ -935,3 +935,23 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [batchD.test.tsx](<../frontend/tests/batchD.test.tsx>)
 - [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+
+### D06 · Schedule safe retries for closed-account file removal · 2026-12-12
+
+**Goal** — Automatically remove queued resume files after closure, retry storage failures and preserve live references.
+
+**Git** — Search for `D06 Schedule safe retries for closed-account file removal`
+
+**Status** — Completed locally
+
+**Changes** — Reviewed the pending maintenance runner. Prerequisite ae15f99 isolates the purge command, five-minute non-overlapping schedule, failure table, operation monitoring and contract. Onboarding automation remains unstaged. Lock each purge and check applications, drafts, saved resumes and attachment references where present. Confirm deletion before removing the queue entry. Report removed, failed and remaining counts.
+
+**Verification** — Pest ran four command invocations and passed 10 assertions. A referenced file survived. A simulated storage exception created a tracked failure, a subsequent run removed the file and cleared the failure, and replay was safe.
+
+**Follow-up** — Apply the maintenance migration and run the Laravel scheduler. Retained files remain pending while referenced. Storage was tested with a local fake.
+
+**Files**
+
+- [EloquentCandidateAccountClosure.php](<../backend/app/Infrastructure/Persistence/Eloquent/EloquentCandidateAccountClosure.php>)
+- [console.php](<../backend/routes/console.php>)
+- [BatchDTest.php](<../backend/tests/Feature/BatchDTest.php>)

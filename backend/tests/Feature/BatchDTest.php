@@ -1,8 +1,11 @@
 <?php
 
+use App\Application\JobApplications\Contracts\ResumeStorage;
+use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 test('preview explains blocked work and recalculates restored exclusions', function () {
 
@@ -48,4 +51,24 @@ test('private drafts survive reload and competing writes require a fresh version
     $this->actingAs(User::factory()->create(['role' => 'jobseeker']))->getJson($p)->assertJsonCount(0, 'data.items');
     $this->actingAs($u)->putJson($p.'/'.$id, ['mode' => 'discard', 'version' => $row['version']] + $draft)->assertOk();
     $this->getJson($p)->assertJsonPath('data.items.0.draft', null);
+});
+test('file maintenance retains live references and retries storage errors', function () {
+    $disk = Storage::fake('local');
+    $path = 'resumes/123/shared.pdf';
+    $disk->put($path, 'test');
+    $id = DB::table('candidate_resume_purges')->insertGetId(['path' => $path]);
+    $application = JobApplication::factory()->create(['resume_path' => $path]);
+    $this->artisan('accounts:purge-resumes')->assertSuccessful();
+    $disk->assertExists($path);
+    DB::table('job_applications')->where('id', $application->id)->update(['resume_path' => null]);
+    $storage = ResumeStorage::class;
+    $this->mock($storage, fn ($mock) => $mock->shouldReceive('delete')->once()->andThrow(new RuntimeException('unavailable')));
+    $this->artisan('accounts:purge-resumes')->assertFailed();
+    $this->assertDatabaseHas('maintenance_failures', ['item_id' => $id, 'command' => 'accounts:purge-resumes']);
+    app()->forgetInstance($storage);
+    $this->artisan('accounts:purge-resumes')->assertSuccessful();
+    $disk->assertMissing($path);
+    $this->assertDatabaseCount('maintenance_failures', 0);
+    $this->assertDatabaseCount('candidate_resume_purges', 0);
+    $this->artisan('accounts:purge-resumes')->assertSuccessful();
 });
