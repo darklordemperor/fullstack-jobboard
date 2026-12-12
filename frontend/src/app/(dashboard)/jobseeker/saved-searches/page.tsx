@@ -3,6 +3,8 @@
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import {DigestSchedule,nextDigest} from "@/features/jobs/presentation/components/DigestSchedule";
+import {notificationPreferences} from "@/features/notifications/composition/notificationDependencies";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import {
   savedJobSearches,
@@ -100,6 +102,8 @@ export default function SavedSearchesPage() {
   const [reload, setReload] = useState(0);
   const [saving, setSaving] = useState(false);
   const [toRemove, setToRemove] = useState<SavedJobSearch | null>(null);
+  const [preferred,setPreferred]=useState("Asia/Bangkok");
+  useEffect(()=>{void notificationPreferences.get().then(p=>{if(p?.timezone)setPreferred(p.timezone)}).catch(()=>{});},[]);
   const [editing, setEditing] = useState<number | null>(null);
 
   useEffect(() => {
@@ -197,14 +201,12 @@ export default function SavedSearchesPage() {
                     const fields = new FormData(event.currentTarget);
                     const frequency = fields.get("frequency");
                     const channel = fields.get("channel");
+                    if(!nextDigest(String(fields.get("timezone")),String(fields.get("time")),String(frequency)))return;
                     void setDigest(search, { frequency: frequency === "instant" || frequency === "weekly" ? frequency : "daily",
                       channel: channel === "email" || channel === "both" ? channel : "in_app",
                       time: String(fields.get("time")), timezone: String(fields.get("timezone")) });
                   }}>
-                    <label className="grid">{t("Frequency")}<select className={fieldClass} name="frequency" defaultValue={search.delivery?.frequency ?? "daily"}>
-                      {["instant","daily","weekly"].map(value => <option key={value} value={value}>{t(value)}</option>)}</select></label>
-                    <label className="grid">{t("Delivery time")}<input className={fieldClass} name="time" type="time" required defaultValue={search.delivery?.time ?? "08:00"} /></label>
-                    <label className="grid">{t("Time zone")}<input className={fieldClass} name="timezone" required defaultValue={search.delivery?.timezone ?? "Asia/Bangkok"} /></label>
+                    <DigestSchedule search={search} preferred={preferred} control={fieldClass}/>
                     <label className="grid">{t("Channel")}<select className={fieldClass} name="channel" defaultValue={search.delivery?.channel ?? "in_app"}>
                       {["in_app","email","both"].map(value => <option key={value} value={value}>{t(value)}</option>)}</select></label>
                     <button className="rounded bg-emerald-800 px-3 py-2 text-white" disabled={saving}>{t("Save and enable")}</button>

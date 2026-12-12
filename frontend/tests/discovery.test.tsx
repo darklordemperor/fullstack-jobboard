@@ -61,6 +61,7 @@ it("exports a remote internship without inventing an expiration", () => {
   expect(data.validThrough).toBeUndefined();
 });
 
+import {notificationPreferences} from "@/features/notifications/composition/notificationDependencies";
 import SavedSearchesPage from "@/app/(dashboard)/jobseeker/saved-searches/page";
 import { savedJobSearches, type SavedJobSearch } from "@/features/jobs/infrastructure/http/LaravelSavedJobSearchRepository";
 import RecruiterWorkdayPage from "@/app/(dashboard)/employer/workday/page";
@@ -72,6 +73,7 @@ const saved: SavedJobSearch = { id: 77, name: "Design team", digestEnabled: true
 it.each([["instant","email"],["weekly","both"],["daily","in_app"]])("saves %s preferences for just one saved search", async (frequency,channel) => {
   vi.spyOn(savedJobSearches,"list").mockResolvedValue([saved]);
   const patch = vi.spyOn(savedJobSearches,"setDigest").mockResolvedValue(saved);
+  vi.spyOn(notificationPreferences,"get").mockResolvedValue({timezone:"Asia/Bangkok"} as Awaited<ReturnType<typeof notificationPreferences.get>>);
   render(<SavedSearchesPage />);
   await screen.findByText("Last digest · 2026-12-09");
   fireEvent.click(screen.getByText("Delivery settings"));
@@ -87,6 +89,7 @@ it("recovers from unavailable saved searches, rejected updates and removal error
   vi.spyOn(savedJobSearches,"list").mockRejectedValueOnce("busy").mockResolvedValue([saved]);
   vi.spyOn(savedJobSearches,"setDigest").mockRejectedValueOnce("offline").mockResolvedValue({ ...saved,digestEnabled:false });
   vi.spyOn(savedJobSearches,"remove").mockRejectedValueOnce("offline").mockResolvedValue(undefined);
+  vi.spyOn(notificationPreferences,"get").mockResolvedValue({timezone:"Asia/Bangkok"} as Awaited<ReturnType<typeof notificationPreferences.get>>);
   render(<SavedSearchesPage />);
   fireEvent.click(await screen.findByText("Try again"));
   fireEvent.click(await screen.findByText("Turn off digest"));
@@ -106,6 +109,7 @@ it("recovers from unavailable saved searches, rejected updates and removal error
 it.each(["remote","onsite","hybrid"])("preserves closing window when editing %s search",async workMode => {
   vi.spyOn(savedJobSearches,"list").mockResolvedValue([saved]);
   const edit = vi.spyOn(savedJobSearches,"replace").mockResolvedValue(saved);
+  vi.spyOn(notificationPreferences,"get").mockResolvedValue({timezone:"Asia/Bangkok"} as Awaited<ReturnType<typeof notificationPreferences.get>>);
   render(<SavedSearchesPage />);
   fireEvent.click(await screen.findByText("Edit saved search"));
   fireEvent.change(screen.getByLabelText("Work mode"),{target:{value:workMode}});
