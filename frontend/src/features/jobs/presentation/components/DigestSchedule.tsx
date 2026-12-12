@@ -23,8 +23,9 @@ export function nextDigest(
     const [day, clock] = fmt.format(now).split(" ");
     if (frequency === "instant") return "Instant";
     const next = new Date(day + "T00:00:00Z");
-    if (clock > time) next.setUTCDate(next.getUTCDate() + 1);
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null;
     const earliest = last ? Date.parse(last + "T00:00:00Z") + (frequency === "weekly" ? 7 : 1) * 86400000 : 0;
+    if (+next >= earliest && clock >= time) return "Due now";
     return new Date(Math.max(+next, earliest)).toISOString().slice(0, 10) + " " + time + " · " + zone;
   } catch {
     return null;

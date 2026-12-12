@@ -16,7 +16,7 @@ The [assignment service](../backend/app/Infrastructure/Persistence/Eloquent/Assi
 
 **Done when** — English and Thai views explain selection, full capacity, and unavailability. Existing records still display correctly.
 
-### C03 · Align digest previews with actual scheduling
+### C03 · Completed · Align digest previews with actual scheduling
 
 Compare [the preview](../frontend/src/features/jobs/presentation/components/DigestSchedule.tsx) with [the scheduler](../backend/app/Domain/JobListings/Entities/SavedJobSearch.php). The preview moves to tomorrow after the requested time, but the scheduler can still consider an unsent search due today.
 

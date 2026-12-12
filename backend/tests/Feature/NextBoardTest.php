@@ -1,5 +1,7 @@
 <?php
 
+use App\Domain\JobListings\Entities\SavedJobSearch;
+use App\Domain\JobListings\ValueObjects\JobListingSearchCriteria;
 use App\Models\JobListing;
 use App\Models\User;
 use App\Notifications\ApplicationMessageReceived;
@@ -144,4 +146,21 @@ test('automatic assignment chooses a less busy qualified recruiter before rotati
     $this->actingAs($job->employer)->putJson('/api/v1/employer/workday/assignment', ['hours' => 1, 'enabled' => true, 'automatic' => true])->assertOk();
     $this->artisan('applications:send-sla-reminders')->assertSuccessful();
     $this->assertDatabaseHas('job_applications', ['id' => $id, 'assigned_recruiter_id' => $recruiter->id]);
+});
+
+test('digest previews agree with the scheduled due day', function () {
+    foreach (json_decode(file_get_contents(base_path('tests/Fixtures/digest-schedule.json')), true) as [$zone,$frequency,$last,$expected]) {
+        $filters = new JobListingSearchCriteria(null, null, [], null, null, 'newest', 1, 10);
+        $search = new SavedJobSearch(1, 1, 'test', $filters, null, $last, ['frequency' => $frequency, 'timezone' => $zone, 'time' => '08:00']);
+        $at = new DateTimeImmutable('2026-12-12T05:00Z');
+        $due = $search->dueDay($at, true);
+        if (in_array($expected, ['Due now', 'Instant'])) {
+            expect($due)->toBe('2026-12-12');
+
+            continue;
+        }
+        expect($due)->toBeNull();
+        $next = new DateTimeImmutable($expected, new DateTimeZone($zone));
+        expect($search->dueDay($next->modify('-1 minute'), true))->toBeNull()->and($search->dueDay($next, true))->toBe($next->format('Y-m-d'));
+    }
 });

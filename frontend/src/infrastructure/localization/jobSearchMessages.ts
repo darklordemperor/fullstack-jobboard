@@ -151,6 +151,7 @@ const thaiMessages = {
   "Discard unsaved changes?": "ละทิ้งการเปลี่ยนแปลงที่ยังไม่ได้บันทึกหรือไม่",
   "Former recruiter": "อดีตผู้สรรหา",
   "Fewest active applications": "มีใบสมัครที่กำลังดำเนินการน้อยที่สุด",
+  "Due now": "ถึงเวลาตรวจแล้ว",
   "Retry": "ลองอีกครั้ง",
   "Offer approval": "การอนุมัติข้อเสนองาน",
   "Draft offer terms": "เงื่อนไขข้อเสนอฉบับร่าง",

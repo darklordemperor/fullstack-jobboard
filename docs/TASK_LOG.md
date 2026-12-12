@@ -620,3 +620,23 @@ Each entry uses its unique Git subject prefix as the commit reference. Run git l
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [NextBoardTest.php](<../backend/tests/Feature/NextBoardTest.php>)
 - [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+
+### C03 · Align digest previews with actual scheduling
+
+**Status** — Completed locally
+
+**Goal** — Shared test cases cover missed times, a digest already sent today, weekly intervals, instant delivery, and a time-zone change. The UI explains when a search is already due.
+
+**Changes** — The preview advanced past a missed time even when the scheduler considered the search eligible. It now displays Due now and keeps weekly and already-sent dates in the future. One JSON fixture drives both test suites.
+
+**Verification** — Two preview cases failed before the fix. All seven batchC Vitest cases and the Pest preview test with 12 assertions passed across six scenarios.
+
+**Follow-up** — A due check still requires matching jobs for delivery.
+
+**Files**
+
+- [digest-schedule.json](<../backend/tests/Fixtures/digest-schedule.json>)
+- [batchC.test.tsx](<../frontend/tests/batchC.test.tsx>)
+- [NextBoardTest.php](<../backend/tests/Feature/NextBoardTest.php>)
+- [DigestSchedule.tsx](<../frontend/src/features/jobs/presentation/components/DigestSchedule.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)

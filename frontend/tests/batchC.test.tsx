@@ -16,3 +16,10 @@ fireEvent.click(screen.getByText("Save note"));await screen.findByText("Could no
 expect(screen.getByDisplayValue("draft")).toBeTruthy();
 fireEvent.click(screen.getByText("Save note"));await waitFor(()=>expect(screen.getByText("Note saved")).toBeTruthy());
 });
+
+import {nextDigest} from "@/features/jobs/presentation/components/DigestSchedule";
+import {readFileSync} from "node:fs";
+const cases=JSON.parse(readFileSync("../backend/tests/Fixtures/digest-schedule.json","utf8")) as [string,string,string|null,string][];
+it.each(cases)("previews %s %s after %s",(zone,frequency,last,expected)=>{
+expect(nextDigest(zone,"08:00",frequency,last,new Date("2026-12-12T05:00Z"))).toContain(expected);
+});
