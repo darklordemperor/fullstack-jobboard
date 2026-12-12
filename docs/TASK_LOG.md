@@ -1,0 +1,577 @@
+# JobBoard task log
+
+Use this log for work in progress and completed tasks. [Next tasks](NEXT_TASKS.md) lists the proposals. The first two batches are retrospective entries reconstructed from local commits and test results. Dates use Bangkok time.
+
+## How to record a task
+
+Add an entry when work starts. Update it after implementation and verification. Preserve the task ID when moving from the backlog. Keep prerequisites separate and link them to the tasks that need them. Record results for the exact checkout tested. If a check was skipped or failed, explain what remains. Keep secrets and candidate data out of the log.
+
+### Entry template
+
+~~~markdown
+### YYYY-MM-DD · Task ID · Short title
+
+**Status** — In progress / Blocked / Completed
+
+**Goal** — Describe the user problem and the expected result.
+
+**Changes** — Explain how the behavior changed, important decisions, and any API or database impact.
+
+**Files** — Link the affected source, tests, and migrations.
+
+**Verification** — Record commands, environment, outcomes, and any failures or skipped checks.
+
+**Follow-up** — Document rollout steps, limitations, or remaining work.
+
+**Git** — Add the commit or PR once available and list required prerequisites.
+~~~
+
+## 2026-12-12 · Batch A · Discovery and automation
+
+Completed locally on `jobboard/indexed-backlog` from `61d6300` through `57b1258`. The entries describe each commit at the time it was made. Later entries supersede earlier behavior where noted.
+
+**Prerequisites** — `5ff8825` added salary floors and saved-search editing. `c28fa9d` supplied scanning and recruiter reminder services. `e81a788` introduced independent notification channels. `b7b4c36` added shared delivery, assignment, work-mode and recommendation tables or fields. `9b67f2a` supplied recruiter workday and availability settings.
+
+**Batch verification** — The isolated export passed 164 Laravel tests with 4,108 assertions and 714 frontend tests. Frontend lint and type checking passed. The verification notes below identify the behavior covered or inspected. Suite totals apply to the combined export.
+
+**Rollout** — The commits were local. Scanning depends on the scanner configuration. Reminders and digests depend on the scheduler and queue worker.
+
+### A01 · Recover saved-job comparisons
+
+**Git** — `663e165` · 5 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`frontend/e2e/saved-job-searches.spec.ts`](<../frontend/e2e/saved-job-searches.spec.ts>)
+- [`frontend/src/app/(dashboard)/jobseeker/browse/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/browse/page.tsx>)
+- [`frontend/src/features/jobs/presentation/components/SavedJobsComparison.tsx`](<../frontend/src/features/jobs/presentation/components/SavedJobsComparison.tsx>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [`frontend/tests/comparisonRecovery.test.tsx`](<../frontend/tests/comparisonRecovery.test.tsx>)
+
+</details>
+
+**Goal and changes** — Keep a comparison usable when one listing fails to load. Candidates can retry or remove that listing while retaining the other selections. The saved-only control waits for bookmark updates to settle.
+
+**Verification** — Checked failed loading, retry, removal, and the three-job selection limit in the comparison tests.
+
+### A02 · Publish structured job data
+
+**Git** — `ced750e` · 4 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`frontend/e2e/listing-deadlines.spec.ts`](<../frontend/e2e/listing-deadlines.spec.ts>)
+- [`frontend/src/app/jobs/[id]/page.tsx`](<../frontend/src/app/jobs/[id]/page.tsx>)
+- [`frontend/src/features/jobs/presentation/jobPosting.ts`](<../frontend/src/features/jobs/presentation/jobPosting.ts>)
+- [`frontend/tests/jobPosting.test.ts`](<../frontend/tests/jobPosting.test.ts>)
+
+</details>
+
+**Goal and changes** — Add machine-readable JobPosting JSON-LD to public detail pages. Build it from listing data and omit unavailable information such as an unspecified deadline.
+
+**Verification** — Checked the generated payload in the job posting tests. Search-engine indexing was not measured.
+
+### A03 · Find jobs closing soon
+
+**Git** — `9bbac35` · 24 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Application/JobListings/DTOs/SearchJobListingsData.php`](<../backend/app/Application/JobListings/DTOs/SearchJobListingsData.php>)
+- [`backend/app/Application/JobListings/UseCases/SearchJobListings.php`](<../backend/app/Application/JobListings/UseCases/SearchJobListings.php>)
+- [`backend/app/Domain/JobListings/Entities/SavedJobSearch.php`](<../backend/app/Domain/JobListings/Entities/SavedJobSearch.php>)
+- [`backend/app/Domain/JobListings/ValueObjects/JobListingSearchCriteria.php`](<../backend/app/Domain/JobListings/ValueObjects/JobListingSearchCriteria.php>)
+- [`backend/app/Http/Controllers/Api/JobListingController.php`](<../backend/app/Http/Controllers/Api/JobListingController.php>)
+- [`backend/app/Http/Requests/Api/JobListings/SavedJobSearchRequest.php`](<../backend/app/Http/Requests/Api/JobListings/SavedJobSearchRequest.php>)
+- [`backend/app/Http/Requests/Api/JobListings/SearchJobListingsRequest.php`](<../backend/app/Http/Requests/Api/JobListings/SearchJobListingsRequest.php>)
+- [`backend/app/Http/Resources/JobListingSummaryResource.php`](<../backend/app/Http/Resources/JobListingSummaryResource.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/EloquentJobListingRepository.php`](<../backend/app/Infrastructure/Persistence/Eloquent/EloquentJobListingRepository.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/EloquentSavedJobSearchRepository.php`](<../backend/app/Infrastructure/Persistence/Eloquent/EloquentSavedJobSearchRepository.php>)
+- [`backend/resources/openapi.json`](<../backend/resources/openapi.json>)
+- [`frontend/src/app/(dashboard)/jobseeker/browse/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/browse/page.tsx>)
+- [`frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx>)
+- [`frontend/src/app/jobs/page.tsx`](<../frontend/src/app/jobs/page.tsx>)
+- [`frontend/src/features/jobs/application/use-cases/SearchJobs.ts`](<../frontend/src/features/jobs/application/use-cases/SearchJobs.ts>)
+- [`frontend/src/features/jobs/domain/entities/JobListing.ts`](<../frontend/src/features/jobs/domain/entities/JobListing.ts>)
+- [`frontend/src/features/jobs/infrastructure/http/LaravelJobRepository.ts`](<../frontend/src/features/jobs/infrastructure/http/LaravelJobRepository.ts>)
+- [`frontend/src/features/jobs/presentation/components/Deadline.tsx`](<../frontend/src/features/jobs/presentation/components/Deadline.tsx>)
+- [`frontend/src/features/jobs/presentation/components/JobListingCard.tsx`](<../frontend/src/features/jobs/presentation/components/JobListingCard.tsx>)
+- [`frontend/src/features/jobs/presentation/components/JobSearchFilterPanel.tsx`](<../frontend/src/features/jobs/presentation/components/JobSearchFilterPanel.tsx>)
+- [`frontend/src/features/jobs/presentation/publicJobSearch.ts`](<../frontend/src/features/jobs/presentation/publicJobSearch.ts>)
+- [`frontend/src/infrastructure/http/generated/openapi.ts`](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [`frontend/tests/discovery.test.tsx`](<../frontend/tests/discovery.test.tsx>)
+
+</details>
+
+**Goal and changes** — Added 3, 7 and 14-day closing windows, closing-soon sorting, and deadline labels. Extended search requests, saved filters, response types, and both public and signed-in search screens.
+
+**Verification** — Covered undated listings sorting last, deadline filters, and badge changes around Bangkok midnight.
+
+### A04 · Monitor recurring work
+
+**Git** — `a96a523` · 7 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Domain/Admin/Enums/MonitoredScheduledTask.php`](<../backend/app/Domain/Admin/Enums/MonitoredScheduledTask.php>)
+- [`backend/resources/openapi.json`](<../backend/resources/openapi.json>)
+- [`backend/routes/console.php`](<../backend/routes/console.php>)
+- [`backend/tests/Feature/DiscoveryAutomationTest.php`](<../backend/tests/Feature/DiscoveryAutomationTest.php>)
+- [`frontend/src/app/(dashboard)/admin/operations/page.tsx`](<../frontend/src/app/(dashboard)/admin/operations/page.tsx>)
+- [`frontend/src/infrastructure/http/generated/openapi.ts`](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+
+</details>
+
+**Goal and changes** — Recorded private scan and recruiting reminder runs in the operations dashboard. Showed failed and processed counts and warnings when a recorded run becomes overdue.
+
+**Verification** — Simulated a scanner failure followed by recovery. Checked that the recruiter reminder command recorded a successful run. A task with no recorded runs still has a separate empty state.
+
+### A05 · Remind candidates about bookmarked jobs
+
+**Git** — `6fb1ee9` · 12 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Domain/Admin/Enums/MonitoredScheduledTask.php`](<../backend/app/Domain/Admin/Enums/MonitoredScheduledTask.php>)
+- [`backend/app/Http/Controllers/Api/NotificationController.php`](<../backend/app/Http/Controllers/Api/NotificationController.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/DeadlineReminders.php`](<../backend/app/Infrastructure/Persistence/Eloquent/DeadlineReminders.php>)
+- [`backend/app/Notifications/DeadlineNotification.php`](<../backend/app/Notifications/DeadlineNotification.php>)
+- [`backend/lang/th.json`](<../backend/lang/th.json>)
+- [`backend/resources/openapi.json`](<../backend/resources/openapi.json>)
+- [`backend/routes/console.php`](<../backend/routes/console.php>)
+- [`backend/tests/Feature/DiscoveryAutomationTest.php`](<../backend/tests/Feature/DiscoveryAutomationTest.php>)
+- [`frontend/src/app/(dashboard)/admin/operations/page.tsx`](<../frontend/src/app/(dashboard)/admin/operations/page.tsx>)
+- [`frontend/src/app/(dashboard)/dashboard/notifications/page.tsx`](<../frontend/src/app/(dashboard)/dashboard/notifications/page.tsx>)
+- [`frontend/src/infrastructure/http/generated/openapi.ts`](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+
+</details>
+
+**Goal and changes** — Added 72-hour and 24-hour reminders for saved openings, with channel preferences and delivery records. Rechecked the deadline and application status before sending.
+
+**Verification** — Ran the reminder command repeatedly, changed a deadline, and checked that an application invalidates a pending reminder.
+
+### A06 · Track offer expiry
+
+**Git** — `1cc7b26` · 5 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Infrastructure/Persistence/Eloquent/DeadlineReminders.php`](<../backend/app/Infrastructure/Persistence/Eloquent/DeadlineReminders.php>)
+- [`backend/lang/th.json`](<../backend/lang/th.json>)
+- [`backend/tests/Feature/DiscoveryAutomationTest.php`](<../backend/tests/Feature/DiscoveryAutomationTest.php>)
+- [`frontend/src/features/applications/presentation/components/JobOfferCard.tsx`](<../frontend/src/features/applications/presentation/components/JobOfferCard.tsx>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+
+</details>
+
+**Goal and changes** — Added an offer countdown, a candidate reminder before expiry, and recruiter or employer alerts after an unanswered offer expires. Checked the latest offer before delivery.
+
+**Verification** — Covered superseded offers and the transition from pending to expired in the automation tests.
+
+### A07 · Configure individual search digests
+
+**Git** — `34977d7` · 18 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Application/JobListings/UseCases/ManageSavedJobSearches.php`](<../backend/app/Application/JobListings/UseCases/ManageSavedJobSearches.php>)
+- [`backend/app/Application/JobListings/UseCases/SendSavedJobSearchDigests.php`](<../backend/app/Application/JobListings/UseCases/SendSavedJobSearchDigests.php>)
+- [`backend/app/Domain/JobListings/Entities/SavedJobSearch.php`](<../backend/app/Domain/JobListings/Entities/SavedJobSearch.php>)
+- [`backend/app/Domain/JobListings/Repositories/SavedJobSearchRepository.php`](<../backend/app/Domain/JobListings/Repositories/SavedJobSearchRepository.php>)
+- [`backend/app/Http/Controllers/Api/SavedJobSearchController.php`](<../backend/app/Http/Controllers/Api/SavedJobSearchController.php>)
+- [`backend/app/Http/Requests/Api/JobListings/SavedJobSearchRequest.php`](<../backend/app/Http/Requests/Api/JobListings/SavedJobSearchRequest.php>)
+- [`backend/app/Http/Resources/SavedJobSearchResource.php`](<../backend/app/Http/Resources/SavedJobSearchResource.php>)
+- [`backend/app/Infrastructure/Notifications/LaravelSavedJobSearchDigestNotifier.php`](<../backend/app/Infrastructure/Notifications/LaravelSavedJobSearchDigestNotifier.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/EloquentSavedJobSearchRepository.php`](<../backend/app/Infrastructure/Persistence/Eloquent/EloquentSavedJobSearchRepository.php>)
+- [`backend/app/Notifications/SavedJobSearchDigest.php`](<../backend/app/Notifications/SavedJobSearchDigest.php>)
+- [`backend/resources/openapi.json`](<../backend/resources/openapi.json>)
+- [`backend/routes/console.php`](<../backend/routes/console.php>)
+- [`backend/tests/Feature/DiscoveryAutomationTest.php`](<../backend/tests/Feature/DiscoveryAutomationTest.php>)
+- [`frontend/src/app/(dashboard)/admin/operations/page.tsx`](<../frontend/src/app/(dashboard)/admin/operations/page.tsx>)
+- [`frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx>)
+- [`frontend/src/features/jobs/infrastructure/http/LaravelSavedJobSearchRepository.ts`](<../frontend/src/features/jobs/infrastructure/http/LaravelSavedJobSearchRepository.ts>)
+- [`frontend/src/infrastructure/http/generated/openapi.ts`](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+
+</details>
+
+**Goal and changes** — Saved frequency, delivery time, time zone, and channel on each search. Added instant, daily, and weekly delivery and retained the latest five history entries.
+
+**Verification** — Checked weekly local scheduling, repeated runs, delivery through both channels, and saving settings on one search independently.
+
+### A08 · Escalate unassigned applications
+
+**Git** — `88ba349` · 11 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Http/Controllers/Api/RecruiterWorkdayController.php`](<../backend/app/Http/Controllers/Api/RecruiterWorkdayController.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/AssignmentEscalation.php`](<../backend/app/Infrastructure/Persistence/Eloquent/AssignmentEscalation.php>)
+- [`backend/app/Notifications/RecruitingSlaReminder.php`](<../backend/app/Notifications/RecruitingSlaReminder.php>)
+- [`backend/lang/th.json`](<../backend/lang/th.json>)
+- [`backend/resources/openapi.json`](<../backend/resources/openapi.json>)
+- [`backend/routes/api.php`](<../backend/routes/api.php>)
+- [`backend/routes/console.php`](<../backend/routes/console.php>)
+- [`backend/tests/Feature/DiscoveryAutomationTest.php`](<../backend/tests/Feature/DiscoveryAutomationTest.php>)
+- [`frontend/src/app/(dashboard)/employer/workday/page.tsx`](<../frontend/src/app/(dashboard)/employer/workday/page.tsx>)
+- [`frontend/src/infrastructure/http/generated/openapi.ts`](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+
+</details>
+
+**Goal and changes** — Added owner-controlled alert thresholds and optional automatic assignment. The scheduler checks unassigned active applications and records assignment activity. B08 later added workload and capacity checks.
+
+**Verification** — Checked owner permissions, disabled rules, and repeated executions against the same application.
+
+### A09 · Separate work mode from employment type
+
+**Git** — `77ce101` · 52 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Application/JobListings/DTOs/JobListingData.php`](<../backend/app/Application/JobListings/DTOs/JobListingData.php>)
+- [`backend/app/Application/JobListings/DTOs/SearchJobListingsData.php`](<../backend/app/Application/JobListings/DTOs/SearchJobListingsData.php>)
+- [`backend/app/Application/JobListings/UseCases/CreateJobListing.php`](<../backend/app/Application/JobListings/UseCases/CreateJobListing.php>)
+- [`backend/app/Application/JobListings/UseCases/DuplicateJobListing.php`](<../backend/app/Application/JobListings/UseCases/DuplicateJobListing.php>)
+- [`backend/app/Application/JobListings/UseCases/SearchJobListings.php`](<../backend/app/Application/JobListings/UseCases/SearchJobListings.php>)
+- [`backend/app/Application/JobListings/UseCases/UpdateJobListing.php`](<../backend/app/Application/JobListings/UseCases/UpdateJobListing.php>)
+- [`backend/app/Domain/JobListings/Entities/JobListing.php`](<../backend/app/Domain/JobListings/Entities/JobListing.php>)
+- [`backend/app/Domain/JobListings/Entities/SavedJobSearch.php`](<../backend/app/Domain/JobListings/Entities/SavedJobSearch.php>)
+- [`backend/app/Domain/JobListings/Enums/EmploymentType.php`](<../backend/app/Domain/JobListings/Enums/EmploymentType.php>)
+- [`backend/app/Domain/JobListings/Repositories/JobListingRepository.php`](<../backend/app/Domain/JobListings/Repositories/JobListingRepository.php>)
+- [`backend/app/Domain/JobListings/ValueObjects/JobListingSearchCriteria.php`](<../backend/app/Domain/JobListings/ValueObjects/JobListingSearchCriteria.php>)
+- [`backend/app/Http/Controllers/Api/EmployerJobListingController.php`](<../backend/app/Http/Controllers/Api/EmployerJobListingController.php>)
+- [`backend/app/Http/Controllers/Api/JobListingController.php`](<../backend/app/Http/Controllers/Api/JobListingController.php>)
+- [`backend/app/Http/Requests/Api/JobListings/SavedJobSearchRequest.php`](<../backend/app/Http/Requests/Api/JobListings/SavedJobSearchRequest.php>)
+- [`backend/app/Http/Requests/Api/JobListings/SearchJobListingsRequest.php`](<../backend/app/Http/Requests/Api/JobListings/SearchJobListingsRequest.php>)
+- [`backend/app/Http/Requests/Api/JobListings/StoreJobListingRequest.php`](<../backend/app/Http/Requests/Api/JobListings/StoreJobListingRequest.php>)
+- [`backend/app/Http/Requests/Api/JobListings/UpdateJobListingRequest.php`](<../backend/app/Http/Requests/Api/JobListings/UpdateJobListingRequest.php>)
+- [`backend/app/Http/Resources/EmployerJobListingSummaryResource.php`](<../backend/app/Http/Resources/EmployerJobListingSummaryResource.php>)
+- [`backend/app/Http/Resources/JobListingResource.php`](<../backend/app/Http/Resources/JobListingResource.php>)
+- [`backend/app/Http/Resources/JobListingSummaryResource.php`](<../backend/app/Http/Resources/JobListingSummaryResource.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/EloquentJobListingModerationRepository.php`](<../backend/app/Infrastructure/Persistence/Eloquent/EloquentJobListingModerationRepository.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/EloquentJobListingRepository.php`](<../backend/app/Infrastructure/Persistence/Eloquent/EloquentJobListingRepository.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/EloquentSavedJobSearchRepository.php`](<../backend/app/Infrastructure/Persistence/Eloquent/EloquentSavedJobSearchRepository.php>)
+- [`backend/app/Models/JobListing.php`](<../backend/app/Models/JobListing.php>)
+- [`backend/resources/openapi.json`](<../backend/resources/openapi.json>)
+- [`backend/tests/Fakes/FakeJobListingRepository.php`](<../backend/tests/Fakes/FakeJobListingRepository.php>)
+- [`backend/tests/Feature/DiscoveryAutomationTest.php`](<../backend/tests/Feature/DiscoveryAutomationTest.php>)
+- [`backend/tests/Feature/OpenApiContractTest.php`](<../backend/tests/Feature/OpenApiContractTest.php>)
+- [`frontend/e2e/listing-deadlines.spec.ts`](<../frontend/e2e/listing-deadlines.spec.ts>)
+- [`frontend/src/app/(dashboard)/employer/jobs/[id]/edit/page.tsx`](<../frontend/src/app/(dashboard)/employer/jobs/[id]/edit/page.tsx>)
+- [`frontend/src/app/(dashboard)/jobseeker/browse/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/browse/page.tsx>)
+- [`frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx>)
+- [`frontend/src/app/jobs/page.tsx`](<../frontend/src/app/jobs/page.tsx>)
+- [`frontend/src/features/employer/application/dto/EmployerJobInput.ts`](<../frontend/src/features/employer/application/dto/EmployerJobInput.ts>)
+- [`frontend/src/features/employer/domain/entities/EmployerJobListing.ts`](<../frontend/src/features/employer/domain/entities/EmployerJobListing.ts>)
+- [`frontend/src/features/employer/infrastructure/http/LaravelEmployerJobRepository.ts`](<../frontend/src/features/employer/infrastructure/http/LaravelEmployerJobRepository.ts>)
+- [`frontend/src/features/employer/presentation/components/EmployerJobForm.tsx`](<../frontend/src/features/employer/presentation/components/EmployerJobForm.tsx>)
+- [`frontend/src/features/employer/presentation/schemas/employerJobSchema.ts`](<../frontend/src/features/employer/presentation/schemas/employerJobSchema.ts>)
+- [`frontend/src/features/jobs/application/use-cases/SearchJobs.ts`](<../frontend/src/features/jobs/application/use-cases/SearchJobs.ts>)
+- [`frontend/src/features/jobs/domain/entities/JobListing.ts`](<../frontend/src/features/jobs/domain/entities/JobListing.ts>)
+- [`frontend/src/features/jobs/infrastructure/http/LaravelJobRepository.ts`](<../frontend/src/features/jobs/infrastructure/http/LaravelJobRepository.ts>)
+- [`frontend/src/features/jobs/presentation/components/JobListingCard.tsx`](<../frontend/src/features/jobs/presentation/components/JobListingCard.tsx>)
+- [`frontend/src/features/jobs/presentation/components/JobListingDetailsPanel.tsx`](<../frontend/src/features/jobs/presentation/components/JobListingDetailsPanel.tsx>)
+- [`frontend/src/features/jobs/presentation/components/JobSearchFilterPanel.tsx`](<../frontend/src/features/jobs/presentation/components/JobSearchFilterPanel.tsx>)
+- [`frontend/src/features/jobs/presentation/components/SavedJobsComparison.tsx`](<../frontend/src/features/jobs/presentation/components/SavedJobsComparison.tsx>)
+- [`frontend/src/features/jobs/presentation/jobListingPresentation.ts`](<../frontend/src/features/jobs/presentation/jobListingPresentation.ts>)
+- [`frontend/src/features/jobs/presentation/jobPosting.ts`](<../frontend/src/features/jobs/presentation/jobPosting.ts>)
+- [`frontend/src/features/jobs/presentation/publicJobSearch.ts`](<../frontend/src/features/jobs/presentation/publicJobSearch.ts>)
+- [`frontend/src/infrastructure/http/generated/openapi.ts`](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [`frontend/tests/discovery.test.tsx`](<../frontend/tests/discovery.test.tsx>)
+- [`frontend/tests/jobSearchAndListing.test.tsx`](<../frontend/tests/jobSearchAndListing.test.tsx>)
+
+</details>
+
+**Goal and changes** — Allowed on-site, hybrid, and remote work alongside employment types. Added internships and temporary jobs and retained compatibility with older remote listings.
+
+**Verification** — Checked a full-time remote job, editing saved filters, and structured data for remote internships.
+
+### A10 · Recommend relevant jobs
+
+**Git** — `57b1258` · 11 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Http/Controllers/Api/DiscoveryController.php`](<../backend/app/Http/Controllers/Api/DiscoveryController.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/JobRecommendations.php`](<../backend/app/Infrastructure/Persistence/Eloquent/JobRecommendations.php>)
+- [`backend/resources/openapi.json`](<../backend/resources/openapi.json>)
+- [`backend/routes/api.php`](<../backend/routes/api.php>)
+- [`backend/tests/Feature/DiscoveryAutomationTest.php`](<../backend/tests/Feature/DiscoveryAutomationTest.php>)
+- [`frontend/e2e/discovery.spec.ts`](<../frontend/e2e/discovery.spec.ts>)
+- [`frontend/src/app/(dashboard)/jobseeker/browse/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/browse/page.tsx>)
+- [`frontend/src/features/jobs/presentation/components/Recommendations.tsx`](<../frontend/src/features/jobs/presentation/components/Recommendations.tsx>)
+- [`frontend/src/infrastructure/http/generated/openapi.ts`](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [`frontend/tests/discovery.test.tsx`](<../frontend/tests/discovery.test.tsx>)
+
+</details>
+
+**Goal and changes** — Ranked open jobs using profile skills, saved searches, and past activity. Explained matches, supported bookmarks and dismissal, and excluded applications and dismissed jobs from results.
+
+**Verification** — Checked ranking reasons, candidate isolation, and exclusion of closed or expired jobs. B03 added restoration and B09 changed caching.
+
+## 2026-12-12 · Batch B · Candidate tools and recruitment analytics
+
+Completed locally from `57b1258` through `31c9191`. The batch changed 60 files. The separate prerequisite `f437282` captured validated search and campaign sources for B10. Older applications can have an unknown source.
+
+**Batch verification** — The isolated export passed 176 Laravel tests with 4,207 assertions, including the optional scale benchmark. The committed frontend passed 724 Vitest tests. Four Chromium journeys passed across discovery and organizer specs. TypeScript, ESLint, Pint, the production build and Git whitespace checks passed. The wider working tree passed 776 frontend tests. Vitest also printed network errors from the simulated browser. SonarCloud was not run because credentials were unavailable.
+
+**Rollout** — Migrations were exercised in isolated test environments. No shared deployment or push was performed. Quiet hours and refresh jobs need an asynchronous queue worker. The benchmark used SQLite. It does not establish production MySQL latency.
+
+### B01 · Validate salary ranges
+
+**Git** — `8321294` · 9 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Http/Requests/Api/JobListings/SavedJobSearchRequest.php`](<../backend/app/Http/Requests/Api/JobListings/SavedJobSearchRequest.php>)
+- [`backend/app/Http/Requests/Api/JobListings/SearchJobListingsRequest.php`](<../backend/app/Http/Requests/Api/JobListings/SearchJobListingsRequest.php>)
+- [`backend/resources/openapi.json`](<../backend/resources/openapi.json>)
+- [`backend/tests/Feature/NextBoardTest.php`](<../backend/tests/Feature/NextBoardTest.php>)
+- [`frontend/src/app/(dashboard)/jobseeker/browse/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/browse/page.tsx>)
+- [`frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx>)
+- [`frontend/src/app/jobs/page.tsx`](<../frontend/src/app/jobs/page.tsx>)
+- [`frontend/src/infrastructure/http/generated/openapi.ts`](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+
+</details>
+
+**Goal and changes** — Reject a salary floor above the ceiling in public search and saved searches. Added inline messages in English and Thai and prevented invalid filters from being saved.
+
+**Verification** — Reproduced HTTP 200 for inverted bounds before the fix. The API now returns 422. Equal and one-sided bounds passed. Chromium verified the save control was unavailable for an invalid range.
+
+### B02 · Preview digest schedules
+
+**Git** — `d8cc2b6` · 5 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx>)
+- [`frontend/src/features/jobs/presentation/components/DigestSchedule.tsx`](<../frontend/src/features/jobs/presentation/components/DigestSchedule.tsx>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [`frontend/tests/discovery.test.tsx`](<../frontend/tests/discovery.test.tsx>)
+- [`frontend/tests/nextBoard.test.ts`](<../frontend/tests/nextBoard.test.ts>)
+
+</details>
+
+**Goal and changes** — Added a searchable time-zone field and local schedule preview. Prefer the search setting, then the account preference, then Asia/Bangkok. The preview distinguishes instant delivery from scheduled checks.
+
+**Verification** — Tested weekly dates and invalid time zones. Chromium saved a weekly schedule and reopened the search. A scheduled check only produces a digest when eligible matches exist.
+
+### B03 · Restore dismissed recommendations
+
+**Git** — `5391276` · 8 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Http/Controllers/Api/DiscoveryController.php`](<../backend/app/Http/Controllers/Api/DiscoveryController.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/JobRecommendations.php`](<../backend/app/Infrastructure/Persistence/Eloquent/JobRecommendations.php>)
+- [`backend/resources/openapi.json`](<../backend/resources/openapi.json>)
+- [`backend/routes/api.php`](<../backend/routes/api.php>)
+- [`backend/tests/Feature/NextBoardTest.php`](<../backend/tests/Feature/NextBoardTest.php>)
+- [`frontend/src/features/jobs/presentation/components/Recommendations.tsx`](<../frontend/src/features/jobs/presentation/components/Recommendations.tsx>)
+- [`frontend/src/infrastructure/http/generated/openapi.ts`](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+
+</details>
+
+**Goal and changes** — Added immediate undo and a history of dismissed jobs. Restoration removes only the requesting candidate’s dismissal and refreshes the ranking.
+
+**Verification** — Verified that another candidate cannot remove the original dismissal. Chromium dismissed and restored a recommendation.
+
+### B04 · Keep a private viewing history
+
+**Git** — `b69c23c` · 11 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Http/Controllers/Api/DiscoveryController.php`](<../backend/app/Http/Controllers/Api/DiscoveryController.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/CandidateOrganizer.php`](<../backend/app/Infrastructure/Persistence/Eloquent/CandidateOrganizer.php>)
+- [`backend/database/migrations/2026_12_12_140000_recent_views.php`](<../backend/database/migrations/2026_12_12_140000_recent_views.php>)
+- [`backend/resources/openapi.json`](<../backend/resources/openapi.json>)
+- [`backend/routes/api.php`](<../backend/routes/api.php>)
+- [`backend/tests/Feature/NextBoardTest.php`](<../backend/tests/Feature/NextBoardTest.php>)
+- [`frontend/src/app/(dashboard)/jobseeker/browse/[id]/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/browse/[id]/page.tsx>)
+- [`frontend/src/app/(dashboard)/jobseeker/browse/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/browse/page.tsx>)
+- [`frontend/src/features/jobs/presentation/components/RecentViews.tsx`](<../frontend/src/features/jobs/presentation/components/RecentViews.tsx>)
+- [`frontend/src/infrastructure/http/generated/openapi.ts`](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+
+</details>
+
+**Goal and changes** — Recorded visits from signed-in job details. Retained up to 30 distinct listings per candidate, showed closed status, and added individual removal and clearing.
+
+**Verification** — Repeated a visit, checked account isolation, removed a history entry, and opened the recorded job in Chromium.
+
+### B05 · Organize bookmarks with private notes
+
+**Git** — `e7bc1ce` · 10 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Http/Controllers/Api/DiscoveryController.php`](<../backend/app/Http/Controllers/Api/DiscoveryController.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/CandidateOrganizer.php`](<../backend/app/Infrastructure/Persistence/Eloquent/CandidateOrganizer.php>)
+- [`backend/database/migrations/2026_12_12_150000_bookmark_notes.php`](<../backend/database/migrations/2026_12_12_150000_bookmark_notes.php>)
+- [`backend/resources/openapi.json`](<../backend/resources/openapi.json>)
+- [`backend/routes/api.php`](<../backend/routes/api.php>)
+- [`backend/tests/Feature/NextBoardTest.php`](<../backend/tests/Feature/NextBoardTest.php>)
+- [`frontend/src/app/(dashboard)/jobseeker/browse/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/browse/page.tsx>)
+- [`frontend/src/features/jobs/presentation/components/BookmarkNotes.tsx`](<../frontend/src/features/jobs/presentation/components/BookmarkNotes.tsx>)
+- [`frontend/src/infrastructure/http/generated/openapi.ts`](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+
+</details>
+
+**Goal and changes** — Added a private note of up to 2,000 characters and low, normal, or high priority on each bookmark. Candidates can filter by priority and delete a note independently.
+
+**Verification** — Tested cross-account rejection and note deletion. A browser rerun timed out while requesting a session cookie. The final test checks deletion after a reload and passed.
+
+### B06 · Combine upcoming events
+
+**Git** — `ad1932e` · 12 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Http/Controllers/Api/DiscoveryController.php`](<../backend/app/Http/Controllers/Api/DiscoveryController.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/CandidateOrganizer.php`](<../backend/app/Infrastructure/Persistence/Eloquent/CandidateOrganizer.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/DeadlineReminders.php`](<../backend/app/Infrastructure/Persistence/Eloquent/DeadlineReminders.php>)
+- [`backend/resources/openapi.json`](<../backend/resources/openapi.json>)
+- [`backend/routes/api.php`](<../backend/routes/api.php>)
+- [`backend/tests/Feature/NextBoardTest.php`](<../backend/tests/Feature/NextBoardTest.php>)
+- [`frontend/e2e/organizer.spec.ts`](<../frontend/e2e/organizer.spec.ts>)
+- [`frontend/src/app/(dashboard)/jobseeker/browse/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/browse/page.tsx>)
+- [`frontend/src/features/jobs/presentation/components/CandidateCalendar.tsx`](<../frontend/src/features/jobs/presentation/components/CandidateCalendar.tsx>)
+- [`frontend/src/infrastructure/http/generated/openapi.ts`](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [`frontend/tests/nextBoard.test.ts`](<../frontend/tests/nextBoard.test.ts>)
+
+</details>
+
+**Goal and changes** — Combined saved-job deadlines, upcoming interviews, and pending offer deadlines into an agenda and monthly calendar. Added iCalendar export with all-day dates and timed events.
+
+**Verification** — Checked candidate isolation, calendar escaping, year-end all-day boundaries, and switching views in Chromium. The calendar currently displays Bangkok time.
+
+### B07 · Defer notifications during quiet hours
+
+**Git** — `69e3b1c` · 16 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Http/Controllers/Api/NotificationController.php`](<../backend/app/Http/Controllers/Api/NotificationController.php>)
+- [`backend/app/Infrastructure/Notifications/LaravelJobApplicationNotifier.php`](<../backend/app/Infrastructure/Notifications/LaravelJobApplicationNotifier.php>)
+- [`backend/app/Infrastructure/Notifications/LaravelSavedJobSearchDigestNotifier.php`](<../backend/app/Infrastructure/Notifications/LaravelSavedJobSearchDigestNotifier.php>)
+- [`backend/app/Infrastructure/Notifications/QuietHours.php`](<../backend/app/Infrastructure/Notifications/QuietHours.php>)
+- [`backend/app/Notifications/ApplicationMessageReceived.php`](<../backend/app/Notifications/ApplicationMessageReceived.php>)
+- [`backend/app/Notifications/ApplicationNotification.php`](<../backend/app/Notifications/ApplicationNotification.php>)
+- [`backend/app/Notifications/SavedJobSearchDigest.php`](<../backend/app/Notifications/SavedJobSearchDigest.php>)
+- [`backend/database/migrations/2026_12_12_170000_quiet_hours.php`](<../backend/database/migrations/2026_12_12_170000_quiet_hours.php>)
+- [`backend/resources/openapi.json`](<../backend/resources/openapi.json>)
+- [`backend/routes/api.php`](<../backend/routes/api.php>)
+- [`backend/tests/Feature/NextBoardTest.php`](<../backend/tests/Feature/NextBoardTest.php>)
+- [`backend/tests/Feature/NotificationsApiTest.php`](<../backend/tests/Feature/NotificationsApiTest.php>)
+- [`frontend/e2e/organizer.spec.ts`](<../frontend/e2e/organizer.spec.ts>)
+- [`frontend/src/app/(dashboard)/dashboard/notifications/page.tsx`](<../frontend/src/app/(dashboard)/dashboard/notifications/page.tsx>)
+- [`frontend/src/infrastructure/http/generated/openapi.ts`](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+
+</details>
+
+**Goal and changes** — Added local start and end times, an urgent exception for offers and deadlines, and a history of delayed notifications. A delivery key identifies the recipient, notification, and channel to suppress repeated processing.
+
+**Verification** — Tested an overnight interval, urgent bypass, queue delay, and retry handling. Chromium saved quiet hours, reloaded the screen, and disabled them. Live provider delivery remains unverified.
+
+### B08 · Balance recruiter workload
+
+**Git** — `402d6f0` · 8 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Http/Controllers/Api/RecruiterWorkdayController.php`](<../backend/app/Http/Controllers/Api/RecruiterWorkdayController.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/AssignmentEscalation.php`](<../backend/app/Infrastructure/Persistence/Eloquent/AssignmentEscalation.php>)
+- [`backend/database/migrations/2026_12_12_180000_assignment_capacity.php`](<../backend/database/migrations/2026_12_12_180000_assignment_capacity.php>)
+- [`backend/resources/openapi.json`](<../backend/resources/openapi.json>)
+- [`backend/tests/Feature/NextBoardTest.php`](<../backend/tests/Feature/NextBoardTest.php>)
+- [`frontend/src/app/(dashboard)/employer/workday/page.tsx`](<../frontend/src/app/(dashboard)/employer/workday/page.tsx>)
+- [`frontend/src/infrastructure/http/generated/openapi.ts`](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+
+</details>
+
+**Goal and changes** — Added per-recruiter limits, workload counts, and assignment decisions. Prefer the least busy available recruiter and rotate ties. A blank limit is unlimited and zero pauses automatic assignment. Manual assignment remains available.
+
+**Verification** — Covered a full team, a newly available slot, and selection of a less busy qualified recruiter over the next person in rotation.
+
+### B09 · Reduce recommendation latency
+
+**Git** — `df0514a` · 6 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Infrastructure/Persistence/Eloquent/EloquentJobListingModerationRepository.php`](<../backend/app/Infrastructure/Persistence/Eloquent/EloquentJobListingModerationRepository.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/JobRecommendations.php`](<../backend/app/Infrastructure/Persistence/Eloquent/JobRecommendations.php>)
+- [`backend/app/Infrastructure/Queue/RefreshRecommendations.php`](<../backend/app/Infrastructure/Queue/RefreshRecommendations.php>)
+- [`backend/app/Providers/AppServiceProvider.php`](<../backend/app/Providers/AppServiceProvider.php>)
+- [`backend/tests/Feature/NextBoardTest.php`](<../backend/tests/Feature/NextBoardTest.php>)
+- [`backend/tests/Feature/RecommendationScaleTest.php`](<../backend/tests/Feature/RecommendationScaleTest.php>)
+
+</details>
+
+**Goal and changes** — Replaced loading every eligible listing timestamp with a catalog version and candidate-specific inputs. Streamed scored candidates, added a fast path without signals, and queued refreshes near cache expiry.
+
+**Verification** — The opt-in SQLite fixture checked cold and warm ranking parity. At 10,000 listings, cold and warm requests measured 39.4 ms and 2.6 ms. At 100,000, they measured 405.9 ms and 15.6 ms, compared with 16,054.4 ms and 102.1 ms before the changes. These are individual local runs.
+
+### B10 · Compare hiring outcomes
+
+**Git** — `31c9191` · 12 files changed
+
+<details>
+<summary>Changed files</summary>
+
+- [`backend/app/Http/Controllers/Api/RecruiterWorkdayController.php`](<../backend/app/Http/Controllers/Api/RecruiterWorkdayController.php>)
+- [`backend/app/Infrastructure/Persistence/Eloquent/RecruitmentAnalytics.php`](<../backend/app/Infrastructure/Persistence/Eloquent/RecruitmentAnalytics.php>)
+- [`backend/resources/openapi.json`](<../backend/resources/openapi.json>)
+- [`backend/routes/api.php`](<../backend/routes/api.php>)
+- [`backend/tests/Feature/NextBoardTest.php`](<../backend/tests/Feature/NextBoardTest.php>)
+- [`frontend/e2e/organizer.spec.ts`](<../frontend/e2e/organizer.spec.ts>)
+- [`frontend/src/app/(dashboard)/employer/analytics/page.tsx`](<../frontend/src/app/(dashboard)/employer/analytics/page.tsx>)
+- [`frontend/src/app/(dashboard)/employer/jobs/page.tsx`](<../frontend/src/app/(dashboard)/employer/jobs/page.tsx>)
+- [`frontend/src/features/employer/presentation/recruitmentReport.ts`](<../frontend/src/features/employer/presentation/recruitmentReport.ts>)
+- [`frontend/src/infrastructure/http/generated/openapi.ts`](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+- [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [`frontend/tests/nextBoard.test.ts`](<../frontend/tests/nextBoard.test.ts>)
+
+</details>
+
+**Goal and changes** — Compared applications received in a Bangkok date range with the preceding equal-length period. Added conversion rates, days to hire, stage backlog, recruiter and source breakdowns, and CSV export. Outcomes reflect current status for each group of applications.
+
+**Verification** — Checked date boundaries, accepted offers, time to hire, workspace isolation, and CSV escaping. Chromium switched comparison periods and downloaded the report.
+
+## Verification reference
+
+Use an isolated test database. For the normal Laravel suite run `docker compose --profile test run --rm backend-test` from the repository root. To include the ranking benchmark, add `-e BENCHMARK_RECOMMENDATIONS=1` before `backend-test`.
+
+From `frontend/`, use `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build`. With the isolated browser stack running, use `npx playwright test organizer.spec.ts discovery.spec.ts --project chromium` for the four focused journeys.

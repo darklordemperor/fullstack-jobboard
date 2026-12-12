@@ -36,6 +36,7 @@ Important frontend defaults:
 
 ## Documentation
 
+- Maintain [the project task log](docs/TASK_LOG.md) as work proceeds. Give each task its own dated entry using the template there. Record the goal, implementation, affected files, checks and results, limitations, and commit reference when available. Keep proposals in [the backlog](docs/NEXT_TASKS.md) until work starts.
 - Keep root docs focused on the combined project.
 - Keep backend API details in `backend/README.md`.
 - Keep frontend UI and Next.js notes in `frontend/README.md`.
