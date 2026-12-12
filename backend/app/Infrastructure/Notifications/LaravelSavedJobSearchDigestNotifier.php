@@ -16,6 +16,11 @@ final readonly class LaravelSavedJobSearchDigestNotifier implements SavedJobSear
     {
         $recipient = User::query()->findOrFail($search->userId);
         $notice = new SavedJobSearchDigest($search, $notificationId, $count, $titles);
+        if ($notice->withDelay($recipient, 'database')) {
+            $recipient->notify($notice);
+
+            return;
+        }
         if ($notice->prefersInApp($recipient)) {
             $this->database->send($recipient, $notice);
         }

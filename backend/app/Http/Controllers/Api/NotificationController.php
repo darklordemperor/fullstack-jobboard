@@ -7,6 +7,7 @@ use App\Http\Resources\NotificationResource;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class NotificationController extends Controller
@@ -55,9 +56,20 @@ class NotificationController extends Controller
             $preferences = $request->validate([
                 'emailInterviews' => ['required', 'boolean'],
                 'emailOffers' => ['required', 'boolean'],
+                'quietStart' => ['sometimes', 'nullable', 'date_format:H:i', 'required_with:quietEnd'],
+                'quietEnd' => ['sometimes', 'nullable', 'date_format:H:i', 'different:quietStart', 'required_with:quietStart'],
+                'urgentOverride' => ['sometimes', 'boolean'],
                 'timezone' => ['sometimes', 'nullable', 'string', 'max:64', 'timezone:all_with_bc'],
             ] + array_fill_keys(array_keys(self::CHANNEL_PREFERENCES), ['sometimes', 'boolean']));
             $updates = array_key_exists('timezone', $preferences) ? ['notification_timezone' => $preferences['timezone']] : [];
+            if (array_key_exists('quietStart', $preferences) || array_key_exists('quietEnd', $preferences)) {
+                $request->validate(['quietStart' => 'present|nullable|required_with:quietEnd', 'quietEnd' => 'present|nullable|required_with:quietStart']);
+                $updates['quiet_start'] = $preferences['quietStart'];
+                $updates['quiet_end'] = $preferences['quietEnd'];
+            }
+            if (isset($preferences['urgentOverride'])) {
+                $updates['urgent_override'] = $preferences['urgentOverride'];
+            }
             foreach (array_intersect_key($preferences, self::CHANNEL_PREFERENCES) as $name => $enabled) {
                 $updates[self::CHANNEL_PREFERENCES[$name]] = (bool) $enabled;
             }
@@ -67,7 +79,7 @@ class NotificationController extends Controller
         return ApiResponse::success(array_map(
             static fn (string $column): bool => (bool) $user->{$column},
             self::CHANNEL_PREFERENCES,
-        ) + ['timezone' => $user->notification_timezone])->header('Cache-Control', 'private, no-store');
+        ) + ['quietStart' => $user->quiet_start, 'quietEnd' => $user->quiet_end, 'urgentOverride' => (bool) $user->urgent_override, 'timezone' => $user->notification_timezone])->header('Cache-Control', 'private, no-store');
     }
 
     public function markAsRead(Request $request, string $notification): JsonResponse
@@ -92,5 +104,10 @@ class NotificationController extends Controller
         $request->user()->unreadNotifications()->update(['read_at' => now()]);
 
         return ApiResponse::success(null, 'All notifications marked as read.');
+    }
+
+    public function deferred(Request $request): JsonResponse
+    {
+        return ApiResponse::success(['items' => DB::table('notification_deferrals')->where('user_id', $request->user()->id)->latest('id')->limit(30)->get(['id', 'notice', 'channel', 'resume_at', 'processed_at'])])->header('Cache-Control', 'private, no-store');
     }
 }

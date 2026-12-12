@@ -47,3 +47,21 @@ test("a candidate restores a suggestion, records a visit and keeps private bookm
   await page.getByRole("button", { name: "Monthly", exact: true }).click();
   await expect(page.locator('input[type="month"]')).toBeVisible();
 });
+test("invalid salaries block saving and quiet hours persist", async ({ page }) => {
+  test.setTimeout(120000);
+  await login(page, "saved-search@jobboard.test", "/jobseeker/browse");
+  await page.goto("/jobseeker/browse?salaryFloor=10000&salaryCap=10");
+  await expect(page.getByText("Minimum salary cannot exceed the salary ceiling.")).toBeVisible();
+  await expect(page.getByText("Save this search", { exact: true })).toHaveCount(0);
+  await page.goto("/dashboard/notifications");
+  const quiet = page.getByRole("group", { name: /Quiet hours/ });
+  await quiet.locator('input[type="time"]').first().fill("22:00");
+  await quiet.locator('input[type="time"]').last().fill("07:00");
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await expect(page.getByText("Notification preferences saved.")).toBeVisible();
+  await page.reload();
+  await expect(quiet.locator('input[type="time"]').first()).toHaveValue("22:00");
+  await quiet.getByText("Disable quiet hours").click();
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await expect(page.getByText("Notification preferences saved.")).toBeVisible();
+});

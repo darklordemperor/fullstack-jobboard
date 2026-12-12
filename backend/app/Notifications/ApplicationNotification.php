@@ -3,6 +3,8 @@
 namespace App\Notifications;
 
 use App\Infrastructure\Notifications\IdempotentApplicationMailChannel;
+use App\Infrastructure\Notifications\QuietHours;
+use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -11,6 +13,18 @@ use Illuminate\Notifications\Notification;
 abstract class ApplicationNotification extends Notification implements ShouldQueueAfterCommit
 {
     use Queueable;
+
+    public function withDelay(object $user, string $channel): ?CarbonImmutable
+    {
+        return QuietHours::resume($user, $this instanceof DeadlineNotification || $this instanceof JobOfferNotification);
+    }
+
+    public function middleware(object $user, string $channel): array
+    {
+        $until = $this->withDelay($user, $channel);
+
+        return $until ? [QuietHours::record($user, $this, $channel, $until)] : [];
+    }
 
     /** @return list<string> */
     public function via(object $notifiable): array

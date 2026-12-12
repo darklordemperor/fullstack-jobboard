@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\User;
 use App\Infrastructure\Notifications\IdempotentApplicationMailChannel;
+use App\Models\User;
 use App\Notifications\ApplicationMessageReceived;
 use App\Notifications\JobApplicationStatusChangedNotification;
 use Illuminate\Support\Str;

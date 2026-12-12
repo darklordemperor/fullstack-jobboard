@@ -189,6 +189,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/jobseeker/notes', [DiscoveryController::class, 'notes']);
     Route::put('/jobseeker/notes/{jobListing}', [DiscoveryController::class, 'updateNote'])->whereNumber('jobListing');
     Route::get('/jobseeker/calendar', [DiscoveryController::class, 'calendar']);
+    Route::get('/notifications/deferred', [NotificationController::class, 'deferred']);
     Route::get('/jobseeker/recommendations', [DiscoveryController::class, 'index']);
     Route::delete('/jobseeker/recommendations/{jobListing}', [DiscoveryController::class, 'dismiss'])->whereNumber('jobListing');
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
+import {apiClient} from "@/infrastructure/http/apiClient";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -95,6 +96,13 @@ export default function NotificationHistoryPage() {
     }
   }
 
+  const [history,setHistory]=useState<{id:number;notice:string;channel:string;resume_at:string;processed_at:string|null}[]>();
+  const [deferError,setDeferError]=useState(false);
+  async function loadHistory(){
+    setDeferError(false);
+    try{setHistory((await apiClient.get("/api/v1/notifications/deferred")).data.data.items)}
+    catch{setDeferError(true)}
+  }
   async function savePreferences() {
     if (!preferences) return;
     setSaving(true);
@@ -145,6 +153,19 @@ export default function NotificationHistoryPage() {
                   ))}
                 </select>
               </label>
+              <fieldset className="flex flex-wrap items-center gap-3 rounded border p-3">
+              <legend>{t("Quiet hours")} · {preferences.timezone||"Asia/Bangkok"}</legend>
+              {(["quietStart","quietEnd"] as const).map(key=><label key={key}>{t(key==="quietStart"?"From":"Until")}
+                <input className={control} type="time" value={preferences[key]??""} required={!!(preferences.quietStart||preferences.quietEnd)}
+                onChange={e=>{setPreferences({...preferences,[key]:e.target.value||null});setPreferencesSaved(false)}}/>
+              </label>)}
+              <label><input type="checkbox" checked={preferences.urgentOverride??true} onChange={e=>{setPreferences({...preferences,urgentOverride:e.target.checked});setPreferencesSaved(false)}}/> {t("Allow offers and deadlines immediately")}</label>
+              <button type="button" className="underline" onClick={()=>{setPreferences({...preferences,quietStart:null,quietEnd:null});setPreferencesSaved(false)}}>{t("Disable quiet hours")}</button>
+              </fieldset>
+              <details onToggle={e=>{if(e.currentTarget.open)void loadHistory()}}>
+              <summary className="cursor-pointer font-semibold">{t("Deferred notifications")}</summary>
+              {deferError?<button type="button" onClick={()=>void loadHistory()}>{t("Retry")}</button>:history?.length===0?t("No deferrals"):history?.map(item=><p key={item.id}>{item.notice} · {t(item.channel)} · {t(item.processed_at?"Processed":"Scheduled")} · {new Date((item.processed_at??item.resume_at).replace(" ","T")+"Z").toLocaleString()}</p>)}
+              </details>
               <button type="submit" className={control}>{saving ? t("Saving…") : t("Save preferences")}</button>
               {preferencesSaved && <p role="status" className="text-sm text-emerald-800">{t("Notification preferences saved.")}</p>}
             </fieldset>

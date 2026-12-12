@@ -32,7 +32,7 @@ final class LaravelJobApplicationNotifier implements JobApplicationNotifier
             $toApplicant ? 'jobseeker' : 'employer',
             $notifyRecruiter ? $application->employerId : null,
         );
-        if ($notification->prefersInApp($recipient)) {
+        if ($notification->prefersInApp($recipient) && ! $notification->withDelay($recipient, 'database')) {
             $recipient->notifyNow($notification, ['database']);
         }
         $recipient->notify($notification);

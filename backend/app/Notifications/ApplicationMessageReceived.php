@@ -10,6 +10,10 @@ final class ApplicationMessageReceived extends ApplicationNotification
 
     public function via(object $notifiable): array
     {
+        if ($this->withDelay($notifiable, 'database')) {
+            return parent::via($notifiable);
+        }
+
         return array_values(array_diff(parent::via($notifiable), ['database']));
     }
 

@@ -2,6 +2,8 @@
 
 use App\Models\JobListing;
 use App\Models\User;
+use App\Notifications\ApplicationMessageReceived;
+use App\Notifications\DeadlineNotification;
 
 test('rejects inverted salary bounds but accepts equal or open bounds', function () {
     $this->getJson('/api/v1/job-listings?salaryFloor=2&salaryCap=1')->assertStatus(422);
@@ -53,4 +55,34 @@ test('calendar returns only the current candidate deadlines', function () {
     $p = '/api/v1/jobseeker/calendar';
     $this->getJson($p)->assertJsonPath('data.items.0.key', 'job-'.$id);
     $this->actingAs(User::factory()->create(['role' => 'jobseeker']))->getJson($p)->assertJsonCount(0, 'data.items');
+});
+
+test('quiet hours defer across midnight, bypass deadlines and suppress retries', function () {
+    $this->travelTo(now('UTC')->setTime(16, 0));
+    $u = User::factory()->create();
+    $this->actingAs($u)->putJson('/api/v1/notifications/preferences', ['emailInterviews' => true, 'emailOffers' => true, 'quietStart' => '22:00', 'quietEnd' => '07:00', 'timezone' => 'Asia/Bangkok', 'urgentOverride' => true])->assertOk();
+    $u->refresh();
+    $notice = new ApplicationMessageReceived(1, 'Job', 'jobseeker');
+    $notice->id = 'quiet-test';
+    expect($notice->withDelay($u, 'database')->diffInHours(now('UTC'), true))->toEqual(8);
+    $deadline = new DeadlineNotification('saved:1:24', 'A', 'B', '/');
+    expect($deadline->withDelay($u, 'database'))->toBeNull();
+    $count = 0;
+    $next = function () use (&$count) {
+        $count++;
+    };
+    foreach ([1, 2] as $try) {
+        $notice->middleware($u, 'database')[0]->handle(new stdClass, $next);
+    }
+    expect($count)->toBe(1);
+    $this->getJson('/api/v1/notifications/deferred')->assertJsonCount(1,'data.items');
+});
+
+test('quiet windows produce delayed database jobs on the notification queue', function () {
+    Queue::fake();
+    $this->travelTo(now('UTC')->setTime(16, 0));
+    $user = User::factory()->create(['quiet_start' => '22:00', 'quiet_end' => '07:00', 'notification_timezone' => 'Asia/Bangkok', 'in_app_application_messages' => true]);
+    $user->notify(new ApplicationMessageReceived(1, 'Engineer', 'jobseeker'));
+    Queue::assertPushed(SendQueuedNotifications::class, fn ($job) => $job->channels === ['database'] && $job->delay->diffInHours(now('UTC'), true) == 8);
+    $this->assertDatabaseCount('notification_deferrals', 1);
 });

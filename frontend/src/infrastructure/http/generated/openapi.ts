@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/notifications/deferred": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** deferred history */
+        get: operations["deferredHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobseeker/calendar": {
         parameters: {
             query?: never;
@@ -3177,6 +3194,11 @@ export interface components {
             inAppOffers: boolean;
             inAppApplicationUpdates: boolean;
             inAppApplicationMessages: boolean;
+            /** @example 22:00 */
+            quietStart?: string | null;
+            /** @example 07:00 */
+            quietEnd?: string | null;
+            urgentOverride?: boolean;
             timezone: string | null;
         };
         UpdateNotificationPreferences: {
@@ -3190,6 +3212,11 @@ export interface components {
             inAppOffers?: boolean;
             inAppApplicationUpdates?: boolean;
             inAppApplicationMessages?: boolean;
+            /** @example 22:00 */
+            quietStart?: string | null;
+            /** @example 07:00 */
+            quietEnd?: string | null;
+            urgentOverride?: boolean;
             timezone?: string | null;
         };
         NotificationPreferencesEnvelope: components["schemas"]["SuccessEnvelope"] & {
@@ -3572,6 +3599,36 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    deferredHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: {
+                                id: number;
+                                notice: string;
+                                channel: string;
+                                resume_at: string;
+                                processed_at: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
     candidateCalendar: {
         parameters: {
             query?: never;

@@ -22,6 +22,79 @@
     { "name": "Notifications", "description": "In-app notifications and read state" }
   ],
   "paths": {
+    "/notifications/deferred": {
+      "get": {
+        "operationId": "deferredHistory",
+        "summary": "deferred history",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "notice",
+                              "channel",
+                              "resume_at",
+                              "processed_at"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "notice": {
+                                "type": "string"
+                              },
+                              "channel": {
+                                "type": "string"
+                              },
+                              "resume_at": {
+                                "type": "string"
+                              },
+                              "processed_at": {
+                                "oneOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/jobseeker/calendar": {
       "get": {
         "operationId": "candidateCalendar",
@@ -5435,6 +5508,7 @@
           "emailApplicationUpdates": { "type": "boolean" }, "emailApplicationMessages": { "type": "boolean" },
           "inAppInterviews": { "type": "boolean" }, "inAppOffers": { "type": "boolean" },
           "inAppApplicationUpdates": { "type": "boolean" }, "inAppApplicationMessages": { "type": "boolean" },
+          "quietStart":{"type":["string","null"],"example":"22:00"},"quietEnd":{"type":["string","null"],"example":"07:00"},"urgentOverride":{"type":"boolean"},
           "timezone": { "type": ["string", "null"], "maxLength": 64 }
         }
       },
@@ -5446,6 +5520,7 @@
           "emailApplicationUpdates": { "type": "boolean" }, "emailApplicationMessages": { "type": "boolean" },
           "inAppInterviews": { "type": "boolean" }, "inAppOffers": { "type": "boolean" },
           "inAppApplicationUpdates": { "type": "boolean" }, "inAppApplicationMessages": { "type": "boolean" },
+          "quietStart":{"type":["string","null"],"example":"22:00"},"quietEnd":{"type":["string","null"],"example":"07:00"},"urgentOverride":{"type":"boolean"},
           "timezone": { "type": ["string", "null"], "maxLength": 64 }
         }
       },

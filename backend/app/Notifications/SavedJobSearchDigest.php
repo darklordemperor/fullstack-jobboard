@@ -19,6 +19,10 @@ final class SavedJobSearchDigest extends ApplicationNotification
 
     public function via(object $notifiable): array
     {
+        if ($this->withDelay($notifiable, 'database')) {
+            return parent::via($notifiable);
+        }
+
         return [IdempotentApplicationMailChannel::class];
     }
 
@@ -26,10 +30,10 @@ final class SavedJobSearchDigest extends ApplicationNotification
     {
         $delivery = DB::table('saved_job_searches')
             ->where('user_id', $recipient->id)->where('id', $this->search->id)
-            ->whereNotNull('digest_enabled_at')->value('delivery');
+            ->whereNotNull('digest_enabled_at')->first(['delivery']);
 
         return ! $recipient->isSuspended() && $delivery !== null
-            && in_array(json_decode($delivery, true, flags: JSON_THROW_ON_ERROR)['channel'] ?? null, ['email', 'both'], true);
+            && in_array(json_decode($delivery->delivery ?? '{}', true, flags: JSON_THROW_ON_ERROR)['channel'] ?? 'in_app', [$channel === 'database' ? 'in_app' : 'email', 'both'], true);
     }
 
     public function prefersEmail(object $recipient): bool
