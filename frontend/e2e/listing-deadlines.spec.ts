@@ -26,6 +26,8 @@ test("an employer can publish and extend a deadline shown on the public listing"
   await expect(listing.getByText("Published", { exact: true })).toBeVisible();
   await page.goto(`/jobs/${id}`);
   await expect(page.getByText("Application deadline", { exact: true })).toBeVisible();
+  const posting = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? "{}");
+  expect(posting).toMatchObject({ "@type": "JobPosting", title, employmentType: "FULL_TIME" });
   await expect(page.locator(`time[datetime="${deadline}"]`)).toBeVisible();
 
   await page.goto(`/employer/jobs/${id}/edit`);

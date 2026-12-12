@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getPublicJobListing } from "@/features/jobs/composition/publicJobDependencies";
 import { JobListingDetailsPanel } from "@/features/jobs/presentation/components/JobListingDetailsPanel";
+import { jobPosting } from "@/features/jobs/presentation/jobPosting";
 import { publicJobUrl } from "@/features/jobs/presentation/publicJobUrl";
 
 export const dynamic = "force-dynamic";
@@ -32,10 +33,12 @@ export async function generateMetadata({ params }: PageProps<"/jobs/[id]">): Pro
 export default async function PublicJobDetailsPage({ params }: PageProps<"/jobs/[id]">) {
   const language = await readJobSearchLanguageCookie();
   const listing = await getListing((await params).id);
+  const structured = jobPosting(listing);
   const applicationPath = "/jobseeker/browse/" + listing.id;
 
   return (
     <main className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8">
+      {structured && <script type="application/ld+json">{structured}</script>}
       <Link href="/jobs" className="text-sm font-semibold text-emerald-700 hover:underline">← {jobSearchText(language, "Back to job search")}</Link>
       <JobListingDetailsPanel language={language} jobListing={listing}>
         <h2 className="text-lg font-bold">{jobSearchText(language, "Apply for this role")}</h2>
