@@ -1,4 +1,6 @@
 {
+    "Application SLA overdue": "ใบสมัครเกินกำหนดดำเนินการ",
+    "Application SLA due within 24 hours": "ใบสมัครใกล้ครบกำหนดภายใน 24 ชั่วโมง",
   "Hello!": "สวัสดี",
   "Regards,": "ขอแสดงความนับถือ",
   "Verify your email address": "ยืนยันที่อยู่อีเมลของคุณ",
