@@ -22,6 +22,86 @@
     { "name": "Notifications", "description": "In-app notifications and read state" }
   ],
   "paths": {
+    "/jobseeker/dismissed/{jobListing}": {
+      "delete": {
+        "operationId": "restoreJob",
+        "summary": "restore job",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jobListing",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/EmptyOk"
+          }
+        }
+      }
+    },
+    "/jobseeker/dismissed": {
+      "get": {
+        "operationId": "dismissedJobs",
+        "summary": "dismissed jobs",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "title"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/job-applications/{jobApplication}/times": {
       "get": {
         "operationId": "listInterviewChoices",

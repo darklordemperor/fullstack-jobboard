@@ -20,4 +20,16 @@ final class DiscoveryController
 
         return ApiResponse::success(message: 'Recommendation dismissed.');
     }
+
+    public function dismissed(ManageSavedJobListingsRequest $request, JobRecommendations $jobs): JsonResponse
+    {
+        return ApiResponse::success(['items' => $jobs->dismissed($request->user()->id)])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function restore(ManageSavedJobListingsRequest $request, int $jobListing, JobRecommendations $jobs): JsonResponse
+    {
+        $jobs->restore($request->user()->id, $jobListing);
+
+        return ApiResponse::success(message: 'Restored');
+    }
 }

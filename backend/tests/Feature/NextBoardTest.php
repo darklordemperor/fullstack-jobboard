@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\JobListing;
 use App\Models\User;
 
 test('rejects inverted salary bounds but accepts equal or open bounds', function () {
@@ -7,4 +8,16 @@ test('rejects inverted salary bounds but accepts equal or open bounds', function
     $this->getJson('/api/v1/job-listings?salaryFloor=2&salaryCap=2')->assertOk();
     $this->getJson('/api/v1/job-listings?salaryFloor=2')->assertOk();
     $this->actingAs(User::factory()->create(['role' => 'jobseeker']))->postJson('/api/v1/jobseeker/saved-searches', ['name' => 'A', 'filters' => ['salaryFloor' => 2, 'salaryCap' => 1]])->assertStatus(422);
+});
+
+test('dismissal history and undo belong to the current candidate', function () {
+    $a = User::factory()->create(['role' => 'jobseeker']);
+    $b = User::factory()->create(['role' => 'jobseeker']);
+    $id = JobListing::factory()->published()->create()->id;
+    $p = '/api/v1/jobseeker/dismissed';
+    $this->actingAs($a)->deleteJson('/api/v1/jobseeker/recommendations/'.$id)->assertOk();
+    $this->actingAs($b)->deleteJson($p.'/'.$id)->assertOk();
+    $this->actingAs($a)->getJson($p)->assertJsonCount(1, 'data.items');
+    $this->deleteJson($p.'/'.$id)->assertOk();
+    $this->getJson($p)->assertJsonCount(0, 'data.items');
 });

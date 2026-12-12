@@ -124,4 +124,14 @@ final readonly class JobRecommendations
 
         return true;
     }
+
+    public function dismissed(int $user): array
+    {
+        return JobListing::query()->whereNull('moderation_hidden_at')->whereIn('id', DB::table('dismissed_recommendations')->where('user_id', $user)->select('job_listing_id'))->orderBy('title')->get(['id', 'title'])->toArray();
+    }
+
+    public function restore(int $user, int $id): void
+    {
+        DB::table('dismissed_recommendations')->where(['user_id' => $user, 'job_listing_id' => $id])->delete();
+    }
 }

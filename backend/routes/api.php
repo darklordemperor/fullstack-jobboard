@@ -180,6 +180,8 @@ Route::prefix('jobseeker/resumes')->middleware('auth:sanctum')->group(function (
 });
 
 Route::middleware('auth:sanctum')->group(function (): void {
+    Route::get('/jobseeker/dismissed', [DiscoveryController::class, 'dismissed']);
+    Route::delete('/jobseeker/dismissed/{jobListing}', [DiscoveryController::class, 'restore'])->whereNumber('jobListing');
     Route::get('/jobseeker/recommendations', [DiscoveryController::class, 'index']);
     Route::delete('/jobseeker/recommendations/{jobListing}', [DiscoveryController::class, 'dismiss'])->whereNumber('jobListing');
 });
