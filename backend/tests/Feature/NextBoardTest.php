@@ -2,6 +2,7 @@
 
 use App\Domain\JobListings\Entities\SavedJobSearch;
 use App\Domain\JobListings\ValueObjects\JobListingSearchCriteria;
+use App\Infrastructure\Notifications\QuietHours;
 use App\Models\JobListing;
 use App\Models\User;
 use App\Notifications\ApplicationMessageReceived;
@@ -180,4 +181,28 @@ test('history tracking pauses across sessions independently of clearing', functi
     $this->getJson($visits)->assertJsonCount(2, 'data.items');
     $this->deleteJson($visits)->assertOk();
     $this->getJson($visits)->assertJsonCount(0, 'data.items');
+});
+
+test('closure erases only the exported organizer and invalidates delayed work', function () {
+    $job = JobListing::factory()->published()->create();
+    [$a,$b] = User::factory()->count(2)->create(['role' => 'jobseeker', 'password' => bcrypt('secret-pass')]);
+    foreach ([$b, $a] as $u) {
+        $pair = ['user_id' => $u->id, 'job_listing_id' => $job->id];
+        DB::table('saved_job_listings')->insert($pair + ['note' => 'private'.$u->id, 'priority' => 'high']);
+        DB::table('recent_views')->insert($pair + ['seen_at' => now()]);
+        DB::table('dismissed_recommendations')->insert($pair);
+        $n = new ApplicationMessageReceived(1, 'A', 'jobseeker');
+        $n->id = 'delay';
+        $m = QuietHours::record($u, $n, 'database', now()->toImmutable());
+    }
+    $data = json_decode($this->actingAs($a)->get('/api/v1/jobseeker/account-export')->assertOk()->streamedContent(), true)['organizer'];
+    expect(array_column($data['bookmarks'], 'note'))->toBe(['private'.$a->id])->and($data['bookmarks'][0]['priority'])->toBe('high')->and($data['deferrals'][0])->not->toHaveKey('delivery_key');
+    foreach (['recent', 'deferrals', 'dismissed'] as $k) {
+        expect($data[$k])->toHaveCount(1);
+    }
+    $this->postJson('/api/v1/jobseeker/account-closure', ['confirmed' => true, 'password' => 'secret-pass'])->assertOk();
+    $m->handle(new SendQueuedNotifications($a, $n, ['database']), fn () => throw new Exception('reappeared'));
+    foreach (['saved_job_listings', 'recent_views', 'dismissed_recommendations', 'notification_deferrals'] as $table) {
+        expect(DB::table($table)->pluck('user_id')->all())->toBe([$b->id]);
+    }
 });

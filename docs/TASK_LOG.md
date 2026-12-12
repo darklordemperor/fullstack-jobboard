@@ -687,3 +687,27 @@ Each entry uses its unique Git subject prefix as the commit reference. Run git l
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [NextBoardTest.php](<../backend/tests/Feature/NextBoardTest.php>)
 - [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+
+### C06 · Include organizer data in export and account closure
+
+**Status** — Completed locally
+
+**Goal** — Two-account tests prove isolation, exports include the agreed fields, and closure clears the agreed records without allowing delayed notifications to reappear.
+
+**Changes** — Reviewed and isolated account export and closure in prerequisite ebfcdd4. Left the pending message attachment handling unstaged. Stream only owner-scoped notes, priorities, tracking, visits, dismissals and deferral details without internal keys. Remove those records on closure, disable tracking, serialize deferral creation against closure and reject suspended recipients. Explain retained application statuses in settings.
+
+**Verification** — Two Pest tests passed with 20 assertions for download authorization, two-account isolation, deletion and delayed replay.
+
+**Follow-up** — Run the closure migration. File removal uses the prerequisite purge queue. This task covers organizer metadata, not storage maintenance.
+
+**Files**
+
+- [QuietHours.php](<../backend/app/Infrastructure/Notifications/QuietHours.php>)
+- [ApplicationNotification.php](<../backend/app/Notifications/ApplicationNotification.php>)
+- [EloquentCandidateAccountClosure.php](<../backend/app/Infrastructure/Persistence/Eloquent/EloquentCandidateAccountClosure.php>)
+- [openapi.json](<../backend/resources/openapi.json>)
+- [CandidateDataExportController.php](<../backend/app/Http/Controllers/Api/CandidateDataExportController.php>)
+- [AccountSettingsDialog.tsx](<../frontend/src/features/auth/presentation/components/AccountSettingsDialog.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [NextBoardTest.php](<../backend/tests/Feature/NextBoardTest.php>)
+- [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)

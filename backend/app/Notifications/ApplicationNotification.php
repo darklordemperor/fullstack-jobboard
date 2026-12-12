@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Infrastructure\Notifications\IdempotentApplicationMailChannel;
 use App\Infrastructure\Notifications\QuietHours;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -57,6 +58,10 @@ abstract class ApplicationNotification extends Notification implements ShouldQue
 
     public function shouldSend(object $recipient, string $channel): bool
     {
+        if ($recipient instanceof User && $recipient->isSuspended()) {
+            return false;
+        }
+
         return $channel === 'database' ? $this->prefersInApp($recipient) : $this->prefersEmail($recipient);
     }
 

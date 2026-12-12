@@ -36,7 +36,7 @@ Add a profile setting to pause and resume [recent job tracking](../backend/app/I
 
 **Done when** — The API honors the preference across devices. Pausing creates no new entries, resuming records new visits, and clearing affects only the signed-in candidate.
 
-### C06 · Include organizer data in export and account closure
+### C06 · Completed · Include organizer data in export and account closure
 
 Review private notes, priorities, recent views, dismissed recommendations, and deferred notification metadata. Define which data is exported, deleted, or retained and explain it in the account settings.
 

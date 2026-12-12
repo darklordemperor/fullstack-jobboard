@@ -6618,6 +6618,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        organizer: {
+                            tracking: boolean;
+                            bookmarks: {
+                                job_listing_id: number;
+                                note: string | null;
+                                priority: string;
+                            }[];
+                            recent: {
+                                job_listing_id: number;
+                                seen_at: string;
+                            }[];
+                            dismissed: {
+                                job_listing_id: number;
+                            }[];
+                            deferrals: {
+                                notice: string;
+                                channel: string;
+                                resume_at: string;
+                                processed_at: string | null;
+                            }[];
+                        };
                         profile: {
                             name: string;
                             /** Format: email */

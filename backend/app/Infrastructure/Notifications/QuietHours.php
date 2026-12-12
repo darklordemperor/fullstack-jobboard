@@ -29,7 +29,13 @@ final readonly class QuietHours
     public static function record(object $user, object $notice, string $channel, CarbonImmutable $until): self
     {
         $key = hash('sha256', $user->id.':'.$notice->id.':'.$channel);
-        DB::table('notification_deferrals')->insertOrIgnore(['delivery_key' => $key, 'user_id' => $user->id, 'notice' => class_basename($notice), 'channel' => $channel === 'database' ? 'in_app' : 'email', 'resume_at' => $until]);
+        DB::transaction(function () use ($user, $key, $notice, $channel, $until) {
+            if (! DB::table('users')->where('id', $user->id)->whereNull('closed_at')->lockForUpdate()->first()) {
+                return;
+            }
+            DB::table('notification_deferrals')->insertOrIgnore(['delivery_key' => $key, 'user_id' => $user->id, 'notice' => class_basename($notice), 'channel' => $channel === 'database' ? 'in_app' : 'email', 'resume_at' => $until]);
+
+        });
 
         return new self($key);
     }

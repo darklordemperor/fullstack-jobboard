@@ -54,6 +54,8 @@ final class EloquentCandidateAccountClosure implements CandidateAccountClosure
             DB::table('saved_job_searches')->where('user_id', $candidate)->delete();
             DB::table('dismissed_recommendations')->where('user_id', $candidate)->delete();
             DB::table('deadline_deliveries')->where('user_id', $candidate)->delete();
+            DB::table('notification_deferrals')->where('user_id', $candidate)->delete();
+            DB::table('recent_views')->where('user_id', $candidate)->delete();
             $this->drafts($candidate)->delete();
             $this->resumes($candidate)->delete();
             $user->notifications()->delete();
@@ -63,7 +65,7 @@ final class EloquentCandidateAccountClosure implements CandidateAccountClosure
                 DB::connection(config('session.connection'))->table(config('session.table'))->where('user_id', $candidate)->delete();
             }
             $user->forceFill([
-                'closed_at' => now(), 'suspended_at' => now(), 'name' => 'Closed account',
+                'track_recent' => false, 'closed_at' => now(), 'suspended_at' => now(), 'name' => 'Closed account',
                 'email' => Str::uuid().'@closed.invalid', 'password' => Str::random(64),
                 'remember_token' => null, 'email_verified_at' => null,
             ])->save();

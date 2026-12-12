@@ -156,6 +156,7 @@ const thaiMessages = {
   "Viewing history": "ประวัติการดูงาน",
   "Remember jobs I view on all devices": "บันทึกงานที่ฉันดูจากทุกอุปกรณ์",
   "Pausing keeps existing visits. Clear them in Recently viewed.": "การหยุดบันทึกจะเก็บประวัติเดิมไว้ ล้างได้ที่งานที่ดูล่าสุด",
+  "Your download includes private notes, priorities, recent views, dismissals and deferred notification history. Closing your account deletes these records. Anonymized application statuses remain.": "ไฟล์ดาวน์โหลดมีบันทึกส่วนตัว ลำดับความสำคัญ งานที่ดูและซ่อน และประวัติการเลื่อนแจ้งเตือน เมื่อปิดบัญชีข้อมูลเหล่านี้จะถูกลบ โดยเก็บสถานะใบสมัครแบบไม่ระบุตัวตนไว้",
   "Retry": "ลองอีกครั้ง",
   "Offer approval": "การอนุมัติข้อเสนองาน",
   "Draft offer terms": "เงื่อนไขข้อเสนอฉบับร่าง",

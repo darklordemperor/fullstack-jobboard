@@ -410,6 +410,7 @@ export function AccountSettingsDialog({
           <a href="/api/v1/jobseeker/account-export" download className="inline-flex min-h-11 items-center text-sm font-bold text-emerald-800 underline">
             {t("Download my profile and application history")}
           </a>
+          <p className="text-sm">{t("Your download includes private notes, priorities, recent views, dismissals and deferred notification history. Closing your account deletes these records. Anonymized application statuses remain.")}</p>
           {isOpen && <CandidateAccountClosure />}
         </div>
       )}
