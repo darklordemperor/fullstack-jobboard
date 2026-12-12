@@ -162,6 +162,7 @@ final class EloquentJobListingModerationRepository implements JobListingModerati
     {
         $actor = DB::table('users')->find($adminId, ['name', 'email']);
         if ($action === JobListingReviewAction::Hide || $action === JobListingReviewAction::Restore) {
+            JobRecommendations::invalidate();
             DB::table('job_listings')->where('id', $listingId)->update([
                 'moderation_hidden_at' => $action === JobListingReviewAction::Hide ? $at : null,
                 'updated_at' => $at,

@@ -100,6 +100,16 @@ test('zero capacity retains work for manual review until a slot opens', function
     $this->getJson('/api/v1/employer/workday')->assertJsonPath('data.workloads.0.active', 1);
 });
 
+test('warm recommendations exclude closed jobs and react to new listings', function () {
+    $user = User::factory()->create(['role' => 'jobseeker']);
+    $job = JobListing::factory()->published()->create();
+    $p = '/api/v1/jobseeker/recommendations';
+    $this->actingAs($user)->getJson($p)->assertJsonCount(1, 'data.items');
+    $job->update(['status' => 'closed']);
+    $new = JobListing::factory()->published()->create();
+    $this->getJson($p)->assertJsonPath('data.items.0.id', $new->id)->assertJsonCount(1, 'data.items');
+});
+
 test('quiet windows produce delayed database jobs on the notification queue', function () {
     Queue::fake();
     $this->travelTo(now('UTC')->setTime(16, 0));

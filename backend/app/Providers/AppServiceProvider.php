@@ -71,10 +71,13 @@ use App\Infrastructure\Persistence\Eloquent\EloquentSavedJobSearchRepository;
 use App\Infrastructure\Persistence\Eloquent\EloquentSavedResumeRepository;
 use App\Infrastructure\Persistence\Eloquent\EloquentStageDurationReport;
 use App\Infrastructure\Persistence\Eloquent\EloquentUserRepository;
+use App\Infrastructure\Persistence\Eloquent\JobRecommendations;
 use App\Infrastructure\Security\LaravelPasswordHasher;
 use App\Infrastructure\Storage\LaravelResumeStorage;
 use App\Infrastructure\Transactions\LaravelAdminActionTransaction;
 use App\Infrastructure\Transactions\LaravelJobApplicationTransaction;
+use App\Models\JobListing;
+use App\Models\User;
 use App\Support\SystemClock;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -139,6 +142,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $invalidate = JobRecommendations::invalidate(...);
+        JobListing::saved($invalidate);
+        JobListing::deleted($invalidate);
+        User::updated(static function ($user) use ($invalidate) {
+            if ($user->wasChanged('suspended_at')) {
+                $invalidate();
+            }
+        });
         Queue::failing(function (JobFailed $event): void {
             $name = $event->job->resolveName();
             if (! str_starts_with($name, 'App\\Notifications\\')) {
