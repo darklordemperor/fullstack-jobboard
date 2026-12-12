@@ -2042,6 +2042,9 @@ export interface components {
             enabled: boolean;
             hours: number;
             automatic: boolean;
+            capacities?: {
+                [key: string]: number | null;
+            };
         };
         /** @enum {string|null} */
         WorkMode: "onsite" | "hybrid" | "remote" | null;
@@ -5589,6 +5592,17 @@ export interface operations {
                             /** Format: date */
                             date: string;
                             unassigned?: components["schemas"]["RecruitingWorkItem"][];
+                            workloads?: {
+                                id: number;
+                                name: string;
+                                active: number;
+                                capacity: number | null;
+                            }[];
+                            decisions?: {
+                                application_id: number;
+                                reason: string;
+                                decided_at: string;
+                            }[];
                             assignment?: components["schemas"]["AssignmentRules"] | null;
                             assigned: components["schemas"]["RecruitingWorkItem"][];
                             waitingForReply: components["schemas"]["RecruitingWorkItem"][];

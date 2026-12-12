@@ -2502,6 +2502,8 @@
           "type": "object", "required": ["data"], "properties": { "data": { "type": "object", "required": ["date", "assigned", "waitingForReply", "interviews", "pendingOffers"], "properties": {
             "date": { "type": "string", "format": "date" },
             "unassigned":{"type":"array","items":{"$ref":"#/components/schemas/RecruitingWorkItem"}},
+            "workloads":{"type":"array","items":{"type":"object","required":["id","name","active","capacity"],"properties":{"id":{"type":"integer"},"name":{"type":"string"},"active":{"type":"integer"},"capacity":{"oneOf":[{"type":"integer"},{"type":"null"}]}}}},
+            "decisions":{"type":"array","items":{"type":"object","required":["application_id","reason","decided_at"],"properties":{"application_id":{"type":"integer"},"reason":{"type":"string"},"decided_at":{"type":"string"}}}},
             "assignment":{"oneOf":[{"$ref":"#/components/schemas/AssignmentRules"},{"type":"null"}]},
             "assigned": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingWorkItem" } },
             "waitingForReply": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingWorkItem" } },
@@ -4157,7 +4159,7 @@
         "properties":{"id":{"type":"integer"},"title":{"type":"string"},"employer":{"type":"string"},"location":{"type":"string"},"salary":{"$ref":"#/components/schemas/Salary"},
           "score":{"type":"integer","minimum":0,"maximum":100},"reasons":{"type":"array","items":{"type":"string","enum":["skills","category","location","employment","mode","salary"]}}}
       },
-      "AssignmentRules":{"type":"object","required":["enabled","hours","automatic"],"properties":{"enabled":{"type":"boolean"},"hours":{"type":"integer","minimum":1,"maximum":720},"automatic":{"type":"boolean"}}},
+      "AssignmentRules":{"type":"object","required":["enabled","hours","automatic"],"properties":{"enabled":{"type":"boolean"},"hours":{"type":"integer","minimum":1,"maximum":720},"automatic":{"type":"boolean"},"capacities":{"type":"object","additionalProperties":{"type":["integer","null"],"minimum":0,"maximum":10000}}}},
       "WorkMode": { "type":["string","null"],"enum":["onsite","hybrid","remote",null] },
       "EmploymentType": {
         "type": "string",

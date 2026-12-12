@@ -58,7 +58,7 @@ export default function RecruiterWorkdayPage() {
     setAssignmentStatus(null);
     try {
       await apiClient.get("/sanctum/csrf-cookie");
-      await apiClient.put("/api/v1/employer/workday/assignment", { hours: Number(fields.get("hours")), enabled: fields.has("enabled"), automatic: fields.has("automatic") });
+      await apiClient.put("/api/v1/employer/workday/assignment", { ...(data?.workloads?.length?{capacities:Object.fromEntries(data.workloads.map(row=>{const value=fields.get("capacity-"+row.id);return [row.id,value?Number(value):null]}))}:{}), hours: Number(fields.get("hours")), enabled: fields.has("enabled"), automatic: fields.has("automatic") });
       setReload(value => value + 1);
       setAssignmentStatus("saved");
     } catch { setAssignmentStatus("error"); } finally { setSaving(false); }
@@ -94,6 +94,10 @@ export default function RecruiterWorkdayPage() {
           <label><input type="checkbox" name="enabled" defaultChecked={data.assignment?.enabled} /> {t("Alert me about unassigned applications")}</label>
           <label>{t("Hours before alert")} <input name="hours" type="number" className="w-24 rounded border p-2" required min={1} max={720} defaultValue={data.assignment?.hours ?? 24} /></label>
           <label><input type="checkbox" name="automatic" defaultChecked={data.assignment?.automatic} /> {t("When alerts are enabled, rotate available recruiters after twice this interval")}</label>
+          {data.workloads?.map(row=><label key={row.id} className="flex flex-wrap items-center justify-between gap-3">{row.name} · {row.active} {t("Active applications")}
+          <span>{t("Capacity")} <input className="w-24 rounded border px-2 py-1" name={"capacity-"+row.id} type="number" min="0" max="10000" placeholder="∞" defaultValue={row.capacity??""}/></span></label>)}
+          {data.workloads?.length?<p>{t("Blank means unlimited. Zero pauses automatic assignment.")}</p>:null}
+          {!!data.decisions?.length&&<details><summary>{t("Assignment decisions")}</summary>{data.decisions.map(d=><p key={d.application_id}>#{d.application_id} · {t(d.reason)} · {d.decided_at} UTC</p>)}</details>}
           <button disabled={saving} className="justify-self-start rounded bg-emerald-800 px-3 py-2 text-white">{t("Save assignment rules")}</button>
           {assignmentStatus && <p role={assignmentStatus === "error" ? "alert" : "status"}>{t(assignmentStatus === "error" ? "Could not save assignment rules." : "Assignment rules saved.")}</p>}
         </form>}

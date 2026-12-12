@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Domain\JobListings\Repositories\RecruitingTeamRepository;
 use App\Http\Middleware\RecruitingWorkspaceAccess;
+use App\Infrastructure\Persistence\Eloquent\AssignmentEscalation;
 use App\Infrastructure\Persistence\Eloquent\RecruitingSlaReminders;
 use App\Support\ApiResponse;
 use Carbon\CarbonImmutable;
@@ -15,6 +17,8 @@ use Illuminate\Validation\Rule;
 
 final class RecruiterWorkdayController
 {
+    public function __construct(private readonly RecruitingTeamRepository $teams) {}
+
     private const array STAGES = RecruitingSlaReminders::STAGES;
 
     public function __invoke(Request $request): JsonResponse
@@ -49,6 +53,8 @@ final class RecruiterWorkdayController
         return ApiResponse::success([
             'date' => $today->toDateString(),
             'unassigned' => $this->items((clone $scoped)->whereNull('a.assigned_recruiter_id')->whereIn('a.status', self::STAGES)->orderBy('a.created_at')),
+            'workloads' => $actor === $workspace ? $this->workloads($workspace, $rule) : [],
+            'decisions' => $actor === $workspace ? DB::table('assignment_decisions')->where('employer_id', $workspace)->latest('decided_at')->limit(20)->get(['application_id', 'reason', 'decided_at']) : [],
             'assignment' => $rule ? ['enabled' => (bool) $rule->enabled, 'hours' => (int) $rule->hours, 'automatic' => (bool) $rule->automatic] : null,
             'assigned' => $this->items($assigned),
             'waitingForReply' => $this->items($waitingForReply),
@@ -70,10 +76,16 @@ final class RecruiterWorkdayController
     {
         $workspace = RecruitingWorkspaceAccess::employerId($request);
         abort_unless($request->user()->role === 'employer' && (int) $request->user()->id === $workspace, 403);
-        $rules = $request->validate(['enabled' => ['required', 'boolean'], 'hours' => ['required', 'integer', 'between:1,720'], 'automatic' => ['required', 'boolean']]);
-        DB::table('assignment_rules')->upsert([['employer_id' => $workspace] + $rules], ['employer_id'], ['enabled', 'hours', 'automatic']);
+        $rules = $request->validate(['enabled' => ['required', 'boolean'], 'hours' => ['required', 'integer', 'between:1,720'], 'automatic' => ['required', 'boolean'], 'capacities' => ['sometimes', 'array', 'max:500'], 'capacities.*' => ['nullable', 'integer', 'min:0', 'max:10000']]);
+        $payload = $rules;
+        if (isset($rules['capacities'])) {
+            $valid = array_column($this->teams->applicationAssignees($workspace), 'id');
+            abort_if(array_diff(array_keys($rules['capacities']), $valid), 422);
+            $rules['capacities'] = json_encode($rules['capacities'], JSON_THROW_ON_ERROR);
+        }
+        DB::table('assignment_rules')->upsert([['employer_id' => $workspace] + $rules], ['employer_id'], array_keys($rules));
 
-        return ApiResponse::success($rules);
+        return ApiResponse::success($payload);
     }
 
     public function configure(Request $request): JsonResponse
@@ -132,5 +144,13 @@ final class RecruiterWorkdayController
     {
         return $query->join('users as applicant', 'applicant.id', '=', 'a.applicant_id')->limit(20)
             ->get(['a.id as applicationId', 'j.title as jobTitle', 'applicant.name as applicant'])->all();
+    }
+
+    private function workloads(int $owner, ?object $rule): array
+    {
+        $loads = AssignmentEscalation::loads($owner);
+        $caps = json_decode($rule->capacities ?? '{}', true);
+
+        return array_map(fn ($member) => $member + ['active' => (int) ($loads[$member['id']] ?? 0), 'capacity' => $caps[$member['id']] ?? null], $this->teams->applicationAssignees($owner));
     }
 }

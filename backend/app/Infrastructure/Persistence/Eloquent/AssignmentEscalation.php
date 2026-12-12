@@ -45,13 +45,13 @@ final readonly class AssignmentEscalation
             $owner->notifyNow(new RecruitingSlaReminder($row->id, $item->title, true, null, true));
         }
         if ($rule->automatic && CarbonImmutable::parse($row->created_at, 'UTC') <= $now->subHours($rule->hours * 2)) {
-            $this->rotate($id, $row->id, $rule->last_member, $now);
+            $this->rotate($id, $row->id, $rule->last_member, $now, json_decode($rule->capacities ?? '{}', true));
         }
 
         return $created;
     }
 
-    private function rotate(int $owner, int $application, ?int $cursor, CarbonImmutable $now): void
+    private function rotate(int $owner, int $application, ?int $cursor, CarbonImmutable $now, array $caps): void
     {
         $members = array_column($this->teams->applicationAssignees($owner), 'id');
         sort($members);
@@ -59,15 +59,35 @@ final readonly class AssignmentEscalation
         if ($offset !== false) {
             $members = array_merge(array_slice($members, $offset + 1), array_slice($members, 0, $offset + 1));
         }
+        $loads = self::loads($owner);
+        usort($members, fn ($a, $b) => ($loads[$a] ?? 0) <=> ($loads[$b] ?? 0));
+        $full = 0;
         foreach ($members as $member) {
+            if (isset($caps[$member]) && ($loads[$member] ?? 0) >= $caps[$member]) {
+                $full++;
+
+                continue;
+            }
             if (! $this->availability->allows($owner, $now->toIso8601String(), 1, $this->availability->rules($member))) {
                 continue;
             }
+            $this->decision($application, $owner, 'Least active workload · #'.$member.' · '.($loads[$member] ?? 0), $now);
             $this->assignment->assign($application, $owner, $owner, $member);
             DB::table('assignment_rules')->where('employer_id', $owner)->update(['last_member' => $member]);
             $this->teams->record($owner, $owner, 'Automatic assignment', "applications.auto_assigned.{$member}", $application, $now);
 
             return;
         }
+        $this->decision($application, $owner, $full === count($members) ? 'At capacity' : 'No available recruiter', $now);
+    }
+
+    private function decision(int $id, int $owner, string $reason, CarbonImmutable $now): void
+    {
+        DB::table('assignment_decisions')->updateOrInsert(['application_id' => $id], ['employer_id' => $owner, 'reason' => $reason, 'decided_at' => $now]);
+    }
+
+    public static function loads(int $owner): array
+    {
+        return DB::table('job_applications as a')->join('job_listings as j', 'a.job_listing_id', '=', 'j.id')->where('j.employer_id', $owner)->whereIn('a.status', RecruitingSlaReminders::STAGES)->whereNotNull('a.assigned_recruiter_id')->groupBy('a.assigned_recruiter_id')->selectRaw('a.assigned_recruiter_id,count(*) as total')->pluck('total', 'assigned_recruiter_id')->all();
     }
 }

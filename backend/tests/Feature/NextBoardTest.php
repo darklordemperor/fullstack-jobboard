@@ -4,6 +4,9 @@ use App\Models\JobListing;
 use App\Models\User;
 use App\Notifications\ApplicationMessageReceived;
 use App\Notifications\DeadlineNotification;
+use Illuminate\Notifications\SendQueuedNotifications;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 
 test('rejects inverted salary bounds but accepts equal or open bounds', function () {
     $this->getJson('/api/v1/job-listings?salaryFloor=2&salaryCap=1')->assertStatus(422);
@@ -75,7 +78,26 @@ test('quiet hours defer across midnight, bypass deadlines and suppress retries',
         $notice->middleware($u, 'database')[0]->handle(new stdClass, $next);
     }
     expect($count)->toBe(1);
-    $this->getJson('/api/v1/notifications/deferred')->assertJsonCount(1,'data.items');
+    $this->getJson('/api/v1/notifications/deferred')->assertJsonCount(1, 'data.items');
+});
+
+test('zero capacity retains work for manual review until a slot opens', function () {
+    $job = JobListing::factory()->published()->create();
+    $user = User::factory()->create(['role' => 'jobseeker']);
+    $id = DB::table('job_applications')->insertGetId(['job_listing_id' => $job->id, 'applicant_id' => $user->id, 'status' => 'submitted', 'cover_letter' => 'Test', 'created_at' => now()->subDays(3)]);
+
+    $owner = $job->employer_id;
+    $rules = ['hours' => 1, 'enabled' => true, 'automatic' => true, 'capacities' => [$owner => 0]];
+    $p = '/api/v1/employer/workday/assignment';
+    $this->actingAs($job->employer)->putJson($p, $rules)->assertOk();
+    $this->artisan('applications:send-sla-reminders')->assertSuccessful();
+    $this->assertDatabaseHas('assignment_decisions', ['application_id' => $id, 'reason' => 'At capacity']);
+    $this->assertDatabaseHas('job_applications', ['id' => $id, 'assigned_recruiter_id' => null]);
+    $rules['capacities'][$owner] = 1;
+    $this->putJson($p, $rules)->assertOk();
+    $this->artisan('applications:send-sla-reminders')->assertSuccessful();
+    $this->assertDatabaseHas('job_applications', ['id' => $id, 'assigned_recruiter_id' => $owner]);
+    $this->getJson('/api/v1/employer/workday')->assertJsonPath('data.workloads.0.active', 1);
 });
 
 test('quiet windows produce delayed database jobs on the notification queue', function () {
@@ -85,4 +107,17 @@ test('quiet windows produce delayed database jobs on the notification queue', fu
     $user->notify(new ApplicationMessageReceived(1, 'Engineer', 'jobseeker'));
     Queue::assertPushed(SendQueuedNotifications::class, fn ($job) => $job->channels === ['database'] && $job->delay->diffInHours(now('UTC'), true) == 8);
     $this->assertDatabaseCount('notification_deferrals', 1);
+});
+
+test('automatic assignment chooses a less busy qualified recruiter before rotation order', function () {
+    $job = JobListing::factory()->published()->create();
+    $owner = $job->employer_id;
+    $recruiter = User::factory()->create(['role' => 'employer']);
+    DB::table('recruiting_team_members')->insert(['owner_id' => $owner, 'member_id' => $recruiter->id, 'invited_email' => $recruiter->email, 'manage_applications' => true, 'manage_listings' => false, 'status' => 'active']);
+    foreach ([$owner, null] as $assigned) {
+        $id = DB::table('job_applications')->insertGetId(['job_listing_id' => $job->id, 'applicant_id' => User::factory()->create(['role' => 'jobseeker'])->id, 'assigned_recruiter_id' => $assigned, 'status' => 'submitted', 'cover_letter' => 'Test', 'created_at' => now()->subDays(3)]);
+    }
+    $this->actingAs($job->employer)->putJson('/api/v1/employer/workday/assignment', ['hours' => 1, 'enabled' => true, 'automatic' => true])->assertOk();
+    $this->artisan('applications:send-sla-reminders')->assertSuccessful();
+    $this->assertDatabaseHas('job_applications', ['id' => $id, 'assigned_recruiter_id' => $recruiter->id]);
 });
