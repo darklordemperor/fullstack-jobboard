@@ -803,6 +803,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employer/workday": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the selected recruiting workspace's actionable items */
+        get: operations["getRecruiterWorkday"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/workday/stage-limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the maximum days in each active hiring stage */
+        put: operations["updateRecruitingStageLimits"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employer/job-listings": {
         parameters: {
             query?: never;
@@ -1367,6 +1401,24 @@ export interface paths {
         put?: never;
         /** Send a message to the other application participant */
         post: operations["sendApplicationMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/workday/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read interview working hours */
+        get: operations["getRecruiterAvailability"];
+        /** Set working hours, days off and buffer */
+        put: operations["saveRecruiterAvailability"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2130,6 +2182,20 @@ export interface components {
             required: boolean;
             answer: string | null;
         }[];
+        RecruitingFilterOption: {
+            id: number;
+            name: string;
+        };
+        RecruitingStageLimits: {
+            submitted: number;
+            reviewing: number;
+            shortlisted: number;
+        };
+        RecruitingWorkItem: {
+            applicationId: number;
+            jobTitle: string;
+            applicant: string;
+        };
         JobListingWriteRequest: {
             /** @example Senior Backend Engineer */
             title: string;
@@ -2620,6 +2686,17 @@ export interface components {
             occurredAt: string;
             /** Format: date-time */
             relatedAt: string | null;
+        };
+        RecruiterAvailability: {
+            timezone: string;
+            weekdays: number[];
+            opensAt: string;
+            closesAt: string;
+            daysOff: string[];
+            bufferMinutes: number;
+        };
+        RecruiterAvailabilityEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: components["schemas"]["RecruiterAvailability"] | null;
         };
         ApplicationMessageInput: {
             /** Format: uuid */
@@ -5046,6 +5123,87 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
+    getRecruiterWorkday: {
+        parameters: {
+            query?: {
+                listing?: number;
+                /** @description Zero selects unassigned applications. */
+                recruiter?: number;
+                stage?: "submitted" | "reviewing" | "shortlisted";
+                overduePage?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Recruiter workday */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: date */
+                            date: string;
+                            assigned: components["schemas"]["RecruitingWorkItem"][];
+                            waitingForReply: components["schemas"]["RecruitingWorkItem"][];
+                            interviews: components["schemas"]["RecruitingWorkItem"][];
+                            pendingOffers: components["schemas"]["RecruitingWorkItem"][];
+                            stageLimits?: components["schemas"]["RecruitingStageLimits"] | null;
+                            canConfigureStageLimits?: boolean;
+                            overduePagination?: null | {
+                                currentPage: number;
+                                lastPage: number;
+                                total: number;
+                            };
+                            overdueFilters?: {
+                                listings: components["schemas"]["RecruitingFilterOption"][];
+                                recruiters: components["schemas"]["RecruitingFilterOption"][];
+                            };
+                            overdue?: {
+                                applicationId: number;
+                                jobTitle: string;
+                                applicant: string;
+                                recruiter: string | null;
+                                /** @enum {string} */
+                                stage: "submitted" | "reviewing" | "shortlisted";
+                                /** Format: date-time */
+                                enteredStageAt?: string;
+                                /** Format: date-time */
+                                dueAt?: string;
+                                overdueDays?: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    updateRecruitingStageLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecruitingStageLimits"];
+            };
+        };
+        responses: {
+            /** @description Stage limits saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listEmployerJobListings: {
         parameters: {
             query?: {
@@ -6127,6 +6285,55 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
+        };
+    };
+    getRecruiterAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Working hours */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruiterAvailabilityEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    saveRecruiterAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecruiterAvailability"];
+            };
+        };
+        responses: {
+            /** @description Saved working hours */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecruiterAvailabilityEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
         };
     };
     markApplicationMessagesRead: {

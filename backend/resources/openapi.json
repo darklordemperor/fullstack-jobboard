@@ -2011,6 +2011,46 @@
         }
       }
     },
+    "/employer/workday": {
+      "get": {
+        "operationId": "getRecruiterWorkday", "summary": "List the selected recruiting workspace's actionable items",
+        "parameters": [
+          { "name": "listing", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "recruiter", "in": "query", "description": "Zero selects unassigned applications.", "schema": { "type": "integer", "minimum": 0 } },
+          { "name": "stage", "in": "query", "schema": { "type": "string", "enum": ["submitted", "reviewing", "shortlisted"] } },
+          { "name": "overduePage", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 10000 } }
+        ],
+        "responses": { "200": { "description": "Recruiter workday", "content": { "application/json": { "schema": {
+          "type": "object", "required": ["data"], "properties": { "data": { "type": "object", "required": ["date", "assigned", "waitingForReply", "interviews", "pendingOffers"], "properties": {
+            "date": { "type": "string", "format": "date" },
+            "assigned": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingWorkItem" } },
+            "waitingForReply": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingWorkItem" } },
+            "interviews": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingWorkItem" } },
+            "pendingOffers": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingWorkItem" } },
+            "stageLimits": { "oneOf": [{ "$ref": "#/components/schemas/RecruitingStageLimits" }, { "type": "null" }] },
+            "canConfigureStageLimits": { "type": "boolean" },
+            "overduePagination": { "oneOf": [{ "type": "null" }, { "type": "object", "required": ["currentPage", "lastPage", "total"], "properties": {
+              "currentPage": { "type": "integer" }, "lastPage": { "type": "integer" }, "total": { "type": "integer" }
+            } }] },
+            "overdueFilters": { "type": "object", "required": ["listings", "recruiters"], "properties": {
+              "listings": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingFilterOption" } },
+              "recruiters": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingFilterOption" } }
+            } },
+            "overdue": { "type": "array", "items": { "type": "object", "required": ["applicationId", "jobTitle", "applicant", "recruiter", "stage"], "properties": {
+              "applicationId": { "type": "integer" }, "jobTitle": { "type": "string" }, "applicant": { "type": "string" }, "recruiter": { "type": ["string", "null"] }, "stage": { "type": "string", "enum": ["submitted", "reviewing", "shortlisted"] },
+              "enteredStageAt": { "type": "string", "format": "date-time" }, "dueAt": { "type": "string", "format": "date-time" }, "overdueDays": { "type": "integer", "minimum": 0 }
+            } } }
+          } } }
+        } } } } }
+      }
+    },
+    "/employer/workday/stage-limits": {
+      "put": {
+        "operationId": "updateRecruitingStageLimits", "summary": "Set the maximum days in each active hiring stage",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RecruitingStageLimits" } } } },
+        "responses": { "200": { "description": "Stage limits saved" } }
+      }
+    },
     "/employer/job-listings": {
       "get": {
         "tags": ["Job Listings"],
@@ -2700,6 +2740,76 @@
           "401": { "$ref": "#/components/responses/Unauthenticated" }, "403": { "$ref": "#/components/responses/Forbidden" },
           "404": { "$ref": "#/components/responses/NotFound" }, "419": { "$ref": "#/components/responses/CsrfMismatch" },
           "422": { "$ref": "#/components/responses/ValidationError" }, "429": { "description": "Message rate limit exceeded", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } } }
+        }
+      }
+    },
+    "/employer/workday/availability": {
+      "get": {
+        "operationId": "getRecruiterAvailability",
+        "summary": "Read interview working hours",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Working hours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruiterAvailabilityEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveRecruiterAvailability",
+        "summary": "Set working hours, days off and buffer",
+        "security": [
+          {
+            "sanctumSession": [],
+            "xsrfToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saved working hours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruiterAvailabilityEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecruiterAvailability"
+              }
+            }
+          }
         }
       }
     },
@@ -3883,6 +3993,11 @@
           }
         }
       },
+      "RecruitingFilterOption": { "type": "object", "required": ["id", "name"], "properties": { "id": { "type": "integer" }, "name": { "type": "string" } } },
+      "RecruitingStageLimits": { "type": "object", "required": ["submitted", "reviewing", "shortlisted"], "properties": { "submitted": { "type": "integer", "minimum": 1, "maximum": 365 }, "reviewing": { "type": "integer", "minimum": 1, "maximum": 365 }, "shortlisted": { "type": "integer", "minimum": 1, "maximum": 365 } } },
+      "RecruitingWorkItem": {
+        "type": "object", "required": ["applicationId", "jobTitle", "applicant"], "properties": { "applicationId": { "type": "integer" }, "jobTitle": { "type": "string" }, "applicant": { "type": "string" } }
+      },
       "JobListingWriteRequest": {
         "type": "object",
         "required": ["title", "description", "location", "employmentType", "category", "salaryMinimum", "salaryMaximum"],
@@ -4384,6 +4499,73 @@
           "occurredAt": { "type": "string", "format": "date-time" },
           "relatedAt": { "type": ["string", "null"], "format": "date-time" }
         }
+      },
+      "RecruiterAvailability": {
+        "type": "object",
+        "required": [
+          "timezone",
+          "weekdays",
+          "opensAt",
+          "closesAt",
+          "daysOff",
+          "bufferMinutes"
+        ],
+        "properties": {
+          "timezone": {
+            "type": "string"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "opensAt": {
+            "type": "string"
+          },
+          "closesAt": {
+            "type": "string"
+          },
+          "daysOff": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "bufferMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 120
+          }
+        }
+      },
+      "RecruiterAvailabilityEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SuccessEnvelope"
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/RecruiterAvailability"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "ApplicationMessageInput": {
         "type": "object", "required": ["clientKey", "body"],

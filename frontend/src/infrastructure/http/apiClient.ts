@@ -14,7 +14,7 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use((config) => {
   const url = config.url ?? "";
-  if (/^\/api\/v1\/(?:employer\/(?:job-listings|applications|interviews)|job-applications)(?:\/|$)/.test(url)) {
+  if (/^\/api\/v1\/(?:employer\/(?:job-listings|applications|interviews|workday)|job-applications)(?:\/|$)/.test(url)) {
     const workspace = parseWorkspace(workspaceSnapshot());
     if (workspace) config.headers.set("X-Recruiting-Workspace", String(workspace.ownerId));
   }

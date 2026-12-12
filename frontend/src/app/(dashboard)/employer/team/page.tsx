@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import { JobBoardIcon } from "@/components/ui/JobBoardIcon";
 import { recruitingTeam, type RecruitingMember, type RecruitingPermissions, type RecruitingTeam } from "@/features/employer/infrastructure/http/LaravelRecruitingTeamRepository";
@@ -107,6 +108,7 @@ export default function RecruitingTeamPage() {
         {error ? <p role="alert" className="rounded-md bg-rose-50 p-3 text-rose-900">{error}</p> : null}
         <section aria-labelledby="workspace-options" className={panelClass}>
           <h2 id="workspace-options" className="text-lg font-bold">Workspaces</h2>
+          {(!workspace || workspace.manageApplications) && <Link href="/employer/workday" className="text-sm font-semibold text-emerald-800 underline">Open recruiter workday</Link>}
           <p className="text-sm">Current workspace · {workspace?.ownerName ?? "My workspace"}</p>
           <button type="button" onClick={() => switchWorkspace(null)} className={secondaryButton}>Open my workspace</button>
           {team?.workspaces.map((option) => (
