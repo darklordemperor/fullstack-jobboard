@@ -65,4 +65,9 @@ final class DiscoveryController
 
         return ApiResponse::success(message: 'Saved');
     }
+
+    public function calendar(ManageSavedJobListingsRequest $request, CandidateOrganizer $jobs): JsonResponse
+    {
+        return ApiResponse::success(['items' => $jobs->calendar($request->user()->id)])->header('Cache-Control', 'private, no-store');
+    }
 }

@@ -6,3 +6,11 @@ it("previews weekly local delivery and rejects invalid zones", () => {
   ).toContain("2026-12-08 08:00");
   expect(nextDigest("Bad/Zone", "08:00", "daily")).toBeNull();
 });
+import { calendarFile } from "@/features/jobs/presentation/components/CandidateCalendar";
+it("exports all-day deadlines and escapes calendar fields", () => {
+  const file = calendarFile([
+    { key: "job-1", kind: "Job", title: "Title, test\nBEGIN:VEVENT", start: "2026-12-31", minutes: 0 },
+  ]);
+  expect(file).toContain("DTEND;VALUE=DATE:20270101");
+  expect(file.match(/^BEGIN:VEVENT/gm)).toHaveLength(1);
+});

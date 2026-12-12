@@ -13,7 +13,7 @@ final class DeadlineReminders
 {
     public function __construct(private readonly RecruitingTeamRepository $teams) {}
 
-    private static function bookmarks()
+    public static function bookmarks()
     {
         return DB::table('saved_job_listings as s')->join('job_listings as j', 'j.id', '=', 's.job_listing_id')
             ->whereIn('j.id', JobListing::query()->acceptingApplications()->select('id'))
@@ -21,7 +21,7 @@ final class DeadlineReminders
                 ->whereColumn('a.applicant_id', 's.user_id')->whereColumn('a.job_listing_id', 'j.id'));
     }
 
-    private static function offers()
+    public static function offers()
     {
         return DB::table('job_offers as o')->join('job_applications as a', 'a.id', '=', 'o.job_application_id')
             ->join('job_listings as j', 'j.id', '=', 'a.job_listing_id')

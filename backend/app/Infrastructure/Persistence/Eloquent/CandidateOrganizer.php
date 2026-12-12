@@ -3,6 +3,7 @@
 namespace App\Infrastructure\Persistence\Eloquent;
 
 use App\Models\JobListing;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 final class CandidateOrganizer
@@ -41,5 +42,21 @@ final class CandidateOrganizer
         $row = DB::table('saved_job_listings')->where(['user_id' => $user, 'job_listing_id' => $listing]);
         abort_unless($row->exists(), 404);
         $row->update($data);
+    }
+
+    public function calendar(int $user): array
+    {
+        $events = [];
+        foreach (DeadlineReminders::bookmarks()->where('s.user_id', $user)->whereNotNull('j.application_deadline')->get(['j.id', 'j.title', 'j.application_deadline']) as $job) {
+            $events[] = ['key' => 'job-'.$job->id, 'kind' => 'Application deadline', 'title' => $job->title, 'start' => $job->application_deadline, 'minutes' => 0];
+        }
+        foreach (DeadlineReminders::offers()->where('a.applicant_id', $user)->where('o.status', 'pending')->where('o.expires_at', '>', now('UTC'))->get(['o.id', 'j.title', 'o.expires_at']) as $offer) {
+            $events[] = ['key' => 'offer-'.$offer->id, 'kind' => 'Response deadline', 'title' => $offer->title, 'start' => CarbonImmutable::parse($offer->expires_at, 'UTC')->toIso8601String(), 'minutes' => 1];
+        }
+        foreach (DB::table('interviews as i')->join('job_applications as a', 'a.id', '=', 'i.job_application_id')->join('job_listings as j', 'j.id', '=', 'a.job_listing_id')->where('i.candidate_id', $user)->where('a.applicant_id', $user)->whereIn('i.status', ['scheduled', 'confirmed'])->where('i.scheduled_at', '>=', now('UTC'))->get(['i.id', 'j.title', 'i.scheduled_at', 'i.duration_minutes']) as $i) {
+            $events[] = ['key' => 'interview-'.$i->id, 'kind' => 'Interview', 'title' => $i->title, 'start' => CarbonImmutable::parse($i->scheduled_at, 'UTC')->toIso8601String(), 'minutes' => (int) $i->duration_minutes];
+        }
+
+        return $events;
     }
 }

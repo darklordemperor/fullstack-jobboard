@@ -22,6 +22,72 @@
     { "name": "Notifications", "description": "In-app notifications and read state" }
   ],
   "paths": {
+    "/jobseeker/calendar": {
+      "get": {
+        "operationId": "candidateCalendar",
+        "summary": "candidate calendar",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "key",
+                              "title",
+                              "kind",
+                              "start",
+                              "minutes"
+                            ],
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string"
+                              },
+                              "start": {
+                                "type": "string"
+                              },
+                              "minutes": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/jobseeker/notes/{jobListing}": {
       "put": {
         "operationId": "updateBookmarkNote",

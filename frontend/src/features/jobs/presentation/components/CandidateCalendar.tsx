@@ -1,0 +1,146 @@
+import { apiClient } from "@/infrastructure/http/apiClient";
+import {
+  useJobBoardText,
+  useJobSearchLanguage,
+} from "@/infrastructure/localization/JobSearchLanguageProvider";
+import { useState } from "react";
+
+type Entry = { key: string; kind: string; title: string; start: string; minutes: number };
+const timeZone = "Asia/Bangkok";
+const day = (date: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone }).format(date);
+const stamp = (date: Date) =>
+  date
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d+Z/, "Z");
+function fold(line: string) {
+  let bytes = 0,
+    result = "";
+  for (const c of line) {
+    const size = new TextEncoder().encode(c).length;
+    if (bytes + size > 75) {
+      result += "\r\n ";
+      bytes = 1;
+    }
+    bytes += size;
+    result += c;
+  }
+  return result;
+}
+export function calendarFile(rows: Entry[]) {
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//JobBoard//Calendar//EN"];
+  for (const event of rows) {
+    const start = new Date(event.start);
+    const end = new Date(+start + (event.minutes || 1440) * 60000);
+    const summary = (event.kind + " · " + event.title).replace(/[\\;,]/g, "\\$&").replace(/\r\n?|\n/g, "\\n");
+    lines.push(
+      "BEGIN:VEVENT",
+      "UID:" + event.key + "@jobboard",
+      "DTSTAMP:" + stamp(new Date()),
+      "SUMMARY:" + summary,
+      event.minutes ? "DTSTART:" + stamp(start) : "DTSTART;VALUE=DATE:" + stamp(start).slice(0, 8),
+      event.minutes ? "DTEND:" + stamp(end) : "DTEND;VALUE=DATE:" + stamp(end).slice(0, 8),
+      "END:VEVENT",
+    );
+  }
+  return [...lines, "END:VCALENDAR", ""].map(fold).join("\r\n");
+}
+function dateKey(e: Entry) {
+  return e.minutes ? day(new Date(e.start)) : e.start;
+}
+export function CandidateCalendar() {
+  const t = useJobBoardText(),
+    lang = useJobSearchLanguage();
+  const [rows, setRows] = useState<Entry[]>([]),
+    [status, setStatus] = useState("");
+  const [month, setMonth] = useState(() => day(new Date()).slice(0, 7));
+  const [monthly, toggle] = useState(false);
+  const [year, m] = month.split("-").map(Number);
+  const total = new Date(year, m, 0).getDate();
+  async function load() {
+    setStatus("Loading…");
+    try {
+      const data = await apiClient.get("/api/v1/jobseeker/calendar");
+      setRows(data.data.data.items.sort((a: Entry, b: Entry) => a.start.localeCompare(b.start)));
+      setStatus("");
+    } catch {
+      setStatus("Retry");
+    }
+  }
+  function download() {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(
+      new Blob([calendarFile(rows.map((e) => ({ ...e, kind: t(e.kind) })))], {
+        type: "text/calendar;charset=utf-8",
+      }),
+    );
+    link.download = "jobboard.ics";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+  const entry = (e: Entry) => (
+    <p className="my-1 rounded bg-emerald-50 p-2 [overflow-wrap:anywhere]" key={e.key}>
+      <b>{t(e.kind)}</b> · {e.title} ·{" "}
+      {e.minutes ? new Date(e.start).toLocaleString(lang, { timeZone }) : e.start}
+    </p>
+  );
+  return (
+    <details
+      className="rounded-xl border border-slate-200 bg-white p-4 text-sm"
+      onToggle={(e) => {
+        if (e.currentTarget.open) void load();
+      }}
+    >
+      <summary className="cursor-pointer font-semibold text-emerald-900">
+        {t("My calendar")} · {t("Bangkok time")}
+      </summary>
+      <div className="my-3 flex flex-wrap gap-4">
+        <button className="underline" onClick={() => toggle(!monthly)}>
+          {t(monthly ? "Upcoming" : "Monthly")}
+        </button>
+        {monthly && (
+          <input
+            type="month"
+            aria-label={t("Monthly")}
+            value={month}
+            onChange={(e) => {
+              if (e.target.value) setMonth(e.target.value);
+            }}
+          />
+        )}
+        <button
+          className="font-semibold text-emerald-800"
+          disabled={!rows.length || !!status}
+          onClick={download}
+        >
+          {t("Download calendar")} (.ics)
+        </button>
+      </div>
+      {status ? (
+        <button onClick={() => void load()}>{t(status)}</button>
+      ) : monthly ? (
+        <div className="overflow-auto">
+          <div className="grid min-w-[660px] grid-cols-7">
+            {Array.from({ length: 7 }, (_, i) => (
+              <b key={i}>{new Date(2026, 0, 4 + i).toLocaleDateString(lang, { weekday: "short" })}</b>
+            ))}
+            {Array.from({ length: total }, (_, i) => (
+              <div
+                key={i}
+                style={i ? {} : { gridColumnStart: new Date(year, m - 1, 1).getDay() + 1 }}
+                className="min-h-16 border p-1"
+              >
+                {i + 1}
+                {rows.filter((e) => dateKey(e) === month + "-" + String(i + 1).padStart(2, "0")).map(entry)}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : rows.length ? (
+        rows.map(entry)
+      ) : (
+        t("No upcoming events")
+      )}
+    </details>
+  );
+}

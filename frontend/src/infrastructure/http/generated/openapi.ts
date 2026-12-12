@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/jobseeker/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** candidate calendar */
+        get: operations["candidateCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobseeker/notes/{jobListing}": {
         parameters: {
             query?: never;
@@ -3555,6 +3572,36 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    candidateCalendar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: {
+                                key: string;
+                                title: string;
+                                kind: string;
+                                start: string;
+                                minutes: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
     updateBookmarkNote: {
         parameters: {
             query?: never;

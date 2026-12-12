@@ -46,3 +46,11 @@ test('bookmark notes are private and can be erased', function () {
     $this->actingAs($a)->putJson($p.'/'.$id, ['note' => null, 'priority' => 'low'])->assertOk();
     $this->getJson($p)->assertJsonPath('data.items.0.note', null);
 });
+
+test('calendar returns only the current candidate deadlines', function () {
+    $id = JobListing::factory()->published()->create(['application_deadline' => now()->addDay()->toDateString()])->id;
+    $this->actingAs(User::factory()->create(['role' => 'jobseeker']))->postJson('/api/v1/jobseeker/saved-jobs/'.$id)->assertSuccessful();
+    $p = '/api/v1/jobseeker/calendar';
+    $this->getJson($p)->assertJsonPath('data.items.0.key', 'job-'.$id);
+    $this->actingAs(User::factory()->create(['role' => 'jobseeker']))->getJson($p)->assertJsonCount(0, 'data.items');
+});
