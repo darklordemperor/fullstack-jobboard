@@ -3,7 +3,8 @@
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import {apiClient} from "@/infrastructure/http/apiClient";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import type { operations } from "@/infrastructure/http/generated/openapi";
+import { useEffect, useRef, useState } from "react";
 import {
   listNotifications,
   markAllNotificationsAsRead,
@@ -96,12 +97,21 @@ export default function NotificationHistoryPage() {
     }
   }
 
-  const [history,setHistory]=useState<{id:number;notice:string;channel:string;resume_at:string;processed_at:string|null;outcome:"processed"|"pending"|"failed"|"suppressed"}[]>();
+  type History = operations["deferredHistory"]["responses"][200]["content"]["application/json"]["data"];
+  const [history,setHistory]=useState<History>();
+  const [criteria,setCriteria]=useState({channel:"",outcome:"",date:""});
   const [deferError,setDeferError]=useState(false);
-  async function loadHistory(){
+  const requestId=useRef(0);
+  async function loadHistory(page=1, filters=criteria){
+    const id=++requestId.current;
+    setCriteria(filters);
     setDeferError(false);
-    try{setHistory((await apiClient.get("/api/v1/notifications/deferred")).data.data.items)}
-    catch{setDeferError(true)}
+    setHistory(undefined);
+    try {
+      const params={page,...Object.fromEntries(Object.entries(filters).filter(([,v])=>v))};
+      const r=await apiClient.get("/api/v1/notifications/deferred",{params});
+      if(id===requestId.current)setHistory(r.data.data);
+    } catch {if(id===requestId.current)setDeferError(true)}
   }
   async function savePreferences() {
     if (!preferences) return;
@@ -164,7 +174,25 @@ export default function NotificationHistoryPage() {
               </fieldset>
               <details onToggle={e=>{if(e.currentTarget.open)void loadHistory()}}>
               <summary className="cursor-pointer font-semibold">{t("Deferred notifications")}</summary>
-              {deferError?<button type="button" onClick={()=>void loadHistory()}>{t("Retry")}</button>:history?.length===0?t("No deferrals"):history?.map(item=><p key={item.id}>{item.notice} · {t(item.channel)} · {t(({processed:"Processed",pending:"Scheduled",failed:"Processing failed",suppressed:"Skipped by current settings"})[item.outcome])} · {new Date((item.processed_at??item.resume_at).replace(" ","T")+"Z").toLocaleString()}</p>)}
+              <div className="my-3 flex flex-wrap gap-3">
+                {(["channel","outcome"] as const).map(key=><select key={key} aria-label={t(key==="channel"?"All channels":"All outcomes")} value={criteria[key]} onChange={e=>void loadHistory(1,{...criteria,[key]:e.target.value})}>
+                  <option value="">{t(key==="channel"?"All channels":"All outcomes")}</option>
+                  {(key==="channel"?["in_app","email"]:["pending","processed","suppressed","failed"]).map(v=><option key={v} value={v}>{t(v)}</option>)}
+                </select>)}
+                <label>{t("Scheduled date (Bangkok)")} <input type="date" value={criteria.date} onChange={e=>void loadHistory(1,{...criteria,date:e.target.value})}/></label>
+              </div>
+              {deferError?<button type="button" onClick={()=>void loadHistory()}>{t("Retry")}</button>:history && <>
+                {!history.items.length && t("No deferrals")}
+                {history.items.map(item=><p key={item.id}>{item.notice} · {t(item.channel)} · {t(({processed:"Processed",pending:"Scheduled",failed:"Processing failed",suppressed:"Skipped by current settings"})[item.outcome])} · {new Date((item.processed_at??item.resume_at).replace(" ","T")+"Z").toLocaleString()}
+                  {item.failed_at && <> · {t("Last failure")} {new Date(item.failed_at.replace(" ","T")+"Z").toLocaleString()}</>}
+                  {item.outcome==="failed" && <> · {t("Automatic retries depend on remaining attempts. Refresh to check status.")}</>}
+                </p>)}
+                <div className="flex gap-3">
+                  <button type="button" disabled={history.page<=1} onClick={()=>void loadHistory(history.page-1)}>{t("Previous")}</button>
+                  <button type="button" onClick={()=>void loadHistory(history.page)}>{t("Refresh")} · {history.page}/{history.lastPage}</button>
+                  <button type="button" disabled={history.page>=history.lastPage} onClick={()=>void loadHistory(history.page+1)}>{t("Next")}</button>
+                </div>
+              </>}
               </details>
               <button type="submit" className={control}>{saving ? t("Saving…") : t("Save preferences")}</button>
               {preferencesSaved && <p role="status" className="text-sm text-emerald-800">{t("Notification preferences saved.")}</p>}

@@ -81,3 +81,5 @@ Extend [recruitment analytics](../backend/app/Infrastructure/Persistence/Eloquen
 - [x] D02 · Remove individual hiring filters and label CSV exports
 
 - [x] D03 · Explain and confirm proposed workload moves
+
+- [x] D04 · Page and filter deferred notification attempts

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\NotificationResource;
 use App\Support\ApiResponse;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -108,6 +109,19 @@ class NotificationController extends Controller
 
     public function deferred(Request $request): JsonResponse
     {
-        return ApiResponse::success(['items' => DB::table('notification_deferrals')->where('user_id', $request->user()->id)->latest('id')->limit(30)->get(['id', 'notice', 'channel', 'resume_at', 'processed_at', 'outcome'])])->header('Cache-Control', 'private, no-store');
+        $f = $request->validate(['outcome' => 'sometimes|in:pending,failed,processed,suppressed', 'page' => 'sometimes|integer|min:1|max:100000', 'channel' => 'sometimes|in:in_app,email', 'date' => 'sometimes|date_format:Y-m-d']);
+        $query = DB::table('notification_deferrals')->where('user_id', $request->user()->id);
+        foreach (['channel', 'outcome'] as $key) {
+            if (isset($f[$key])) {
+                $query->where($key, $f[$key]);
+            }
+        }
+        if (isset($f['date'])) {
+            $start = CarbonImmutable::parse($f['date'], 'Asia/Bangkok')->utc();
+            $query->where('resume_at', '>=', $start)->where('resume_at', '<', $start->addDay());
+        }
+        $page = $query->latest('id')->paginate(20, ['id', 'notice', 'channel', 'resume_at', 'processed_at', 'outcome', 'failed_at']);
+
+        return ApiResponse::success(['items' => $page->items(), 'page' => $page->currentPage(), 'lastPage' => $page->lastPage(), 'total' => $page->total()])->header('Cache-Control', 'private, no-store');
     }
 }

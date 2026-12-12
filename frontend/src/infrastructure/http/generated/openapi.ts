@@ -3907,7 +3907,12 @@ export interface operations {
     };
     deferredHistory: {
         parameters: {
-            query?: never;
+            query?: {
+                channel?: string;
+                outcome?: string;
+                page?: number;
+                date?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3930,7 +3935,11 @@ export interface operations {
                                 /** @enum {string} */
                                 outcome: "pending" | "processed" | "suppressed" | "failed";
                                 processed_at: string | null;
+                                failed_at: string | null;
                             }[];
+                            page: number;
+                            lastPage: number;
+                            total: number;
                         };
                     };
                 };

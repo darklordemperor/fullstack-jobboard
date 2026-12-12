@@ -788,7 +788,10 @@
                     "data": {
                       "type": "object",
                       "required": [
-                        "items"
+                        "items",
+                        "page",
+                        "lastPage",
+                        "total"
                       ],
                       "properties": {
                         "items": {
@@ -800,7 +803,9 @@
                               "notice",
                               "channel",
                               "resume_at",
-                              "outcome", "processed_at"
+                              "outcome",
+                              "processed_at",
+                              "failed_at"
                             ],
                             "properties": {
                               "id": {
@@ -815,8 +820,26 @@
                               "resume_at": {
                                 "type": "string"
                               },
-                              "outcome": {"type":"string","enum":["pending","processed","suppressed","failed"]},
+                              "outcome": {
+                                "type": "string",
+                                "enum": [
+                                  "pending",
+                                  "processed",
+                                  "suppressed",
+                                  "failed"
+                                ]
+                              },
                               "processed_at": {
+                                "oneOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "failed_at": {
                                 "oneOf": [
                                   {
                                     "type": "string"
@@ -828,6 +851,15 @@
                               }
                             }
                           }
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "lastPage": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
                         }
                       }
                     }
@@ -836,7 +868,37 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/jobseeker/calendar": {

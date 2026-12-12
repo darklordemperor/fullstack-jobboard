@@ -26,3 +26,13 @@ test('preview explains blocked work and recalculates restored exclusions', funct
     DB::table('recruiting_team_members')->where('owner_id', $owner)->update(['manage_applications' => false]);
     $this->postJson($url, ['excluded' => []])->assertJsonPath('data.blocked.0.reason', 'No available colleague');
 });
+test('deferred history scopes and pages Bangkok schedules', function () {
+    $user = User::factory()->create();
+    foreach (range(1, 22) as $i) {
+        DB::table('notification_deferrals')->insert(['user_id' => $i === 22 ? User::factory()->create()->id : $user->id, 'delivery_key' => hash('sha256', (string) $i), 'notice' => 'example', 'channel' => 'email', 'outcome' => 'failed', 'failed_at' => now(), 'resume_at' => '2026-12-11 17:00:00']);
+    }
+    $p = '/api/v1/notifications/deferred?outcome=failed&date=2026-12-12&page=2';
+    $this->actingAs($user)->getJson($p.'&channel=email')->assertJsonPath('data.total', 21)->assertJsonCount(1, 'data.items')->assertJsonStructure(['data' => ['items' => [['failed_at']]]]);
+    $this->getJson($p.'&channel=in_app')->assertJsonPath('data.total', 0);
+    $this->getJson($p.'&channel=invalid')->assertUnprocessable();
+});

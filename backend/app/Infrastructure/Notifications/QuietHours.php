@@ -68,7 +68,7 @@ final readonly class QuietHours
                 $row->update(['outcome' => 'processed', 'processed_at' => now('UTC')]);
             });
         } catch (\Throwable $failure) {
-            $row->whereNull('processed_at')->update(['outcome' => 'failed']);
+            $row->whereNull('processed_at')->update(['outcome' => 'failed', 'failed_at' => now('UTC')]);
             throw $failure;
         }
     }

@@ -865,7 +865,7 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 
 **Goal** — Make workload changes reviewable before approval, including exclusions and applications that cannot move.
 
-**Git** — Search for `D03 Explain and confirm proposed workload moves`
+**Git** — e379727
 
 **Status** — Completed locally
 
@@ -882,4 +882,29 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 - [page.tsx](<../frontend/src/app/(dashboard)/employer/workday/page.tsx>)
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [BatchDTest.php](<../backend/tests/Feature/BatchDTest.php>)
+- [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+
+### D04 · Page and filter deferred notification attempts · 2026-12-12
+
+**Goal** — Find a deferred notification by outcome, channel and date beyond the first page and understand recorded failures.
+
+**Git** — Search for `D04 Page and filter deferred notification attempts`
+
+**Status** — Completed locally
+
+**Changes** — Replace the 30-record cap with 20-row pages. Scope queries to the session and combine outcome, channel and Bangkok scheduled date. Record the last failed attempt independently of successful recovery. The UI ignores superseded requests and explains conditional worker retries.
+
+**Verification** — The first run exposed migration ordering. After moving the column addition after table creation, both Batch D tests passed with 16 assertions, including boundary time, second page, invalid channel and user isolation.
+
+**Follow-up** — Run migrations before workers restart. Earlier failures have no recorded failure time.
+
+**Files**
+
+- [QuietHours.php](<../backend/app/Infrastructure/Notifications/QuietHours.php>)
+- [NotificationController.php](<../backend/app/Http/Controllers/Api/NotificationController.php>)
+- [openapi.json](<../backend/resources/openapi.json>)
+- [page.tsx](<../frontend/src/app/(dashboard)/dashboard/notifications/page.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [BatchDTest.php](<../backend/tests/Feature/BatchDTest.php>)
+- [2026_12_12_200000_deferral_failure_time.php](<../backend/database/migrations/2026_12_12_200000_deferral_failure_time.php>)
 - [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
