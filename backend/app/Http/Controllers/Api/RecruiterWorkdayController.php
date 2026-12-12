@@ -6,6 +6,7 @@ use App\Domain\JobListings\Repositories\RecruitingTeamRepository;
 use App\Http\Middleware\RecruitingWorkspaceAccess;
 use App\Infrastructure\Persistence\Eloquent\AssignmentEscalation;
 use App\Infrastructure\Persistence\Eloquent\RecruitingSlaReminders;
+use App\Infrastructure\Persistence\Eloquent\RecruitmentAnalytics;
 use App\Support\ApiResponse;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -152,5 +153,16 @@ final class RecruiterWorkdayController
         $caps = json_decode($rule->capacities ?? '{}', true);
 
         return array_map(fn ($member) => $member + ['active' => (int) ($loads[$member['id']] ?? 0), 'capacity' => $caps[$member['id']] ?? null], $this->teams->applicationAssignees($owner));
+    }
+
+    public function analytics(Request $request, RecruitmentAnalytics $report): JsonResponse
+    {
+        abort_unless($request->user()->role === 'employer', 403);
+        $data = $request->validate(['from' => 'required|date_format:Y-m-d', 'to' => 'required|date_format:Y-m-d|after_or_equal:from']);
+        $start = CarbonImmutable::parse($data['from'], 'Asia/Bangkok');
+        $end = CarbonImmutable::parse($data['to'], 'Asia/Bangkok');
+        abort_if($start->diffInDays($end) > 365, 422);
+
+        return ApiResponse::success($report->compare(RecruitingWorkspaceAccess::employerId($request), $start, $end))->header('Cache-Control', 'private, no-store');
     }
 }

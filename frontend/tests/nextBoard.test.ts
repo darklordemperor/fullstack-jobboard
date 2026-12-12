@@ -14,3 +14,8 @@ it("exports all-day deadlines and escapes calendar fields", () => {
   expect(file).toContain("DTEND;VALUE=DATE:20270101");
   expect(file.match(/^BEGIN:VEVENT/gm)).toHaveLength(1);
 });
+import { cell } from "@/features/employer/presentation/recruitmentReport";
+it("quotes CSV text and prevents formula interpretation", () => {
+  expect(cell("=SUM(1,2)")).toBe('"\'=SUM(1,2)"');
+  expect(cell('A"B')).toBe('"A""B"');
+});

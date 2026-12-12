@@ -47,6 +47,16 @@ test("a candidate restores a suggestion, records a visit and keeps private bookm
   await page.getByRole("button", { name: "Monthly", exact: true }).click();
   await expect(page.locator('input[type="month"]')).toBeVisible();
 });
+test("workspace analytics compare cohorts and download a spreadsheet", async ({ page }) => {
+  test.setTimeout(120000);
+  await login(page, "employer@jobboard.com", "/employer/jobs");
+  await page.getByRole("link", { name: "Recruitment analytics" }).click();
+  await page.getByRole("button", { name: "By recruiter" }).click();
+  await page.getByRole("button", { name: "Previous period", exact: true }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: /CSV/ }).click();
+  expect((await download).suggestedFilename()).toMatch(/^recruitment-.*\.csv$/);
+});
 test("invalid salaries block saving and quiet hours persist", async ({ page }) => {
   test.setTimeout(120000);
   await login(page, "saved-search@jobboard.test", "/jobseeker/browse");

@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/employer/workday/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** recruitment analytics */
+        get: operations["recruitmentAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/notifications/deferred": {
         parameters: {
             query?: never;
@@ -3603,6 +3620,92 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    recruitmentAnalytics: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            current: {
+                                from: string;
+                                to: string;
+                                applications: number;
+                                hires: number;
+                                interviewed: number;
+                                offers: number;
+                                accepted: number;
+                                hireRate: number | null;
+                                interviewRate: number | null;
+                                acceptanceRate: number | null;
+                                daysToHire: number | null;
+                                sources: {
+                                    name: string;
+                                    applications: number;
+                                    hires: number;
+                                    active: number;
+                                }[];
+                                recruiters: {
+                                    name: string;
+                                    applications: number;
+                                    hires: number;
+                                    active: number;
+                                }[];
+                                stages: {
+                                    name: string;
+                                    count: number;
+                                    oldestDays: number;
+                                }[];
+                            };
+                            previous: {
+                                from: string;
+                                to: string;
+                                applications: number;
+                                hires: number;
+                                interviewed: number;
+                                offers: number;
+                                accepted: number;
+                                hireRate: number | null;
+                                interviewRate: number | null;
+                                acceptanceRate: number | null;
+                                daysToHire: number | null;
+                                sources: {
+                                    name: string;
+                                    applications: number;
+                                    hires: number;
+                                    active: number;
+                                }[];
+                                recruiters: {
+                                    name: string;
+                                    applications: number;
+                                    hires: number;
+                                    active: number;
+                                }[];
+                                stages: {
+                                    name: string;
+                                    count: number;
+                                    oldestDays: number;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
     deferredHistory: {
         parameters: {
             query?: never;

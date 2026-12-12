@@ -110,6 +110,18 @@ test('warm recommendations exclude closed jobs and react to new listings', funct
     $this->getJson($p)->assertJsonPath('data.items.0.id', $new->id)->assertJsonCount(1, 'data.items');
 });
 
+test('analytics compare Bangkok cohorts and isolate workspaces and permissions', function () {
+    $job = JobListing::factory()->published()->create();
+    $candidate = User::factory()->create(['role' => 'jobseeker']);
+    $p = '/api/v1/employer/workday/analytics?from=2026-02-02&to=2026-02-02';
+    $this->actingAs($candidate)->getJson($p)->assertForbidden();
+    $id = DB::table('job_applications')->insertGetId(['job_listing_id' => $job->id, 'applicant_id' => $candidate->id, 'status' => 'hired', 'cover_letter' => 'Hello', 'source' => 'search', 'created_at' => '2026-02-01 17:00:00', 'status_changed_at' => '2026-02-03 17:00:00']);
+    DB::table('job_offers')->insert(['job_application_id' => $id, 'offer_key' => str_repeat('b', 32), 'terms' => 'Example', 'status' => 'accepted', 'sent_at' => '2026-02-03 12:00:00']);
+    $this->actingAs($job->employer)->getJson($p)->assertOk()->assertJsonPath('data.current.hires', 1)->assertJsonPath('data.current.daysToHire', 2)->assertJsonPath('data.current.acceptanceRate', 100)->assertJsonPath('data.current.sources.0.name', 'search')->assertJsonPath('data.previous.applications', 0);
+    $this->actingAs(User::factory()->create(['role' => 'employer']))->getJson($p)->assertJsonPath('data.current.applications', 0);
+    $this->withHeader('X-Recruiting-Workspace', (string) $job->employer_id)->getJson($p)->assertForbidden();
+});
+
 test('quiet windows produce delayed database jobs on the notification queue', function () {
     Queue::fake();
     $this->travelTo(now('UTC')->setTime(16, 0));

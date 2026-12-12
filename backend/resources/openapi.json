@@ -22,6 +22,356 @@
     { "name": "Notifications", "description": "In-app notifications and read state" }
   ],
   "paths": {
+    "/employer/workday/analytics": {
+      "get": {
+        "operationId": "recruitmentAnalytics",
+        "parameters":[{"name":"from","in":"query","required":true,"schema":{"type":"string","format":"date"}},{"name":"to","in":"query","required":true,"schema":{"type":"string","format":"date"}}],
+        "summary": "recruitment analytics",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "current",
+                        "previous"
+                      ],
+                      "properties": {
+                        "current": {
+                          "type": "object",
+                          "required": [
+                            "from",
+                            "to",
+                            "applications",
+                            "hires",
+                            "interviewed",
+                            "offers",
+                            "accepted",
+                            "hireRate",
+                            "interviewRate",
+                            "acceptanceRate",
+                            "daysToHire",
+                            "sources",
+                            "recruiters",
+                            "stages"
+                          ],
+                          "properties": {
+                            "from": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            },
+                            "applications": {
+                              "type": "integer"
+                            },
+                            "hires": {
+                              "type": "integer"
+                            },
+                            "interviewed": {
+                              "type": "integer"
+                            },
+                            "offers": {
+                              "type": "integer"
+                            },
+                            "accepted": {
+                              "type": "integer"
+                            },
+                            "hireRate": {
+                              "oneOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "interviewRate": {
+                              "oneOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "acceptanceRate": {
+                              "oneOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "daysToHire": {
+                              "oneOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "sources": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "name",
+                                  "applications",
+                                  "hires",
+                                  "active"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "applications": {
+                                    "type": "integer"
+                                  },
+                                  "hires": {
+                                    "type": "integer"
+                                  },
+                                  "active": {
+                                    "type": "integer"
+                                  }
+                                }
+                              }
+                            },
+                            "recruiters": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "name",
+                                  "applications",
+                                  "hires",
+                                  "active"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "applications": {
+                                    "type": "integer"
+                                  },
+                                  "hires": {
+                                    "type": "integer"
+                                  },
+                                  "active": {
+                                    "type": "integer"
+                                  }
+                                }
+                              }
+                            },
+                            "stages": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "name",
+                                  "count",
+                                  "oldestDays"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "count": {
+                                    "type": "integer"
+                                  },
+                                  "oldestDays": {
+                                    "type": "integer"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "previous": {
+                          "type": "object",
+                          "required": [
+                            "from",
+                            "to",
+                            "applications",
+                            "hires",
+                            "interviewed",
+                            "offers",
+                            "accepted",
+                            "hireRate",
+                            "interviewRate",
+                            "acceptanceRate",
+                            "daysToHire",
+                            "sources",
+                            "recruiters",
+                            "stages"
+                          ],
+                          "properties": {
+                            "from": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            },
+                            "applications": {
+                              "type": "integer"
+                            },
+                            "hires": {
+                              "type": "integer"
+                            },
+                            "interviewed": {
+                              "type": "integer"
+                            },
+                            "offers": {
+                              "type": "integer"
+                            },
+                            "accepted": {
+                              "type": "integer"
+                            },
+                            "hireRate": {
+                              "oneOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "interviewRate": {
+                              "oneOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "acceptanceRate": {
+                              "oneOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "daysToHire": {
+                              "oneOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "sources": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "name",
+                                  "applications",
+                                  "hires",
+                                  "active"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "applications": {
+                                    "type": "integer"
+                                  },
+                                  "hires": {
+                                    "type": "integer"
+                                  },
+                                  "active": {
+                                    "type": "integer"
+                                  }
+                                }
+                              }
+                            },
+                            "recruiters": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "name",
+                                  "applications",
+                                  "hires",
+                                  "active"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "applications": {
+                                    "type": "integer"
+                                  },
+                                  "hires": {
+                                    "type": "integer"
+                                  },
+                                  "active": {
+                                    "type": "integer"
+                                  }
+                                }
+                              }
+                            },
+                            "stages": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "name",
+                                  "count",
+                                  "oldestDays"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "count": {
+                                    "type": "integer"
+                                  },
+                                  "oldestDays": {
+                                    "type": "integer"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/notifications/deferred": {
       "get": {
         "operationId": "deferredHistory",

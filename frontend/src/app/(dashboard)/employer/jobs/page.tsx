@@ -170,6 +170,7 @@ export default function EmployerJobsPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+          {canManageApplications && <Link href="/employer/analytics" className="rounded-md bg-emerald-800 px-5 py-2.5 text-center text-sm font-bold text-white">{t("Recruitment analytics")}</Link>}
           {canManageApplications && <Link
             href="/employer/jobs/hiring-report"
             className="rounded-md border border-slate-300 bg-white px-5 py-2.5 text-center text-sm font-bold text-emerald-800 hover:bg-emerald-50"
