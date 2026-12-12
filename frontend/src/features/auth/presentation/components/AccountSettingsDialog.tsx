@@ -7,6 +7,7 @@ import type { UpdateProfileData } from "@/features/auth/application/dto/AuthCred
 import { AuthRequestError } from "@/features/auth/application/errors/AuthRequestError";
 import {HistorySetting} from "./HistorySetting";
 import type { User } from "@/features/auth/domain/entities/User";
+import { CandidateAccountClosure } from "@/features/auth/presentation/components/CandidateAccountClosure";
 
 export interface AccountSettingsFormValues {
   name: string;
@@ -266,6 +267,7 @@ export function AccountSettingsDialog({
   onUpdateProfile,
   onClose,
 }: AccountSettingsDialogProps) {
+  const t = useJobBoardText();
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -403,6 +405,14 @@ export function AccountSettingsDialog({
         onSubmit={handleSubmit}
         onClose={onClose}
       />
+      {user.role === "jobseeker" && (
+        <div className="border-t border-slate-200 px-6 py-4">
+          <a href="/api/v1/jobseeker/account-export" download className="inline-flex min-h-11 items-center text-sm font-bold text-emerald-800 underline">
+            {t("Download my profile and application history")}
+          </a>
+          {isOpen && <CandidateAccountClosure />}
+        </div>
+      )}
     </dialog>
   );
 }

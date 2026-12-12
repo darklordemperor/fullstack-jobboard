@@ -1374,6 +1374,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobseeker/account-closure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["previewCandidateAccountClosure"];
+        put?: never;
+        post: operations["closeCandidateAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobseeker/account-export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the authenticated candidate's profile and application history */
+        get: operations["exportCandidateData"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobseeker/applications": {
         parameters: {
             query?: never;
@@ -6500,6 +6533,114 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             419: components["responses"]["CsrfMismatch"];
+        };
+    };
+    previewCandidateAccountClosure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Outstanding work and stored resume count */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            openApplications: number;
+                            incompleteOnboarding: number;
+                            resumeCopies: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    closeCandidateAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: password */
+                    password: string;
+                    confirmed: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Account closed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Outstanding applications or onboarding */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid confirmation or password */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    exportCandidateData: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Private JSON attachment */
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        profile: {
+                            name: string;
+                            /** Format: email */
+                            email: string;
+                            language: string;
+                            career: components["schemas"]["CareerProfile"] | null;
+                        };
+                        applications: {
+                            id?: number;
+                            jobTitle?: string | null;
+                            status?: string;
+                            coverLetter?: string;
+                            careerProfile?: Record<string, never> | null;
+                            screeningResponses?: Record<string, never>[] | null;
+                            resumeName?: string | null;
+                            /** Format: date-time */
+                            submittedAt?: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
         };
     };
     listJobseekerApplications: {

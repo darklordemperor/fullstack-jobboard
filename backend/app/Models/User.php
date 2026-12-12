@@ -52,7 +52,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     public function isSuspended(): bool
     {
-        return $this->suspended_at !== null;
+        return $this->suspended_at !== null || $this->closed_at !== null;
     }
 
     public function preferredLocale(): string
@@ -80,6 +80,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return [
             'email_verified_at' => 'datetime',
             'suspended_at' => 'datetime',
+            'closed_at' => 'datetime',
             'email_interviews' => 'boolean',
             'email_offers' => 'boolean',
             'password' => 'hashed',

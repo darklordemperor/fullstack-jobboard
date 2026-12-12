@@ -9,6 +9,8 @@ use App\Http\Controllers\Api\ApplicationMessageController;
 use App\Http\Controllers\Api\Auth\AccountSecurityController;
 use App\Http\Controllers\Api\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Api\Auth\RegisteredUserController;
+use App\Http\Controllers\Api\CandidateAccountClosureController;
+use App\Http\Controllers\Api\CandidateDataExportController;
 use App\Http\Controllers\Api\CareerProfileController;
 use App\Http\Controllers\Api\CompanyProfileController;
 use App\Http\Controllers\Api\DiscoveryController;
@@ -91,6 +93,13 @@ Route::prefix('auth')->group(function (): void {
 
 Route::get('/me', [AuthenticatedSessionController::class, 'show'])
     ->middleware('auth:sanctum');
+
+Route::get('/jobseeker/account-export', CandidateDataExportController::class)
+    ->middleware(['auth:sanctum', 'throttle:5,1']);
+Route::get('/jobseeker/account-closure', [CandidateAccountClosureController::class, 'show'])
+    ->middleware('auth:sanctum');
+Route::post('/jobseeker/account-closure', [CandidateAccountClosureController::class, 'store'])
+    ->middleware(['auth:sanctum', 'throttle:5,1']);
 
 Route::get('/job-listings', [JobListingController::class, 'index']);
 Route::get('/job-listings/sitemap', [JobListingController::class, 'sitemap']);
