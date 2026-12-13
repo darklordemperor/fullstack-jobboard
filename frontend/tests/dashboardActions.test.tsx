@@ -114,10 +114,14 @@ it("keeps the applicant in the same stage and restores both controls after rejec
       return body;
     },
   });
+  const consoleError = vi.spyOn(console, "error");
   const { default: Page } = await pages["../src/app/(dashboard)/employer/jobs/[id]/applicants/page.tsx"]();
   render(<Page />);
 
   const stage = await screen.findByRole<HTMLSelectElement>("combobox", { name: "Update Pending Candidate application status" });
+  const duplicateKeys = consoleError.mock.calls.filter(([message]) => String(message).includes("same key"));
+  consoleError.mockRestore();
+  expect(duplicateKeys).toHaveLength(0);
   fireEvent.change(stage, { target: { value: "rejected" } });
   await screen.findByText("The application status could not be updated. Refresh and try again.");
   expect(stage.disabled).toBe(false);

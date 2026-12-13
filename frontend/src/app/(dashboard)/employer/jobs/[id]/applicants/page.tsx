@@ -22,6 +22,9 @@ import { InterviewScheduleForm } from "@/features/interviews/presentation/compon
 import { JobOfferSection } from "@/features/applications/presentation/components/JobOfferSection";
 import { SendJobOfferForm } from "@/features/applications/presentation/components/SendJobOfferForm";
 import { ApplicantPipeline } from "@/features/applications/presentation/components/ApplicantPipeline";
+import { BulkRecruiterAssignment } from "@/features/applications/presentation/components/BulkRecruiterAssignment";
+import { BulkApplicantStage } from "@/features/applications/presentation/components/BulkApplicantStage";
+import { useRecruitingWorkspace } from "@/features/employer/presentation/hooks/useRecruitingWorkspace";
 import { applicationStatusLabels as statusLabels, normalizeApplicationSearch } from "@/features/applications/presentation/applicationHistoryNavigation";
 import { employerApplicationTransitions as nextStatuses } from "@/features/applications/presentation/employerApplicationTransitions";
 
@@ -35,6 +38,7 @@ function statusClassName(status: JobApplicationStatus): string {
 }
 
 export default function EmployerApplicantsPage() {
+  const workspace = useRecruitingWorkspace();
   const params = useParams<{ id: string }>();
   const jobListingId = Number(params.id);
   const [jobTitle, setJobTitle] = useState("Job listing");
@@ -238,6 +242,13 @@ export default function EmployerApplicantsPage() {
           ))}
         </div>
 
+        {!workspace && view === "table" && result?.items.length ? (
+          <BulkRecruiterAssignment key={`assignment:${jobListingId}:${search}:${status}:${page}`} applications={isLoading ? [] : result.items} onAssigned={refreshApplicants} />
+        ) : null}
+
+        {view === "table" && result?.items.length ? (
+          <BulkApplicantStage key={`stage:${jobListingId}:${search}:${status}:${page}`} applications={isLoading ? [] : result.items} onMoved={refreshApplicants} />
+        ) : null}
         {view === "pipeline" ? (
           <ApplicantPipeline listingId={jobListingId} search={search} selectedStage={status} revision={reloadToken} updatingId={updatingId} onMove={updateStatus} />
         ) : (
