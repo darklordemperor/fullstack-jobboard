@@ -1,6 +1,7 @@
 <?php
 
 use App\Application\JobApplications\Contracts\ResumeStorage;
+use App\Infrastructure\Persistence\Eloquent\JobRecommendations;
 use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\User;
@@ -109,4 +110,19 @@ test('forecast flags leave and interviews for active applications before redistr
         expect($row['risk'])->toBeTrue()->and($row['interviewMinutes'])->toBe(60);
     }
     $this->postJson('/api/v1/employer/workday/rebalance', ['date' => $tomorrow, 'excluded' => []])->assertJsonCount(2, 'data.moves');
+});
+test('ranking includes older literal matches and refreshes saved signals without duplicate history', function () {
+    $u = User::factory()->create(['role' => 'jobseeker']);
+    DB::table('career_profiles')->insert(['jobseeker_id' => $u->id, 'details' => json_encode(['skills' => ['C++', 'ภาษาไทย']])]);
+    $first = JobListing::factory()->published()->create(['title' => 'Senior c++', 'published_at' => now()->subDays(15)]);
+    $second = JobListing::factory()->published()->create(['title' => 'ภาษาไทย', 'published_at' => now()->subDays(14)]);
+    JobListing::factory()->published()->count(15)->create(['title' => 'Other', 'published_at' => now()]);
+    $s = app(JobRecommendations::class);
+    $rows = $s->forCandidate($u->id);
+    expect($rows)->toHaveCount(10)->and(array_column(array_slice($rows, 0, 2), 'id'))->toBe([$second->id, $first->id]);
+    DB::table('saved_job_listings')->insert(['job_listing_id' => $second->id, 'user_id' => $u->id]);
+    $ranked = $s->forCandidate($u->id);
+    expect($ranked[0]['id'])->toBe($second->id)->and($ranked[0]['reasons'])->toContain('skills', 'category');
+    DB::table('dismissed_recommendations')->insert(['job_listing_id' => $second->id, 'user_id' => $u->id]);
+    expect(array_column($s->forCandidate($u->id), 'id'))->not->toContain($second->id);
 });

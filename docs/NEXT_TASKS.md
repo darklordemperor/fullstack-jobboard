@@ -72,24 +72,17 @@ Extend [recruitment analytics](../backend/app/Infrastructure/Persistence/Eloquen
 
 **Done when** — Paginated details, summary counts, and CSV exports reconcile for the selected period. Workspace permissions apply to every request, and switching workspaces clears the prior results.
 
-## Batch D · 2026-12-12
+## Batch D · 2026-12-12 to 2026-12-13
 
 [Implementation and verification](TASK_LOG.md)
 
 - [x] D01 · Navigate calendar months and remember the view
-
 - [x] D02 · Remove individual hiring filters and label CSV exports
-
 - [x] D03 · Explain and confirm proposed workload moves
-
 - [x] D04 · Page and filter deferred notification attempts
-
 - [x] D05 · Recover private bookmark drafts and detect stale writes
-
 - [x] D06 · Schedule safe retries for closed-account file removal
-
 - [x] D07 · Unify the candidate application timeline
-
 - [x] D08 · Forecast recruiting capacity and open redistribution
-
 - [x] D09 · Aggregate hiring metrics and paginate in SQL
+- [x] D10 · Accelerate cold rankings and coordinate cache misses

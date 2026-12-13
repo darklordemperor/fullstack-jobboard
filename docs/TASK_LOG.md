@@ -816,7 +816,7 @@ Checked a Git snapshot excluding unrelated local edits. The 41 changed files inc
 - Chromium ran `npx playwright test organizer.spec.ts discovery.spec.ts --project chromium` against isolated services. All four journeys passed. No full cross-browser run. SonarCloud was not run because SONAR_TOKEN was unavailable.
 - Deploy migrations before switching traffic and restart notification workers. No push or deployment was performed.
 
-## 2026-12-12 · Batch D · Candidate and recruiter workflows
+## 2026-12-12 to 2026-12-13 · Batch D · Candidate and recruiter workflows
 
 Each task commit begins with its ID. Tests listed per task ran locally on the working checkout unless specified. Backend checks use the isolated Compose test profile.
 
@@ -1017,7 +1017,7 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 
 **Goal** — Reduce application data transferred to PHP while keeping detail pages, summaries and CSV totals consistent.
 
-**Git** — Search for `D09 Aggregate hiring metrics and paginate in SQL`
+**Git** — c231667
 
 **Status** — Completed locally
 
@@ -1032,3 +1032,43 @@ Each task commit begins with its ID. Tests listed per task ran locally on the wo
 - [2026_12_12_202000_analytics_cohort_index.php](<../backend/database/migrations/2026_12_12_202000_analytics_cohort_index.php>)
 - [RecruitmentAnalytics.php](<../backend/app/Infrastructure/Persistence/Eloquent/RecruitmentAnalytics.php>)
 - [Analytics.php](<../backend/tests/Benchmarks/Analytics.php>)
+
+### D10 · Accelerate cold rankings and coordinate cache misses · 2026-12-13
+
+**Goal** — Keep median cold latency under 150 ms at 10k and 1,000 ms at 100k. Keep warm latency under 50 ms at 100k while preserving ranking and sharing concurrent work.
+
+**Git** — Search for `D10 Accelerate cold rankings and coordinate cache misses`.
+
+**Status** — Completed locally
+
+**Changes** — Use the latest ten eligible listings as fallback candidates. MySQL also retains possible attribute, salary and literal skill matches. Multibyte text stays eligible for the original PHP scoring pass. Recheck eligibility when presenting cached IDs. Use an indexed union of saved and applied listing IDs before loading preference signals. EXPLAIN changed from a full listing scan to primary key lookups for those IDs. A per-fingerprint lock and a second cache check coordinate simultaneous readers. Refresh the catalog generation after committed changes.
+
+**Verification** — A simulated clock shift crossed Bangkok midnight and invalidated the old test. Age the entry directly to test two stale reads on the same catalog day. An intermediate run measured 1037.92 ms cold and 84.92 ms warm at 100k before the history query change. Final MySQL 8 and Redis 7 run used five cold and five warm calls at each scale on isolated synthetic data. Both exhaustive top-ten comparisons, concurrent reader pairs with one ranking query, unique background refreshes, queue workers, closure and moderation checks passed. The PHP test also covers C++, Thai text, old matches, changed preferences and dismissal.
+
+| Listings | Mode | Median ms | p95 ms | Queries | Peak PHP MiB |
+| --- | --- | --- | --- | --- | --- |
+| 10,000 | Cold | 44.89 | 443.35 | 9 | 34 |
+| 10,000 | Warm | 5.25 | 6.90 | 7 | 34 |
+| 100,000 | Cold | 394.49 | 448.04 | 9 | 36 |
+| 100,000 | Warm | 4.54 | 6.32 | 7 | 36 |
+
+Run `docker compose -p dbatchten -f compose.benchmark.yml run --rm -T benchmark` on fresh isolated services, then `docker compose -p dbatchten -f compose.benchmark.yml down`.
+
+**Follow-up** — Apply the index migration. Use shared Redis for cross-process coordination. Five samples make p95 the slowest observation. This skills-only benchmark uses mostly ASCII text. Broad signals and multilingual catalogs may send many more rows to PHP. These timings do not establish production latency.
+
+**Files**
+
+- [2026_12_12_203000_ranking_candidate_index.php](<../backend/database/migrations/2026_12_12_203000_ranking_candidate_index.php>)
+- [JobRecommendations.php](<../backend/app/Infrastructure/Persistence/Eloquent/JobRecommendations.php>)
+- [Recommendations.php](<../backend/tests/Benchmarks/Recommendations.php>)
+- [BatchDTest.php](<../backend/tests/Feature/BatchDTest.php>)
+
+## Batch D verification · 2026-12-13
+
+Checked an isolated Git snapshot without unrelated pending edits. The batch changes 46 files, including this log and the checklist. The ten task commits are ordered D01 through D10. The file purge prerequisite sits between D05 and D06. Use `git log --oneline 67f225f..HEAD` and `git show --stat ae15f99` for the sequence and prerequisite files.
+
+- Isolated Compose backend-test ran `vendor/bin/pest --compact` with 189 passed and 4,363 assertions. The optional SQLite scale test was skipped. The two MySQL harnesses ran separately on the working checkout against temporary databases.
+- Pint corrected a spacing issue in the forecast and formatted the benchmark. The final dirty pass and formatting check passed.
+- Frontend typecheck, ESLint, Next.js production build and OpenAPI regeneration passed with no API type drift. Vitest passed all 739 tests across 58 files. jsdom printed non-fatal network errors.
+- Four Chromium tests passed in discovery.spec.ts and organizer.spec.ts against the isolated browser stack. Other browsers and the full E2E suite were not run. Sonar credentials were unavailable.
+- Deploy migrations before enabling the updated API and client. Restart workers and run the scheduler. No deployment or remote push was performed.

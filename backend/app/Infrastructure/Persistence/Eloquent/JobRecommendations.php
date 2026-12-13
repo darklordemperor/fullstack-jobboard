@@ -15,7 +15,7 @@ final readonly class JobRecommendations
 
     public static function invalidate(): void
     {
-        DB::afterCommit(static fn () => Cache::put('ranking:catalog', bin2hex(random_bytes(12)), 3600));
+        DB::afterCommit(static fn () => Cache::forever('ranking:catalog', bin2hex(random_bytes(12))));
     }
 
     public function forCandidate(int $user, bool $refresh = false): array
@@ -25,17 +25,24 @@ final readonly class JobRecommendations
         $eligible = JobListing::query()->acceptingApplications()->whereNotIn('id', $applied)->whereNotIn('id', $hidden);
         $signals = $this->signals($user);
         $fingerprint = [$signals, (clone $hidden)->orderBy('job_listing_id')->pluck('job_listing_id'), (clone $applied)->orderBy('job_listing_id')->pluck('job_listing_id'), now('Asia/Bangkok')->toDateString(), Cache::get('ranking:catalog')];
-        $key = 'recommendations:v2:'.$user.':'.hash('sha256', json_encode($fingerprint, JSON_THROW_ON_ERROR));
-        $cached = $refresh ? null : Cache::get($key);
-        if ($cached === null) {
-            $ranked = self::rank(clone $eligible, $signals);
-            Cache::put($key, [$ranked, now()->timestamp], 300);
-        } else {
-            [$ranked,$created] = $cached;
-            if (now()->timestamp - $created >= 240) {
-                RefreshRecommendations::dispatch($user);
-            }
+        $key = 'recommendations:v3:'.$user.':'.hash('sha256', json_encode($fingerprint, JSON_THROW_ON_ERROR));
+        $cached = Cache::get($key);
+        if ($cached === null || $refresh) {
+            $observed = $cached[2] ?? null;
+            $cached = Cache::lock($key.':lock', 120)->block(30, static function () use ($key, $observed, $eligible, $signals) {
+                $latest = Cache::get($key);
+                if ($latest !== null && $latest[2] !== $observed) {
+                    return $latest;
+                }
+                $result = [self::rank(clone $eligible, $signals), now()->timestamp, bin2hex(random_bytes(8))];
+                Cache::put($key, $result, 300);
+
+                return $result;
+            });
+        } elseif (now()->timestamp - $cached[1] >= 240) {
+            RefreshRecommendations::dispatch($user);
         }
+        $ranked = $cached[0];
         $jobs = $eligible->whereIn('id', array_column($ranked, 'id'))->with('employer:id,name')->get()->keyBy('id');
 
         return self::present($ranked, $jobs);
@@ -48,8 +55,31 @@ final readonly class JobRecommendations
             return $eligible->latest('published_at')->orderByDesc('id')->limit(10)->pluck('id')->map(fn ($id) => ['id' => $id, 'score' => 0, 'reasons' => []])->all();
         }
         $query = (clone $eligible)->select(['id', 'title', 'description', 'location', 'category', 'salary_minimum', 'salary_maximum', 'work_mode', 'employment_type', 'published_at'])->toBase();
-        $rows = $query->getConnection()->getDriverName() === 'mysql' ? $query->lazyById(1000) : $query->cursor();
-        foreach ($rows as $job) {
+        // Keep the ten newest zero-score candidates as well as every possible positive match.
+        if ($query->getConnection()->getDriverName() === 'mysql') {
+            $newest = (clone $eligible)->latest('published_at')->orderByDesc('id')->limit(10)->pluck('id');
+            $query->where(static function ($q) use ($signals, $newest) {
+                $q->whereIn('id', $newest);
+                foreach (['category' => 'category', 'location' => 'location', 'employment' => 'employment_type', 'mode' => 'work_mode'] as $signal => $column) {
+                    if ($signals[$signal]) {
+                        $q->orWhereIn($column, array_unique($signals[$signal]));
+                    }
+                }
+                foreach ($signals['salary'] as [$floor,$cap]) {
+                    if ($floor <= $cap) {
+                        $q->orWhere(fn ($s) => $s->where('salary_maximum', '>=', $floor)->where('salary_minimum', '<=', $cap));
+                    }
+                }
+                if ($signals['terms']) {
+                    // Unicode case folding stays in PHP. Only prune ASCII rows with no literal match.
+                    $q->orWhereRaw('length(title)<>char_length(title) or length(description)<>char_length(description)');
+                    foreach (array_unique($signals['terms']) as $term) {
+                        $q->orWhereRaw("locate(cast(? as binary),cast(lower(concat(title,' ',description)) as binary))>0", [mb_strtolower($term)]);
+                    }
+                }
+            });
+        }
+        foreach ($query->cursor() as $job) {
             $reasons = self::matches($job, $signals);
             $best[] = ['id' => $job->id, 'score' => array_sum($reasons), 'reasons' => array_keys($reasons), 'published' => $job->published_at];
             if (count($best) >= 100) {
@@ -99,10 +129,10 @@ final readonly class JobRecommendations
                 $signals['salary'][] = [$filters['salaryFloor'] ?? 0, $filters['salaryCap'] ?? PHP_INT_MAX];
             }
         }
-        $jobs = DB::table('job_listings')->whereNull('moderation_hidden_at')->where(function ($q) use ($user) {
-            $q->whereIn('id', DB::table('saved_job_listings')->where('user_id', $user)->select('job_listing_id'))
-                ->orWhereIn('id', DB::table('job_applications')->where('applicant_id', $user)->select('job_listing_id'));
-        })->latest('published_at')->limit(30)->get(['category', 'location', 'employment_type', 'work_mode']);
+        $history = DB::table('saved_job_listings')->where('user_id', $user)->select('job_listing_id')
+            ->union(DB::table('job_applications')->where('applicant_id', $user)->select('job_listing_id'));
+        $jobs = DB::table('job_listings')->joinSub($history, 'history', 'history.job_listing_id', '=', 'job_listings.id')
+            ->whereNull('moderation_hidden_at')->latest('published_at')->orderByDesc('job_listings.id')->limit(30)->get(['category', 'location', 'employment_type', 'work_mode']);
         foreach ($jobs as $job) {
             $signals['category'][] = $job->category;
             $signals['location'][] = $job->location;
