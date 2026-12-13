@@ -22,6 +22,84 @@
     { "name": "Notifications", "description": "In-app notifications and read state" }
   ],
   "paths": {
+    "/employer/workday/analytics/listings": {
+      "get": {
+        "operationId": "analyticsListings",
+        "summary": "analytics listings",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "page",
+                        "more"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "title"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "more": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
     "/employer/workday/forecast": {
       "get": {
         "operationId": "recruiterForecast",
@@ -861,7 +939,9 @@
                                 "type": "string"
                               }
                             }
-                          }
+                          },
+                          "maxItems": 1,
+                          "description": "Selected listing in this workspace, if present"
                         }
                       }
                     }

@@ -1137,3 +1137,28 @@ Each task has its own local commit. Git references use the unique subject. Backe
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [JobApplicationTimeline.tsx](<../frontend/src/features/applications/presentation/components/JobApplicationTimeline.tsx>)
 - [batchE.test.tsx](<../frontend/tests/batchE.test.tsx>)
+
+### E04 · Make analytics listings searchable · 2026-12-13
+
+**Goal** — Replace the full workspace listing array on every report with a searchable, paginated selector.
+
+**Status** — Completed locally
+
+**Changes** — Replace the full title list with a 15-item workspace lookup. Search waits 300 ms and cancels obsolete requests. Match literal search text, distinguish duplicate titles by ID and keep the selected title in report results. Pagination and CSV retain the listing ID.
+
+**Verification** — The first working-tree test passed 9 assertions. A scratch copy with mixed routes exposed a dependency on an unrelated campaign controller. Rebuilt the snapshot from the scoped Git tree. All three analytics cases passed with 31 assertions.
+
+**Follow-up** — The report listings field now contains only the selected listing. Deploy the client and API together.
+
+**Git** — E04 Make analytics listings searchable
+
+**Files**
+
+- [RecruitmentAnalytics.php](<../backend/app/Infrastructure/Persistence/Eloquent/RecruitmentAnalytics.php>)
+- [RecruiterWorkdayController.php](<../backend/app/Http/Controllers/Api/RecruiterWorkdayController.php>)
+- [api.php](<../backend/routes/api.php>)
+- [openapi.json](<../backend/resources/openapi.json>)
+- [BatchETest.php](<../backend/tests/Feature/BatchETest.php>)
+- [page.tsx](<../frontend/src/app/(dashboard)/employer/analytics/page.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)

@@ -12,7 +12,7 @@ final class RecruitmentAnalytics
         $until = $end->addDay();
         $previous = $start->subDays((int) $start->diffInDays($until));
 
-        return ['current' => $this->period($owner, $start, $until, $filters), 'previous' => $this->period($owner, $previous, $start, $filters), 'listings' => DB::table('job_listings')->where('employer_id', $owner)->orderBy('title')->orderBy('id')->get(['id', 'title'])->all()];
+        return ['current' => $this->period($owner, $start, $until, $filters), 'previous' => $this->period($owner, $previous, $start, $filters), 'listings' => isset($filters['listing']) ? DB::table('job_listings')->where('employer_id', $owner)->where('id', $filters['listing'])->get(['id', 'title'])->all() : []];
     }
 
     private function period(int $owner, CarbonImmutable $start, CarbonImmutable $until, array $filters): array
@@ -86,5 +86,17 @@ sum(case when a.status_changed_at>=a.created_at then 1 else 0 end) as timed")
     private static function rate(int $value, int $total): ?float
     {
         return $total ? round(100 * $value / $total, 1) : null;
+    }
+
+    public function listings(int $owner, string $text, int $page): array
+    {
+        $query = DB::table('job_listings')->where('employer_id', $owner);
+        if ($text !== '') {
+            $escaped = strtr($text, ['!' => '!!', '%' => '!%', '_' => '!_']);
+            $query->whereRaw("title LIKE ? ESCAPE '!'", ['%'.$escaped.'%']);
+        }
+        $result = $query->orderBy('title')->orderBy('id')->simplePaginate(15, ['id', 'title'], 'page', $page);
+
+        return ['items' => $result->items(), 'page' => $page, 'more' => $result->hasMorePages()];
     }
 }

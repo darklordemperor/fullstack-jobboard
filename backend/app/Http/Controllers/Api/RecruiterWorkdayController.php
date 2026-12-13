@@ -207,4 +207,12 @@ final class RecruiterWorkdayController
 
         return ApiResponse::success(['items' => $service->days($owner, $this->teams->applicationAssignees($owner), $request->integer('days'))])->header('Cache-Control', 'private, no-store');
     }
+
+    public function listings(Request $request, RecruitmentAnalytics $report): JsonResponse
+    {
+        abort_unless($request->user()->role === 'employer', 403);
+        $input = $request->validate(['search' => 'nullable|string|max:120', 'page' => 'sometimes|integer|min:1|max:100000']);
+
+        return ApiResponse::success($report->listings(RecruitingWorkspaceAccess::employerId($request), $input['search'] ?? '', $request->integer('page', 1)))->header('Cache-Control', 'private, no-store');
+    }
 }

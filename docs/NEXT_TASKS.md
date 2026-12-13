@@ -109,7 +109,7 @@ Use the active English or Thai language for event descriptions, filters, paginat
 
 **Done when** — Switching language updates all timeline labels without losing the current page or event filter. Timed events show their time zone.
 
-### E04 · Make analytics listings searchable
+### E04 · Completed · Make analytics listings searchable
 
 Replace the full workspace listing array on every report with a searchable, paginated selector.
 

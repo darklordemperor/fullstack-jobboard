@@ -268,6 +268,7 @@ Route::patch('/employer/applications/{jobApplication}/status', [JobApplicationCo
 Route::middleware(['auth:sanctum', RecruitingWorkspaceAccess::class.':applications'])->group(function (): void {
     Route::get('/employer/workday/forecast', [RecruiterWorkdayController::class, 'forecast']);
     Route::post('/employer/workday/rebalance', [RecruiterWorkdayController::class, 'rebalance']);
+    Route::get('/employer/workday/analytics/listings', [RecruiterWorkdayController::class, 'listings']);
     Route::get('/employer/workday/analytics', [RecruiterWorkdayController::class, 'analytics']);
     Route::get('/employer/workday', RecruiterWorkdayController::class);
     Route::get('/employer/workday/availability', [RecruiterAvailabilityController::class, 'show']);

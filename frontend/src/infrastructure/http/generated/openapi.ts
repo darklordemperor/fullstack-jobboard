@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/employer/workday/analytics/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** analytics listings */
+        get: operations["analyticsListings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employer/workday/forecast": {
         parameters: {
             query?: never;
@@ -3705,6 +3722,38 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    analyticsListings: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: {
+                                id: number;
+                                title: string;
+                            }[];
+                            page: number;
+                            more: boolean;
+                        };
+                    };
+                };
+            };
+        };
+    };
     recruiterForecast: {
         parameters: {
             query: {
@@ -3950,6 +3999,7 @@ export interface operations {
                                 page: number;
                                 lastPage: number;
                             };
+                            /** @description Selected listing in this workspace, if present */
                             listings: {
                                 id: number;
                                 title: string;

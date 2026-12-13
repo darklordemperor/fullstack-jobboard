@@ -160,11 +160,7 @@ function Dashboard() {
           </div>
           <section className="space-y-4 rounded-xl border bg-white p-4">
             <div className="flex flex-wrap gap-3">
-              <select aria-label={t("All listings")} className="max-w-full rounded border p-2" value={filters.listing ?? ""}
-                onChange={e=>drill({...filters,page:1,listing:e.target.value || undefined})}>
-                <option value="">{t("All listings")}</option>
-                {data.listings.map(job=><option key={job.id} value={job.id}>{job.title} #{job.id}</option>)}
-              </select>
+              <ListingLookup selected={data.listings[0]} change={listing=>drill({...filters,page:1,listing})}/>
               <button className="underline" onClick={()=>drill({})}>{t("Clear filters")}</button>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -253,4 +249,38 @@ function Dashboard() {
 export default function AnalyticsPage() {
   const workspace = useRecruitingWorkspace();
   return <Dashboard key={workspace?.ownerId ?? "own"} />;
+}
+
+function ListingLookup({selected,change}:{selected?: Report["listings"][number]; change:(id?:string)=>void}) {
+  const t=useJobBoardText();
+  const [query,setQuery]=useState("");
+  const [page,setPage]=useState(1);
+  const [result,setResult]=useState<{items:Report["listings"];more:boolean}>();
+  const [error,setError]=useState(false);
+  const [retry,setRetry]=useState(0);
+  useEffect(()=>{
+    const controller=new AbortController();
+    const timer=setTimeout(()=>{
+      apiClient.get("/api/v1/employer/workday/analytics/listings",{params:{search:query,page},signal:controller.signal})
+        .then(({data})=>{if(!controller.signal.aborted)setResult(data.data)})
+        .catch(()=>{if(!controller.signal.aborted)setError(true)});
+    },300);
+    return ()=>{controller.abort();clearTimeout(timer)};
+  },[page,query,retry]);
+  function go(value:number) {setPage(value);setResult(undefined);setError(false)}
+  return <div className="flex max-w-full flex-wrap items-center gap-2">
+    <input type="search" aria-label={t("Search listing titles")} placeholder={t("Search listing titles")} value={query} maxLength={120}
+      className="max-w-full rounded border p-2" onChange={e=>{setQuery(e.target.value);go(1)}}/>
+    <select aria-label={t("All listings")} className="max-w-full rounded border p-2" value={selected?.id??""}
+      onChange={e=>change(e.target.value||undefined)}>
+      <option value="">{t("All listings")}</option>
+      {selected && <option value={selected.id}>{selected.title} #{selected.id}</option>}
+      {result?.items.filter(job=>job.id!==selected?.id).map(job=><option key={job.id} value={job.id}>{job.title} #{job.id}</option>)}
+    </select>
+    {error?<button onClick={()=>{go(page);setRetry(v=>v+1)}}>{t("Retry")}</button>:!result?<span role="status">{t("Searching listings")}</span>:<>
+      {!result.items.length && <span>{t("No matching listings")}</span>}
+      {page>1 && <button className="underline" onClick={()=>go(page-1)}>{t("Previous listings")}</button>}
+      {result.more && <button className="underline" onClick={()=>go(page+1)}>{t("More listings")}</button>}
+    </>}
+  </div>;
 }
