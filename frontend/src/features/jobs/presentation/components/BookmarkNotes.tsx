@@ -13,7 +13,38 @@ export function BookmarkNotes() {
   const pending = useRef<Record<number,Promise<void>>>({});
   const timers = useRef<Record<number,ReturnType<typeof setTimeout>>>({});
   const versions = useRef<Record<number,string>>({});
-  const [conflict,setConflict]=useState(false);
+  const [conflicts,setConflicts]=useState<Record<number,Row|null>>({});
+  const generations=useRef<Record<number,number>>({});
+  function clearConflict(id:number){
+    setConflicts(old=>{const next={...old};delete next[id];return next});
+  }
+  async function compare(id:number){
+    clearTimeout(timers.current[id]);
+    const sequence=(generations.current[id]??0)+1;
+    generations.current[id]=sequence;
+    setConflicts(old=>({...old,[id]:null}));
+    try{
+      const rows:Row[]=(await apiClient.get(path)).data.data.items;
+      if(sequence!==generations.current[id])return;
+      const current=rows.find(row=>row.id===id);
+      if(!current?.version)throw new Error("missing");
+      setConflicts(old=>({...old,[id]:current}));
+      setMessage("Review competing edits");
+    }catch{setMessage("Could not update notes")}
+  }
+  async function acceptServer(server:Row){
+    setBusy(true);
+    try{
+      const current:Row|undefined=(await apiClient.get(path)).data.data.items.find((row:Row)=>row.id===server.id);
+      if(!current || current.version!==server.version){await compare(server.id);return}
+      versions.current[server.id]=server.version!;
+      setRows(old=>old.map(row=>row.id===server.id?server:row));
+      discard(server.id);
+      if(server.draft)setDrafts(old=>({...old,[server.id]:{...server,...server.draft}}));
+      clearConflict(server.id);
+      setMessage("Server version restored");
+    }catch{setMessage("Could not update notes")}finally{setBusy(false)}
+  }
   function persist(row: Row, mode:"save"|"draft"|"discard") {
     const id=row.id;
     clearTimeout(timers.current[id]);
@@ -25,17 +56,18 @@ export function BookmarkNotes() {
     pending.current[id]=task;
     return task;
   }
-  function failure(error:unknown){
+  function failure(error:unknown,id?:number){
     const changed=(error as {response?:{status:number}})?.response?.status===409;
-    if(changed)setConflict(true);
-    setMessage(changed?"Bookmark changed elsewhere. Copy your edits before reloading.":"Could not update notes");
+    if(changed && id){void compare(id);return}
+    setMessage("Could not update notes");
   }
   function change(row:Row) {
     setDrafts(old=>({...old,[row.id]:row}));
     clearTimeout(timers.current[row.id]);
     setMessage("");
+    if(row.id in conflicts)return;
     timers.current[row.id]=setTimeout(()=>{
-      void persist(row,"draft").then(()=>setMessage("Draft saved")).catch(failure);
+      void persist(row,"draft").then(()=>setMessage("Draft saved")).catch(error=>failure(error,row.id));
     },400);
   }
   useEffect(()=>{
@@ -60,6 +92,7 @@ export function BookmarkNotes() {
     try {
       if (job) {
         await persist(job,remove?"discard":"save");
+        clearConflict(job.id);
         discard(job.id);
         setMessage(remove?"Draft discarded":"Note saved");
         setRows(old=>old.map(x=>x.id===job.id?{...job,draft:null}:x));
@@ -70,11 +103,11 @@ export function BookmarkNotes() {
           if(item.version) versions.current[item.id]=item.version;
           if(item.draft)restored[item.id]={...item,...item.draft};
         }
-        setRows(items); setDrafts(restored);setConflict(false);
+        setRows(items); setDrafts(restored);setConflicts({});
         if(Object.keys(restored).length)setMessage("Draft restored");
       }
     } catch(error) {
-      failure(error);
+      failure(error,job?.id);
     } finally {
       setBusy(false);
     }
@@ -84,7 +117,7 @@ export function BookmarkNotes() {
     <details
       className="rounded-xl border border-slate-200 bg-white p-4 text-sm"
       onToggle={(e) => {
-        if (e.currentTarget.open && !Object.keys(drafts).length) void sync();
+        if (e.currentTarget.open && !Object.keys(drafts).length && !Object.keys(conflicts).length) void sync();
       }}
     >
       <summary className="cursor-pointer font-semibold text-emerald-900">
@@ -98,13 +131,13 @@ export function BookmarkNotes() {
         </select>
       </label>
       <p role="status">{message ? t(message) : !busy && !visible.length ? t("No bookmarks here") : ""}</p>
-      {conflict && <button type="button" onClick={()=>{if(window.confirm(t("Discard unsaved changes?")))void sync()}}>{t("Reload saved notes")}</button>}
       {visible.map((row) => (
         <form
           className="grid gap-2 border-t py-3"
           key={row.id}
           onSubmit={(e) => {
             e.preventDefault();
+            if(row.id in conflicts)return;
             const data = new FormData(e.currentTarget);
             void sync({
               ...row,
@@ -113,6 +146,33 @@ export function BookmarkNotes() {
             });
           }}
         >
+          {row.id in conflicts && <div className="grid gap-3 rounded border border-amber-400 p-3 sm:grid-cols-2">
+            <div><strong>{t("Your edits")}</strong>
+              <p className="whitespace-pre-wrap break-words">{(drafts[row.id]??row).note||"—"}</p>
+              <p>{(drafts[row.id]??row).priority}</p>
+            </div>
+            <div><strong>{t("Server version")}</strong>
+              {conflicts[row.id] && <>
+                <p className="whitespace-pre-wrap break-words">{(conflicts[row.id]?.draft??conflicts[row.id])?.note||"—"}</p>
+                <p>{(conflicts[row.id]?.draft??conflicts[row.id])?.priority}</p>
+              </>}
+              <button className="underline" type="button" disabled={busy} onClick={()=>void compare(row.id)}>{t("Refresh comparison")}</button>
+            </div>
+            {conflicts[row.id] && <div className="flex flex-wrap gap-3 sm:col-span-2">
+              <button type="button" disabled={busy} onClick={()=>void acceptServer(conflicts[row.id]!)}>{t("Keep server version")}</button>
+              <button type="button" disabled={busy} onClick={()=>{
+                const server=conflicts[row.id]!;
+                const local=drafts[row.id]??row;
+                const merged=[local.note,(server.draft??server).note].filter(Boolean).join("\n");
+                change({...local,note:merged});
+              }}>{t("Combine in editor")}</button>
+              <button type="button" className="font-bold underline" disabled={busy||((drafts[row.id]??row).note?.length??0)>2000} onClick={()=>{
+                versions.current[row.id]=conflicts[row.id]!.version!;
+                void sync(drafts[row.id]??row);
+              }}>{t("Save my version")}</button>
+              <span>{(drafts[row.id]??row).note?.length??0}/2000</span>
+            </div>}
+          </div>}
           <label className="grid gap-1 font-semibold">
             {row.title}
             <textarea
@@ -129,6 +189,7 @@ export function BookmarkNotes() {
                 {levels}
               </select>
             </label>
+            {!(row.id in conflicts) && <>
             <button disabled={busy} className="font-bold text-emerald-800">
               {t("Save note")}
             </button>
@@ -143,6 +204,7 @@ export function BookmarkNotes() {
                 {t("Delete note")}
               </button>
             )}
+            </>}
           </div>
         </form>
       ))}

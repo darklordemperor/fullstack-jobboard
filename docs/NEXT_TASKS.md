@@ -121,7 +121,7 @@ Link interview and offer events to the corresponding record, including older off
 
 **Done when** — Two interviews and two offers on one application resolve to the correct records. Removed or inaccessible records have a clear fallback and disclose no private content.
 
-### E06 · Resolve competing bookmark edits
+### E06 · Completed · Resolve competing bookmark edits
 
 Show local and server versions side by side after a conflict. Allow keeping either version or editing a merged note.
 

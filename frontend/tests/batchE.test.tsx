@@ -46,3 +46,25 @@ it("requests the selected event and shows a neutral fallback when removed",async
  await screen.findByText("This record is unavailable.");
  expect(get).toHaveBeenCalledWith("/api/v1/jobseeker/activity/55",{params:{event:"sent-34"}});
 });
+
+import {BookmarkNotes} from "@/features/jobs/presentation/components/BookmarkNotes";
+it("merges one bookmark, checks a third revision and leaves other drafts untouched",async()=>{
+ let revision=1;
+ vi.spyOn(apiClient,"get").mockImplementation(async()=>({data:{data:{items:[
+  {id:1,title:"First",priority:"normal",note:"server"+revision,version:"1-"+revision},
+  {id:2,title:"Second",priority:"high",note:null,draft:{note:"other draft",priority:"high"},version:"2-1"}
+ ]}}}));
+ const put=vi.spyOn(apiClient,"put").mockImplementation(async()=>{revision++;throw {response:{status:409}}});
+ const box=render(<BookmarkNotes/>).container.querySelector("details")!;
+ box.open=true;fireEvent(box,new Event("toggle"));
+ fireEvent.change(await screen.findByLabelText("First"),{target:{value:"mine"}});
+ fireEvent.click(screen.getAllByText("Save note")[0]);
+ fireEvent.click(await screen.findByText("Combine in editor"));
+ expect((screen.getByLabelText("First") as HTMLTextAreaElement).value).toBe("mine\nserver2");
+ fireEvent.click(screen.getByText("Save my version"));
+ await screen.findByText("server3");
+ expect(put).toHaveBeenLastCalledWith(expect.any(String),expect.objectContaining({version:"1-2",note:"mine\nserver2"}));
+ fireEvent.click(screen.getByText("Keep server version"));
+ await screen.findByDisplayValue("server3");
+ expect(screen.getByDisplayValue("other draft")).toBeTruthy();
+});

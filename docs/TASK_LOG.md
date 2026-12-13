@@ -1192,3 +1192,23 @@ Each task has its own local commit. Git references use the unique subject. Backe
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [batchE.test.tsx](<../frontend/tests/batchE.test.tsx>)
 - [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+
+### E06 · Resolve competing bookmark edits · 2026-12-13
+
+**Goal** — Show local and server versions side by side after a conflict. Allow keeping either version or editing a merged note.
+
+**Status** — Completed locally
+
+**Changes** — Track conflicts per bookmark. Stop automatic writes to that row while comparing local text and priority with the latest remote draft or note. Keep either version or combine in the editable field. Revalidate the version on adoption and enforce the note length before saving.
+
+**Verification** — 18 focused Vitest cases passed. Simulated two consecutive 409 responses, checked that the merge used the second version, accepted a newer server copy and preserved a separate draft.
+
+**Follow-up** — Uses the existing optimistic concurrency API. An unavailable server copy does not silently discard local text.
+
+**Git** — E06 Resolve competing bookmark edits
+
+**Files**
+
+- [BookmarkNotes.tsx](<../frontend/src/features/jobs/presentation/components/BookmarkNotes.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [batchE.test.tsx](<../frontend/tests/batchE.test.tsx>)
