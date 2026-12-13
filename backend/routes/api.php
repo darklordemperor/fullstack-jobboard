@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AdminAuditLogController;
 use App\Http\Controllers\Api\AdminDashboardController;
 use App\Http\Controllers\Api\AdminJobListingReportController;
 use App\Http\Controllers\Api\AdminOperationsController;
+use App\Http\Controllers\Api\AdminResumeRetentionController;
 use App\Http\Controllers\Api\ApplicationAssignmentController;
 use App\Http\Controllers\Api\ApplicationMessageController;
 use App\Http\Controllers\Api\Auth\AccountSecurityController;
@@ -52,6 +53,9 @@ Route::post('/admin/operations/file-scans/{scan}/retry', [AdminOperationsControl
     ->middleware('auth:sanctum')->whereUuid('scan');
 Route::post('/admin/operations/maintenance/{failure}/retry', [AdminOperationsController::class, 'retryMaintenance'])
     ->middleware(['auth:sanctum', 'throttle:10,1'])->whereNumber('failure');
+Route::get('/admin/resume-retention', [AdminResumeRetentionController::class, 'preview'])->middleware('auth:sanctum');
+Route::post('/admin/resume-retention/{application}', [AdminResumeRetentionController::class, 'remove'])
+    ->middleware(['auth:sanctum', 'throttle:20,1'])->whereNumber('application');
 Route::post('/admin/operations/digest-runs/{run}/retry', [AdminOperationsController::class, 'retryDigest'])
     ->middleware(['auth:sanctum', 'throttle:20,1'])->whereNumber('run');
 Route::get('/admin/users', [AdminDashboardController::class, 'users'])
@@ -99,7 +103,6 @@ Route::prefix('auth')->group(function (): void {
 
 Route::get('/me', [AuthenticatedSessionController::class, 'show'])
     ->middleware('auth:sanctum');
-
 Route::get('/jobseeker/account-export', CandidateDataExportController::class)
     ->middleware(['auth:sanctum', 'throttle:5,1']);
 Route::get('/jobseeker/account-closure', [CandidateAccountClosureController::class, 'show'])

@@ -2,6 +2,7 @@
 
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { isAxiosError } from "axios";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import { apiClient } from "@/infrastructure/http/apiClient";
@@ -139,6 +140,7 @@ export default function OperationsPage() {
           <div>
             <h1 className="text-3xl font-bold">{t("Operations")}</h1>
             <p className="mt-2 text-slate-700">{t("Scheduler activity and failed queue jobs. Times are shown in Bangkok time.")}</p>
+            <Link href="/admin/operations/resume-retention" className="mt-3 inline-block text-sm font-semibold text-emerald-800 underline">Review resume retention</Link>
           </div>
           <button type="button" disabled={busy} onClick={refresh} className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-emerald-800 hover:bg-emerald-50 disabled:opacity-60">
             {t("Refresh status")}
