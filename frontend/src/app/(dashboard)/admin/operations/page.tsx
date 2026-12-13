@@ -19,10 +19,11 @@ const taskDetails: Record<Operations["tasks"][number]["command"], { name: string
   "jobs:saved-search-digests": { name: "Saved search digests", schedule: "Every minute", unit: "sent" },
   "jobs:close-expired": { name: "Close expired listings", schedule: "Every minute", unit: "closed" },
   "interviews:send-reminders": { name: "Interview reminders", schedule: "Every minute", unit: "appointments reminded" },
+  "onboarding:send-reminders": { name: "Onboarding reminders", schedule: "Daily at 08:15 Bangkok time", unit: "sent" },
   "files:scan-private": { name: "Private file scans", schedule: "Every minute", unit: "processed" },
   "applications:send-sla-reminders": { name: "Recruiter reminders", schedule: "Hourly", unit: "sent" },
-  "accounts:purge-resumes": { name: "Closed-account resume purge", schedule: "Every five minutes", unit: "purged" },
   "jobs:deadline-reminders": { name: "Deadline reminders", schedule: "Every five minutes", unit: "sent" },
+  "accounts:purge-resumes": { name: "Closed-account resume purge", schedule: "Every five minutes", unit: "purged" },
 };
 
 const statusLabels: Record<Run["status"], string> = {

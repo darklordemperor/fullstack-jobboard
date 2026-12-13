@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useRecruitingPanel } from "../hooks/useRecruitingPanel";
 
@@ -10,6 +11,11 @@ export function OnboardingChecklist({
   role: "employer" | "jobseeker";
 }) {
   const t = useJobBoardText();
+  const [{ today, tomorrow }] = useState(() => {
+    const bangkokDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Bangkok" });
+    const now = Date.now();
+    return { today: bangkokDate.format(now), tomorrow: bangkokDate.format(now + 86_400_000) };
+  });
   const path = `/api/v1/job-applications/${applicationId}/onboarding`;
   const { data, busy, notice, submit } =
     useRecruitingPanel<
@@ -34,10 +40,12 @@ export function OnboardingChecklist({
         <div className="my-3" key={task.id}>
           <strong>{task.title}</strong>
           <p>
-            {task.responsible} · Due {task.dueOn}
+            {t(task.responsible === "employer" ? "Employer" : "Candidate")} · {t("Due date")} <time dateTime={task.dueOn}>{task.dueOn}</time>
           </p>
+          {!task.completedAt && task.dueOn < today && <p className="text-sm font-semibold text-rose-800">{t("Overdue")}</p>}
+          {!task.completedAt && task.dueOn >= today && task.dueOn <= tomorrow && <p className="text-sm font-semibold text-amber-800">{t("Due soon")}</p>}
           {task.completedAt
-            ? "Completed"
+            ? t("Completed")
             : task.responsible === role && (
                 <button
                   disabled={busy}

@@ -62,6 +62,16 @@ Artisan::command(MonitoredScheduledTask::InterviewReminders->value, function (Se
 
 Schedule::command(MonitoredScheduledTask::InterviewReminders->value)->everyMinute()->withoutOverlapping(5);
 
+Artisan::command(MonitoredScheduledTask::OnboardingReminders->value, function (MaintenanceOperations $maintenance, RecordScheduledTaskRun $runs): int {
+    $task = MonitoredScheduledTask::OnboardingReminders;
+    $result = $runs->execute($task, static fn (DateTimeImmutable $now): array => $maintenance->run($task, $now));
+    $this->info(sprintf('Sent %d onboarding task reminders.', $result['processed']));
+
+    return (int) ($result['failed'] > 0);
+})->purpose('Remind the responsible person about an incomplete onboarding task');
+
+Schedule::command('onboarding:send-reminders')->dailyAt('08:15')->timezone('Asia/Bangkok')->withoutOverlapping(60);
+
 Artisan::command(MonitoredScheduledTask::ResumePurge->value, function (MaintenanceOperations $maintenance, RecordScheduledTaskRun $runs): int {
     $task = MonitoredScheduledTask::ResumePurge;
     $result = $runs->execute($task, static fn (DateTimeImmutable $now): array => $maintenance->run($task, $now));

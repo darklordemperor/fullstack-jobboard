@@ -5,6 +5,7 @@ namespace App\Infrastructure\Persistence\Eloquent;
 use App\Application\JobApplications\Contracts\CandidateAccountClosure;
 use App\Application\JobApplications\Contracts\ResumeStorage;
 use App\Domain\Admin\Enums\MonitoredScheduledTask;
+use App\Domain\JobApplications\Repositories\OnboardingChecklist;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,7 @@ use Throwable;
 final readonly class MaintenanceOperations
 {
     public function __construct(
+        private OnboardingChecklist $onboarding,
         private CandidateAccountClosure $closure,
         private ResumeStorage $storage,
         private ClockInterface $clock,
@@ -26,6 +28,7 @@ final readonly class MaintenanceOperations
             $failure = DB::table('maintenance_failures')->where('command', $task->value)->where('item_id', $item);
             try {
                 $processed += match ($task) {
+                    MonitoredScheduledTask::OnboardingReminders => $this->onboarding->sendReminders($now, $item),
                     MonitoredScheduledTask::ResumePurge => $this->closure->purgeResumes($this->storage, $item),
                 };
                 $failure->delete();
@@ -53,6 +56,7 @@ final readonly class MaintenanceOperations
         $now = $this->clock->now();
 
         return [
+            'pendingReminders' => iterator_count($this->pending(MonitoredScheduledTask::OnboardingReminders, $now)),
             'pendingPurges' => DB::table('candidate_resume_purges')->count(),
             'failures' => DB::table('maintenance_failures')->orderByDesc('failed_at')->limit(25)
                 ->get()->map(fn ($failure) => [
@@ -67,6 +71,7 @@ final readonly class MaintenanceOperations
     private function pending(MonitoredScheduledTask $task, DateTimeImmutable $now): iterable
     {
         return match ($task) {
+            MonitoredScheduledTask::OnboardingReminders => $this->onboarding->pendingReminderIds($now),
             MonitoredScheduledTask::ResumePurge => $this->closure->pendingResumePurgeIds(),
         };
     }

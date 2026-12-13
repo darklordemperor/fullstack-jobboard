@@ -7,6 +7,8 @@
     "View details": "ดูรายละเอียด",
     "Application SLA overdue": "ใบสมัครเกินกำหนดดำเนินการ",
     "Application SLA due within 24 hours": "ใบสมัครใกล้ครบกำหนดภายใน 24 ชั่วโมง",
+    "Onboarding task due": "งานเตรียมเริ่มงานใกล้ครบกำหนด",
+    ":task is due on :date.": ":task ครบกำหนดวันที่ :date",
   "Hello!": "สวัสดี",
   "Regards,": "ขอแสดงความนับถือ",
   "Verify your email address": "ยืนยันที่อยู่อีเมลของคุณ",

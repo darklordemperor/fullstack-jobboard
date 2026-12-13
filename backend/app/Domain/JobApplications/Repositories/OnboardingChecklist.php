@@ -15,4 +15,9 @@ interface OnboardingChecklist
     public function items(int $application, string $offer): array;
 
     public function complete(int $application, string $offer, int $task, string $role): bool;
+
+    public function sendReminders(\DateTimeImmutable $now, ?int $only = null): int;
+
+    /** @return iterable<int> */
+    public function pendingReminderIds(\DateTimeImmutable $now): iterable;
 }
