@@ -6,6 +6,7 @@ import { applicationMessages } from "@/features/applications/infrastructure/http
 import type { components } from "@/infrastructure/http/generated/openapi";
 import { RecruitingMessageTemplates } from "./RecruitingMessageTemplates";
 import { createBrowserUuid } from "@/infrastructure/http/createBrowserUuid";
+import { PrivateFileScanStatus } from "./PrivateFileScanStatus";
 
 type Schemas = components["schemas"];
 type History = Schemas["ApplicationMessageHistoryEnvelope"]["data"];
@@ -21,6 +22,8 @@ export function ApplicationMessages({ applicationId, employerRecipient }: { appl
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const previousAttempt = useRef<Schemas["ApplicationMessageInput"]>(null);
+  const attachmentInput = useRef<HTMLInputElement>(null);
+  const awaitingScan = history?.items.some(({ attachment }) => attachment?.scanStatus === "pending" || attachment?.scanStatus === "unavailable");
 
   useEffect(() => {
     let current = true;
@@ -31,6 +34,12 @@ export function ApplicationMessages({ applicationId, employerRecipient }: { appl
     });
     return () => { current = false; };
   }, [applicationId, page, reload]);
+
+  useEffect(() => {
+    if (!awaitingScan) return;
+    const timer = window.setInterval(() => setReload((value) => value + 1), 10_000);
+    return () => window.clearInterval(timer);
+  }, [awaitingScan, applicationId, page]);
 
   function load(nextPage: number) {
     setError("");
@@ -50,8 +59,15 @@ export function ApplicationMessages({ applicationId, employerRecipient }: { appl
     setError("");
     setNotice("");
     try {
-      await applicationMessages.send(applicationId, attempt);
+      const attachment = attachmentInput.current?.files?.[0];
+      if (attachment && attachment.size > 5 * 1024 * 1024) {
+        setError("Choose a PDF no larger than 5 MB.");
+        return;
+      }
+      if (attachment) await applicationMessages.send(applicationId, attempt, attachment);
+      else await applicationMessages.send(applicationId, attempt);
       previousAttempt.current = null;
+      if (attachmentInput.current) attachmentInput.current.value = "";
       setBody("");
       setNotice("Message sent.");
       load(1);
@@ -93,6 +109,13 @@ export function ApplicationMessages({ applicationId, employerRecipient }: { appl
           <li key={message.id} className="space-y-1 py-3 text-sm">
             <p className="font-semibold">{message.authorName} {message.unread && <span className="text-xs text-emerald-800">· New</span>}</p>
             <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{message.body}</p>
+            {message.attachment && <div className="flex flex-wrap items-center gap-2">
+              <span>{message.attachment.originalName}</span>
+              <PrivateFileScanStatus status={message.attachment.scanStatus} />
+              {message.attachment.scanStatus === "clean" && <button type="button" className={button}
+                onClick={() => void applicationMessages.downloadAttachment(applicationId, message.id, message.attachment!.originalName)
+                  .catch(() => setError("The attachment could not be downloaded."))}>{t("Download attachment")}</button>}
+            </div>}
             <time dateTime={message.createdAt} className="text-xs text-slate-600">{new Date(message.createdAt).toLocaleString()}</time>
           </li>
         ))}
@@ -107,6 +130,9 @@ export function ApplicationMessages({ applicationId, employerRecipient }: { appl
         {employerRecipient && <p className="text-sm text-slate-700">Message to <strong>{employerRecipient}</strong></p>}
         <label className="grid gap-1 text-sm font-semibold">{t("Write a message")}
           <textarea required rows={3} maxLength={3000} value={body} disabled={working} onChange={(event) => setBody(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2" />
+        </label>
+        <label className="grid gap-1 text-sm font-semibold">{t("Attach a PDF (up to 5 MB)")}
+          <input type="file" accept=".pdf,application/pdf" ref={attachmentInput} disabled={working} onChange={() => { previousAttempt.current = null; }} />
         </label>
         <button type="submit" className={button} disabled={working || !body.trim()}>{t("Send message")}</button>
       </form>

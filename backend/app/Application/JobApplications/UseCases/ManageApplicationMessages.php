@@ -10,6 +10,7 @@ use App\Domain\Auth\Enums\UserRole;
 use App\Domain\JobApplications\Entities\JobApplication;
 use App\Domain\JobApplications\Repositories\ApplicationMessageRepository;
 use App\Domain\JobApplications\Repositories\JobApplicationRepository;
+use Closure;
 use DomainException;
 use Psr\Clock\ClockInterface;
 
@@ -39,11 +40,14 @@ final readonly class ManageApplicationMessages
         return $this->messages->page($applicationId, $actorId, $role, $page);
     }
 
-    public function send(int $applicationId, int $workspaceId, int $actorId, string $actorName, UserRole $role, string $clientKey, string $body): array
+    public function send(int $applicationId, int $workspaceId, int $actorId, string $actorName, UserRole $role, string $clientKey, string $body, ?Closure $attach = null): array
     {
-        return $this->transaction->run($applicationId, function () use ($applicationId, $workspaceId, $actorId, $actorName, $role, $clientKey, $body): array {
+        return $this->transaction->run($applicationId, function () use ($applicationId, $workspaceId, $actorId, $actorName, $role, $clientKey, $body, $attach): array {
             $application = $this->authorize($applicationId, $workspaceId, $role);
             $result = $this->messages->send($applicationId, $actorId, $actorName, $role, $clientKey, $body, $this->clock->now());
+            if ($attach !== null) {
+                $attach($result['message']['id'], $result['created']);
+            }
             if ($result['created']) {
                 $this->notifier->notifyOfMessage($application, toApplicant: $role === UserRole::Employer);
             }
@@ -62,7 +66,7 @@ final readonly class ManageApplicationMessages
         });
     }
 
-    private function authorize(int $applicationId, int $workspaceId, UserRole $role): JobApplication
+    public function authorize(int $applicationId, int $workspaceId, UserRole $role): JobApplication
     {
         $application = $this->applications->findById($applicationId) ?? throw new JobApplicationNotFound;
         if (! $application->canBeViewedBy($workspaceId, $role)) {

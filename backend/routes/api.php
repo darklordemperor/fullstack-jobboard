@@ -186,6 +186,7 @@ Route::prefix('job-applications/{jobApplication}/messages')
         Route::get('/', [ApplicationMessageController::class, 'index'])->whereNumber('jobApplication');
         Route::post('/', [ApplicationMessageController::class, 'sendMessage'])->middleware('throttle:30,1')->whereNumber('jobApplication');
         Route::patch('/read', [ApplicationMessageController::class, 'markMessagesRead'])->whereNumber('jobApplication');
+        Route::get('/{message}/attachment', [ApplicationMessageController::class, 'attachment'])->whereNumber(['jobApplication', 'message']);
     });
 
 Route::prefix('jobseeker/applications')->middleware('auth:sanctum')->group(function (): void {

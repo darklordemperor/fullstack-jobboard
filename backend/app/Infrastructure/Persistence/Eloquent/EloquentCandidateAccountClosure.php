@@ -115,9 +115,15 @@ final class EloquentCandidateAccountClosure implements CandidateAccountClosure
 
     private function queueResumePurges(Builder $applications, int $candidate): void
     {
+        $attachments = DB::table('application_message_attachments')->whereIn(
+            'message_id',
+            DB::table('application_messages')->where('author_id', $candidate)->select('id'),
+        );
         $paths = (clone $applications)->whereNotNull('resume_path')->pluck('resume_path')
             ->merge($this->drafts($candidate)->whereNotNull('resume_path')->pluck('resume_path'))
-            ->merge($this->resumes($candidate)->pluck('path'));
+            ->merge($this->resumes($candidate)->pluck('path'))
+            ->merge($attachments->pluck('path'));
+        $attachments->delete();
         foreach ($paths->unique()->chunk(100) as $batch) {
             DB::table('candidate_resume_purges')->insertOrIgnore($batch->map(static fn (string $path): array => ['path' => $path])->values()->all());
         }
