@@ -39,4 +39,32 @@ test("an employer can publish and extend a deadline shown on the public listing"
   await expect(page).toHaveURL("/employer/jobs");
   await page.goto(`/jobs/${id}`);
   await expect(page.locator(`time[datetime="${extension}"]`)).toBeVisible();
+
+  await page.goto("/employer/jobs");
+  await listing.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("dialog", { name: "Close job listing?" }).getByRole("button", { name: "Close job listing" }).click();
+  await expect(listing.getByText("Closed", { exact: true })).toBeVisible();
+  await page.goto(`/employer/jobs/${id}/preview`);
+  const rounds = page.getByRole("region", { name: "Recruiting rounds" });
+  await rounds.getByLabel("New round application deadline").fill(extension);
+  await rounds.getByRole("button", { name: "Create next round draft" }).click();
+  await expect(page).toHaveURL(/\/employer\/jobs\/\d+\/edit$/);
+  expect(new URL(page.url()).pathname).not.toBe(`/employer/jobs/${id}/edit`);
+  await expect(page.getByLabel("Application deadline", { exact: true })).toHaveValue(extension);
+  await page.goto(`/employer/jobs/${id}/preview`);
+  await expect(rounds.getByText(/Round 1 · closed/)).toBeVisible();
+  await expect(rounds.getByText(/Round 2 · draft/)).toBeVisible();
+  const comparison = rounds.getByRole("table", { name: "Recruiting round comparison" });
+  const rows = await comparison.getByRole("row").all();
+  const downloadStarted = page.waitForEvent("download");
+  await rounds.getByRole("button", { name: "Download round comparison CSV" }).click();
+  const stream = await (await downloadStarted).createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+  const [, ...csvRows] = Buffer.concat(chunks).toString("utf8").trim().split(/\r?\n/);
+  const displayed = await Promise.all(rows.slice(1).map(async (row) => [
+    await row.getByRole("rowheader").innerText(),
+    ...await row.getByRole("cell").allTextContents(),
+  ]));
+  expect(csvRows.map((row) => row.split(",").filter((_, index) => index !== 1))).toEqual(displayed);
 });

@@ -12,10 +12,14 @@ use App\Application\JobListings\UseCases\DuplicateJobListing;
 use App\Application\JobListings\UseCases\GetEmployerJobListing;
 use App\Application\JobListings\UseCases\ListEmployerJobListings;
 use App\Application\JobListings\UseCases\PublishJobListing;
+use App\Application\JobListings\UseCases\StartRecruitingRound;
 use App\Application\JobListings\UseCases\UpdateJobListing;
+use App\Domain\JobApplications\Repositories\JobHiringFunnelRepository;
 use App\Domain\JobListings\Entities\JobListing;
 use App\Domain\JobListings\Enums\EmploymentType;
 use App\Domain\JobListings\Enums\JobListingStatus;
+use App\Domain\JobListings\Repositories\JobListingRounds;
+use App\Domain\JobListings\ValueObjects\JobListingDeadline;
 use App\Domain\JobListings\ValueObjects\ScreeningQuestionnaire;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\RecruitingWorkspaceAccess;
@@ -28,6 +32,7 @@ use App\Support\ApiResponse;
 use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -132,6 +137,43 @@ class EmployerJobListingController extends Controller
             fn (): JobListing => $closeJobListing->execute($jobListing, RecruitingWorkspaceAccess::employerId($request)),
             'Job listing closed.',
         );
+    }
+
+    public function rounds(Request $request, int $jobListing, GetEmployerJobListing $getListing, JobListingRounds $rounds, JobHiringFunnelRepository $reports): JsonResponse
+    {
+        $this->ensureEmployer($request);
+        $employer = RecruitingWorkspaceAccess::employerId($request);
+        try {
+            $getListing->execute($jobListing, $employer);
+        } catch (JobListingAccessDenied|JobListingNotFound) {
+            abort(404);
+        }
+
+        $items = array_map(static function (array $round) use ($reports): array {
+            $report = $reports->forListing($round['id'], null, null);
+
+            return $round + ['reviewed' => $report->reviewed, 'shortlisted' => $report->shortlisted,
+                'interviews' => $report->interviews, 'offers' => $report->offers];
+        }, $rounds->history($employer, $jobListing));
+
+        return ApiResponse::success(['items' => $items])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function startRound(Request $request, int $jobListing, StartRecruitingRound $startRound): JsonResponse
+    {
+        $this->ensureEmployer($request);
+        $deadline = $request->validate([
+            'applicationDeadline' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.JobListingDeadline::today(Date::now('UTC'))],
+        ])['applicationDeadline'];
+        try {
+            $id = $startRound->execute($jobListing, RecruitingWorkspaceAccess::employerId($request), $deadline);
+        } catch (JobListingAccessDenied|JobListingNotFound) {
+            abort(404);
+        } catch (DomainException $exception) {
+            return ApiResponse::error($exception->getMessage(), 422);
+        }
+
+        return ApiResponse::success(['id' => $id]);
     }
 
     private function dataFrom(StoreJobListingRequest|UpdateJobListingRequest $request): JobListingData

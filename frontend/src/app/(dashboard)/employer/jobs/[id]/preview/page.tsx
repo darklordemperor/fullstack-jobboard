@@ -8,6 +8,7 @@ import type { EmployerJobListingDetails } from "@/features/employer/domain/entit
 import { jobListingTemplates } from "@/features/employer/infrastructure/http/LaravelJobListingTemplates";
 import { useRecruitingWorkspace } from "@/features/employer/presentation/hooks/useRecruitingWorkspace";
 import { JobListingDetailsPanel } from "@/features/jobs/presentation/components/JobListingDetailsPanel";
+import { RecruitingRounds } from "@/features/employer/presentation/components/RecruitingRounds";
 
 export default function EmployerJobPreviewPage() {
   const { id } = useParams<{ id: string }>();
@@ -16,7 +17,9 @@ export default function EmployerJobPreviewPage() {
 
 function EmployerJobPreview({ id }: { id: number }) {
   const router = useRouter();
-  const canManageListings = useRecruitingWorkspace()?.manageListings ?? true;
+  const workspace = useRecruitingWorkspace();
+  const canManageListings = workspace?.manageListings ?? true;
+  const canManageApplications = workspace?.manageApplications ?? true;
   const [listing, setListing] = useState<EmployerJobListingDetails | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
@@ -99,6 +102,9 @@ function EmployerJobPreview({ id }: { id: number }) {
               Apply now
             </button>
           </JobListingDetailsPanel>
+          {canManageApplications && <RecruitingRounds id={id} canStart={canManageListings && !listing.moderationHidden && (
+            listing.status === "closed" || (listing.status === "published" && Boolean(listing.applicationDeadline && listing.applicationDeadline < new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Bangkok" }).format(new Date())))
+          )} />}
         </>
       ) : null}
     </main>

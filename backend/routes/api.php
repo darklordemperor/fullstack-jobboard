@@ -265,6 +265,8 @@ Route::prefix('employer/job-listings')->middleware('auth:sanctum')->group(functi
     Route::post('/', [EmployerJobListingController::class, 'store'])->middleware(RecruitingWorkspaceAccess::class.':listings');
     Route::put('/{jobListing}', [EmployerJobListingController::class, 'update'])->middleware(RecruitingWorkspaceAccess::class.':listings')->whereNumber('jobListing');
     Route::post('/{jobListing}/duplicate', [EmployerJobListingController::class, 'duplicate'])->middleware(RecruitingWorkspaceAccess::class.':listings')->whereNumber('jobListing');
+    Route::get('/{jobListing}/rounds', [EmployerJobListingController::class, 'rounds'])->middleware(RecruitingWorkspaceAccess::class.':applications')->whereNumber('jobListing');
+    Route::post('/{jobListing}/rounds', [EmployerJobListingController::class, 'startRound'])->middleware(RecruitingWorkspaceAccess::class.':listings')->whereNumber('jobListing');
     Route::post('/{jobListing}/publish', [EmployerJobListingController::class, 'publish'])
         ->middleware([EnsureEmailIsVerified::class, RecruitingWorkspaceAccess::class.':listings'])->whereNumber('jobListing');
     Route::post('/{jobListing}/close', [EmployerJobListingController::class, 'close'])->middleware(RecruitingWorkspaceAccess::class.':listings')->whereNumber('jobListing');

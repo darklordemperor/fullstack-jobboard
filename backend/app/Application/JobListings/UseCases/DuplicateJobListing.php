@@ -13,9 +13,9 @@ final readonly class DuplicateJobListing
         private GetEmployerJobListing $ownedListing,
     ) {}
 
-    public function execute(int $id, int $employerId): JobListing
+    public function execute(int $id, int $employerId, ?string $applicationDeadline = null): JobListing
     {
-        return $this->listings->withLock($id, function () use ($id, $employerId): JobListing {
+        return $this->listings->withLock($id, function () use ($id, $employerId, $applicationDeadline): JobListing {
             $source = $this->ownedListing->execute($id, $employerId);
             if ($source->moderationHidden) {
                 throw new DomainException('A listing hidden by moderation cannot be duplicated.');
@@ -31,6 +31,7 @@ final readonly class DuplicateJobListing
                 salary: $source->salary,
                 currency: $source->currency,
                 hiringTarget: $source->hiringTarget,
+                applicationDeadline: $applicationDeadline,
                 workMode: $source->workMode,
                 screeningQuestions: $source->screeningQuestions,
             );
