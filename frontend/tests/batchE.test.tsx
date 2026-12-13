@@ -20,3 +20,10 @@ it("remembers an empty selection, resets all types and handles blocked storage",
  fireEvent.click(screen.getByText("Reset event filters"));expect(screen.getByText(/Meet/)).toBeTruthy();
  localStorage.clear();
 });
+
+import {DeferredTimes} from "@/features/notifications/presentation/DeferredTimes";
+it("retains failure and success on opposite sides of Bangkok midnight",()=>{
+ const view=render(<DeferredTimes item={{outcome:"processed",resume_at:"2026-12-10 16:00:00",failed_at:"2026-12-10 16:59:59",processed_at:"2026-12-10 17:00:01"}}/>);
+ const times=Array.from(view.container.querySelectorAll("time"),x=>x.textContent);
+ expect(times).toHaveLength(3);expect(times[1]).toMatch(/10 Dec.*23:59:59/);expect(times[2]).toMatch(/11 Dec.*00:00:01/);
+});

@@ -97,7 +97,7 @@ Restore the selected event types alongside the existing display mode. Include a 
 
 **Done when** — Reopening restores the selection, reset shows all types, exports match visible events, and unavailable browser storage leaves the calendar usable.
 
-### E02 · Clarify deferred notification times
+### E02 · Completed · Clarify deferred notification times
 
 Show scheduled, last failed and processed times separately in Bangkok time. Explain how the date filter works.
 

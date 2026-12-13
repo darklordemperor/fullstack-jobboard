@@ -1096,3 +1096,24 @@ Each task has its own local commit. Git references use the unique subject. Backe
 - [CandidateCalendar.tsx](<../frontend/src/features/jobs/presentation/components/CandidateCalendar.tsx>)
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [batchE.test.tsx](<../frontend/tests/batchE.test.tsx>)
+
+### E02 · Clarify deferred notification times · 2026-12-13
+
+**Goal** — Show scheduled, last failed and processed times separately in Bangkok time. Explain how the date filter works.
+
+**Status** — Completed locally
+
+**Changes** — Render scheduled, last failure and terminal timestamps independently with Bangkok time and the active language. Distinguish suppression from processing. Explain that date filtering uses the schedule and processing does not confirm delivery.
+
+**Verification** — 15 focused Vitest cases passed. A retry straddling midnight retained three timestamps and showed the next calendar day at 00:00:01.
+
+**Follow-up** — No migration required.
+
+**Git** — E02 Clarify deferred notification times
+
+**Files**
+
+- [DeferredTimes.tsx](<../frontend/src/features/notifications/presentation/DeferredTimes.tsx>)
+- [page.tsx](<../frontend/src/app/(dashboard)/dashboard/notifications/page.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [batchE.test.tsx](<../frontend/tests/batchE.test.tsx>)

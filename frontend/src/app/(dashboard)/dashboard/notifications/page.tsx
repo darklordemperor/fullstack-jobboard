@@ -2,6 +2,7 @@
 
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import {apiClient} from "@/infrastructure/http/apiClient";
+import {DeferredTimes} from "@/features/notifications/presentation/DeferredTimes";
 import Link from "next/link";
 import type { operations } from "@/infrastructure/http/generated/openapi";
 import { useEffect, useRef, useState } from "react";
@@ -181,10 +182,11 @@ export default function NotificationHistoryPage() {
                 </select>)}
                 <label>{t("Scheduled date (Bangkok)")} <input type="date" value={criteria.date} onChange={e=>void loadHistory(1,{...criteria,date:e.target.value})}/></label>
               </div>
+              <p className="my-2 text-sm">{t("Bangkok time. Filter by scheduled date, even when processing happens later. Processed does not confirm delivery.")}</p>
               {deferError?<button type="button" onClick={()=>void loadHistory()}>{t("Retry")}</button>:history && <>
                 {!history.items.length && t("No deferrals")}
-                {history.items.map(item=><p key={item.id}>{item.notice} · {t(item.channel)} · {t(({processed:"Processed",pending:"Scheduled",failed:"Processing failed",suppressed:"Skipped by current settings"})[item.outcome])} · {new Date((item.processed_at??item.resume_at).replace(" ","T")+"Z").toLocaleString()}
-                  {item.failed_at && <> · {t("Last failure")} {new Date(item.failed_at.replace(" ","T")+"Z").toLocaleString()}</>}
+                {history.items.map(item=><p key={item.id}>{item.notice} · {t(item.channel)} · {t(({processed:"Processed",pending:"Scheduled",failed:"Processing failed",suppressed:"Skipped by current settings"})[item.outcome])}
+                  <DeferredTimes item={item}/>
                   {item.outcome==="failed" && <> · {t("Automatic retries depend on remaining attempts. Refresh to check status.")}</>}
                 </p>)}
                 <div className="flex gap-3">
