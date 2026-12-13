@@ -1,6 +1,7 @@
 <?php
 
 use App\Infrastructure\Persistence\Eloquent\EloquentJobApplicationTimeline;
+use App\Infrastructure\Persistence\Eloquent\JobRecommendations;
 use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\User;
@@ -92,3 +93,15 @@ test('scheduled moves recheck the approved set and only execute once', function 
     expect(DB::table('reassignment_plans')->value('status'))->toBe($status)
         ->and(DB::table('job_applications')->where('assigned_recruiter_id', $recruiter->id)->count())->toBe($case === 'ok' ? 2 : 0);
 })->with([['ok', 'completed'], ['cancel', 'cancelled'], ['changed', 'skipped'], ['leave', 'skipped'], ['access', 'skipped'], ['capacity', 'skipped'], ['owner', 'revoked']]);
+
+test('recommendations retain literal punctuation, unicode case pairs and zero-score ties', function () {
+    $candidate = User::factory()->create(['role' => 'jobseeker']);
+    DB::table('career_profiles')->insert(['jobseeker_id' => $candidate->id, 'details' => json_encode(['skills' => ['Skill++', '日本語', 'ระบบ Rust']])]);
+    $old = [];
+    foreach (['ſKill++', '日本語', 'ระบบ RUST'] as $title) {
+        $old[] = JobListing::factory()->published()->create(['title' => $title, 'published_at' => now()->subDay()])->id;
+    }
+    JobListing::factory()->published()->count(100)->create(['title' => 'Other', 'description' => 'General', 'published_at' => now()]);
+    $items = app(JobRecommendations::class)->forCandidate($candidate->id);
+    expect(array_column(array_slice($items, 0, 3), 'id'))->toBe(array_reverse($old))->and($items[0]['reasons'])->toBe(['skills'])->and($items[3]['score'])->toBe(0)->and($items)->toHaveCount(10);
+});

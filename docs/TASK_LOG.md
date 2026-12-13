@@ -1291,3 +1291,40 @@ MySQL EXPLAIN shows the 100k detail page now uses applications_cohort instead of
 - [Rebalance.tsx](<../frontend/src/features/employer/presentation/Rebalance.tsx>)
 - [batchE.test.tsx](<../frontend/tests/batchE.test.tsx>)
 - [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+
+### E10 · Scale multilingual recommendations · 2026-12-14
+
+**Goal** — Benchmark Thai, English and mixed-language listings with broad and narrow candidate preferences. Optimize candidate selection where the current multibyte fallback passes too many rows to PHP.
+
+**Status** — Completed locally
+
+**Changes** — Score the 96 newest eligible rows first. Stop only after ten maximum scores because later rows cannot win a tie. Otherwise include the newest ten and all potential positive matches. MySQL checks necessary Thai or ASCII substrings before PHP verifies the full literal, including Unicode folds. Unsupported terms retain the exhaustive path. Added a case-folding, punctuation and tie regression and an isolated multilingual benchmark.
+
+**Verification** — Run `docker compose -p ebatch10b -f compose.benchmark.yml run --rm -T benchmark php tests/Benchmarks/Multilingual.php` in a fresh project. Corrected the Redis readiness counter type after an initial timeout. For all twelve cases the full scan of tied publication dates matched ordered IDs, scores and reasons. Each synchronized pair produced one Redis ranking write. Five forced refreshes and five cached calls per cell. Numbers are milliseconds unless marked. The p95 is the largest sample. D10 requires cold medians below 150 ms at 10k and 1,000 ms at 100k, and warm medians below 50 ms at 100k. All warm results also passed 50 ms at 10k.
+
+| Listings | Skill | Cold median / p95 | Cached median / p95 | Peak PHP MiB cold / cached | Queries cold / cached | Concurrent pair | Targets |
+|---|---|---|---|---|---|---|---|
+| 10000 | thai-wide | 38.28 / 118.18 | 5.90 / 7.63 | 33.0 / 32.9 | 8 / 7 | 247.08/474.59 | Pass |
+| 10000 | thai-rare | 45.64 / 52.07 | 4.57 / 7.39 | 33.3 / 33.3 | 9 / 7 | 484/272.69 | Pass |
+| 10000 | english-wide | 35.21 / 38.84 | 4.85 / 5.64 | 33.5 / 33.4 | 8 / 7 | 477.87/254.44 | Pass |
+| 10000 | english-rare | 47.94 / 48.86 | 4.79 / 5.54 | 33.6 / 33.6 | 9 / 7 | 269.57/478.41 | Pass |
+| 10000 | mixed-wide | 29.15 / 29.95 | 4.18 / 5.81 | 33.8 / 33.7 | 8 / 7 | 474.6/248.51 | Pass |
+| 10000 | mixed-rare | 43.71 / 45.58 | 4.28 / 6.35 | 33.9 / 33.9 | 9 / 7 | 261.64/472.01 | Pass |
+| 100000 | thai-wide | 230.88 / 247.49 | 5.21 / 5.92 | 34.1 / 34.0 | 8 / 7 | 476.14/482.26 | Pass |
+| 100000 | thai-rare | 388.10 / 441.30 | 6.80 / 8.24 | 34.2 / 34.2 | 9 / 7 | 616.83/729.95 | Pass |
+| 100000 | english-wide | 233.38 / 259.27 | 4.91 / 5.81 | 34.4 / 34.3 | 8 / 7 | 468.39/455.6 | Pass |
+| 100000 | english-rare | 422.21 / 450.63 | 4.93 / 5.83 | 34.5 / 34.5 | 9 / 7 | 633.33/717.57 | Pass |
+| 100000 | mixed-wide | 232.64 / 276.17 | 6.96 / 8.09 | 34.7 / 34.6 | 8 / 7 | 546.21/752.74 | Pass |
+| 100000 | mixed-rare | 427.80 / 471.11 | 8.91 / 11.02 | 34.8 / 34.8 | 9 / 7 | 628.9/740.56 | Pass |
+
+Batch E final verification on isolated Git snapshots. Initial Pest run had one opt-in scale test disabled. With BENCHMARK_RECOMMENDATIONS=1 all 200 passed (4,498 assertions), including architecture checks. Pint passed. OpenAPI regeneration matched, ESLint and typecheck passed, production build generated 34 pages. Vitest passed 747 tests in 59 files with three jsdom XHR AggregateError messages. The two selected Playwright journeys passed on all three engines.
+
+**Follow-up** — Synthetic skills-only workloads. Other combinations can require a larger scan. Concurrent timings include cold application setup inside each service call. Local checks only, no deployment or full browser suite.
+
+**Git** — E10 Scale multilingual recommendations
+
+**Files**
+
+- [JobRecommendations.php](<../backend/app/Infrastructure/Persistence/Eloquent/JobRecommendations.php>)
+- [Multilingual.php](<../backend/tests/Benchmarks/Multilingual.php>)
+- [BatchETest.php](<../backend/tests/Feature/BatchETest.php>)

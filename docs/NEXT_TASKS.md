@@ -87,9 +87,9 @@ Extend [recruitment analytics](../backend/app/Infrastructure/Persistence/Eloquen
 - [x] D09 · Aggregate hiring metrics and paginate in SQL
 - [x] D10 · Accelerate cold rankings and coordinate cache misses
 
-## Batch E · Proposed 2026-12-13
+## Batch E · Completed locally 2026-12-14
 
-Ordered by estimated effort, smallest first. All ten items are proposals. Use the ID in the [task log](TASK_LOG.md) and commit each task separately when work starts.
+Implemented in order from E01 to E10. See the [task log](TASK_LOG.md#batch-e--2026-12-13) for file lists, verification, measurements and deployment notes.
 
 ### E01 · Completed · Remember calendar filters
 
@@ -145,7 +145,7 @@ Give owners an explicit choice between moving work immediately and scheduling it
 
 **Done when** — Owners can review and cancel pending moves. At execution, recheck permissions, existing assignments, leave and available capacity. Record skipped and successful moves and prevent duplicate execution.
 
-### E10 · Scale multilingual recommendations
+### E10 · Completed · Scale multilingual recommendations
 
 Benchmark Thai, English and mixed-language listings with broad and narrow candidate preferences. Optimize candidate selection where the current multibyte fallback passes too many rows to PHP.
 

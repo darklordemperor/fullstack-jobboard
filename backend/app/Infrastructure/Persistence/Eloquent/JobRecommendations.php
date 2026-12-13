@@ -57,7 +57,21 @@ final readonly class JobRecommendations
         $query = (clone $eligible)->select(['id', 'title', 'description', 'location', 'category', 'salary_minimum', 'salary_maximum', 'work_mode', 'employment_type', 'published_at'])->toBase();
         // Keep the ten newest zero-score candidates as well as every possible positive match.
         if ($query->getConnection()->getDriverName() === 'mysql') {
-            $newest = (clone $eligible)->latest('published_at')->orderByDesc('id')->limit(10)->pluck('id');
+            // A perfect score cannot be beaten. Newer rows also win every equal-score tie.
+            $recent = (clone $query)->latest('published_at')->orderByDesc('id')->limit(96)->get();
+            $weights = ['terms' => 30, 'category' => 20, 'salary' => 15, 'location' => 15, 'employment' => 10, 'mode' => 10];
+            $maximum = array_sum(array_intersect_key($weights, array_filter($signals)));
+            $perfect = [];
+            foreach ($recent as $job) {
+                $points = self::matches($job, $signals);
+                if (array_sum($points) === $maximum) {
+                    $perfect[] = ['id' => $job->id, 'score' => $maximum, 'reasons' => array_keys($points), 'published' => $job->published_at];
+                    if (count($perfect) === 10) {
+                        return $perfect;
+                    }
+                }
+            }
+            $newest = $recent->take(10)->pluck('id');
             $query->where(static function ($q) use ($signals, $newest) {
                 $q->whereIn('id', $newest);
                 foreach (['category' => 'category', 'location' => 'location', 'employment' => 'employment_type', 'mode' => 'work_mode'] as $signal => $column) {
@@ -71,10 +85,20 @@ final readonly class JobRecommendations
                     }
                 }
                 if ($signals['terms']) {
-                    // Unicode case folding stays in PHP. Only prune ASCII rows with no literal match.
-                    $q->orWhereRaw('length(title)<>char_length(title) or length(description)<>char_length(description)');
                     foreach (array_unique($signals['terms']) as $term) {
-                        $q->orWhereRaw("locate(cast(? as binary),cast(lower(concat(title,' ',description)) as binary))>0", [mb_strtolower($term)]);
+                        // A Thai substring must occur literally. For English, keep a necessary
+                        // ASCII substring, avoiding k and s (Kelvin sign and long s fold to these).
+                        // Unrecognised scripts fall back to the full PHP scorer.
+                        if (preg_match('/[ก-๛]+/u', $term, $match)) {
+                            $q->orWhereRaw("locate(cast(? as binary),cast(concat(title,' ',description) as binary))>0", [$match[0]]);
+                        } elseif (preg_match_all('/[a-jl-rt-z0-9]+/', strtolower($term), $parts)) {
+                            $pieces = $parts[0];
+                            usort($pieces, static fn ($a, $b) => strlen($b) <=> strlen($a));
+                            $q->orWhereRaw("locate(cast(? as binary),cast(lower(concat(title,' ',description)) as binary))>0", [$pieces[0]]);
+                        } else {
+                            $q->orWhereRaw('1=1');
+                            break;
+                        }
                     }
                 }
             });
