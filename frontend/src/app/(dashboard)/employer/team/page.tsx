@@ -7,6 +7,7 @@ import { JobBoardIcon } from "@/components/ui/JobBoardIcon";
 import { recruitingTeam, type RecruitingMember, type RecruitingPermissions, type RecruitingTeam } from "@/features/employer/infrastructure/http/LaravelRecruitingTeamRepository";
 import { useRecruitingWorkspace } from "@/features/employer/presentation/hooks/useRecruitingWorkspace";
 import { OnboardingTemplateEditor } from "@/features/employer/presentation/components/OnboardingTemplateEditor";
+import { RecruitingActivity } from "@/features/employer/presentation/components/RecruitingActivity";
 import { selectRecruitingWorkspace, type RecruitingWorkspaceSelection } from "@/infrastructure/http/recruitingWorkspace";
 
 const panelClass = "space-y-3 rounded-xl border border-slate-200 bg-white p-5";
@@ -22,6 +23,8 @@ const activityLabels: Record<string, string> = {
   "listings.duplicate": "Duplicated a listing", "listings.publish": "Published a listing", "listings.close": "Closed a listing",
   "applications.updateStatus": "Changed an application stage", "applications.sendOffer": "Sent a job offer",
   "applications.revokeOffer": "Withdrew a job offer", "applications.store": "Scheduled an interview",
+  "applications.assignRecruiter": "Changed the assigned recruiter", "applications.approveOffer": "Approved a job offer",
+  "applications.returnOffer": "Returned a draft job offer", "applications.resolveOffer": "Reviewed a draft job offer",
   "applications.storeRecruiterNote": "Added a recruiter note",
   "applications.reschedule": "Rescheduled an interview", "applications.resolveReschedule": "Responded to an interview reschedule request",
   "applications.cancel": "Cancelled an interview", "applications.complete": "Completed an interview",
@@ -187,19 +190,7 @@ export default function RecruitingTeamPage() {
                 </article>
               ))}
             </section>
-            <section aria-labelledby="team-activity" className={panelClass}>
-              <h2 id="team-activity" className="text-lg font-bold">Recent activity in my workspace</h2>
-              {team.activity.length === 0 ? <p className="text-sm text-slate-600">No activity recorded yet.</p> : (
-                <ul className="divide-y divide-slate-100">
-                  {team.activity.map((entry) => (
-                    <li key={entry.id} className="py-3 text-sm">
-                      <p><strong>{entry.actorName}</strong> · {activityLabels[entry.action] ?? entry.action}{entry.subjectId ? ` · #${entry.subjectId}` : ""}</p>
-                      <time className="text-slate-600" dateTime={entry.createdAt}>{dateFormat.format(new Date(entry.createdAt))}</time>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+            <RecruitingActivity labels={activityLabels} />
           </>
         ) : null}
       </div>

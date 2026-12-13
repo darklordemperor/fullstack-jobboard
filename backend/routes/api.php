@@ -239,6 +239,7 @@ Route::post('/employer/company-profile', [CompanyProfileController::class, 'save
     ->middleware(['auth:sanctum', EnsureEmailIsVerified::class]);
 
 Route::prefix('employer/team')->middleware('auth:sanctum')->group(function (): void {
+    Route::get('/activity', [RecruitingTeamController::class, 'activity']);
     Route::get('/', [RecruitingTeamController::class, 'index']);
     Route::post('/invitations', [RecruitingTeamController::class, 'invite'])->middleware(EnsureEmailIsVerified::class);
     Route::post('/invitations/accept', [RecruitingTeamController::class, 'acceptEmailInvitation'])

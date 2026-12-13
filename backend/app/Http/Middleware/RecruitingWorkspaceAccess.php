@@ -56,7 +56,8 @@ final readonly class RecruitingWorkspaceAccess
                 if ($response instanceof JsonResponse && ($id === null || $action === 'duplicate')) {
                     $id = $response->getData(true)['data']['id'] ?? null;
                 }
-                $this->teams->record($ownerId, $actorId, $actor->name, $area.'.'.$action, $id === null ? null : (int) $id, $this->clock->now());
+                $event = $action === 'resolveOffer' ? ($request->input('decision') === 'approve' ? 'approveOffer' : 'returnOffer') : $action;
+                $this->teams->record($ownerId, $actorId, $actor->name, $area.'.'.$event, $id === null ? null : (int) $id, $this->clock->now());
             }
 
             return $response;
