@@ -114,5 +114,16 @@ class BrowserTestSeeder extends Seeder
         $workflowListing = JobListing::factory()->for($workflowOwner, 'employer')->closed()->create(['title' => 'Workflow test vacancy']);
         JobApplication::factory()->for($workflowListing, 'jobListing')->for($workflowCandidate, 'applicant')->status(JobApplicationStatus::Shortlisted)->create();
         DB::table('recruiting_team_members')->insert(['owner_id' => $workflowOwner->id, 'member_id' => $workflowMember->id, 'invited_email' => $workflowMember->email, 'status' => 'active', 'manage_listings' => false, 'manage_applications' => true]);
+        foreach (['chromium', 'firefox', 'webkit'] as $browser) {
+            $owner = User::factory()->create(['role' => 'employer', 'email' => "report-$browser@jobboard.test"]);
+            $user = User::factory()->create(['role' => 'jobseeker', 'email' => "calendar-$browser@jobboard.test"]);
+            $listing = JobListing::factory()->for($owner, 'employer')->closed()->create(['title' => "Calendar $browser"]);
+            $application = JobApplication::factory()->for($listing, 'jobListing')->for($user, 'applicant')->status(JobApplicationStatus::Shortlisted)->create(['created_at' => now()->subDay()]);
+            DB::table('saved_job_listings')->insert(['user_id' => $user->id, 'job_listing_id' => $listing->id]);
+            DB::table('interviews')->insert(['job_application_id' => $application->id, 'employer_id' => $owner->id, 'candidate_id' => $user->id, 'scheduled_at' => now('UTC')->addDays(3), 'duration_minutes' => 30, 'timezone' => 'Asia/Bangkok', 'location' => 'Remote', 'status' => 'scheduled', 'created_at' => now(), 'updated_at' => now()]);
+            foreach (['failed', 'pending'] as $status) {
+                DB::table('notification_deferrals')->insert(['user_id' => $user->id, 'notice' => 'Example-'.$status, 'channel' => 'email', 'outcome' => $status, 'delivery_key' => hash('sha256', $browser.$status), 'resume_at' => '2026-12-01 17:00:00', 'failed_at' => $status === 'failed' ? '2026-12-01 17:01:00' : null]);
+            }
+        }
     }
 }

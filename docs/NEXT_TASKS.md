@@ -127,7 +127,7 @@ Show local and server versions side by side after a conflict. Allow keeping eith
 
 **Done when** — Two sessions can resolve a conflict without copying text manually. A third edit triggers another version check. Other unsaved bookmarks remain intact.
 
-### E07 · Expand cross-browser workflow tests
+### E07 · Completed · Expand cross-browser workflow tests
 
 Extend Firefox and WebKit coverage beyond the continuous hiring journey. Exercise calendar export, draft recovery, notification filters and analytics downloads alongside Chromium.
 

@@ -1212,3 +1212,23 @@ Each task has its own local commit. Git references use the unique subject. Backe
 - [BookmarkNotes.tsx](<../frontend/src/features/jobs/presentation/components/BookmarkNotes.tsx>)
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [batchE.test.tsx](<../frontend/tests/batchE.test.tsx>)
+
+### E07 · Expand cross-browser workflow tests · 2026-12-13
+
+**Goal** — Extend Firefox and WebKit coverage beyond the continuous hiring journey. Exercise calendar export, draft recovery, notification filters and analytics downloads alongside Chromium.
+
+**Status** — Completed locally
+
+**Changes** — Added separate candidate and employer accounts per engine, closed listings and deterministic history. Verify ICS contents, a recovered private draft, combined channel, date and outcome filters, and a listing-specific CSV. Extended the browser selection from prerequisite 0cbd359. Existing CI keeps traces and the project-labelled report.
+
+**Verification** — Isolated Compose and local Playwright. The first run passed analytics only in Chromium and Firefox. Scoped the empty-state assertion to its panel and waited for login readiness after WebKit cleared the email during hydration. Both tests passed on Chromium and Firefox and both passed on the WebKit rerun.
+
+**Follow-up** — Selected journeys only. CI itself was not run here.
+
+**Git** — E07 Expand cross-browser workflow tests
+
+**Files**
+
+- [playwright.config.ts](<../frontend/playwright.config.ts>)
+- [BrowserTestSeeder.php](<../backend/database/seeders/BrowserTestSeeder.php>)
+- [candidate-workflows.spec.ts](<../frontend/e2e/candidate-workflows.spec.ts>)

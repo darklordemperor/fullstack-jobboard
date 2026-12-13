@@ -25,12 +25,12 @@ export default defineConfig({
     },
     {
       name: "firefox",
-      testMatch: "**/continuous-hire.spec.ts",
+      testMatch: ["**/continuous-hire.spec.ts", "**/candidate-workflows.spec.ts"],
       use: { ...devices["Desktop Firefox"] },
     },
     {
       name: "webkit",
-      testMatch: "**/continuous-hire.spec.ts",
+      testMatch: ["**/continuous-hire.spec.ts", "**/candidate-workflows.spec.ts"],
       use: { ...devices["Desktop Safari"] },
     },
   ],
