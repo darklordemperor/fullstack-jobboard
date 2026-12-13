@@ -4,7 +4,7 @@ import { PrivateFileScanStatus } from "@/features/applications/presentation/comp
 
 import { jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
 import { useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import {
@@ -53,6 +53,7 @@ function JobListingDetails() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [hasSubmittedApplication, setHasSubmittedApplication] = useState(false);
+  const submissionMessageRef = useRef<HTMLParagraphElement>(null);
   const requiresEmailVerification = useAuthStore((state) => state.user?.emailVerified === false);
   const savedJobIds = useSavedJobsStore((state) => state.savedJobIds);
   const pendingJobIds = useSavedJobsStore((state) => state.pendingJobIds);
@@ -71,6 +72,10 @@ function JobListingDetails() {
   useEffect(() => {
     void loadSavedJobs();
   }, [loadSavedJobs]);
+
+  useEffect(() => {
+    if (hasSubmittedApplication) submissionMessageRef.current?.focus();
+  }, [hasSubmittedApplication]);
 
   useEffect(() => {
     void loadApplicationForJob(jobListingId);
@@ -158,7 +163,7 @@ function JobListingDetails() {
                 className="space-y-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-900"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-bold">
+                  <p ref={submissionMessageRef} tabIndex={hasSubmittedApplication ? -1 : undefined} className="font-bold">
                     {hasSubmittedApplication
                       ? jobSearchText(language, "Application submitted")
                       : jobSearchText(language, "Application on file")}

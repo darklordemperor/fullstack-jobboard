@@ -82,6 +82,7 @@ export function JobApplicationForm({
   const fieldId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
+  const invalidField = useRef<"coverLetter" | "resume" | "savedResume" | null>(null);
   const {
     control,
     register,
@@ -119,6 +120,15 @@ export function JobApplicationForm({
   useEffect(() => {
     if (review) reviewHeading.current?.focus();
   }, [review]);
+
+  useEffect(() => {
+    if (isSubmitting || review || !invalidField.current) return;
+    const field = invalidField.current;
+    invalidField.current = null;
+    if (field === "coverLetter") setFocus("coverLetter");
+    else if (field === "resume") fileInput.current?.focus();
+    else (document.getElementById(`${fieldId}-library`) ?? fileInput.current)?.focus();
+  }, [fieldId, isSubmitting, review, setFocus]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -269,7 +279,7 @@ export function JobApplicationForm({
     }
   }
 
-  const submit = handleSubmit(async (values) => {
+  async function submitApplication(values: JobApplicationFormValues) {
     setRequestError(null);
     if (!review) {
       const firstUnanswered = screeningQuestions.findIndex((question, index) => question.required && !screeningAnswers[index]?.trim());
@@ -278,7 +288,11 @@ export function JobApplicationForm({
         document.getElementById(`${fieldId}-question-${firstUnanswered}`)?.focus();
         return;
       }
-      if (!resumeError) setReview({
+      if (resumeError) {
+        invalidField.current = "resume";
+        return;
+      }
+      setReview({
         ...values,
         ...(hasCareerInformation(selectedCareer) ? { careerProfile: selectedCareer } : {}),
         ...screeningInput,
@@ -295,16 +309,18 @@ export function JobApplicationForm({
     } catch (error) {
       if (error instanceof JobApplicationRequestError) {
         const coverLetterError = error.fieldErrors.coverLetter?.[0];
+        const serverResumeError = error.fieldErrors.resume?.[0];
+        const missingSavedResume = Boolean(error.fieldErrors.savedResumeId?.length);
+        invalidField.current = coverLetterError ? "coverLetter" : serverResumeError ? "resume" : missingSavedResume ? "savedResume" : null;
         if (coverLetterError) {
           setError("coverLetter", { type: "server", message: coverLetterError });
           setReview(null);
         }
-        const serverResumeError = error.fieldErrors.resume?.[0];
         if (serverResumeError) {
           setResumeError(serverResumeError);
           setReview(null);
         }
-        if (error.fieldErrors.savedResumeId?.length) {
+        if (missingSavedResume) {
           setResumeLibrary((items) => items.filter((item) => item.id !== savedResumeId));
           setSavedResumeId(null);
           setReview(null);
@@ -318,7 +334,7 @@ export function JobApplicationForm({
       }
       setRequestError({ message: "Your application could not be submitted. Please try again." });
     }
-  });
+  }
 
   if (loadingDraft) return <p role="status" className="text-sm text-slate-600">{jobSearchText(language, "Loading application draft…")}</p>;
   if (draftLoadFailed) return (
@@ -330,7 +346,7 @@ export function JobApplicationForm({
 
   return (
     <>
-      <form onSubmit={submit} className="space-y-4" noValidate>
+      <form onSubmit={(event) => void handleSubmit(submitApplication)(event)} className="space-y-4" noValidate>
         {requestError ? (
           <div role="alert" className="rounded-md border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
             {jobSearchText(language, requestError.message, requestError.fallback)}
@@ -347,7 +363,7 @@ export function JobApplicationForm({
           </button>
         ) : null}
 
-        <fieldset hidden={Boolean(review)} disabled={draftAction === "saving" || draftAction === "discarding" || isSubmitting || refreshingScreening} className="space-y-4">
+        <fieldset hidden={Boolean(review)} disabled={draftAction === "saving" || draftAction === "discarding" || isSubmitting || refreshingScreening} className="min-w-0 space-y-4">
           {draftStatus ? <p role="status" className="text-sm font-semibold text-emerald-800">{jobSearchText(language, draftStatus)}</p> : null}
           <div>
             <label htmlFor={`${fieldId}-letter`} className="text-sm font-bold text-slate-800">{jobSearchText(language, "Cover letter")}</label>
@@ -366,7 +382,7 @@ export function JobApplicationForm({
             ) : null}
           </div>
 
-          <fieldset disabled={draftAction === "autosaving"}>
+          <fieldset disabled={draftAction === "autosaving"} className="min-w-0">
             <label htmlFor={`${fieldId}-resume`} className="text-sm font-bold text-slate-800">{jobSearchText(language, "Resume PDF")}</label>
             <input
               ref={fileInput}
@@ -384,7 +400,7 @@ export function JobApplicationForm({
                   setSavedResumeId(null);
                 }
               }}
-              className="mt-2 block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-semibold file:text-slate-700"
+              className="mt-2 block min-h-11 w-full min-w-0 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-semibold file:text-slate-700"
             />
             <span id={`${fieldId}-resume-help`} className="mt-1 block text-xs text-slate-500">{jobSearchText(language, "Optional, PDF only, maximum 5 MB")}</span>
             {resumeError ? <span id={`${fieldId}-resume-error`} className="mt-1 block text-sm text-rose-600">{jobSearchText(language, resumeError, "Check your resume and try again.")}</span> : null}
@@ -459,7 +475,7 @@ export function JobApplicationForm({
             {jobSearchText(language, "Review application")}
           </button>
           <div className="flex flex-wrap gap-3">
-            <button type="button" disabled={Boolean(resumeError) || needsScreeningRefresh || draftConflict || draftAction !== null} onClick={() => void saveDraft()} className={`rounded-md border border-slate-300 px-3 py-2 text-sm font-bold text-emerald-800 disabled:opacity-60 ${actionFocus}`}>
+            <button type="button" disabled={Boolean(resumeError) || needsScreeningRefresh || draftConflict || draftAction !== null} onClick={() => void saveDraft()} className={`min-h-11 rounded-md border border-slate-300 px-3 py-2 text-sm font-bold text-emerald-800 disabled:opacity-60 ${actionFocus}`}>
               {draftAction === "saving" ? jobSearchText(language, "Saving draft…") : jobSearchText(language, "Save draft")}
             </button>
             {draft ? <button type="button" disabled={draftConflict || draftAction !== null} onClick={() => setConfirmDiscard(true)} className={`font-bold text-rose-800 underline disabled:opacity-60 ${actionFocus}`}>

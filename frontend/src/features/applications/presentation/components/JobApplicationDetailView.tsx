@@ -5,7 +5,7 @@ import { PrivateFileScanStatus } from "./PrivateFileScanStatus";
 import { jobDateTimeFormatter } from "@/infrastructure/localization/jobSearchLanguage";
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import type { JobOfferDecision } from "@/features/applications/application/dto/JobApplicationInput";
 import { JobApplicationRequestError } from "@/features/applications/application/errors/JobApplicationRequestError";
@@ -59,8 +59,13 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
   const [reloadKey, setReloadKey] = useState(0);
   const [decision, setDecision] = useState<{ offerId: string; value: JobOfferDecision } | null>(null);
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
+  const noticeRef = useRef<HTMLParagraphElement>(null);
   const recordApplication = useJobseekerApplicationsStore((state) => state.recordApplication);
   const isEmployer = viewerRole === "employer";
+
+  useEffect(() => {
+    if (notice && !notice.error) noticeRef.current?.focus();
+  }, [notice]);
 
   useEffect(() => {
     let active = true;
@@ -119,7 +124,11 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
         <Link href={backHref} className="inline-flex text-sm font-semibold text-emerald-800 hover:underline">
           {t(isEmployer ? "Back to applicants" : "Back to my applications")}
         </Link>
-        {notice ? <p role={notice.error ? "alert" : "status"} className={`rounded-lg border p-4 text-sm font-semibold ${notice.error ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>{t(notice.text)}</p> : null}
+        {notice ? (
+          <div role={notice.error ? "alert" : "status"} className={`rounded-lg border p-4 text-sm font-semibold ${notice.error ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
+            <p ref={noticeRef} tabIndex={notice.error ? undefined : -1}>{t(notice.text)}</p>
+          </div>
+        ) : null}
         {isLoading ? <p role="status" className="rounded-lg bg-white p-5 text-sm text-slate-600">{t("Loading application…")}</p> : null}
         {!isLoading && loadError ? (
           <div className="rounded-xl border border-rose-200 bg-rose-50 p-5">

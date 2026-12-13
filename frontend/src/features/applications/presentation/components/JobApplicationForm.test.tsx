@@ -52,6 +52,7 @@ it("replaces an invalid upload with a library resume and removes a stale library
   await screen.findByRole("alert");
   expect(submit).toHaveBeenCalledWith(expect.objectContaining({ savedResumeId: 9 }));
   expect(screen.queryByRole("option", { name: "new.pdf" })).toBeNull();
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("Cover letter")));
 });
 
 it("saves selected career details and the explicit removal of an attached resume", async () => {

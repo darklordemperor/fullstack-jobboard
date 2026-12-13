@@ -3,7 +3,7 @@
 import { PrivateFileScanStatus } from "@/features/applications/presentation/components/PrivateFileScanStatus";
 
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
@@ -79,6 +79,7 @@ function ApplicationHistory() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
+  const successRef = useRef<HTMLParagraphElement>(null);
   const [pendingWithdrawApplication, setPendingWithdrawApplication] =
     useState<JobApplication | null>(null);
   const [pendingOfferDecision, setPendingOfferDecision] = useState<{
@@ -89,6 +90,10 @@ function ApplicationHistory() {
   const recordApplication = useJobseekerApplicationsStore(
     (state) => state.recordApplication,
   );
+
+  useEffect(() => {
+    if (success) successRef.current?.focus();
+  }, [success]);
 
   useEffect(() => {
     if (normalizedDraft === search) return;
@@ -255,7 +260,11 @@ function ApplicationHistory() {
             {actionError}
           </div>
         ) : null}
-        {success ? <p role="status" className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">{success}</p> : null}
+        {success ? (
+          <div role="status" className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
+            <p ref={successRef} tabIndex={-1}>{success}</p>
+          </div>
+        ) : null}
 
         <CandidateActions revision={reloadToken} />
 
