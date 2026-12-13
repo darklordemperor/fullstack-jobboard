@@ -1079,6 +1079,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/job-listings/{jobListing}/campaign-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count the first listing view or application-form visit in this tab */
+        post: operations["recordRecruitingCampaignEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/resume-retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview terminal applications with attachments older than the retention cutoff */
+        get: operations["previewResumeRetention"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/resume-retention/{application}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove one reviewed resume after rechecking its eligibility */
+        post: operations["removeExpiredResume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/team/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List activity in the signed-in employer’s own workspace */
+        get: operations["listRecruitingActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employer/workday": {
         parameters: {
             query?: never;
@@ -1154,6 +1222,99 @@ export interface paths {
         get?: never;
         /** Set the maximum days in each active hiring stage */
         put: operations["updateRecruitingStageLimits"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/message-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List saved messages for the current recruiting workspace */
+        get: operations["listRecruitingMessageTemplates"];
+        /** Save or replace a named message template */
+        put: operations["saveRecruitingMessageTemplate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/job-listings/{jobListing}/rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobListing: number;
+            };
+            cookie?: never;
+        };
+        /** List recruiting rounds and their separate application counts */
+        get: operations["listRecruitingRounds"];
+        put?: never;
+        /** Start a draft recruiting round from a closed or expired listing */
+        post: operations["startRecruitingRound"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/job-listings/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List templates in the current recruiting workspace */
+        get: operations["listJobListingTemplates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/job-listings/templates/{template}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template: number;
+            };
+            cookie?: never;
+        };
+        /** Read a template's editable draft fields */
+        get: operations["getJobListingTemplate"];
+        put?: never;
+        post?: never;
+        /** Delete a template in the current workspace */
+        delete: operations["deleteJobListingTemplate"];
+        options?: never;
+        head?: never;
+        /** Rename a template in the current workspace */
+        patch: operations["renameJobListingTemplate"];
+        trace?: never;
+    };
+    "/employer/job-listings/{jobListing}/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save or replace a named template from an existing listing */
+        put: operations["saveJobListingTemplate"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1764,6 +1925,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/operations/maintenance/{failure}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry one failed maintenance item */
+        post: operations["retryMaintenanceItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employer/workday/availability": {
         parameters: {
             query?: never;
@@ -1775,6 +1953,91 @@ export interface paths {
         get: operations["getRecruiterAvailability"];
         /** Set working hours, days off and buffer */
         put: operations["saveRecruiterAvailability"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/moderation-triage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List open reports and appeals */
+        get: operations["listModerationTriage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/moderation-triage/{kind}/{case}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set reviewer, priority and due date */
+        put: operations["saveModerationTriage"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/moderation-triage/{kind}/{case}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read recorded moderator assignment changes */
+        get: operations["getModerationTriageHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/operations/file-scans/{scan}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue one file after a temporary scanner failure */
+        post: operations["retryUnavailableFileScan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-applications/{jobApplication}/messages/{message}/attachment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a scanned private message attachment */
+        get: operations["downloadApplicationMessageAttachment"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2157,9 +2420,28 @@ export interface components {
         AdminOperations: {
             tasks: {
                 /** @enum {string} */
-                command: "jobs:saved-search-digests" | "jobs:close-expired" | "interviews:send-reminders" | "accounts:purge-resumes" | "files:scan-private" | "applications:send-sla-reminders" | "jobs:deadline-reminders";
+                command: "jobs:saved-search-digests" | "jobs:close-expired" | "interviews:send-reminders" | "onboarding:send-reminders" | "accounts:purge-resumes" | "files:scan-private" | "applications:send-sla-reminders" | "jobs:deadline-reminders";
                 runs: components["schemas"]["ScheduledTaskRun"][];
             }[];
+            fileScans?: {
+                waiting: number;
+                oldestWaitingMinutes: number | null;
+                /** Format: date-time */
+                lastSuccessfulScanAt: string | null;
+                retryable: string[];
+            };
+            maintenance?: {
+                pendingReminders: number;
+                pendingPurges: number;
+                failures: {
+                    id: number;
+                    itemId: number;
+                    /** @enum {string} */
+                    command: "onboarding:send-reminders" | "accounts:purge-resumes";
+                    /** Format: date-time */
+                    failedAt: string;
+                }[];
+            };
             failedQueue: {
                 total: number;
                 items: components["schemas"]["FailedQueueJob"][];
@@ -2574,6 +2856,22 @@ export interface components {
             jobTitle: string;
             applicant: string;
         };
+        RecruitingMessageTemplate: {
+            id: number;
+            name: string;
+            body: string;
+        };
+        JobListingTemplateListEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                items: {
+                    id: number;
+                    name: string;
+                }[];
+            };
+        };
+        JobListingTemplateDraftEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: components["schemas"]["JobListingWriteRequest"];
+        };
         JobListingWriteRequest: {
             /** @example Senior Backend Engineer */
             title: string;
@@ -2705,6 +3003,7 @@ export interface components {
             size: number;
             /** Format: date-time */
             createdAt: string;
+            scanStatus?: components["schemas"]["PrivateFileScanStatus"];
         };
         SavedResumeEnvelope: components["schemas"]["SuccessEnvelope"] & {
             data: components["schemas"]["SavedResume"];
@@ -2737,6 +3036,16 @@ export interface components {
             };
             /** @description Elapsed days from submission to hire, averaged across dated hires in the submission cohort. */
             averageDaysToHire: number | null;
+            sources: {
+                source: string;
+                applications: number;
+            }[];
+            campaignFunnel?: {
+                campaign: string;
+                opened: number;
+                started: number;
+                submitted: number;
+            }[];
         };
         JobHiringFunnel: components["schemas"]["WorkspaceHiringFunnel"] & {
             listing: components["schemas"]["CompactJob"];
@@ -3042,6 +3351,7 @@ export interface components {
         ResumeMetadata: {
             /** @example true */
             available: boolean;
+            scanStatus?: components["schemas"]["PrivateFileScanStatus"];
             /** @example jane-resume.pdf */
             originalName: string | null;
             /** @example 48231 */
@@ -3081,6 +3391,55 @@ export interface components {
         RecruiterAvailabilityEnvelope: components["schemas"]["SuccessEnvelope"] & {
             data: components["schemas"]["RecruiterAvailability"] | null;
         };
+        /** @enum {string} */
+        ModerationPriority: "low" | "normal" | "high" | "urgent";
+        ModerationTriageSnapshot: {
+            reviewer_id: number | null;
+            reviewer_name: string | null;
+            priority: components["schemas"]["ModerationPriority"];
+            /** Format: date */
+            due_on: string | null;
+        };
+        ModerationTriageHistory: {
+            items: {
+                id: number;
+                actorName: string;
+                /** Format: date-time */
+                changedAt: string;
+                previous: components["schemas"]["ModerationTriageSnapshot"];
+                next: components["schemas"]["ModerationTriageSnapshot"];
+            }[];
+            lastPage: number;
+        };
+        ModerationTriageInput: {
+            reviewerId: number | null;
+            priority: components["schemas"]["ModerationPriority"];
+            /** Format: date */
+            dueOn: string | null;
+        };
+        ModerationTriageEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                items: (components["schemas"]["ModerationTriageInput"] & {
+                    /** @enum {string} */
+                    kind: "report" | "appeal";
+                    id: number;
+                    reportId: number;
+                    title: string;
+                })[];
+                reviewers: {
+                    id: number;
+                    name: string;
+                }[];
+                lastPage: number;
+            };
+        };
+        /** @enum {string} */
+        PrivateFileScanStatus: "legacy" | "pending" | "clean" | "rejected" | "unavailable";
+        ApplicationMessageAttachment: {
+            originalName: string;
+            size: number;
+            scanStatus: components["schemas"]["PrivateFileScanStatus"];
+        };
         ApplicationMessageInput: {
             /** Format: uuid */
             clientKey: string;
@@ -3098,6 +3457,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             unread?: boolean;
+            attachment?: components["schemas"]["ApplicationMessageAttachment"];
         };
         ApplicationMessageEnvelope: components["schemas"]["SuccessEnvelope"] & {
             data: components["schemas"]["ApplicationMessage"];
@@ -6201,6 +6561,150 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
+    recordRecruitingCampaignEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobListing: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    campaign: string;
+                    /** @enum {string} */
+                    event: "opened" | "started";
+                    /** Format: uuid */
+                    visitKey: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Event received */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    previewResumeRetention: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Policy, candidates for removal, and recent removals */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            days: number;
+                            /** Format: date-time */
+                            cutoff: string;
+                            items: {
+                                id: number;
+                                listingId: number;
+                                status: string;
+                                /** Format: date-time */
+                                closedAt: string;
+                            }[];
+                            history: {
+                                id: number;
+                                actorId: number | null;
+                                days: number;
+                                /** Format: date-time */
+                                removedAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    removeExpiredResume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @constant */
+                    confirmed: true;
+                };
+            };
+        };
+        responses: {
+            /** @description Resume removed or previously removed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The attachment is still referenced */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    listRecruitingActivity: {
+        parameters: {
+            query?: {
+                type?: "listings" | "applications" | "team";
+                from?: string;
+                to?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Activity page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: {
+                                id: number;
+                                actorName: string;
+                                action: string;
+                                subjectId: number | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                            page: number;
+                            lastPage: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
     getRecruiterWorkday: {
         parameters: {
             query?: {
@@ -6377,6 +6881,254 @@ export interface operations {
                 };
                 content?: never;
             };
+        };
+    };
+    listRecruitingMessageTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Message templates */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RecruitingMessageTemplate"][];
+                    };
+                };
+            };
+        };
+    };
+    saveRecruitingMessageTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved template */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RecruitingMessageTemplate"];
+                    };
+                };
+            };
+        };
+    };
+    listRecruitingRounds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobListing: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Recruiting rounds */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: {
+                                id: number;
+                                title: string;
+                                status: components["schemas"]["JobListingStatus"];
+                                /** Format: date */
+                                deadline: string | null;
+                                applications: number;
+                                reviewed: number;
+                                shortlisted: number;
+                                interviews: number;
+                                offers: number;
+                                accepted: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    startRecruitingRound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobListing: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    applicationDeadline: string;
+                };
+            };
+        };
+        responses: {
+            /** @description New or existing successor draft */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    listJobListingTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Available templates */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobListingTemplateListEnvelope"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getJobListingTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Draft fields */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobListingTemplateDraftEnvelope"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteJobListingTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Template deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    renameJobListingTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Template renamed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+            /** @description A template already has this name */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    saveJobListingTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobListing: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Template saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     listEmployerJobListings: {
@@ -7565,6 +8317,10 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ApplicationMessageInput"];
+                "multipart/form-data": components["schemas"]["ApplicationMessageInput"] & {
+                    /** Format: binary */
+                    attachment?: string;
+                };
             };
         };
         responses: {
@@ -7590,6 +8346,43 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
+            };
+        };
+    };
+    retryMaintenanceItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                failure: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Retry result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope"] & {
+                        data: {
+                            processed: number;
+                            failed: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description Item still failed */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -7640,6 +8433,137 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["ValidationError"];
+        };
+    };
+    listModerationTriage: {
+        parameters: {
+            query?: {
+                page?: number;
+                kind?: "report" | "appeal";
+                priority?: components["schemas"]["ModerationPriority"];
+                assignment?: "mine" | "unassigned";
+                overdue?: 0 | 1;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Moderation cases */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationTriageEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    saveModerationTriage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "report" | "appeal";
+                case: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModerationTriageInput"];
+            };
+        };
+        responses: {
+            200: components["responses"]["EmptyOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getModerationTriageHistory: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+            };
+            header?: never;
+            path: {
+                kind: "report" | "appeal";
+                case: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Moderation assignment history */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessEnvelope"] & {
+                        data: components["schemas"]["ModerationTriageHistory"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    retryUnavailableFileScan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scan: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scan queued */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    downloadApplicationMessageAttachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobApplication: number;
+                message: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scanned PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     markApplicationMessagesRead: {

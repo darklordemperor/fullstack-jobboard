@@ -3858,6 +3858,58 @@
         }
       }
     },
+    "/job-listings/{jobListing}/campaign-events": {
+      "post": {
+        "operationId": "recordRecruitingCampaignEvent", "summary": "Count the first listing view or application-form visit in this tab",
+        "parameters": [{ "name": "jobListing", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["campaign", "event", "visitKey"], "properties": {
+          "campaign": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,64}$" }, "event": { "type": "string", "enum": ["opened", "started"] }, "visitKey": { "type": "string", "format": "uuid" }
+        } } } } },
+        "responses": { "200": { "description": "Event received" }, "404": { "$ref": "#/components/responses/NotFound" } }
+      }
+    },
+    "/admin/resume-retention": {
+      "get": {
+        "operationId": "previewResumeRetention", "summary": "Preview terminal applications with attachments older than the retention cutoff",
+        "responses": { "200": { "description": "Policy, candidates for removal, and recent removals", "content": { "application/json": { "schema": {
+          "type": "object", "required": ["data"], "properties": { "data": { "type": "object", "required": ["days", "cutoff", "items", "history"], "properties": {
+            "days": { "type": "integer" }, "cutoff": { "type": "string", "format": "date-time" },
+            "items": { "type": "array", "items": { "type": "object", "required": ["id", "listingId", "status", "closedAt"], "properties": {
+              "id": { "type": "integer" }, "listingId": { "type": "integer" }, "status": { "type": "string" }, "closedAt": { "type": "string", "format": "date-time" }
+            } } },
+            "history": { "type": "array", "items": { "type": "object", "required": ["id", "actorId", "days", "removedAt"], "properties": {
+              "id": { "type": "integer" }, "actorId": { "type": ["integer", "null"] }, "days": { "type": "integer" }, "removedAt": { "type": "string", "format": "date-time" }
+            } } }
+          } } }
+        } } } } }
+      }
+    },
+    "/admin/resume-retention/{application}": {
+      "post": {
+        "operationId": "removeExpiredResume", "summary": "Remove one reviewed resume after rechecking its eligibility",
+        "parameters": [{ "name": "application", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["confirmed"], "properties": { "confirmed": { "type": "boolean", "const": true } } } } } },
+        "responses": { "200": { "description": "Resume removed or previously removed" }, "409": { "description": "The attachment is still referenced" }, "422": { "$ref": "#/components/responses/ValidationError" } }
+      }
+    },
+    "/employer/team/activity": {
+      "get": {
+        "operationId": "listRecruitingActivity", "summary": "List activity in the signed-in employer’s own workspace",
+        "parameters": [
+          { "name": "type", "in": "query", "schema": { "type": "string", "enum": ["listings", "applications", "team"] } },
+          { "name": "from", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "to", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1 } }
+        ],
+        "responses": { "200": { "description": "Activity page", "content": { "application/json": { "schema": {
+          "type": "object", "required": ["data"], "properties": { "data": { "type": "object", "required": ["items", "page", "lastPage"], "properties": {
+            "items": { "type": "array", "items": { "type": "object", "required": ["id", "actorName", "action", "subjectId", "createdAt"], "properties": {
+              "id": { "type": "integer" }, "actorName": { "type": "string" }, "action": { "type": "string" }, "subjectId": { "type": ["integer", "null"] }, "createdAt": { "type": "string", "format": "date-time" }
+            } } }, "page": { "type": "integer" }, "lastPage": { "type": "integer" }
+          } } }
+        } } } } }
+      }
+    },
     "/employer/workday": {
       "get": {
         "operationId": "getRecruiterWorkday", "summary": "List the selected recruiting workspace's actionable items",
@@ -3911,6 +3963,75 @@
         "operationId": "updateRecruitingStageLimits", "summary": "Set the maximum days in each active hiring stage",
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RecruitingStageLimits" } } } },
         "responses": { "200": { "description": "Stage limits saved" } }
+      }
+    },
+    "/employer/message-templates": {
+      "get": {
+        "operationId": "listRecruitingMessageTemplates", "summary": "List saved messages for the current recruiting workspace",
+        "responses": { "200": { "description": "Message templates", "content": { "application/json": { "schema": { "type": "object", "required": ["data"], "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/RecruitingMessageTemplate" } } } } } } } }
+      },
+      "put": {
+        "operationId": "saveRecruitingMessageTemplate", "summary": "Save or replace a named message template",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["name", "body"], "properties": { "name": { "type": "string", "maxLength": 100 }, "body": { "type": "string", "maxLength": 3000 } } } } } },
+        "responses": { "200": { "description": "Saved template", "content": { "application/json": { "schema": { "type": "object", "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/RecruitingMessageTemplate" } } } } } } }
+      }
+    },
+    "/employer/job-listings/{jobListing}/rounds": {
+      "parameters": [{ "name": "jobListing", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "get": {
+        "operationId": "listRecruitingRounds", "summary": "List recruiting rounds and their separate application counts",
+        "responses": { "200": { "description": "Recruiting rounds", "content": { "application/json": { "schema": {
+          "type": "object", "required": ["data"], "properties": { "data": { "type": "object", "required": ["items"], "properties": { "items": { "type": "array", "items": {
+            "type": "object", "required": ["id", "title", "status", "deadline", "applications", "reviewed", "shortlisted", "interviews", "offers", "accepted"], "properties": {
+              "id": { "type": "integer" }, "title": { "type": "string" }, "status": { "$ref": "#/components/schemas/JobListingStatus" }, "deadline": { "type": ["string", "null"], "format": "date" }, "applications": { "type": "integer" },
+              "reviewed": { "type": "integer" }, "shortlisted": { "type": "integer" }, "interviews": { "type": "integer" }, "offers": { "type": "integer" }, "accepted": { "type": "integer" }
+            }
+          } } } } }
+        } } } } }
+      },
+      "post": {
+        "operationId": "startRecruitingRound", "summary": "Start a draft recruiting round from a closed or expired listing",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["applicationDeadline"], "properties": { "applicationDeadline": { "type": "string", "format": "date" } } } } } },
+        "responses": { "200": { "description": "New or existing successor draft", "content": { "application/json": { "schema": { "type": "object", "required": ["data"], "properties": { "data": { "type": "object", "required": ["id"], "properties": { "id": { "type": "integer" } } } } } } } } }
+      }
+    },
+    "/employer/job-listings/templates": {
+      "get": {
+        "tags": ["Employer Job Listings"], "operationId": "listJobListingTemplates",
+        "summary": "List templates in the current recruiting workspace",
+        "responses": {
+          "200": { "description": "Available templates", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobListingTemplateListEnvelope" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/employer/job-listings/templates/{template}": {
+      "parameters": [{ "name": "template", "in": "path", "required": true, "schema": { "type": "integer" } }],
+      "get": {
+        "tags": ["Employer Job Listings"], "operationId": "getJobListingTemplate",
+        "summary": "Read a template's editable draft fields",
+        "responses": {
+          "200": { "description": "Draft fields", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobListingTemplateDraftEnvelope" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "operationId": "renameJobListingTemplate", "summary": "Rename a template in the current workspace",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string", "maxLength": 100 } } } } } },
+        "responses": { "200": { "description": "Template renamed" }, "404": { "$ref": "#/components/responses/NotFound" }, "409": { "description": "A template already has this name" } }
+      },
+      "delete": {
+        "operationId": "deleteJobListingTemplate", "summary": "Delete a template in the current workspace",
+        "responses": { "200": { "description": "Template deleted" }, "404": { "$ref": "#/components/responses/NotFound" } }
+      }
+    },
+    "/employer/job-listings/{jobListing}/template": {
+      "put": {
+        "tags": ["Employer Job Listings"], "operationId": "saveJobListingTemplate",
+        "summary": "Save or replace a named template from an existing listing",
+        "parameters": [{ "name": "jobListing", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string", "maxLength": 100 } } } } } },
+        "responses": { "200": { "description": "Template saved" }, "404": { "$ref": "#/components/responses/NotFound" } }
       }
     },
     "/employer/job-listings": {
@@ -4641,13 +4762,92 @@
         "summary": "Send a message to the other application participant",
         "security": [{ "sanctumSession": [], "xsrfToken": [] }],
         "parameters": [{ "$ref": "#/components/parameters/JobApplicationId" }],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplicationMessageInput" } } } },
+        "requestBody": { "required": true, "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/ApplicationMessageInput" } },
+          "multipart/form-data": { "schema": { "allOf": [
+            { "$ref": "#/components/schemas/ApplicationMessageInput" },
+            { "type": "object", "properties": { "attachment": { "type": "string", "format": "binary" } } }
+          ] } }
+        } },
         "responses": {
           "201": { "description": "Message sent", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplicationMessageEnvelope" } } } },
           "401": { "$ref": "#/components/responses/Unauthenticated" }, "403": { "$ref": "#/components/responses/Forbidden" },
           "404": { "$ref": "#/components/responses/NotFound" }, "419": { "$ref": "#/components/responses/CsrfMismatch" },
           "422": { "$ref": "#/components/responses/ValidationError" }, "429": { "description": "Message rate limit exceeded", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } } }
         }
+      }
+    },
+    "/admin/operations/maintenance/{failure}/retry": {
+      "post": {
+        "operationId": "retryMaintenanceItem",
+        "summary": "Retry one failed maintenance item",
+        "security": [
+          {
+            "sanctumSession": [],
+            "xsrfToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Retry result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "required": [
+                            "processed",
+                            "failed"
+                          ],
+                          "properties": {
+                            "processed": {
+                              "type": "integer"
+                            },
+                            "failed": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "503": {
+            "description": "Item still failed"
+          }
+        },
+        "parameters": [
+          {
+            "name": "failure",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
       }
     },
     "/employer/workday/availability": {
@@ -4718,6 +4918,230 @@
             }
           }
         }
+      }
+    },
+    "/admin/moderation-triage": {
+      "get": {
+        "operationId": "listModerationTriage",
+        "summary": "List open reports and appeals",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Moderation cases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationTriageEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "report",
+                "appeal"
+              ]
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ModerationPriority"
+            }
+          },
+          {
+            "name": "assignment",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mine",
+                "unassigned"
+              ]
+            }
+          },
+          {
+            "name": "overdue",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/admin/moderation-triage/{kind}/{case}": {
+      "put": {
+        "operationId": "saveModerationTriage",
+        "summary": "Set reviewer, priority and due date",
+        "security": [
+          {
+            "sanctumSession": [],
+            "xsrfToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/EmptyOk"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "report",
+                "appeal"
+              ]
+            }
+          },
+          {
+            "name": "case",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerationTriageInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/moderation-triage/{kind}/{case}/history": {
+      "get": {
+        "operationId": "getModerationTriageHistory", "summary": "Read recorded moderator assignment changes",
+        "security": [{ "sanctumSession": [] }],
+        "parameters": [
+          { "name": "kind", "in": "path", "required": true, "schema": { "type": "string", "enum": ["report", "appeal"] } },
+          { "name": "case", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "$ref": "#/components/parameters/Page" }
+        ],
+        "responses": {
+          "200": { "description": "Moderation assignment history", "content": { "application/json": { "schema": { "allOf": [
+            { "$ref": "#/components/schemas/SuccessEnvelope" },
+            { "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/ModerationTriageHistory" } } }
+          ] } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/admin/operations/file-scans/{scan}/retry": {
+      "post": {
+        "operationId": "retryUnavailableFileScan", "summary": "Queue one file after a temporary scanner failure",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "name": "scan", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": {
+          "202": { "description": "Scan queued" }, "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/job-applications/{jobApplication}/messages/{message}/attachment": {
+      "get": {
+        "operationId": "downloadApplicationMessageAttachment",
+        "summary": "Download a scanned private message attachment",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scanned PDF",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "parameters": [
+          {
+            "name": "jobApplication",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "message",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
       }
     },
     "/job-applications/{jobApplication}/messages/read": {
@@ -5503,9 +5927,32 @@
               "type": "object",
               "required": ["command", "runs"],
               "properties": {
-                "command": { "type": "string", "enum": ["jobs:saved-search-digests", "jobs:close-expired", "interviews:send-reminders", "accounts:purge-resumes", "files:scan-private", "applications:send-sla-reminders", "jobs:deadline-reminders"] },
+                "command": { "type": "string", "enum": ["jobs:saved-search-digests", "jobs:close-expired", "interviews:send-reminders", "onboarding:send-reminders", "accounts:purge-resumes", "files:scan-private", "applications:send-sla-reminders", "jobs:deadline-reminders"] },
                 "runs": { "type": "array", "items": { "$ref": "#/components/schemas/ScheduledTaskRun" } }
               }
+            }
+          },
+          "fileScans": {
+            "type": "object", "required": ["waiting", "oldestWaitingMinutes", "lastSuccessfulScanAt", "retryable"],
+            "properties": {
+              "waiting": { "type": "integer", "minimum": 0 },
+              "oldestWaitingMinutes": { "type": ["integer", "null"], "minimum": 0 },
+              "lastSuccessfulScanAt": { "type": ["string", "null"], "format": "date-time" },
+              "retryable": { "type": "array", "items": { "type": "string", "format": "uuid" } }
+            }
+          },
+          "maintenance": {
+            "type": "object", "required": ["pendingReminders", "pendingPurges", "failures"],
+            "properties": {
+              "pendingReminders": { "type": "integer" }, "pendingPurges": { "type": "integer" },
+              "failures": { "type": "array", "items": {
+                "type": "object", "required": ["id", "command", "itemId", "failedAt"],
+                "properties": {
+                  "id": { "type": "integer" }, "itemId": { "type": "integer" },
+                  "command": { "type": "string", "enum": ["onboarding:send-reminders", "accounts:purge-resumes"] },
+                  "failedAt": { "type": "string", "format": "date-time" }
+                }
+              } }
             }
           },
           "failedQueue": {
@@ -5914,6 +6361,21 @@
       "RecruitingWorkItem": {
         "type": "object", "required": ["applicationId", "jobTitle", "applicant"], "properties": { "applicationId": { "type": "integer" }, "jobTitle": { "type": "string" }, "applicant": { "type": "string" } }
       },
+      "RecruitingMessageTemplate": {
+        "type": "object", "required": ["id", "name", "body"], "properties": { "id": { "type": "integer" }, "name": { "type": "string" }, "body": { "type": "string" } }
+      },
+      "JobListingTemplateListEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "required": ["data"], "properties": { "data": { "type": "object", "required": ["items"], "properties": { "items": { "type": "array", "items": { "type": "object", "required": ["id", "name"], "properties": { "id": { "type": "integer" }, "name": { "type": "string" } } } } } } } }
+        ]
+      },
+      "JobListingTemplateDraftEnvelope": {
+        "allOf": [
+          { "$ref": "#/components/schemas/SuccessEnvelope" },
+          { "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/JobListingWriteRequest" } } }
+        ]
+      },
       "JobListingWriteRequest": {
         "type": "object",
         "required": ["title", "description", "location", "employmentType", "category", "salaryMinimum", "salaryMaximum"],
@@ -6036,7 +6498,8 @@
         "type": "object", "required": ["id", "originalName", "size", "createdAt"],
         "properties": {
           "id": { "type": "integer" }, "originalName": { "type": "string" }, "size": { "type": "integer" },
-          "createdAt": { "type": "string", "format": "date-time" }
+          "createdAt": { "type": "string", "format": "date-time" },
+          "scanStatus": { "$ref": "#/components/schemas/PrivateFileScanStatus" }
         }
       },
       "SavedResumeEnvelope": { "allOf": [
@@ -6050,7 +6513,7 @@
         } } }
       ] },
       "WorkspaceHiringFunnel": {
-        "type": "object", "required": ["from", "to", "stages", "conversion", "averageDaysToHire"],
+        "type": "object", "required": ["from", "to", "stages", "conversion", "averageDaysToHire", "sources"],
         "properties": {
           "from": { "type": ["string", "null"], "format": "date" },
           "to": { "type": ["string", "null"], "format": "date" },
@@ -6070,7 +6533,11 @@
               "interviewToOffer": { "type": ["number", "null"] }, "offerToHire": { "type": ["number", "null"] }
             }
           },
-          "averageDaysToHire": { "type": ["number", "null"], "description": "Elapsed days from submission to hire, averaged across dated hires in the submission cohort." }
+          "averageDaysToHire": { "type": ["number", "null"], "description": "Elapsed days from submission to hire, averaged across dated hires in the submission cohort." },
+          "sources": { "type": "array", "items": { "type": "object", "required": ["source", "applications"], "properties": { "source": { "type": "string" }, "applications": { "type": "integer", "minimum": 1 } } } },
+          "campaignFunnel": { "type": "array", "items": { "type": "object", "required": ["campaign", "opened", "started", "submitted"], "properties": {
+            "campaign": { "type": "string" }, "opened": { "type": "integer" }, "started": { "type": "integer" }, "submitted": { "type": "integer" }
+          } } }
         }
       },
       "JobHiringFunnel": {
@@ -6394,6 +6861,7 @@
         "required": ["available", "originalName", "size"],
         "properties": {
           "available": { "type": "boolean", "example": true },
+          "scanStatus": { "$ref": "#/components/schemas/PrivateFileScanStatus" },
           "originalName": { "type": ["string", "null"], "example": "jane-resume.pdf" },
           "size": { "type": ["integer", "null"], "example": 48231 }
         }
@@ -6488,6 +6956,155 @@
           }
         ]
       },
+      "ModerationPriority": {
+        "type": "string",
+        "enum": [
+          "low",
+          "normal",
+          "high",
+          "urgent"
+        ]
+      },
+      "ModerationTriageSnapshot": {"type":"object","required":["reviewer_id","reviewer_name","priority","due_on"],"properties":{"reviewer_id":{"type":["integer","null"]},"reviewer_name":{"type":["string","null"]},"priority":{"$ref":"#/components/schemas/ModerationPriority"},"due_on":{"type":["string","null"],"format":"date"}}},
+      "ModerationTriageHistory": {"type":"object","required":["items","lastPage"],"properties":{"items":{"type":"array","items":{"type":"object","required":["id","actorName","changedAt","previous","next"],"properties":{"id":{"type":"integer"},"actorName":{"type":"string"},"changedAt":{"type":"string","format":"date-time"},"previous":{"$ref":"#/components/schemas/ModerationTriageSnapshot"},"next":{"$ref":"#/components/schemas/ModerationTriageSnapshot"}}}},"lastPage":{"type":"integer"}}},
+      "ModerationTriageInput": {
+        "type": "object",
+        "required": [
+          "reviewerId",
+          "priority",
+          "dueOn"
+        ],
+        "properties": {
+          "reviewerId": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "priority": {
+            "$ref": "#/components/schemas/ModerationPriority"
+          },
+          "dueOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "ModerationTriageEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SuccessEnvelope"
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "items",
+                  "reviewers",
+                  "lastPage"
+                ],
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ModerationTriageInput"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "kind",
+                            "id",
+                            "reportId",
+                            "title"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "report",
+                                "appeal"
+                              ]
+                            },
+                            "id": {
+                              "type": "integer"
+                            },
+                            "reportId": {
+                              "type": "integer"
+                            },
+                            "title": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "reviewers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "lastPage": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "PrivateFileScanStatus": {
+        "type": "string",
+        "enum": [
+          "legacy",
+          "pending",
+          "clean",
+          "rejected",
+          "unavailable"
+        ]
+      },
+      "ApplicationMessageAttachment": {
+        "type": "object",
+        "required": [
+          "originalName",
+          "size",
+          "scanStatus"
+        ],
+        "properties": {
+          "originalName": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "scanStatus": {
+            "$ref": "#/components/schemas/PrivateFileScanStatus"
+          }
+        }
+      },
       "ApplicationMessageInput": {
         "type": "object", "required": ["clientKey", "body"],
         "properties": { "clientKey": { "type": "string", "format": "uuid" }, "body": { "type": "string", "minLength": 1, "maxLength": 3000 } }
@@ -6500,7 +7117,8 @@
         "type": "object", "required": ["id", "authorName", "authorRole", "body", "createdAt"],
         "properties": {
           "id": { "type": "integer" }, "authorName": { "type": "string" }, "authorRole": { "type": "string", "enum": ["employer", "jobseeker"] },
-          "body": { "type": "string" }, "createdAt": { "type": "string", "format": "date-time" }, "unread": { "type": "boolean" }
+          "body": { "type": "string" }, "createdAt": { "type": "string", "format": "date-time" }, "unread": { "type": "boolean" },
+          "attachment": { "$ref": "#/components/schemas/ApplicationMessageAttachment" }
         }
       },
       "ApplicationMessageEnvelope": {
