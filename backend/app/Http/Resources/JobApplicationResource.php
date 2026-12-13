@@ -18,6 +18,7 @@ class JobApplicationResource extends JsonResource
         $application = $this->resource;
         $offer = $application->offer;
         $utc = new DateTimeZone('UTC');
+        $scan = $application->resume === null ? null : app(\App\Infrastructure\Storage\PrivateFileScans::class)->status($application->resume->path);
 
         return [
             'id' => $application->id,
@@ -34,7 +35,8 @@ class JobApplicationResource extends JsonResource
             ...($application->careerProfile === null ? [] : ['careerProfile' => $application->careerProfile->toArray()]),
             ...($application->screeningResponses === [] ? [] : ['screeningResponses' => $application->screeningResponses]),
             'resume' => [
-                'available' => $application->resume !== null,
+                'available' => $application->resume !== null && in_array($scan, [null, 'clean'], true),
+                ...($application->resume === null ? [] : ['scanStatus' => $scan ?? 'legacy']),
                 'originalName' => $application->resume?->originalName,
                 'size' => $application->resume?->size,
             ],

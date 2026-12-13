@@ -1,5 +1,7 @@
 "use client";
 
+import { PrivateFileScanStatus } from "./PrivateFileScanStatus";
+
 import { jobDateTimeFormatter } from "@/infrastructure/localization/jobSearchLanguage";
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
@@ -195,6 +197,7 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
                 <section aria-labelledby="application-cover-letter" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                   <h2 id="application-cover-letter" className="text-lg font-bold">{t("Cover letter")}</h2>
                   <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700 [overflow-wrap:anywhere]">{application.coverLetter}</p>
+                  <PrivateFileScanStatus status={application.resume.scanStatus} />
                   {application.resume.available ? <a href={getResumeDownloadUrl.execute(application.id)} className="mt-4 inline-flex text-sm font-bold text-emerald-800 underline">{t("Download submitted resume")}</a> : null}
                 </section>
                 {application.careerProfile ? (

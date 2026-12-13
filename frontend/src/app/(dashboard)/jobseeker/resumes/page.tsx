@@ -1,5 +1,7 @@
 "use client";
 
+import { PrivateFileScanStatus } from "@/features/applications/presentation/components/PrivateFileScanStatus";
+
 import { useEffect, useState, type FormEvent } from "react";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import { manageSavedResumes } from "@/features/applications/composition/applicationDependencies";
@@ -26,6 +28,12 @@ export default function ResumeLibraryPage() {
     });
     return () => { active = false; };
   }, [reload]);
+
+  useEffect(() => {
+    if (loadFailed || !items?.some(({ scanStatus }) => scanStatus === "pending" || scanStatus === "unavailable")) return;
+    const timer = window.setTimeout(() => setReload((value) => value + 1), 10_000);
+    return () => window.clearTimeout(timer);
+  }, [items, loadFailed]);
 
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -106,7 +114,8 @@ export default function ResumeLibraryPage() {
                         <p className="text-sm text-slate-600">{Math.max(1, Math.round(resume.size / 1024))} KB · <time dateTime={resume.createdAt}>{dateFormat.format(new Date(resume.createdAt))}</time></p>
                       </div>
                       <div className="flex gap-4 text-sm font-bold">
-                        <a href={manageSavedResumes.downloadUrl(resume.id)} className="text-emerald-800 underline">Download</a>
+                        <PrivateFileScanStatus status={resume.scanStatus} />
+                        {(!resume.scanStatus || ["clean", "legacy"].includes(resume.scanStatus)) && <a href={manageSavedResumes.downloadUrl(resume.id)} className="text-emerald-800 underline">Download</a>}
                         <button type="button" disabled={pending} onClick={() => setRemoveTarget(resume)} className="text-rose-800 underline disabled:opacity-60">Remove</button>
                       </div>
                     </li>

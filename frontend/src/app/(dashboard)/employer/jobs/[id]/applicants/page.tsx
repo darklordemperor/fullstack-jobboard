@@ -1,5 +1,7 @@
 "use client";
 
+import { PrivateFileScanStatus } from "@/features/applications/presentation/components/PrivateFileScanStatus";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -290,6 +292,8 @@ export default function EmployerApplicantsPage() {
                       >
                         Download {application.resume.originalName ?? "resume.pdf"}
                       </a>
+                    ) : application.resume.scanStatus ? (
+                      <PrivateFileScanStatus status={application.resume.scanStatus} />
                     ) : (
                       <p className="mt-3 text-xs text-slate-400">No resume attached</p>
                     )}

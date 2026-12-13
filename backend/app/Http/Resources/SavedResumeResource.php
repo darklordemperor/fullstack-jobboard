@@ -19,6 +19,7 @@ final class SavedResumeResource extends JsonResource
             'id' => $resume->id,
             'originalName' => $resume->attachment->originalName,
             'size' => $resume->attachment->size,
+            'scanStatus' => app(\App\Infrastructure\Storage\PrivateFileScans::class)->status($resume->attachment->path) ?? 'legacy',
             'createdAt' => $resume->createdAt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z'),
         ];
     }

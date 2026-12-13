@@ -45,6 +45,7 @@ export interface JobApplication {
   screeningResponses?: ScreeningResponse[];
   resume: {
     available: boolean;
+    scanStatus?: "legacy" | "pending" | "clean" | "rejected" | "unavailable";
     originalName: string | null;
     size: number | null;
   };

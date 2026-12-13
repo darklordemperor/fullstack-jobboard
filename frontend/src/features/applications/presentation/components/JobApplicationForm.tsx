@@ -402,7 +402,12 @@ export function JobApplicationForm({
                   }}
                 >
                   <option value="">{jobSearchText(language, "Choose from your library")}</option>
-                  {resumeLibrary.map((item) => <option key={item.id} value={item.id}>{item.originalName}</option>)}
+                  {resumeLibrary.map((item) => {
+                    const blocked = item.scanStatus && item.scanStatus !== "legacy" && item.scanStatus !== "clean";
+                    return <option key={item.id} value={item.id} disabled={Boolean(blocked)}>
+                      {item.originalName}{blocked ? ` · ${jobSearchText(language, "Unavailable for submission")}` : ""}
+                    </option>;
+                  })}
                 </select>
               </div>
             ) : null}

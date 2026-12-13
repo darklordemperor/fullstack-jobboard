@@ -1,5 +1,7 @@
 "use client";
 
+import { PrivateFileScanStatus } from "@/features/applications/presentation/components/PrivateFileScanStatus";
+
 import { jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
 import { useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { Suspense, useEffect, useState } from "react";
@@ -187,6 +189,7 @@ function JobListingDetails() {
                       {jobSearchText(language, "Download submitted resume")}
                     </a>
                   )}
+                  <PrivateFileScanStatus status={existingApplication?.resume.scanStatus} />
                 </div>
               </div>
             ) : requiresEmailVerification ? (

@@ -1,5 +1,7 @@
 "use client";
 
+import { PrivateFileScanStatus } from "@/features/applications/presentation/components/PrivateFileScanStatus";
+
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
@@ -363,6 +365,8 @@ function ApplicationHistory() {
                         >
                           {t("Download")} {application.resume.originalName ?? "resume.pdf"}
                         </a>
+                      ) : application.resume.scanStatus ? (
+                        <PrivateFileScanStatus status={application.resume.scanStatus} />
                       ) : (
                         <span className="text-slate-400">{t("No resume attached")}</span>
                       )}

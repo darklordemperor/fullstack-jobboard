@@ -3,4 +3,5 @@ export interface SavedResume {
   originalName: string;
   size: number;
   createdAt: string;
+  scanStatus?: "legacy" | "pending" | "clean" | "rejected" | "unavailable";
 }
