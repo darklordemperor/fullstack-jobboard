@@ -39,3 +39,56 @@ test('timeline references resolve the exact private interview and historical off
     $this->getJson($p.'activity-'.$event)->assertNotFound();
     $this->actingAs(User::factory()->create(['role' => 'jobseeker']))->getJson($p.'sent-'.$offer)->assertNotFound()->assertDontSee('Terms');
 });
+
+test('scheduled moves recheck the approved set and only execute once', function (string $case, string $status) {
+
+    $this->travelTo(now('UTC')->setTime(3, 0));
+
+    $job = JobListing::factory()->published()->create();
+    $owner = $job->employer_id;
+    $recruiter = User::factory()->create(['role' => 'employer']);
+    DB::table('recruiting_team_members')->insert(['owner_id' => $owner, 'member_id' => $recruiter->id, 'invited_email' => $recruiter->email, 'manage_applications' => true, 'manage_listings' => false, 'status' => 'active']);
+    foreach ([$owner, $owner] as $assigned) {
+        $id = DB::table('job_applications')->insertGetId(['job_listing_id' => $job->id, 'applicant_id' => User::factory()->create(['role' => 'jobseeker'])->id, 'assigned_recruiter_id' => $assigned, 'status' => 'submitted', 'cover_letter' => 'Test', 'created_at' => now()->subDays(3)]);
+    }
+
+    $tomorrow = now('Asia/Bangkok')->addDay()->toDateString();
+    DB::table('recruiter_availability')->insert(['user_id' => $owner, 'rules' => json_encode(['timezone' => 'Asia/Bangkok', 'weekdays' => range(1, 7), 'opensAt' => '08:00', 'closesAt' => '17:00', 'daysOff' => [$tomorrow], 'bufferMinutes' => 0])]);
+
+    $url = '/api/v1/employer/workday/reassignments';
+    $this->actingAs($recruiter)->getJson($url, ['X-Recruiting-Workspace' => (string) $owner])->assertForbidden();
+    $data = ['date' => $tomorrow, 'excluded' => []];
+    $preview = $this->actingAs($job->employer)->postJson('/api/v1/employer/workday/rebalance', $data)->assertJsonCount(2, 'data.moves')->json('data');
+    $this->postJson($url, $data + ['token' => str_repeat('a', 64)])->assertConflict();
+    $data['token'] = $preview['token'];
+    $plan = $this->postJson($url, $data)->assertOk()->json('data.id');
+    $this->postJson($url, $data)->assertConflict();
+    $this->actingAs($recruiter)->deleteJson($url.'/'.$plan)->assertNotFound();
+    $this->actingAs($job->employer)->getJson($url)->assertJsonCount(2, 'data.items.0.moves');
+    $this->artisan('applications:run-reassignments')->assertSuccessful();
+    expect(DB::table('reassignment_plans')->value('status'))->toBe('pending');
+    if ($case === 'cancel') {
+        $this->deleteJson($url.'/'.$plan)->assertOk();
+    }
+    if ($case === 'leave') {
+        DB::table('recruiter_availability')->insert(['user_id' => $recruiter->id, 'rules' => DB::table('recruiter_availability')->value('rules')]);
+    }
+    if ($case === 'changed') {
+        DB::table('job_applications')->where('id', $id)->update(['assigned_recruiter_id' => null]);
+    }
+    if ($case === 'access') {
+        DB::table('recruiting_team_members')->update(['manage_applications' => false]);
+    }
+    if ($case === 'capacity') {
+        DB::table('assignment_rules')->insert(['enabled' => true, 'employer_id' => $owner, 'hours' => 1, 'automatic' => true, 'capacities' => json_encode([$recruiter->id => 1])]);
+    }
+    if ($case === 'owner') {
+        DB::table('users')->where('id', $owner)->update(['suspended_at' => now()]);
+    }
+    $this->travelTo(now('UTC')->addDay()->setTime(2, 0));
+    foreach ([1, 2] as $i) {
+        $this->artisan('applications:run-reassignments')->assertSuccessful();
+    }
+    expect(DB::table('reassignment_plans')->value('status'))->toBe($status)
+        ->and(DB::table('job_applications')->where('assigned_recruiter_id', $recruiter->id)->count())->toBe($case === 'ok' ? 2 : 0);
+})->with([['ok', 'completed'], ['cancel', 'cancelled'], ['changed', 'skipped'], ['leave', 'skipped'], ['access', 'skipped'], ['capacity', 'skipped'], ['owner', 'revoked']]);

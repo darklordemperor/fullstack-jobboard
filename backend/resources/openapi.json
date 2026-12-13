@@ -22,6 +22,218 @@
     { "name": "Notifications", "description": "In-app notifications and read state" }
   ],
   "paths": {
+    "/employer/workday/reassignments/{plan}": {
+      "delete": {
+        "operationId": "cancelReassignment",
+        "summary": "cancel reassignment",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/employer/workday/reassignments": {
+      "get": {
+        "operationId": "scheduledReassignments",
+        "summary": "scheduled reassignments",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "date",
+                              "status",
+                              "moves"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "date": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "moves": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "id",
+                                    "sourceId",
+                                    "target",
+                                    "from",
+                                    "to",
+                                    "title",
+                                    "reason"
+                                  ],
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "sourceId": {
+                                      "type": "integer"
+                                    },
+                                    "target": {
+                                      "type": "integer"
+                                    },
+                                    "from": {
+                                      "type": "string"
+                                    },
+                                    "to": {
+                                      "type": "string"
+                                    },
+                                    "title": {
+                                      "type": "string"
+                                    },
+                                    "reason": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "scheduleReassignment",
+        "summary": "schedule reassignment",
+        "security": [
+          {
+            "sanctumSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "excluded",
+                  "token"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "excluded": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "token": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/jobseeker/activity/{jobApplication}": {
       "get": {
         "operationId": "candidateActivity",
@@ -378,6 +590,9 @@
                               },
                               "reason": {
                                 "type": "string"
+                              },
+                              "sourceId": {
+                                "type": "integer"
                               }
                             }
                           }

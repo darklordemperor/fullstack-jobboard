@@ -68,3 +68,25 @@ it("merges one bookmark, checks a third revision and leaves other drafts untouch
  await screen.findByDisplayValue("server3");
  expect(screen.getByDisplayValue("other draft")).toBeTruthy();
 });
+
+import {Rebalance} from "@/features/employer/presentation/Rebalance";
+it("schedules a future preview separately from immediate moves and cancels it",async()=>{
+ const date="2099-02-02";
+ const moves=[{id:2,title:"Lead",from:"A",to:"B",reason:"Over capacity"}];
+ const endpoint="/api/v1/employer/workday/reassignments";
+ const get=vi.spyOn(apiClient,"get").mockResolvedValueOnce({data:{data:{items:[{member:1,date,risk:true}]}}})
+ .mockResolvedValueOnce({data:{data:{items:[{id:4,date,status:"pending",moves}]}}})
+ .mockResolvedValue({data:{data:{items:[]}}});
+ const post=vi.spyOn(apiClient,"post").mockResolvedValue({data:{data:{moves,totals:[],blocked:[],token:"preview"}}});
+ const cancel=vi.spyOn(apiClient,"delete").mockResolvedValue({});
+ vi.spyOn(window,"confirm").mockReturnValue(true);
+ render(<Rebalance refresh={vi.fn()}/>);
+ fireEvent.click(screen.getByText("7 Days"));
+ fireEvent.click(await screen.findByText(/Capacity risk/));
+ fireEvent.click(await screen.findByText(/Schedule moves ·/));
+ await waitFor(()=>expect(post).toHaveBeenCalledWith(endpoint,{date,excluded:[],token:"preview"}));
+ fireEvent.click(await screen.findByText("Cancel plan #4"));
+ expect(cancel).toHaveBeenCalledWith(endpoint+"/4");
+ expect(await screen.findByText("No scheduled moves")).toBeTruthy();
+ expect(get).toHaveBeenCalledTimes(3);
+});

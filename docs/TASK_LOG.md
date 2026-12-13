@@ -1261,3 +1261,33 @@ MySQL EXPLAIN shows the 100k detail page now uses applications_cohort instead of
 - [Analytics.php](<../backend/tests/Benchmarks/Analytics.php>)
 - [check-analytics.mjs](<../frontend/scripts/check-analytics.mjs>)
 - [RecruitmentAnalytics.php](<../backend/app/Infrastructure/Persistence/Eloquent/RecruitmentAnalytics.php>)
+
+### E09 · Schedule future recruiter reassignments · 2026-12-13
+
+**Goal** — Give owners an explicit choice between moving work immediately and scheduling it for a forecast date.
+
+**Status** — Completed locally
+
+**Changes** — Owner-only schedule, review and cancel endpoints and Workday controls. Forecast previews still allow immediate action. Store the approved source IDs, targets, exclusions and date. Reject stale tokens and overlapping pending moves. Execute at 09:00 Bangkok under a transaction and row locks. Check account, current permissions, availability, capacity and the exact move set before applying. Preserve terminal outcomes against each group of moves, with existing assignment audit records on success. Added migration, OpenAPI and generated types.
+
+**Verification** — D and E Pest tests passed (16 tests, 170 assertions), including cancellation, duplicate attempts, capacity, changes to leave, existing assignments and access, successful replay protection and revoked owners. Six Batch E Vitest tests passed including schedule and cancel. Typecheck passed.
+
+**Follow-up** — Run the migration and keep Laravel schedule:run active every minute for applications:run-reassignments. A change to any move skips the group to avoid partial capacity conflicts. Missed dates expire. Tested with a simulated clock, not a live scheduled run.
+
+**Git** — E09 Schedule future recruiter reassignments
+
+**Files**
+
+- [WorkloadRebalance.php](<../backend/app/Infrastructure/Persistence/Eloquent/WorkloadRebalance.php>)
+- [ScheduledReassignments.php](<../backend/app/Infrastructure/Persistence/Eloquent/ScheduledReassignments.php>)
+- [api.php](<../backend/routes/api.php>)
+- [RecruiterWorkdayController.php](<../backend/app/Http/Controllers/Api/RecruiterWorkdayController.php>)
+- [openapi.json](<../backend/resources/openapi.json>)
+- [console.php](<../backend/routes/console.php>)
+- [2026_12_13_230000_create_reassignment_plans.php](<../backend/database/migrations/2026_12_13_230000_create_reassignment_plans.php>)
+- [BatchETest.php](<../backend/tests/Feature/BatchETest.php>)
+- [page.tsx](<../frontend/src/app/(dashboard)/employer/workday/page.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [Rebalance.tsx](<../frontend/src/features/employer/presentation/Rebalance.tsx>)
+- [batchE.test.tsx](<../frontend/tests/batchE.test.tsx>)
+- [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)

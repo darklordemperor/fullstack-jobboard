@@ -4,6 +4,41 @@
  */
 
 export interface paths {
+    "/employer/workday/reassignments/{plan}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** cancel reassignment */
+        delete: operations["cancelReassignment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/workday/reassignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** scheduled reassignments */
+        get: operations["scheduledReassignments"];
+        put?: never;
+        /** schedule reassignment */
+        post: operations["scheduleReassignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobseeker/activity/{jobApplication}": {
         parameters: {
             query?: never;
@@ -3739,6 +3774,101 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    cancelReassignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    scheduledReassignments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: {
+                                id: number;
+                                date: string;
+                                status: string;
+                                moves: {
+                                    id: number;
+                                    sourceId: number;
+                                    target: number;
+                                    from: string;
+                                    to: string;
+                                    title: string;
+                                    reason: string;
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    scheduleReassignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    date: string;
+                    excluded: number[];
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
     candidateActivity: {
         parameters: {
             query: {
@@ -3880,6 +4010,7 @@ export interface operations {
                                 to: string;
                                 target: number;
                                 reason: string;
+                                sourceId?: number;
                             }[];
                             token: string;
                             blocked: {

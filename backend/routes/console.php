@@ -10,6 +10,7 @@ use App\Infrastructure\Persistence\Eloquent\AssignmentEscalation;
 use App\Infrastructure\Persistence\Eloquent\DeadlineReminders;
 use App\Infrastructure\Persistence\Eloquent\MaintenanceOperations;
 use App\Infrastructure\Persistence\Eloquent\RecruitingSlaReminders;
+use App\Infrastructure\Persistence\Eloquent\ScheduledReassignments;
 use App\Infrastructure\Storage\ClamAvScanner;
 use App\Infrastructure\Storage\PrivateFileScans;
 use Carbon\CarbonImmutable;
@@ -101,3 +102,9 @@ Schedule::command('jobs:deadline-reminders')->everyFiveMinutes()->withoutOverlap
 Schedule::call(static function (OperationsRepository $operations, ClockInterface $clock): void {
     $operations->pruneBefore($clock->now()->modify('-30 days'));
 })->name('prune-scheduled-task-runs')->dailyAt('03:30')->withoutOverlapping(15);
+
+Artisan::command('applications:run-reassignments', function (ScheduledReassignments $plans): void {
+    $plans->run();
+});
+
+Schedule::command('applications:run-reassignments')->everyMinute()->withoutOverlapping(10);

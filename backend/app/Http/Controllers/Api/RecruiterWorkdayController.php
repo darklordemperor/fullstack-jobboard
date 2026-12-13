@@ -8,6 +8,7 @@ use App\Infrastructure\Persistence\Eloquent\AssignmentEscalation;
 use App\Infrastructure\Persistence\Eloquent\RecruiterForecast;
 use App\Infrastructure\Persistence\Eloquent\RecruitingSlaReminders;
 use App\Infrastructure\Persistence\Eloquent\RecruitmentAnalytics;
+use App\Infrastructure\Persistence\Eloquent\ScheduledReassignments;
 use App\Infrastructure\Persistence\Eloquent\WorkloadRebalance;
 use App\Support\ApiResponse;
 use Carbon\CarbonImmutable;
@@ -214,5 +215,37 @@ final class RecruiterWorkdayController
         $input = $request->validate(['search' => 'nullable|string|max:120', 'page' => 'sometimes|integer|min:1|max:100000']);
 
         return ApiResponse::success($report->listings(RecruitingWorkspaceAccess::employerId($request), $input['search'] ?? '', $request->integer('page', 1)))->header('Cache-Control', 'private, no-store');
+    }
+
+    private function requireOwner(Request $request): int
+    {
+        $owner = RecruitingWorkspaceAccess::employerId($request);
+        abort_unless($request->user()->role === 'employer' && (int) $request->user()->id === $owner, 403);
+
+        return $owner;
+    }
+
+    public function plans(Request $request, ScheduledReassignments $service): JsonResponse
+    {
+        return ApiResponse::success(['items' => $service->history($this->requireOwner($request))])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function schedule(Request $request, ScheduledReassignments $service): JsonResponse
+    {
+        $owner = $this->requireOwner($request);
+        $today = CarbonImmutable::now('Asia/Bangkok');
+        $data = $request->validate(['date' => 'required|date_format:Y-m-d|after:'.$today->toDateString().'|before_or_equal:'.$today->addDays(30)->toDateString(), 'excluded' => 'present|array', 'excluded.*' => 'integer|min:1|distinct', 'token' => 'required|string|size:64']);
+        try {
+            return ApiResponse::success(['id' => $service->schedule($owner, $data)]);
+        } catch (\DomainException) {
+            return ApiResponse::error('Refresh the preview or cancel overlapping moves.', 409);
+        }
+    }
+
+    public function cancelPlan(Request $request, ScheduledReassignments $service, int $plan): JsonResponse
+    {
+        abort_unless($service->cancel($this->requireOwner($request), $plan), 404);
+
+        return ApiResponse::success(['id' => $plan]);
     }
 }

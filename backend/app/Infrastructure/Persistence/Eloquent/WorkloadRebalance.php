@@ -70,7 +70,7 @@ final readonly class WorkloadRebalance
                 }
                 $loads[$from]--;
                 $loads[$target]++;
-                $moves[] = ['id' => $row->id, 'title' => $row->title, 'from' => $names[$from] ?? '#'.$from, 'to' => $names[$target], 'target' => $target, 'reason' => $away ? 'Unavailable recruiter' : 'Over capacity'];
+                $moves[] = ['id' => $row->id, 'title' => $row->title, 'sourceId' => $from, 'from' => $names[$from] ?? '#'.$from, 'to' => $names[$target], 'target' => $target, 'reason' => $away ? 'Unavailable recruiter' : 'Over capacity'];
             }
             $version = hash('sha256', json_encode([$owner, $date, $rows, $excluded, $names, $caps, $rules, $available, $moves], JSON_THROW_ON_ERROR));
             if ($token !== null) {

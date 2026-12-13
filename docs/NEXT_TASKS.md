@@ -139,7 +139,7 @@ Extend the single-listing benchmark with multiple workspaces, listings, sources,
 
 **Done when** — At 10,000 and 100,000 applications, confirm detail, summary and CSV parity against known fixture counts. Record query plans, query counts, median, p95 and memory. Address measured bottlenecks.
 
-### E09 · Schedule future recruiter reassignments
+### E09 · Completed · Schedule future recruiter reassignments
 
 Give owners an explicit choice between moving work immediately and scheduling it for a forecast date.
 
