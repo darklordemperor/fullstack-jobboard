@@ -4,21 +4,14 @@ import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguage
 import { useEffect, useRef, useState } from "react";
 import { applicationMessages } from "@/features/applications/infrastructure/http/LaravelApplicationMessageRepository";
 import type { components } from "@/infrastructure/http/generated/openapi";
+import { RecruitingMessageTemplates } from "./RecruitingMessageTemplates";
+import { createBrowserUuid } from "@/infrastructure/http/createBrowserUuid";
 
 type Schemas = components["schemas"];
 type History = Schemas["ApplicationMessageHistoryEnvelope"]["data"];
 const button = "rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 disabled:opacity-60";
 
-function newMessageKey(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-
-  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
-}
-
-export function ApplicationMessages({ applicationId }: { applicationId: number }) {
+export function ApplicationMessages({ applicationId, employerRecipient }: { applicationId: number; employerRecipient?: string }) {
   const t = useJobBoardText();
   const [history, setHistory] = useState<History | null>(null);
   const [page, setPage] = useState(1);
@@ -51,7 +44,7 @@ export function ApplicationMessages({ applicationId }: { applicationId: number }
   async function send() {
     const text = body.trim();
     if (!text || working) return;
-    const attempt = previousAttempt.current?.body === text ? previousAttempt.current : { clientKey: newMessageKey(), body: text };
+    const attempt = previousAttempt.current?.body === text ? previousAttempt.current : { clientKey: createBrowserUuid(), body: text };
     previousAttempt.current = attempt;
     setWorking(true);
     setError("");
@@ -111,11 +104,13 @@ export function ApplicationMessages({ applicationId }: { applicationId: number }
         </nav>
       )}
       <form onSubmit={(event) => { event.preventDefault(); void send(); }} className="space-y-2">
+        {employerRecipient && <p className="text-sm text-slate-700">Message to <strong>{employerRecipient}</strong></p>}
         <label className="grid gap-1 text-sm font-semibold">{t("Write a message")}
           <textarea required rows={3} maxLength={3000} value={body} disabled={working} onChange={(event) => setBody(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2" />
         </label>
         <button type="submit" className={button} disabled={working || !body.trim()}>{t("Send message")}</button>
       </form>
+      {employerRecipient && <RecruitingMessageTemplates body={body} onSelect={setBody} />}
     </section>
   );
 }

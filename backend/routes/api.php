@@ -33,6 +33,7 @@ use App\Http\Controllers\Api\RecruiterNoteController;
 use App\Http\Controllers\Api\RecruiterWorkdayController;
 use App\Http\Controllers\Api\RecruitingApplicationController;
 use App\Http\Controllers\Api\RecruitingCampaignEventController;
+use App\Http\Controllers\Api\RecruitingMessageTemplateController;
 use App\Http\Controllers\Api\RecruitingTeamController;
 use App\Http\Controllers\Api\SavedJobListingController;
 use App\Http\Controllers\Api\SavedJobSearchController;
@@ -306,6 +307,8 @@ Route::middleware(['auth:sanctum', RecruitingWorkspaceAccess::class.':applicatio
     Route::put('/employer/workday/availability', [RecruiterAvailabilityController::class, 'update']);
     Route::put('/employer/workday/stage-limits', [RecruiterWorkdayController::class, 'configure']);
     Route::put('/employer/workday/assignment', [RecruiterWorkdayController::class, 'assignment']);
+    Route::get('/employer/message-templates', [RecruitingMessageTemplateController::class, 'index']);
+    Route::put('/employer/message-templates', [RecruitingMessageTemplateController::class, 'store']);
     Route::get('/employer/applications/{jobApplication}/notes', [RecruiterNoteController::class, 'index'])
         ->whereNumber('jobApplication');
     Route::post('/employer/applications/{jobApplication}/notes', [RecruiterNoteController::class, 'storeRecruiterNote'])

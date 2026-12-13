@@ -166,7 +166,7 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
                 </select>
               </label>}
               <JobApplicationTimeline applicationId={application.id} candidate={!isEmployer} offer={!!application.offer} onboarding={application.offer?.status==="accepted"} timeline={detail.timeline} onPage={(nextPage) => { setIsLoading(true); setPage(nextPage); }} />
-              <ApplicationMessages key={application.id} applicationId={application.id} />
+              <ApplicationMessages key={application.id} applicationId={application.id} employerRecipient={isEmployer ? application.applicant.name : undefined} />
               {application.offer?.status === "accepted" && <div id="candidate-onboarding"><OnboardingChecklist applicationId={application.id} role={isEmployer ? "employer" : "jobseeker"} /></div>}
               {isEmployer && application.status === "shortlisted" && <OfferApprovalPanel applicationId={application.id} onChanged={refresh} />}
               {application.status === "shortlisted" && <InterviewChoicePanel applicationId={application.id} employer={isEmployer} />}
