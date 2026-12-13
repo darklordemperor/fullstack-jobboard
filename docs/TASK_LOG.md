@@ -1117,3 +1117,23 @@ Each task has its own local commit. Git references use the unique subject. Backe
 - [page.tsx](<../frontend/src/app/(dashboard)/dashboard/notifications/page.tsx>)
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [batchE.test.tsx](<../frontend/tests/batchE.test.tsx>)
+
+### E03 · Localize application timelines · 2026-12-13
+
+**Goal** — Use the active English or Thai language for event descriptions, filters, pagination and timestamps.
+
+**Status** — Completed locally
+
+**Changes** — Translate the 24 event labels, activity choices, date captions, navigation and empty state. Format dates in the active language in Bangkok time. Preserve the existing detail component state and reuse pending translations limited to this view.
+
+**Verification** — 16 focused Vitest tests passed. Switching to Thai on page two kept the page and rendered 01:30 in Bangkok without calling the page handler.
+
+**Follow-up** — No migration required.
+
+**Git** — E03 Localize application timelines
+
+**Files**
+
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [JobApplicationTimeline.tsx](<../frontend/src/features/applications/presentation/components/JobApplicationTimeline.tsx>)
+- [batchE.test.tsx](<../frontend/tests/batchE.test.tsx>)

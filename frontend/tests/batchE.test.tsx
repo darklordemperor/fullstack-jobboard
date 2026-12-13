@@ -27,3 +27,14 @@ it("retains failure and success on opposite sides of Bangkok midnight",()=>{
  const times=Array.from(view.container.querySelectorAll("time"),x=>x.textContent);
  expect(times).toHaveLength(3);expect(times[1]).toMatch(/10 Dec.*23:59:59/);expect(times[2]).toMatch(/11 Dec.*00:00:01/);
 });
+
+import {JobApplicationTimeline} from "@/features/applications/presentation/components/JobApplicationTimeline";
+import {JobSearchLanguageProvider} from "@/infrastructure/localization/JobSearchLanguageProvider";
+it("updates timeline language on page two without triggering pagination",()=>{
+ const onPage=vi.fn();
+ const view=(language:"en"|"th")=><JobSearchLanguageProvider language={language}><JobApplicationTimeline onPage={onPage} timeline={{items:[{key:"1",type:"interview_scheduled",occurredAt:"2026-12-01T18:30:00Z",relatedAt:null}],pagination:{currentPage:2,lastPage:3,perPage:10,total:23}}}/></JobSearchLanguageProvider>;
+ const result=render(view("en"));
+ expect(screen.getByText("Page 2 of 3")).toBeTruthy();
+ result.rerender(view("th"));
+ expect(screen.getByText("หน้า 2 จาก 3")).toBeTruthy();expect(screen.getByText(/01:30/)).toBeTruthy();expect(onPage).not.toHaveBeenCalled();
+});

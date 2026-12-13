@@ -103,7 +103,7 @@ Show scheduled, last failed and processed times separately in Bangkok time. Expl
 
 **Done when** — A notification that fails and later succeeds shows both timestamps correctly across midnight. Processing never implies confirmed delivery.
 
-### E03 · Localize application timelines
+### E03 · Completed · Localize application timelines
 
 Use the active English or Thai language for event descriptions, filters, pagination and timestamps.
 
