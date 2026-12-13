@@ -2,6 +2,7 @@
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useState } from "react";
 import { useRecruitingPanel } from "@/features/applications/presentation/hooks/useRecruitingPanel";
+import { InterviewAvailabilityMessage } from "./InterviewAvailabilityMessage";
 
 type Choice = {
   id: number;
@@ -107,6 +108,7 @@ export function InterviewChoicePanel({
         </div>
       ))}
       {data?.length === 0 && <p>{t("No times available.")}</p>}
+      {!employer && data && <InterviewAvailabilityMessage applicationId={applicationId} />}
       <p role="status">{t(notice)}</p>
     </section>
   );

@@ -23,6 +23,7 @@ final class EloquentInterviewRepository implements InterviewRepository
     public function __construct(
         private readonly JobApplicationTransaction $transaction,
         private readonly EloquentJobApplicationTimeline $timeline,
+        private readonly RecruiterAvailability $availability,
     ) {}
 
     public function create(
@@ -36,6 +37,7 @@ final class EloquentInterviewRepository implements InterviewRepository
         ?string $notes,
     ): InterviewEntity {
         $this->lockParticipants($employerId, $candidateId);
+        $this->availability->ensureForApplication($jobApplicationId, $employerId, $scheduledAt, $durationMinutes);
         $endsAt = $scheduledAt->modify("+{$durationMinutes} minutes");
         if ($this->hasActiveConflict($employerId, $candidateId, $scheduledAt, $endsAt)) {
             throw new InterviewConflict;
@@ -134,6 +136,11 @@ final class EloquentInterviewRepository implements InterviewRepository
             $before = $this->toEntity($model);
             $interview = $change($before);
 
+            if ($interview->status->isActive() && ($before->scheduledAt != $interview->scheduledAt || $before->durationMinutes !== $interview->durationMinutes)) {
+                $this->availability->ensureForApplication(
+                    $interview->jobApplicationId, $interview->employerId, $interview->scheduledAt, $interview->durationMinutes, $interview->id,
+                );
+            }
             if ($interview->status->isActive() && $this->hasActiveConflict(
                 $interview->employerId,
                 $interview->candidateId,

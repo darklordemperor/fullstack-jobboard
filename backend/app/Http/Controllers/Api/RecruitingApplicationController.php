@@ -107,7 +107,7 @@ final class RecruitingApplicationController extends Controller
         $app = $this->application($request, $jobApplication);
         abort_unless($app->status->value === 'shortlisted', 409);
 
-        return ApiResponse::success($choices->available($app->jobListingId, $app->employerId, $request->user()->role === 'jobseeker' ? $app->applicantId : null));
+        return ApiResponse::success($choices->available($app->jobListingId, $app->employerId, $request->user()->role === 'jobseeker' ? $app->applicantId : null, $app->assignedRecruiterId));
     }
 
     public function offerTimes(Request $request, int $jobApplication, InterviewChoices $choices): JsonResponse
@@ -117,12 +117,12 @@ final class RecruitingApplicationController extends Controller
         $data = $request->validate(['times' => ['required', 'array', 'list', 'min:1', 'max:12'], 'times.*' => ['required', 'date', 'after:now', 'distinct'],
             'minutes' => ['required', 'integer', 'between:15,480'], 'location' => ['required', 'string', 'max:255']]);
         try {
-            $choices->offer($app->jobListingId, $data['times'], $data['minutes'], $data['location']);
+            $choices->offer($app->jobListingId, $data['times'], $data['minutes'], $data['location'], $app->assignedRecruiterId);
         } catch (DomainException $e) {
             return ApiResponse::error($e->getMessage(), 409);
         }
 
-        return ApiResponse::success($choices->available($app->jobListingId, $app->employerId));
+        return ApiResponse::success($choices->available($app->jobListingId, $app->employerId, recruiterId: $app->assignedRecruiterId));
     }
 
     public function book(Request $request, int $jobApplication, int $choice, InterviewChoices $choices, ScheduleInterview $schedule, ConfirmInterview $confirm): JsonResponse
@@ -135,7 +135,7 @@ final class RecruitingApplicationController extends Controller
                 ));
 
                 return $confirm->execute($interview->id, $app->applicantId)->id;
-            });
+            }, $app->assignedRecruiterId);
 
             return ApiResponse::success(['interviewId' => $id]);
         } catch (DomainException|InterviewConflict $e) {

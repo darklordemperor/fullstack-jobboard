@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\DB;
 
 final class EloquentInterviewChoices implements InterviewChoices
 {
-    public function available(int $listingId, int $employerId, ?int $candidateId = null): array
+    public function __construct(private readonly RecruiterAvailability $availability) {}
+
+    public function available(int $listingId, int $employerId, ?int $candidateId = null, ?int $recruiterId = null): array
     {
         $choices = DB::table('interview_choices')->where('job_listing_id', $listingId)->whereNull('interview_id')
             ->where('starts_at', '>', now('UTC'))->orderBy('starts_at')->limit(100)->get();
@@ -24,18 +26,22 @@ final class EloquentInterviewChoices implements InterviewChoices
                 return [$start, $start + 60 * $interview->duration_minutes];
             });
 
-        return $choices->reject(function ($row) use ($occupied) {
+        $rules = $this->availability->rules($recruiterId ?? $employerId);
+
+        return $choices->reject(function ($row) use ($occupied, $employerId, $rules) {
             $start = CarbonImmutable::parse($row->starts_at, 'UTC')->timestamp;
             $end = $start + 60 * $row->minutes;
 
-            return $occupied->contains(fn ($interval) => $start < $interval[1] && $end > $interval[0]);
+            return $occupied->contains(fn ($interval) => $start < $interval[1] && $end > $interval[0])
+                || ! $this->availability->allows($employerId, $row->starts_at, $row->minutes, $rules);
         })->values()->map(fn ($row) => ['id' => (int) $row->id, 'startsAt' => str_replace(' ', 'T', $row->starts_at).'Z', 'minutes' => $row->minutes, 'location' => $row->location])->all();
     }
 
-    public function offer(int $listingId, array $times, int $minutes, string $location): void
+    public function offer(int $listingId, array $times, int $minutes, string $location, ?int $recruiterId = null): void
     {
-        DB::transaction(function () use ($listingId, $times, $minutes, $location) {
-            DB::table('job_listings')->where('id', $listingId)->lockForUpdate()->first();
+        DB::transaction(function () use ($listingId, $times, $minutes, $location, $recruiterId) {
+            $listing = DB::table('job_listings')->where('id', $listingId)->lockForUpdate()->first();
+            $this->availability->ensure((int) $listing->employer_id, $times, $minutes, $recruiterId);
             foreach ($times as $iso) {
                 $at = CarbonImmutable::parse($iso)->utc()->format('Y-m-d H:i:s');
                 $query = DB::table('interview_choices')->where('job_listing_id', $listingId)->where('starts_at', $at);
@@ -50,9 +56,9 @@ final class EloquentInterviewChoices implements InterviewChoices
         });
     }
 
-    public function reserve(int $listingId, int $choiceId, int $applicationId, \Closure $schedule): int
+    public function reserve(int $listingId, int $choiceId, int $applicationId, \Closure $schedule, ?int $recruiterId = null): int
     {
-        return DB::transaction(function () use ($listingId, $choiceId, $applicationId, $schedule) {
+        return DB::transaction(function () use ($listingId, $choiceId, $applicationId, $schedule, $recruiterId) {
             DB::table('job_applications')->where('id', $applicationId)->lockForUpdate()->first();
             $row = DB::table('interview_choices')->where('id', $choiceId)->where('job_listing_id', $listingId)->lockForUpdate()->first();
             if (! $row) {
@@ -65,6 +71,8 @@ final class EloquentInterviewChoices implements InterviewChoices
                 ->where('i.job_application_id', $applicationId)->whereIn('i.status', ['scheduled', 'confirmed'])->exists()) {
                 throw new \DomainException('A time has already been reserved. Refresh the available options.');
             }
+            $employer = DB::table('job_listings')->where('id', $listingId)->value('employer_id');
+            $this->availability->ensure((int) $employer, [$row->starts_at], $row->minutes, $recruiterId);
             $interviewId = $schedule($row->starts_at, (int) $row->minutes, $row->location);
             DB::table('interview_choices')->where('id', $choiceId)->update(['interview_id' => $interviewId]);
 

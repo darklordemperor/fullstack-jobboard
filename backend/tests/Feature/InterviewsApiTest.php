@@ -116,6 +116,7 @@ test('both participants receive one reminder for the current interview time afte
     $start = Carbon::parse('2026-12-05T10:00:00Z');
     $this->travelTo($start);
     [$employer, $candidate, $application] = interviewFixture();
+    $candidate->forceFill(['notification_timezone' => 'America/New_York'])->save();
     $interview = Interview::factory()->create([
         'job_application_id' => $application->id,
         'employer_id' => $employer->id,
@@ -145,7 +146,8 @@ test('both participants receive one reminder for the current interview time afte
     Sanctum::actingAs($candidate);
     $this->getJson('/api/v1/notifications')->assertOk()
         ->assertJsonPath('data.items.0.title', 'Interview starts soon')
-        ->assertJsonPath('data.items.0.url', "/jobseeker/applications/{$application->id}");
+        ->assertJsonPath('data.items.0.url', "/jobseeker/applications/{$application->id}")
+        ->assertJsonPath('data.items.0.message', fn (string $message) => str_contains($message, '8:00 AM EST'));
 
     Sanctum::actingAs($employer);
     $this->patchJson($reschedule, validInterviewPayload(['scheduledAt' => $start->copy()->addHours(6)->toIso8601String()]))->assertOk();

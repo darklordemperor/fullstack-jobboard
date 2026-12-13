@@ -128,7 +128,7 @@ class InterviewController extends Controller
             fn () => $resolveReschedule->execute(
                 $interview,
                 $requestId,
-                (int) $request->user()->getAuthIdentifier(),
+                RecruitingWorkspaceAccess::employerId($request),
                 $request->validated('decision') === 'accept',
             ),
             'Reschedule request resolved.',
