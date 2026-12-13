@@ -23,5 +23,15 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
     },
+    {
+      name: "firefox",
+      testMatch: "**/continuous-hire.spec.ts",
+      use: { ...devices["Desktop Firefox"] },
+    },
+    {
+      name: "webkit",
+      testMatch: "**/continuous-hire.spec.ts",
+      use: { ...devices["Desktop Safari"] },
+    },
   ],
 });
