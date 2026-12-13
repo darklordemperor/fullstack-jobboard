@@ -75,7 +75,7 @@ test("candidate and employer manage the interview lifecycle across both roles", 
   await page.goto(`/employer/jobs/${jobId}/applicants`);
 
   await page.getByPlaceholder("Search name, email, or cover letter…").fill("Seeker User");
-  await expect(page.getByText("seeker@jobboard.com")).toBeVisible();
+  await expect(page.getByRole("link", { name: "seeker@jobboard.com", exact: true })).toBeVisible();
 
   const shortlistResponse = page.waitForResponse(
     (response) =>

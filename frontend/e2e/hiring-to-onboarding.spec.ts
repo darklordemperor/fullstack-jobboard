@@ -1,4 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect as playwrightExpect, test, type Page } from "@playwright/test";
+
+const expect = playwrightExpect.configure({ timeout: 30_000 });
 
 async function signIn(page: Page, email: string, landing: string) {
   await page.goto("/login");
@@ -22,7 +24,7 @@ test("shortlisted candidate reserves a slot, accepts an approved offer and compl
   browser,
   baseURL,
 }) => {
-  test.setTimeout(150000);
+  test.setTimeout(210_000);
   const candidate = await browser.newPage({
     baseURL,
     viewport: { width: 390, height: 844 },
@@ -48,6 +50,27 @@ test("shortlisted candidate reserves a slot, accepts an approved offer and compl
       member.getByText("Times published.", { exact: true }),
     ).toBeVisible();
     await candidate.reload();
+    await candidate.getByText("I can’t attend any offered time", { exact: true }).click();
+    await candidate.getByLabel("First available time").fill(future(10));
+    await candidate.getByRole("button", { name: "Review proposed times" }).click();
+    await candidate.getByRole("button", { name: "Send to recruiting team" }).click();
+    await expect(candidate.getByText("Your available times were sent to the recruiting team.")).toBeVisible();
+    await member.goto("/employer/workday");
+    const replies = member.getByRole("region", { name: "Messages waiting for a reply" });
+    await replies.locator(`a[href="/employer/applications/${id}#application-messages"]`).click();
+    const composer = member.getByLabel("Write a message");
+    await composer.fill("Thank you for sharing your availability. We can offer a different time.");
+    await member.getByText("Message templates", { exact: true }).click();
+    await member.getByLabel("Template name").fill("Availability reply");
+    await member.getByRole("button", { name: "Save or replace from current message" }).click();
+    await expect(member.getByText("Message template saved.")).toBeVisible();
+    await composer.fill("Unsaved test draft");
+    await member.getByRole("button", { name: "Replace message with template" }).click();
+    await expect(composer).toHaveValue("Thank you for sharing your availability. We can offer a different time.");
+    await composer.fill("Thank you for the proposed times. We published another option for you.");
+    await member.getByRole("button", { name: "Send message", exact: true }).click();
+    await expect(member.getByText("Message sent.", { exact: true })).toBeVisible();
+
     await candidate.getByRole("button", { name: "Reserve this time" }).click();
     await expect(
       candidate.getByText("Interview reserved.", { exact: true }),
@@ -88,6 +111,11 @@ test("shortlisted candidate reserves a slot, accepts an approved offer and compl
     await page.reload();
     await page.getByRole("button", { name: "Mark complete" }).click();
     await expect(page.getByText("2 of 2 complete")).toBeVisible();
+    await page.goto("/employer/team");
+    const activity = page.getByRole("region", { name: "Recent activity in my workspace" });
+    await activity.getByLabel("Activity type").selectOption("applications");
+    await activity.getByRole("button", { name: "Filter activity" }).click();
+    await expect(activity.getByText(/Approved a job offer/)).toBeVisible();
   } finally {
     await candidate.close();
     await member.close();

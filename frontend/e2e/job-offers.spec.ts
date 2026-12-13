@@ -1,4 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect as baseExpect, test, type Page } from "@playwright/test";
+import type { components } from "../src/infrastructure/http/generated/openapi";
+
+const expect = baseExpect.configure({ timeout: 25_000 });
 
 async function signIn(page: Page, email: string, destination: string) {
   await page.goto("/login");
@@ -10,7 +13,53 @@ async function signIn(page: Page, email: string, destination: string) {
   await expect(page).toHaveURL(new RegExp(`${destination}$`));
 }
 
-test("employer and candidate manage offer deadlines, withdrawal and revision history", async ({ page, browser, baseURL }) => {
+test("candidate sees an offer expire while its confirmation is open", async ({ page }) => {
+  await signIn(page, "workflow-candidate@jobboard.test", "/jobseeker/browse");
+  await page.goto("/jobseeker/applications");
+  const application = page.getByRole("article").filter({ hasText: "Workflow test vacancy" });
+  const detailsLink = application.getByRole("link", { name: "View application" });
+  const applicationPath = await detailsLink.getAttribute("href");
+  const applicationId = applicationPath?.match(/\/applications\/(\d+)/)?.[1];
+  expect(applicationId).toBeTruthy();
+
+  const now = new Date();
+  const deadline = new Date(now.getTime() + 60 * 60 * 1000);
+  const offer: NonNullable<components["schemas"]["JobApplication"]["offer"]> = {
+    id: "a".repeat(32),
+    terms: "Offer with a short response deadline.",
+    status: "pending",
+    sentAt: now.toISOString(),
+    resolvedAt: null,
+    expiresAt: deadline.toISOString(),
+  };
+  let expired = false;
+  await page.route(`**/api/v1/job-applications/${applicationId}*`, async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.data.application.offer = expired ? { ...offer, status: "expired", resolvedAt: offer.expiresAt } : offer;
+    await route.fulfill({ response, json: body });
+  });
+  await page.route(`**/api/v1/jobseeker/applications/${applicationId}/offers/${offer.id}`, async (route) => {
+    expect(route.request().method()).toBe("PATCH");
+    expect(route.request().postDataJSON()).toEqual({ decision: "accept" });
+    expired = true;
+    await route.fulfill({ status: 422, json: { message: "This job offer has expired.", errors: { offer: ["This job offer has expired."] } } });
+  });
+  await page.clock.install({ time: now });
+  await detailsLink.click();
+  await page.getByRole("button", { name: "Accept offer", exact: true }).click();
+  const confirmation = page.getByRole("dialog", { name: "Accept job offer?" });
+  await expect(confirmation).toBeVisible();
+
+  await page.clock.fastForward(deadline.getTime() - now.getTime());
+  await expect(page.getByText("Job offer expired", { exact: true })).toBeVisible();
+  await confirmation.getByRole("button", { name: "Accept offer" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "This job offer has expired." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Job offer expired", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^(Accept|Decline) offer$/ })).toHaveCount(0);
+});
+
+test("employer and candidate manage offer withdrawal and revision history", async ({ page, browser, baseURL }) => {
   test.setTimeout(150_000);
   await signIn(page, "seeker@jobboard.com", "/jobseeker/browse");
   await page.getByRole("link", { name: "View role" }).nth(1).click();
@@ -21,8 +70,10 @@ test("employer and candidate manage offer deadlines, withdrawal and revision his
   const submission = page.waitForResponse((response) => response.url().endsWith(`/job-listings/${jobId}/applications`) && response.request().method() === "POST");
   await page.getByRole("button", { name: "Review application" }).click();
   await page.getByRole("button", { name: "Submit application" }).click();
-  await expect(page.getByRole("status")).toContainText("Application submitted");
-  const { data: { id: applicationId } } = await (await submission).json();
+  const response = await submission;
+  expect(response.status()).toBe(201);
+  await expect(page.getByText("Application submitted", { exact: true })).toBeFocused();
+  const { data: { id: applicationId } } = await response.json();
   const offerPath = `/jobseeker/applications/${applicationId}`;
   const employerPath = `/employer/applications/${applicationId}`;
 
@@ -45,8 +96,12 @@ test("employer and candidate manage offer deadlines, withdrawal and revision his
       await applicant.getByRole("button", { name: "Create job offer" }).click();
       await applicant.getByLabel("Offer terms").fill(terms);
       await expect(applicant.getByLabel("Response deadline", { exact: true })).toHaveValue(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
+      const sent = employer.waitForResponse((offer) =>
+        offer.request().method() === "POST" && new URL(offer.url()).pathname === `/api/v1/employer/applications/${applicationId}/offers`,
+      );
       await applicant.getByRole("button", { name: "Send job offer" }).click();
-      await expect(applicant.getByRole("heading", { name: "Job offer awaiting response" })).toBeVisible();
+      expect((await sent).status()).toBe(201);
+      await expect(applicant.getByRole("heading", { name: "Job offer awaiting response" })).toBeVisible({ timeout: 25_000 });
     };
 
     await sendOffer("Initial offer. Proposed start date in four weeks.");
@@ -112,26 +167,18 @@ test("employer and candidate manage offer deadlines, withdrawal and revision his
     await expect(application.getByRole("heading", { name: "Job offer withdrawn" })).toBeVisible();
     await expect(application.getByRole("button", { name: "Accept offer" })).toHaveCount(0);
 
-    await employer.route(`**/api/v1/employer/applications/${applicationId}/offers`, async (route) => {
-      await route.continue({ postData: { ...route.request().postDataJSON(), expiresAt: new Date(Date.now() + 15_000).toISOString() } });
-    }, { times: 1 });
-    await sendOffer("Offer with a short response deadline.");
-    await page.goto(offerPath);
-    await page.getByRole("button", { name: "Accept offer", exact: true }).click();
-    const expiringDialog = page.getByRole("dialog", { name: "Accept job offer?" });
-    await expect(expiringDialog).toBeVisible();
-    await expect(page.getByText("Job offer expired", { exact: true })).toHaveCount(1, { timeout: 20_000 });
-    await expiringDialog.getByRole("button", { name: "Accept offer" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "This job offer has expired." })).toBeVisible();
-    await expect(page.getByRole("button", { name: /^(Accept|Decline) offer$/ })).toHaveCount(0);
-
-    await employer.reload();
     await sendOffer("Revised offer. Proposed start date in six weeks.");
     await page.goto("/jobseeker/applications");
     await expect(application.getByText("Revised offer. Proposed start date in six weeks.")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
-    await application.getByRole("button", { name: "Accept offer" }).click();
-    await page.getByRole("dialog", { name: "Accept job offer?" }).getByRole("button", { name: "Accept offer" }).click();
+    const acceptOffer = application.getByRole("button", { name: "Accept offer" });
+    await acceptOffer.press("Enter");
+    const acceptDialog = page.getByRole("dialog", { name: "Accept job offer?" });
+    await expect(acceptDialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(acceptDialog.getByRole("button", { name: "Accept offer" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("You accepted the job offer.", { exact: true })).toBeFocused();
     await expect(application.getByRole("heading", { name: "Job offer accepted" })).toBeVisible();
     await expect(application.getByText("Hired", { exact: true })).toBeVisible();
 

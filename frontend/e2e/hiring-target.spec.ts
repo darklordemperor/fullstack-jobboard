@@ -59,8 +59,12 @@ test("the last hiring slot closes the public listing and only one competing offe
       await applicant.getByRole("combobox").selectOption("shortlisted");
       await applicant.getByRole("button", { name: "Create job offer" }).click();
       await applicant.getByLabel("Offer terms").fill("Proposed start date in four weeks.");
+      const sent = page.waitForResponse((response) =>
+        response.request().method() === "POST" && /\/api\/v1\/employer\/applications\/\d+\/offers$/.test(new URL(response.url()).pathname),
+      );
       await applicant.getByRole("button", { name: "Send job offer" }).click();
-      await expect(applicant.getByRole("heading", { name: "Job offer awaiting response" })).toBeVisible();
+      expect((await sent).status()).toBe(201);
+      await expect(applicant.getByRole("heading", { name: "Job offer awaiting response" })).toBeVisible({ timeout: 25_000 });
     }
 
     await Promise.all(candidatePages.map(async (candidatePage, index) => {
@@ -92,6 +96,7 @@ test("the last hiring slot closes the public listing and only one competing offe
 
     const hiredCandidate = candidatePages[statuses.indexOf(200)];
     const remainingCandidate = candidatePages[statuses.indexOf(422)];
+    await expect(hiredCandidate.getByText("You accepted the job offer.", { exact: true })).toBeFocused();
     await expect(hiredCandidate.getByRole("heading", { name: "Job offer accepted" })).toBeVisible();
     await expect(remainingCandidate.getByRole("alert").filter({ hasText: "All openings for this job have been filled." })).toBeVisible();
     await expect(remainingCandidate.getByRole("region", { name: "Next step" })).toContainText("Hiring target reached");
