@@ -1,4 +1,4 @@
-FROM php:8.4-fpm
+FROM php:8.4-fpm AS base
 
 WORKDIR /var/www/html
 
@@ -33,3 +33,11 @@ RUN chmod +x /usr/local/bin/start-container
 EXPOSE 80
 
 CMD ["start-container"]
+
+FROM base AS release
+ENV COMPOSER_ALLOW_SUPERUSER=1
+COPY . .
+RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader \
+    && test ! -f .env
+
+FROM base AS development

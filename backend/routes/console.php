@@ -11,12 +11,16 @@ use App\Infrastructure\Persistence\Eloquent\DeadlineReminders;
 use App\Infrastructure\Persistence\Eloquent\MaintenanceOperations;
 use App\Infrastructure\Persistence\Eloquent\RecruitingSlaReminders;
 use App\Infrastructure\Persistence\Eloquent\ScheduledReassignments;
+use App\Infrastructure\Queue\StagingQueueProbe;
 use App\Infrastructure\Storage\ClamAvScanner;
 use App\Infrastructure\Storage\PrivateFileScans;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Str;
 use Psr\Clock\ClockInterface;
 
 Artisan::command('inspire', function () {
@@ -108,6 +112,31 @@ Artisan::command('jobs:deadline-reminders', function (DeadlineReminders $reminde
     ]);
 });
 Schedule::command('jobs:deadline-reminders')->everyFiveMinutes()->withoutOverlapping(15);
+
+Artisan::command('staging:verify-background', function (): int {
+    if (! app()->environment('staging')) {
+        $this->error('This command requires the staging environment.');
+
+        return 1;
+    }
+    $start = now('UTC');
+    $key = 'staging-probe:'.Str::uuid();
+    StagingQueueProbe::dispatch($key)->onConnection('redis');
+    for ($attempt = 0; $attempt < 45; $attempt++) {
+        if (Cache::get($key) && DB::table('scheduled_task_runs')
+            ->where('command', MonitoredScheduledTask::CloseExpiredListings->value)->where('status', 'succeeded')
+            ->where('started_at', '>=', $start)->exists()) {
+            Cache::forget($key);
+            $this->info('The Redis worker and scheduler both processed staging checks.');
+
+            return 0;
+        }
+        sleep(2);
+    }
+    $this->error('Staging background processing did not complete in time.');
+
+    return 1;
+})->purpose('Verify that the staging Redis worker and scheduler handle live work');
 
 Schedule::call(static function (OperationsRepository $operations, ClockInterface $clock): void {
     $operations->pruneBefore($clock->now()->modify('-30 days'));

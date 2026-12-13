@@ -3,4 +3,8 @@
 .vscode
 node_modules
 vendor
+.env*
+storage/app/private
+storage/framework
+bootstrap/cache/*.php
 storage/logs/*.log
