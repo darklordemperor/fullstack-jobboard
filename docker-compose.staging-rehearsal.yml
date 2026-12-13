@@ -1,0 +1,106 @@
+x-backend: &backend
+  build: ${REHEARSAL_SOURCE_ROOT:-.}/backend
+  environment:
+    APP_ENV: staging
+    APP_KEY: ${REHEARSAL_APP_KEY:?Set a rehearsal-only Laravel key}
+    APP_DEBUG: "false"
+    APP_URL: http://localhost:${REHEARSAL_API_PORT:-8101}
+    FRONTEND_URL: http://localhost:${REHEARSAL_FRONTEND_PORT:-3101}
+    DB_CONNECTION: mysql
+    DB_HOST: mysql
+    DB_DATABASE: jobboard_rehearsal
+    DB_USERNAME: jobboard_rehearsal
+    DB_PASSWORD: rehearsal-only
+    REDIS_HOST: redis
+    QUEUE_CONNECTION: redis
+    CACHE_STORE: redis
+    SESSION_DRIVER: database
+    SESSION_COOKIE: job_board_session
+    SESSION_SECURE_COOKIE: "false"
+    SANCTUM_STATEFUL_DOMAINS: localhost:${REHEARSAL_FRONTEND_PORT:-3101}
+    CORS_ALLOWED_ORIGINS: http://localhost:${REHEARSAL_FRONTEND_PORT:-3101}
+    MAIL_MAILER: smtp
+    MAIL_HOST: mailpit
+    MAIL_PORT: 1025
+    MAIL_FROM_ADDRESS: rehearsal@jobboard.test
+    LOG_CHANNEL: stderr
+  volumes:
+    - type: bind
+      source: ${REHEARSAL_SOURCE_ROOT:-.}/backend
+      target: /var/www/html
+    - storage:/var/www/html/storage
+
+services:
+  clamav:
+    image: clamav/clamav:1.5
+  laravel-api:
+    <<: *backend
+    ports:
+      - "127.0.0.1:${REHEARSAL_API_PORT:-8101}:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/up') === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+  queue-worker:
+    <<: *backend
+    command: php artisan queue:work redis --sleep=1 --tries=3 --timeout=60
+    depends_on:
+      laravel-api:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+  scheduler:
+    <<: *backend
+    command: php artisan schedule:work --no-interaction
+    init: true
+    depends_on:
+      laravel-api:
+        condition: service_healthy
+  frontend:
+    build: ${REHEARSAL_SOURCE_ROOT:-.}/frontend
+    command: ["sh", "-ec", "npm run build && exec npm run start -- --hostname 0.0.0.0"]
+    environment:
+      NEXT_INTERNAL_API_URL: http://laravel-api:80
+    ports:
+      - "127.0.0.1:${REHEARSAL_FRONTEND_PORT:-3101}:3000"
+    depends_on:
+      laravel-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: jobboard_rehearsal
+      MYSQL_USER: jobboard_rehearsal
+      MYSQL_PASSWORD: rehearsal-only
+      MYSQL_ROOT_PASSWORD: rehearsal-root-only
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=TCP -h 127.0.0.1 -u $$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  mailpit:
+    image: axllent/mailpit:latest
+
+volumes:
+  mysql:
+  storage:
