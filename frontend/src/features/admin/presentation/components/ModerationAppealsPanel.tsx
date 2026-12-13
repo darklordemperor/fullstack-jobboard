@@ -27,6 +27,7 @@ export function ModerationAppealsPanel({ admin }: { admin: boolean }) {
   return (
     <section className="recruiting-panel mx-auto max-w-3xl space-y-4 rounded-xl border bg-white p-5">
       <h1 className="text-2xl font-bold">{t("Moderation appeals")}</h1>
+      {admin && <Link href="/admin/moderation-triage" className="text-sm font-semibold text-emerald-800 underline">{t("Moderation queue")}</Link>}
       {data?.items.length === 0 && (
         <p>
           {admin

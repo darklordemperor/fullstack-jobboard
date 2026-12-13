@@ -43,6 +43,7 @@ export default function ListingReportsPage() {
       <div className="mx-auto max-w-5xl space-y-6">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <h1 className="text-3xl font-bold">{t("Listing reports")}</h1>
+          <Link href="/admin/moderation-triage" className="mt-2 inline-block text-sm font-semibold text-emerald-800 underline">{t("Moderation queue")}</Link>
           <label className="text-sm font-semibold">
             {t("Report status")}
             <select

@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\JobListingController;
 use App\Http\Controllers\Api\JobListingReportController;
 use App\Http\Controllers\Api\JobListingTemplateController;
 use App\Http\Controllers\Api\ModerationAppealController;
+use App\Http\Controllers\Api\ModerationTriageController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OnboardingTemplateController;
 use App\Http\Controllers\Api\OpenApiController;
@@ -170,6 +171,11 @@ Route::post('/employer/job-listings/appeals/{decision}', [ModerationAppealContro
 Route::get('/admin/moderation-appeals', [ModerationAppealController::class, 'adminPage'])->middleware(['auth:sanctum']);
 
 Route::post('/admin/moderation-appeals/{decision}', [ModerationAppealController::class, 'resolve'])->middleware(['auth:sanctum'])->whereNumber(['decision']);
+Route::get('/admin/moderation-triage', [ModerationTriageController::class, 'index'])->middleware('auth:sanctum');
+Route::put('/admin/moderation-triage/{kind}/{case}', [ModerationTriageController::class, 'update'])
+    ->middleware('auth:sanctum')->whereIn('kind', ['report', 'appeal'])->whereNumber('case');
+Route::get('/admin/moderation-triage/{kind}/{case}/history', [ModerationTriageController::class, 'history'])
+    ->middleware('auth:sanctum')->whereIn('kind', ['report', 'appeal'])->whereNumber('case');
 
 Route::get('/job-applications/inbox', [ApplicationMessageController::class, 'inbox'])
     ->middleware(['auth:sanctum', RecruitingWorkspaceAccess::class.':applications']);
