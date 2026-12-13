@@ -4,13 +4,18 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_staging:
+        description: Release the verified commit to configured staging
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.ref }}${{ inputs.release_staging && '-staging-release' || '' }}
+  cancel-in-progress: ${{ !inputs.release_staging }}
 
 jobs:
   workflow-lint:
@@ -159,3 +164,178 @@ jobs:
       - name: Clean up E2E services
         if: always()
         run: docker compose rm -sf backend-e2e frontend-e2e
+
+  staging-gate:
+    name: Staging gate (${{ matrix.browser }})
+    needs: [e2e, mysql-concurrency]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      COMPOSE_FILE: docker-compose.staging-rehearsal.yml
+      COMPOSE_PROJECT_NAME: jobboard-staging-${{ matrix.browser }}
+      PLAYWRIGHT_BASE_URL: http://localhost:3101
+      NO_COLOR: "1"
+      STAGING_BROWSER: ${{ matrix.browser }}
+      PLAYWRIGHT_PRIVATE_FILE_SCAN: "1"
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 20.20.2
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Deploy isolated staging services
+        run: |
+          key="$(openssl rand -base64 32)"
+          echo "::add-mask::$key"
+          echo "REHEARSAL_APP_KEY=base64:$key" >> "$GITHUB_ENV"
+          REHEARSAL_APP_KEY="base64:$key" docker compose up -d --build --wait --wait-timeout 420
+
+      - name: Verify migrations, API, and scheduler
+        run: |
+          docker compose exec -T laravel-api php artisan migrate --force --no-interaction
+          migrations="$(docker compose exec -T laravel-api php artisan migrate:status --no-ansi)"
+          printf '%s\n' "$migrations"
+          if grep -q 'Pending' <<< "$migrations"; then exit 1; fi
+          curl --fail --silent --show-error http://localhost:8101/up
+          curl --fail --silent --show-error http://localhost:8101/api/v1/job-listings | jq -e '.success and (.data != null)'
+          schedule="$(docker compose exec -T scheduler php artisan schedule:list --no-ansi)"
+          for task in jobs:close-expired onboarding:send-reminders accounts:purge-resumes files:scan-private; do
+            grep -Fq "$task" <<< "$schedule"
+          done
+          docker compose exec -T laravel-api php artisan db:seed --class=BrowserTestSeeder --force --no-interaction
+
+      - name: Run the candidate-to-hire journey
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps "$STAGING_BROWSER"
+          npx playwright test continuous-hire.spec.ts --project="$STAGING_BROWSER"
+
+      - name: Verify background processing
+        run: |
+          mkdir -p staging-results
+          for _ in {1..15}; do
+            docker compose logs --no-color queue-worker scheduler > staging-results/background.log
+            if grep -Eq 'JobOfferNotification.*DONE' staging-results/background.log &&
+              grep -Fq 'jobs:close-expired' staging-results/background.log; then
+              break
+            fi
+            sleep 5
+          done
+          grep -Eq 'JobOfferNotification.*DONE' staging-results/background.log
+          grep -Fq 'jobs:close-expired' staging-results/background.log
+          docker compose exec -T laravel-api php artisan queue:failed --no-ansi | tee staging-results/failed-jobs.log
+          grep -Fqi 'No failed jobs' staging-results/failed-jobs.log
+
+      - name: Collect staging logs
+        if: always() && env.REHEARSAL_APP_KEY != ''
+        run: |
+          mkdir -p staging-results
+          docker compose logs --no-color --tail 200 > staging-results/services.log
+
+      - name: Upload browser and staging artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: staging-${{ matrix.browser }}
+          path: |
+            staging-results/
+            frontend/playwright-report/
+            frontend/test-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Remove isolated staging services
+        if: always() && env.REHEARSAL_APP_KEY != ''
+        run: docker compose down --volumes
+
+  recovery-drill:
+    name: MySQL and private file recovery
+    needs: [workflow-lint, backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash scripts/test-jobboard-recovery.sh
+
+  staging-images:
+    name: Publish staging images
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch && inputs.release_staging && vars.JOBBOARD_STAGING_ENABLED == 'true'
+    needs: [staging-gate, recovery-drill]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      backend: ${{ steps.images.outputs.backend }}
+      frontend: ${{ steps.images.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build and publish immutable images
+        id: images
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for service in backend frontend; do
+            image="ghcr.io/${GITHUB_REPOSITORY,,}/$service:$GITHUB_SHA"
+            docker build --target release -t "$image" "$service"
+            if [[ "$service" == backend ]]; then
+              docker run --rm --network none "$image" php artisan route:list --except-vendor --no-ansi >/dev/null
+            else
+              docker run --rm --network none "$image" test -s .next/BUILD_ID
+            fi
+            docker push "$image"
+            digest="$(docker image inspect --format '{{index .RepoDigests 0}}' "$image")"
+            printf '%s=%s\n' "$service" "$digest" >> "$GITHUB_OUTPUT"
+          done
+
+  deploy-staging:
+    name: Deploy and verify staging
+    needs: staging-images
+    runs-on: [self-hosted, linux, jobboard-staging]
+    environment: staging
+    concurrency:
+      group: jobboard-staging-deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    timeout-minutes: 20
+    env:
+      STAGING_SETTINGS_FILE: ${{ vars.STAGING_SETTINGS_FILE }}
+      STAGING_STATE_DIR: ${{ vars.STAGING_STATE_DIR }}
+      STAGING_URL: ${{ vars.STAGING_URL }}
+      STAGING_CANDIDATE_EMAIL: ${{ secrets.STAGING_CANDIDATE_EMAIL }}
+      STAGING_CANDIDATE_PASSWORD: ${{ secrets.STAGING_CANDIDATE_PASSWORD }}
+      STAGING_BACKEND_DIGEST: ${{ needs.staging-images.outputs.backend }}
+      STAGING_FRONTEND_DIGEST: ${{ needs.staging-images.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 20.20.2
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install candidate smoke test dependencies
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install chromium
+      - name: Deploy the verified release
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          docker_config="$(mktemp -d)"
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true; rmdir "$docker_config" 2>/dev/null || true' EXIT
+          export DOCKER_CONFIG="$docker_config"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          bash scripts/deploy-jobboard-staging.sh "$STAGING_BACKEND_DIGEST" "$STAGING_FRONTEND_DIGEST"

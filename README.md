@@ -204,6 +204,24 @@ bash scripts/test-e2e.sh
 
 The E2E profile uses dedicated Laravel, Next.js, SQLite-volume, and Playwright services. It seeds an ended confirmed interview through `BrowserTestSeeder` to verify no-show from both roles and the unchanged application stage. It also covers browsing published jobs, applying, scheduling interviews, handling job offers, and account and admin flows.
 
+The hiring journey also runs on Firefox and WebKit. The other browser tests and visual reference comparisons run on Chromium.
+
+### Local staging rehearsal
+
+`docker-compose.staging-rehearsal.yml` runs the Next.js production build, Laravel, MySQL, Redis, a queue worker, and a scheduler on an isolated Compose network. The frontend and API bind to loopback on ports 3101 and 8101. Set `REHEARSAL_APP_KEY` to a dedicated Laravel key and use a fresh Compose project name. Seed only synthetic records with `php artisan db:seed --class=BrowserTestSeeder` inside `laravel-api`, then run the `continuous-hire.spec.ts` browser journey against port 3101 using `PLAYWRIGHT_BASE_URL`.
+
+The CI staging gate runs the hiring journey and a scanned PDF attachment exchange on Chromium, Firefox, and WebKit. Each browser gets a fresh MySQL database and its own artifact. The gate also checks the migration status, public API response, scheduled commands, and offer notification processing on the Redis worker. Set `PLAYWRIGHT_PRIVATE_FILE_SCAN=1` to include the attachment exchange during a local rehearsal.
+
+### Staging release
+
+Configure a GitHub Environment named `staging` and a dedicated Linux runner with the `jobboard-staging` label, Docker access, and Chromium system dependencies. Set repository variable `JOBBOARD_STAGING_ENABLED` to `true`. In the Environment, set `STAGING_URL`, `STAGING_SETTINGS_FILE`, and `STAGING_STATE_DIR`. The settings file and release state directory live on that runner. Protect the settings file and keep its contents outside Git.
+
+The settings file supplies `APP_KEY`, `APP_URL`, `FRONTEND_URL`, MySQL and Laravel database credentials, `SANCTUM_STATEFUL_DOMAINS`, `CORS_ALLOWED_ORIGINS`, and the secure session cookie setting. Route HTTPS traffic to the loopback Next.js port in [the release Compose file](docker-compose.staging-release.yml). Laravel, MySQL, Redis, ClamAV, and Mailpit use the internal network. Set the Environment secrets `STAGING_CANDIDATE_EMAIL` and `STAGING_CANDIDATE_PASSWORD` for a dedicated synthetic candidate on that staging database.
+
+Dispatch CI from the default branch with `release_staging` enabled. The workflow waits for the browser rehearsal and the recovery drill before publishing images to GHCR. The runner deploys the images by digest, then checks the public API, live Redis worker, scheduler, and candidate sign-in and application history. If a check fails, it restores the last successful image pair and verifies it again. For a manual reversal, run `bash scripts/deploy-jobboard-staging.sh --rollback` on the staging runner with the same settings. Keep migrations compatible with the previous release so an image rollback can reuse the database.
+
+To rehearse switching releases, stop the frontend, API, worker, and scheduler, point `REHEARSAL_SOURCE_ROOT` at an extracted release checkout with its backend dependencies installed, and rebuild and start those services under the same Compose project. This preserves the rehearsal database and private file volume. Verify the public catalog and hiring workflow after switching, and switch back before applying migrations from the newer checkout. [Database and private file recovery](backend/README.md#back-up-and-restore-applications-and-resumes) uses a separate destination project.
+
 Run the MySQL 8.0 concurrency suite with the same Compose configuration as CI. It uses a dedicated project and volume.
 
 ```bash
