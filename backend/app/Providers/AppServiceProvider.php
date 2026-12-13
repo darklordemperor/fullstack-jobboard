@@ -2,11 +2,12 @@
 
 namespace App\Providers;
 
+use App\Application\JobApplications\Contracts\CandidateAccountClosure;
+
 use App\Application\Admin\Contracts\AdminActionTransaction;
 use App\Application\Auth\Contracts\AuthSession;
 use App\Application\Auth\Contracts\PasswordHasher;
 use App\Application\Interviews\Contracts\InterviewNotifier;
-use App\Application\JobApplications\Contracts\CandidateAccountClosure;
 use App\Application\JobApplications\Contracts\JobApplicationNotifier;
 use App\Application\JobApplications\Contracts\JobApplicationTransaction;
 use App\Application\JobApplications\Contracts\ResumeStorage;
@@ -48,7 +49,6 @@ use App\Infrastructure\Notifications\LaravelSavedJobSearchDigestNotifier;
 use App\Infrastructure\Persistence\Eloquent\EloquentAdminAuditLogRepository;
 use App\Infrastructure\Persistence\Eloquent\EloquentAdminDashboardRepository;
 use App\Infrastructure\Persistence\Eloquent\EloquentApplicationMessageRepository;
-use App\Infrastructure\Persistence\Eloquent\EloquentCandidateAccountClosure;
 use App\Infrastructure\Persistence\Eloquent\EloquentCandidateComparison;
 use App\Infrastructure\Persistence\Eloquent\EloquentCareerProfileRepository;
 use App\Infrastructure\Persistence\Eloquent\EloquentCompanyProfileRepository;
@@ -65,6 +65,7 @@ use App\Infrastructure\Persistence\Eloquent\EloquentJobListingRepository;
 use App\Infrastructure\Persistence\Eloquent\EloquentModerationAppeals;
 use App\Infrastructure\Persistence\Eloquent\EloquentOfferApprovals;
 use App\Infrastructure\Persistence\Eloquent\EloquentOnboardingChecklist;
+use App\Infrastructure\Persistence\Eloquent\EloquentCandidateAccountClosure;
 use App\Infrastructure\Persistence\Eloquent\EloquentOperationsRepository;
 use App\Infrastructure\Persistence\Eloquent\EloquentRecruiterNoteRepository;
 use App\Infrastructure\Persistence\Eloquent\EloquentRecruitingTeamRepository;
