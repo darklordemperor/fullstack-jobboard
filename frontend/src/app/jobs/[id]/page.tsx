@@ -9,6 +9,7 @@ import { JobListingDetailsPanel } from "@/features/jobs/presentation/components/
 import { jobPosting } from "@/features/jobs/presentation/jobPosting";
 import { publicJobUrl } from "@/features/jobs/presentation/publicJobUrl";
 import { readApplicationCampaign } from "@/features/jobs/presentation/applicationCampaign";
+import { CampaignEvent } from "@/features/jobs/presentation/components/CampaignEvent";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,7 @@ export default async function PublicJobDetailsPage({ params, searchParams }: Pag
   return (
     <main className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8">
       {structured && <script type="application/ld+json">{structured}</script>}
+      {campaign && <CampaignEvent listing={listing.id} campaign={campaign} event="opened" />}
       <Link href="/jobs" className="text-sm font-semibold text-emerald-700 hover:underline">← {jobSearchText(language, "Back to job search")}</Link>
       <JobListingDetailsPanel language={language} jobListing={listing}>
         <h2 className="text-lg font-bold">{jobSearchText(language, "Apply for this role")}</h2>

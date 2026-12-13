@@ -14,10 +14,12 @@ test('a hiring report counts unique applications in the Thailand submission coho
         'status' => JobApplicationStatus::Hired,
         'created_at' => '2026-12-01 17:00:00',
         'status_changed_at' => '2026-12-03 17:00:00',
+        'source' => 'campaign:university-fair',
     ]);
     JobApplication::factory()->for($job, 'jobListing')->create([
         'status' => JobApplicationStatus::Shortlisted,
         'created_at' => '2026-12-02 16:59:59',
+        'source' => 'search',
     ]);
     JobApplication::factory()->for($job, 'jobListing')->create([
         'status' => JobApplicationStatus::Rejected,
@@ -55,6 +57,8 @@ test('a hiring report counts unique applications in the Thailand submission coho
         ->assertJsonPath('data.conversion', [
             'applicationToShortlist' => 100, 'shortlistToInterview' => 50, 'interviewToOffer' => 100, 'offerToHire' => 100,
         ])
+        ->assertJsonFragment(['source' => 'campaign:university-fair', 'applications' => 1])
+        ->assertJsonFragment(['source' => 'search', 'applications' => 1])
         ->assertJsonPath('data.averageDaysToHire', 2);
     $this->getJson($endpoint)->assertOk()->assertJsonPath('data.stages.rejections', 1);
     $this->getJson("{$endpoint}?from=2026-12-10")->assertOk()->assertJsonPath('data.stages.applications', 0)

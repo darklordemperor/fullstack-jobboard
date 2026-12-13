@@ -16,6 +16,8 @@ final readonly class JobHiringFunnel
         public int $offeredAfterInterview,
         public int $hiredAfterOffer,
         public ?float $averageDaysToHire,
+        public array $sources = [],
+        public array $campaignFunnel = [],
     ) {}
 
     public static function rate(int $passed, int $eligible): ?float

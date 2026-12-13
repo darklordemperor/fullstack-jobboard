@@ -57,6 +57,10 @@ final readonly class GetJobHiringFunnel
                 'offerToHire' => JobHiringFunnel::rate($funnel->hiredAfterOffer, $funnel->offers),
             ],
             'averageDaysToHire' => $funnel->averageDaysToHire,
+            'sources' => array_map(static fn (string $source, int $applications): array => [
+                'source' => $source, 'applications' => $applications,
+            ], array_keys($funnel->sources), $funnel->sources),
+            'campaignFunnel' => $funnel->campaignFunnel,
         ];
     }
 }

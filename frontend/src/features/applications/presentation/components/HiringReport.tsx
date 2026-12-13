@@ -37,6 +37,11 @@ function downloadHiringReport(report: JobHiringFunnel | WorkspaceHiringFunnel) {
     ...Object.entries(stages).map(([key, label]) => [label, report.stages[key as keyof typeof stages], "applicants"]),
     ...Object.entries(conversions).map(([key, label]) => [label, report.conversion[key as keyof typeof conversions] ?? "", "percent"]),
     ["Average time to hire", report.averageDaysToHire ?? "", "days"],
+    ...(report.sources ?? []).map(({ source, applications }) => [`Source: ${source}`, applications, "applicants"]),
+    ...(report.campaignFunnel ?? []).flatMap(({ campaign, opened, started, submitted }) => [
+      [`Campaign ${campaign} opened`, opened, "tab visits"], [`Campaign ${campaign} started`, started, "tab visits"],
+      [`Campaign ${campaign} submitted`, submitted, "applications"],
+    ]),
   ];
   const url = URL.createObjectURL(new Blob([rows.map((row) => row.join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
@@ -160,6 +165,35 @@ export function HiringReport({ listingId }: { listingId?: number }) {
               </dl>
               <p className="mt-3 text-xs text-slate-600">{t("Time to hire runs from application submission to hire.")}</p>
             </section>
+            {Boolean(report.sources?.length) && (
+              <section aria-labelledby="application-sources" className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 md:col-span-2">
+                <h2 id="application-sources" className="text-lg font-bold">{t("Application sources")}</h2>
+                <dl className="mt-3 divide-y divide-slate-100 text-sm">
+                  {report.sources?.map(({ source, applications }) => (
+                    <div key={source} className="flex justify-between gap-3 py-2">
+                      <dt className="min-w-0 [overflow-wrap:anywhere]">
+                        {source === "search" ? t("JobBoard search") : source === "untracked" ? t("Untracked") : source.replace(/^campaign:/, "")}
+                      </dt>
+                      <dd className="font-bold tabular-nums">{applications}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+            {Boolean(report.campaignFunnel?.length) && (
+              <section aria-labelledby="campaign-funnel" className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 md:col-span-2">
+                <h2 id="campaign-funnel" className="text-lg font-bold">Campaign activity</h2>
+                <p className="text-sm text-slate-600">Views and application starts count once per browser tab, job and campaign. Submissions count saved applications.</p>
+                <div className="overflow-x-auto">
+                  <table className="mt-3 w-full text-sm">
+                    <thead><tr><th scope="col" className="text-left">Campaign</th><th scope="col">Opened</th><th scope="col">Started</th><th scope="col">Submitted</th></tr></thead>
+                    <tbody>{report.campaignFunnel?.map((row) => (
+                      <tr key={row.campaign} className="text-center"><th scope="row" className="py-2 text-left [overflow-wrap:anywhere]">{row.campaign}</th><td>{row.opened}</td><td>{row.started}</td><td>{row.submitted}</td></tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+              </section>
+            )}
           </div>
         ) : null}
       </div>

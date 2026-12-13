@@ -19,12 +19,13 @@ import { JobApplicationForm } from "@/features/applications/presentation/compone
 import { useJobseekerApplicationsStore } from "@/features/applications/presentation/store/jobseekerApplicationsStore";
 import { useAuthStore } from "@/features/auth/presentation/store/authStore";
 import {recordView} from "@/features/jobs/presentation/components/RecentViews";
-import { readApplicationCampaign } from "@/features/jobs/presentation/applicationCampaign";
 import { getJobListing } from "@/features/jobs/composition/jobDependencies";
 import type { JobListingDetails } from "@/features/jobs/domain/entities/JobListing";
 import { JobListingDetailsPanel } from "@/features/jobs/presentation/components/JobListingDetailsPanel";
 import { ReportJobListingForm } from "@/features/jobs/presentation/components/ReportJobListingForm";
 import { useSavedJobsStore } from "@/features/jobs/presentation/store/savedJobsStore";
+import { readApplicationCampaign } from "@/features/jobs/presentation/applicationCampaign";
+import { CampaignEvent } from "@/features/jobs/presentation/components/CampaignEvent";
 
 export default function JobListingDetailsPage() {
   const language = useJobSearchLanguage();
@@ -200,6 +201,7 @@ function JobListingDetails() {
                   {jobSearchText(language, "Introduce your relevant experience and interest in the position.")}
                 </p>
                 <div className="mt-4">
+                  {campaign && <CampaignEvent listing={jobListing.id} campaign={campaign} event="started" />}
                   <JobApplicationForm
                     key={jobListing.id}
                     jobListingId={jobListing.id}

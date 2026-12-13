@@ -23,6 +23,8 @@ export interface WorkspaceHiringFunnel {
     offerToHire: number | null;
   };
   averageDaysToHire: number | null;
+  sources?: { source: string; applications: number }[];
+  campaignFunnel?: { campaign: string; opened: number; started: number; submitted: number }[];
 }
 
 export interface JobHiringFunnel extends WorkspaceHiringFunnel {

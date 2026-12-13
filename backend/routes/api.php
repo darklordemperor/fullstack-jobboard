@@ -30,6 +30,7 @@ use App\Http\Controllers\Api\RecruiterAvailabilityController;
 use App\Http\Controllers\Api\RecruiterNoteController;
 use App\Http\Controllers\Api\RecruiterWorkdayController;
 use App\Http\Controllers\Api\RecruitingApplicationController;
+use App\Http\Controllers\Api\RecruitingCampaignEventController;
 use App\Http\Controllers\Api\RecruitingTeamController;
 use App\Http\Controllers\Api\SavedJobListingController;
 use App\Http\Controllers\Api\SavedJobSearchController;
@@ -110,6 +111,8 @@ Route::get('/companies/{company}/logo', [CompanyProfileController::class, 'logo'
     ->whereNumber('company')->name('companies.logo');
 Route::get('/job-listings/{jobListing}', [JobListingController::class, 'show'])
     ->whereNumber('jobListing');
+Route::post('/job-listings/{jobListing}/campaign-events', RecruitingCampaignEventController::class)
+    ->middleware('throttle:60,1')->whereNumber('jobListing');
 Route::post('/job-listings/{jobListing}/applications', [JobApplicationController::class, 'store'])
     ->middleware(['auth:sanctum', EnsureEmailIsVerified::class])
     ->whereNumber('jobListing');
