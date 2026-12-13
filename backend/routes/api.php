@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\InterviewScorecardController;
 use App\Http\Controllers\Api\JobApplicationController;
 use App\Http\Controllers\Api\JobListingController;
 use App\Http\Controllers\Api\JobListingReportController;
+use App\Http\Controllers\Api\JobListingTemplateController;
 use App\Http\Controllers\Api\ModerationAppealController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OnboardingTemplateController;
@@ -248,6 +249,13 @@ Route::prefix('employer/team')->middleware('auth:sanctum')->group(function (): v
 });
 
 Route::prefix('employer/job-listings')->middleware('auth:sanctum')->group(function (): void {
+    Route::middleware(RecruitingWorkspaceAccess::class.':listings')->group(function (): void {
+        Route::get('/templates', [JobListingTemplateController::class, 'index']);
+        Route::get('/templates/{template}', [JobListingTemplateController::class, 'show'])->whereNumber('template');
+        Route::patch('/templates/{template}', [JobListingTemplateController::class, 'rename'])->whereNumber('template');
+        Route::delete('/templates/{template}', [JobListingTemplateController::class, 'destroy'])->whereNumber('template');
+        Route::put('/{jobListing}/template', [JobListingTemplateController::class, 'store'])->whereNumber('jobListing');
+    });
     Route::get('/hiring-report', [JobApplicationController::class, 'workspaceHiringFunnel'])->middleware(RecruitingWorkspaceAccess::class.':applications');
     Route::get('/', [EmployerJobListingController::class, 'index'])->middleware(RecruitingWorkspaceAccess::class.':view');
     Route::get('/{jobListing}', [EmployerJobListingController::class, 'show'])->middleware(RecruitingWorkspaceAccess::class.':view')->whereNumber('jobListing');

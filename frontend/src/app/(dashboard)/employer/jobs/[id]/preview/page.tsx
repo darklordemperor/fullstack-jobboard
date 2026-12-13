@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { duplicateEmployerJob, getEmployerJob } from "@/features/employer/composition/employerDependencies";
 import type { EmployerJobListingDetails } from "@/features/employer/domain/entities/EmployerJobListing";
+import { jobListingTemplates } from "@/features/employer/infrastructure/http/LaravelJobListingTemplates";
 import { useRecruitingWorkspace } from "@/features/employer/presentation/hooks/useRecruitingWorkspace";
 import { JobListingDetailsPanel } from "@/features/jobs/presentation/components/JobListingDetailsPanel";
 
@@ -20,6 +21,7 @@ function EmployerJobPreview({ id }: { id: number }) {
   const [loadFailed, setLoadFailed] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
   const [duplicateError, setDuplicateError] = useState<string | null>(null);
+  const [templateStatus, setTemplateStatus] = useState<"idle" | "saving" | "saved" | "failed">("idle");
 
   useEffect(() => {
     let active = true;
@@ -67,6 +69,30 @@ function EmployerJobPreview({ id }: { id: number }) {
             </div>
           </div>
           {duplicateError ? <p className="mt-4 rounded-lg bg-rose-50 p-4 text-rose-900" role="alert">{duplicateError}</p> : null}
+          {canManageListings && !listing.moderationHidden && (
+            <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={async (event) => {
+              event.preventDefault();
+              const name = String(new FormData(event.currentTarget).get("templateName") ?? "").trim();
+              if (!name) return;
+              setTemplateStatus("saving");
+              try {
+                await jobListingTemplates.save(id, name);
+                setTemplateStatus("saved");
+              } catch {
+                setTemplateStatus("failed");
+              }
+            }}>
+              <label className="grid gap-1 text-sm font-semibold">
+                Template name
+                <input name="templateName" required maxLength={100} className="min-h-11 rounded-md border border-slate-300 px-3" />
+              </label>
+              <button type="submit" disabled={templateStatus === "saving"} className="min-h-11 rounded-md border border-slate-300 px-3 text-sm font-bold disabled:opacity-60">
+                Save or replace template
+              </button>
+              {templateStatus === "saved" && <p role="status" className="text-sm text-emerald-800">Job listing template saved.</p>}
+              {templateStatus === "failed" && <p role="alert" className="text-sm text-rose-800">The job listing template could not be saved.</p>}
+            </form>
+          )}
           <JobListingDetailsPanel jobListing={listing}>
             <h2 className="text-lg font-bold">Apply for this role</h2>
             <button type="button" disabled className="mt-3 w-full rounded-md bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white opacity-70">
