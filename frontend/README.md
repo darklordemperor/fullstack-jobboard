@@ -179,6 +179,13 @@ The root route redirects to `/jobs`, where visitors can search and share open ro
 
 ## Current Pages
 
+- In **Notifications**, choose delivery channels per type and a time zone for interview reminders. Jobseekers can download their profile and submitted application history as JSON from **Account settings**.
+- From an employer listing preview, save a named template. Load it in **Create a job listing**, edit the fields, and save the draft. The old application deadline is cleared.
+- Add `?campaign=university-fair` to a public job URL such as `/jobs/42`. Applications submitted through that link are counted under that campaign in the workspace and listing hiring reports and CSV downloads.
+- **Manage job listing templates** supports preview, rename, and delete. A closed or expired listing preview offers a new recruiting round with its own draft, deadline, and applicant list.
+- **Recruiting team** links to the **Recruiter workday** and includes activity filters for type and date. Recruiters can save text from the applicant message composer as a reusable template. Shortlisted candidates can review and send proposed availability from their interview options.
+- Campaign reports count a listing view and an application-form visit once per tab, job, and campaign. Submissions count saved applications. Visits and submissions are attributed to the report period by their own event or submission dates.
+
 - `/forgot-password`, `/reset-password`, and `/verify-email`: account recovery and email verification. After confirming in the email tab, use **Check status** on the dashboard to resume the current task.
 - `/jobs`: public catalog with URL-based keyword, location, employment type, category, salary ceiling, sorting, and pagination.
 - `/jobs/[id]`: shareable public listing detail. The apply flow returns jobseekers to the selected vacancy after sign-in or registration.

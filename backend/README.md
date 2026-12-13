@@ -208,6 +208,8 @@ Account registration and email changes enqueue a verification message. Request a
 | PATCH | `/api/v1/auth/profile` | Update the authenticated user's name, email, and optional password |
 | POST | `/api/v1/auth/logout` | Log out and invalidate the session |
 | GET | `/api/v1/me` | Backward-compatible alias using the same use case and resource |
+| GET | `/api/v1/jobseeker/account-closure` | Preview outstanding applications, onboarding tasks, and resume copies |
+| POST | `/api/v1/jobseeker/account-closure` | Close a candidate account after password confirmation |
 
 For browser-based SPA authentication, request the Sanctum CSRF cookie first:
 
@@ -216,6 +218,8 @@ GET /sanctum/csrf-cookie
 ```
 
 Then send credentials to `/api/v1/auth/login` with cookies enabled from the Next.js frontend origin.
+
+Account closure requires a jobseeker session, the current password, and explicit confirmation. Finish or withdraw open applications and complete outstanding onboarding tasks first. On success, existing sessions and credentials lose access. The system removes candidate-authored application content and profile details and preserves hiring outcomes. The scheduler purges queued private resume files every five minutes after checking for remaining references.
 
 ## Administration Endpoints
 
@@ -380,6 +384,17 @@ Candidates can decline an upcoming interview or submit one pending reschedule re
 
 ## Public search benchmark
 
+The relevance search accepts multiple space-separated terms across the job title, category, and employer. It ranks a matching title phrase ahead of titles containing all terms, then uses publication time to break ties. The API fixture includes a mixed Thai and English phrase and tests that partial matches are excluded. The timing table below predates this change.
+
+The 10 December reassessment seeded a separate MySQL 8.0.46 database with 50,012 synthetic listings and used the same rows before and after replacing the correlated employer-name lookup. Each search warmed up once and ran 20 times. Counts and all ten first-page IDs matched exactly for each query. Timings include pagination and facets. The Thai-only p95 increased in this run.
+
+| Relevance query | Matches | p50 ms before → after | p95 ms before → after |
+| --- | ---: | ---: | ---: |
+| `Backend Engineer` | 4,035 | 309.6 → 211.6 | 364.2 → 247.1 |
+| `วิศวกรซอฟต์แวร์ อาวุโส` | 4,035 | 312.0 → 206.0 | 342.2 → 441.1 |
+| `วิศวกรซอฟต์แวร์ React` | 4,706 | 301.6 → 260.4 | 397.7 → 289.8 |
+| `Telemetry Specialist` | 4,033 | 298.1 → 198.1 | 359.1 → 215.0 |
+
 On 9 December 2026, the public search use case ran against a disposable MySQL 8.0.46 database with 50,012 listings and 32,014 visible results. The fixture included 150 synthetic employers, mixed listing statuses and deadlines, five locations, seven categories, and both common and rare search terms. After `ANALYZE TABLE job_listings, users`, each case ran once to warm up and then 20 times serially. Times cover the Laravel search use case, including the page count and facets.
 
 | Search | Matches | p50 ms | p95 ms |
@@ -533,6 +548,8 @@ docker compose exec laravel-api php artisan migrate:fresh --seed --no-interactio
 
 Take the MySQL dump and the private-file archive while writes are paused. Stop the API, queue worker, and scheduler on the source project before taking both snapshots. Keep the application key and environment configuration with the recovery instructions and protect the backup files as private candidate data.
 
+Run `bash scripts/test-jobboard-recovery.sh` from the repository root for an automated recovery drill with synthetic data. The drill creates isolated source and target Docker projects, restores the MySQL dump and private-file archive, compares the PDF checksum, and verifies that an unrelated authenticated account receives HTTP 403. It uses loopback ports 8112 and 8113 by default. Set `RECOVERY_SOURCE_PORT` or `RECOVERY_TARGET_PORT` to use different ports.
+
 Run the commands below from the repository root with distinct Compose project names in `source` and `target`. Restore into an empty, disposable target first.
 
 ```bash
@@ -547,6 +564,14 @@ docker compose -p "$target" up -d --wait laravel-api
 ```
 
 Give the target Compose project a separate backend mount, including a separate private storage directory, and use separate host ports when both projects run on one machine. After restoration, download a known attachment as the listing owner, compare its checksum with the original, and verify that an unauthorized session cannot download it.
+
+For submitted resumes, `RESUME_RETENTION_DAYS` sets the age threshold from the date an application became hired, rejected, or withdrawn. The default is 365 days. An admin reviews eligible attachments in **Operations → Resume retention** and confirms each removal. The application stays in the system with an audit record. A file referenced by another application, draft, or resume library entry is excluded from removal.
+
+New PDF resumes and application message attachments stay in private storage while the scheduler runs `files:scan-private`. Keep the scheduler, Laravel API, and worker on the same private storage volume. ClamAV runs on the internal Compose network at `tcp://clamav:3310`. Deployments can set `PRIVATE_FILE_CLAMD_SOCKET` to a private daemon socket. The API serves a new PDF only after a clean result. A temporary scanner failure is retried after five minutes. Resumes stored before scan tracking continue to use their original download permissions.
+
+The private-file section under Admin Operations shows queue count, oldest wait, and the latest completed scan among retained files. A retry queues the selected unavailable scan for the next scheduler pass. Record IDs in Operations are independent of the private storage paths.
+
+Recruiter Workday accepts the `listing`, `recruiter`, `stage`, and `overduePage` query parameters for SLA review. A `recruiter` value of zero selects applications without an assignee. The hourly `applications:send-sla-reminders` command sends an in-app alert within 24 hours of the SLA deadline and a separate alert once overdue. Each alert is recorded once per assignee and stage entry.
 
 ## Testing
 
