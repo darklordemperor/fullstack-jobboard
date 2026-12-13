@@ -1232,3 +1232,32 @@ Each task has its own local commit. Git references use the unique subject. Backe
 - [playwright.config.ts](<../frontend/playwright.config.ts>)
 - [BrowserTestSeeder.php](<../backend/database/seeders/BrowserTestSeeder.php>)
 - [candidate-workflows.spec.ts](<../frontend/e2e/candidate-workflows.spec.ts>)
+
+### E08 · Benchmark realistic hiring analytics · 2026-12-13
+
+**Goal** — Extend the single-listing benchmark with multiple workspaces, listings, sources, recruiters, interviews and offers.
+
+**Status** — Completed locally
+
+**Changes** — Two employers, four listings, four recruiters, two sources, five stages, completed interviews and accepted/declined offers. Check totals, breakdowns, empty prior period, page two, final page and filtered listing/source. Save the JSON lines and run `node frontend/scripts/check-analytics.mjs <log>` with Node 24 to verify the production exporter. Aggregate first, skip empty pages and join names after selecting page IDs unless filtering on the recruiter.
+
+**Verification** — Isolated `docker compose -p ebatch8b -f compose.benchmark.yml run --rm -T benchmark php tests/Benchmarks/Analytics.php` and CSV checks passed for both workspaces at both sizes. Three Pest tests passed (31 assertions). E07 also passed all six in one fresh browser run.
+
+| Applications | Workspace | Baseline median / p95 ms | Final median / p95 ms | Queries before → after | Peak PHP MiB |
+|---|---|---|---|---|---|
+| 10,000 | A | 75.45 / 100.70 | 46.83 / 64.74 | 4 → 3 | 34 |
+| 10,000 | B | 75.47 / 86.78 | 58.67 / 69.54 | 4 → 3 | 34 |
+| 100,000 | A | 883.82 / 1371.22 | 520.60 / 631.21 | 4 → 3 | 34 |
+| 100,000 | B | 807.14 / 1007.46 | 509.34 / 639.20 | 4 → 3 | 34 |
+
+MySQL EXPLAIN shows the 100k detail page now uses applications_cohort instead of the listing/applicant unique index. At 10k it walks the creation time index. Names use primary keys. Summary still groups offers and interviews using their application and reminder indexes. Full plans are emitted per run.
+
+**Follow-up** — Ten serial calls per cell, p95 is the maximum. Synthetic single-day distribution with an empty prior period. The benchmark requires a fresh isolated database. No migration.
+
+**Git** — E08 Benchmark realistic hiring analytics
+
+**Files**
+
+- [Analytics.php](<../backend/tests/Benchmarks/Analytics.php>)
+- [check-analytics.mjs](<../frontend/scripts/check-analytics.mjs>)
+- [RecruitmentAnalytics.php](<../backend/app/Infrastructure/Persistence/Eloquent/RecruitmentAnalytics.php>)

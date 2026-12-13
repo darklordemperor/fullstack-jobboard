@@ -133,7 +133,7 @@ Extend Firefox and WebKit coverage beyond the continuous hiring journey. Exercis
 
 **Done when** — All three engines run the selected journeys with isolated fixtures. CI retains traces on failures and reports results per engine.
 
-### E08 · Benchmark realistic hiring analytics
+### E08 · Completed · Benchmark realistic hiring analytics
 
 Extend the single-listing benchmark with multiple workspaces, listings, sources, recruiters, interviews and offers.
 

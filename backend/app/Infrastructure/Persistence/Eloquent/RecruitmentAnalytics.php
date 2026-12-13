@@ -18,7 +18,7 @@ final class RecruitmentAnalytics
     private function period(int $owner, CarbonImmutable $start, CarbonImmutable $until, array $filters): array
     {
         $rows = DB::table('job_applications as a')->join('job_listings as j', 'j.id', '=', 'a.job_listing_id')
-            ->leftJoin('users as u', 'u.id', '=', 'a.assigned_recruiter_id')
+            ->when(isset($filters['recruiter']), fn ($q) => $q->leftJoin('users as u', 'u.id', '=', 'a.assigned_recruiter_id'))
             ->where('j.employer_id', $owner)->where('a.created_at', '>=', $start->utc())->where('a.created_at', '<', $until->utc())
             ->when(isset($filters['listing']), fn ($q) => $q->where('j.id', $filters['listing']));
         $mysql = DB::connection()->getDriverName() === 'mysql';
@@ -30,7 +30,12 @@ final class RecruitmentAnalytics
             }
         }
         $page = (int) ($filters['page'] ?? 1);
-        $details = (clone $rows)->selectRaw("a.id,j.title,a.status as stage,$source as source,$recruiter as recruiter")->orderBy('a.created_at')->orderBy('a.id')->forPage($page, 20)->get()->all();
+
+        $ids = clone $rows;
+        if (! isset($filters['recruiter'])) {
+            $rows->leftJoin('users as u', 'u.id', '=', 'a.assigned_recruiter_id');
+        }
+        $detailsQuery = clone $rows;
         $interviews = DB::table('interviews')->where('status', 'completed')->groupBy('job_application_id')->selectRaw('job_application_id,min(scheduled_at) as first_interview');
         $offers = DB::table('job_offers')->groupBy('job_application_id')->selectRaw("job_application_id,max(sent_at) as last_offer,max(case when status='accepted' then 1 else 0 end) as accepted");
         $elapsed = $mysql ? 'timestampdiff(second,a.created_at,a.status_changed_at)' : '(julianday(a.status_changed_at)-julianday(a.created_at))*86400';
@@ -66,6 +71,13 @@ sum(case when a.status_changed_at>=a.created_at then 1 else 0 end) as timed")
                 $stages[$row->status]['count'] += $count;
                 $stages[$row->status]['oldestDays'] = max($stages[$row->status]['oldestDays'], (int) CarbonImmutable::parse($row->oldest, 'UTC')->diffInDays($now));
             }
+        }
+
+        // Avoid sorting wide joined rows. Resolve the selected page of IDs before loading names.
+        $details = [];
+        if (($page - 1) * 20 < $applications) {
+            $ids = $ids->select('a.id')->orderBy('a.created_at')->orderBy('a.id')->forPage($page, 20);
+            $details = $detailsQuery->joinSub($ids, 'page_ids', 'page_ids.id', '=', 'a.id')->selectRaw("a.id,j.title,a.status as stage,$source as source,$recruiter as recruiter")->orderBy('a.created_at')->orderBy('a.id')->get()->all();
         }
 
         return ['items' => $details, 'page' => $page, 'lastPage' => max(1, (int) ceil($applications / 20)), 'from' => $start->toDateString(), 'to' => $until->subDay()->toDateString(),
