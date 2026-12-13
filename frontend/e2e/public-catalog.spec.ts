@@ -14,7 +14,7 @@ test("guests can filter share and open a job, then return to it after signing in
   await expect(page.getByText("Page 2 of 2")).toBeVisible();
 
   await page.getByRole("link", { name: "View role" }).first().click();
-  await expect(page).toHaveURL(/\/jobs\/\d+$/);
+  await expect(page).toHaveURL(/\/jobs\/\d+\?source=search$/);
   const detailUrl = page.url();
   const title = await page.getByRole("heading", { level: 1 }).innerText();
   const guest = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -40,14 +40,14 @@ test("guests can filter share and open a job, then return to it after signing in
   await page.getByLabel("Email", { exact: true }).fill("seeker@jobboard.com");
   await page.getByLabel("Password", { exact: true }).fill("password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page).toHaveURL(new URL(detailUrl).pathname.replace("/jobs/", "/jobseeker/browse/"));
+  await expect(page).toHaveURL(`${new URL(detailUrl).pathname.replace("/jobs/", "/jobseeker/browse/")}?source=search`);
   await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
 });
 
 test("registration keeps the selected role and explains the verification requirement", async ({ page }) => {
   await page.goto("/jobs");
   await page.getByRole("link", { name: "View role" }).first().click();
-  await expect(page).toHaveURL(/\/jobs\/\d+$/);
+  await expect(page).toHaveURL(/\/jobs\/\d+\?source=search$/);
   const jobId = new URL(page.url()).pathname.split("/").pop();
   await page.getByRole("link", { name: "Apply now" }).click();
   await page.getByRole("main").getByRole("link", { name: "Create one" }).click();
@@ -58,7 +58,7 @@ test("registration keeps the selected role and explains the verification require
   await page.getByLabel("Password", { exact: true }).fill("catalog-password");
   await page.getByLabel("Confirm password", { exact: true }).fill("catalog-password");
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL("/jobseeker/browse/" + jobId);
+  await expect(page).toHaveURL(`/jobseeker/browse/${jobId}?source=search`);
 
   await expect(page.getByRole("heading", { name: "Verify your email to apply" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Resend link" })).toBeVisible();

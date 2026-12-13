@@ -12,7 +12,7 @@ test("Thai follows a candidate from public search to submission and across brows
   await page.getByText("แสดงตัวกรอง", { exact: true }).click();
   await expect(page.getByRole("searchbox", { name: "ค้นหางาน" })).toBeVisible();
   await page.getByRole("link", { name: "ดูรายละเอียด", exact: true }).first().click();
-  await expect(page).toHaveURL(/\/jobs\/\d+$/);
+  await expect(page).toHaveURL(/\/jobs\/\d+\?source=search$/);
   await expect(page.getByRole("heading", { name: "เกี่ยวกับตำแหน่งนี้" })).toBeVisible();
   await expect(page.locator("dl div").filter({ hasText: "วันที่ลงประกาศ" }).locator("dd")).toHaveText(/[ก-๙]/);
   await page.reload();
@@ -22,7 +22,7 @@ test("Thai follows a candidate from public search to submission and across brows
   await page.getByLabel("อีเมล", { exact: true }).fill("thai-language@jobboard.test");
   await page.getByLabel("รหัสผ่าน", { exact: true }).fill("password");
   await page.getByRole("button", { name: "เข้าสู่ระบบ", exact: true }).click();
-  await expect(page).toHaveURL(/\/jobseeker\/browse\/\d+$/);
+  await expect(page).toHaveURL(/\/jobseeker\/browse\/\d+\?source=search$/);
   await expect(thai).toHaveAttribute("aria-pressed", "true");
   const letter = page.getByLabel("จดหมายสมัครงาน", { exact: true });
   await letter.fill("สั้นไป");

@@ -13,6 +13,7 @@ use App\Domain\JobListings\ValueObjects\JobListingSearchCriteria;
 use App\Domain\JobListings\ValueObjects\JobListingStatusCounts;
 use App\Domain\JobListings\ValueObjects\SalaryRange;
 use App\Models\JobListing as JobListingModel;
+use App\Models\User;
 use App\Support\LikeQuery;
 use Closure;
 use DateTimeImmutable;
@@ -63,13 +64,14 @@ final class EloquentJobListingRepository implements JobListingRepository
         return JobListingModel::query()->acceptingApplications()
             ->when($criteria->employerId !== null, fn (Builder $query) => $query->where('employer_id', $criteria->employerId))
             ->when($criteria->keyword !== null && $criteria->keyword !== '', function (Builder $query) use ($criteria): void {
-                $keyword = $criteria->keyword;
-                $pattern = LikeQuery::pattern($keyword);
-                $query->where(function (Builder $query) use ($pattern): void {
-                    $query->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
-                        ->orWhereRaw("category LIKE ? ESCAPE '!'", [$pattern])
-                        ->orWhereHas('employer', fn (Builder $employerQuery) => $employerQuery->whereRaw("name LIKE ? ESCAPE '!'", [$pattern]));
-                });
+                foreach ($this->keywordTerms($criteria->keyword) as $term) {
+                    $pattern = LikeQuery::pattern($term);
+                    $query->where(function (Builder $query) use ($pattern): void {
+                        $query->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
+                            ->orWhereRaw("category LIKE ? ESCAPE '!'", [$pattern])
+                            ->orWhereIn('employer_id', User::query()->select('id')->whereRaw("name LIKE ? ESCAPE '!'", [$pattern]));
+                    });
+                }
             })
             ->when($criteria->location, fn (Builder $query, string $location) => $query->where('location', $location))
             ->when($criteria->workMode, fn (Builder $query, string $mode) => $query->where(function (Builder $q) use ($mode) {
@@ -120,18 +122,29 @@ final class EloquentJobListingRepository implements JobListingRepository
         }
 
         if ($criteria->sort === 'relevance' && $criteria->keyword !== null && $criteria->keyword !== '') {
-            $term = LikeQuery::escape($criteria->keyword);
+            $terms = $this->keywordTerms($criteria->keyword);
+            $term = LikeQuery::escape(implode(' ', $terms));
             $contains = '%'.$term.'%';
+            $titleTokens = implode(' AND ', array_fill(0, count($terms), "job_listings.title LIKE ? ESCAPE '!'"));
             $query->orderByRaw(
                 "CASE WHEN job_listings.title LIKE ? ESCAPE '!' THEN 0
                     WHEN job_listings.title LIKE ? ESCAPE '!' THEN 1
                     WHEN job_listings.title LIKE ? ESCAPE '!' THEN 2
-                    WHEN job_listings.category LIKE ? ESCAPE '!' THEN 3 ELSE 4 END",
-                [$term, $term.'%', $contains, $contains],
+                    WHEN {$titleTokens} THEN 3
+                    WHEN job_listings.category LIKE ? ESCAPE '!' THEN 4 ELSE 5 END",
+                [$term, $term.'%', $contains, ...array_map(LikeQuery::pattern(...), $terms), $contains],
             );
         }
 
         $query->orderByDesc('job_listings.published_at')->orderByDesc('job_listings.id');
+    }
+
+    /** @return list<string> */
+    private function keywordTerms(string $keyword): array
+    {
+        $terms = preg_split('/\s+/u', $keyword, -1, PREG_SPLIT_NO_EMPTY);
+
+        return $terms === false || $terms === [] ? [$keyword] : $terms;
     }
 
     public function searchByEmployer(

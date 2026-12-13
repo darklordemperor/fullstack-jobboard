@@ -38,6 +38,39 @@ test('relevance ranks literal title matches before category matches within the p
     $this->getJson('/api/v1/job-listings?postedWithinDays=8')->assertJsonValidationErrors('postedWithinDays');
 });
 
+test('public relevance search matches Thai and English terms across listing fields', function () {
+    $jobs = JobListing::factory()->published();
+    $exact = $jobs->create(['title' => 'นักพัฒนา React', 'published_at' => now()->subDays(2)]);
+    $title = $jobs->create(['title' => 'React สำหรับนักพัฒนา', 'published_at' => now()->subDay()]);
+    $category = $jobs->create(['title' => 'นักพัฒนาเว็บ', 'category' => 'React']);
+    $jobs->create(['title' => 'React Developer']);
+    $jobs->create(['title' => 'นักพัฒนาเว็บ', 'category' => 'PHP']);
+
+    $url = '/api/v1/job-listings?'.http_build_query(['keyword' => 'นักพัฒนา React', 'sort' => 'relevance']);
+    $response = $this->getJson($url)->assertOk()->assertJsonPath('data.pagination.total', 3);
+
+    expect(array_column($response->json('data.items'), 'id'))->toBe([$exact->id, $title->id, $category->id]);
+});
+
+test('employers can reuse their templates without inheriting a deadline or publishing the draft', function () {
+    $owner = User::factory()->create(['role' => 'employer']);
+    $other = User::factory()->create(['role' => 'employer']);
+    $base = '/api/v1/employer/job-listings';
+    $payload = validJobListingPayload(['applicationDeadline' => now('Asia/Bangkok')->addDays(2)->toDateString()]);
+    Sanctum::actingAs($owner);
+    $id = $this->postJson($base, $payload)->assertCreated()->json('data.id');
+    $this->putJson("{$base}/{$id}/template", ['name' => 'Backend roles'])->assertOk();
+    $template = $this->getJson("{$base}/templates")->assertOk()->assertJsonPath('data.items.0.name', 'Backend roles')->json('data.items.0.id');
+    $draft = $this->getJson("{$base}/templates/{$template}")->assertOk()->assertJsonPath('data.applicationDeadline', null)->json('data');
+    $this->postJson($base, array_replace($draft, ['title' => 'Platform Engineer']))->assertCreated()
+        ->assertJsonPath('data.title', 'Platform Engineer')->assertJsonPath('data.status', 'draft');
+
+    Sanctum::actingAs($other);
+    $this->getJson("{$base}/templates")->assertOk()->assertJsonPath('data.items', []);
+    $this->getJson("{$base}/templates/{$template}")->assertNotFound();
+    $this->putJson("{$base}/{$id}/template", ['name' => 'Copied'])->assertNotFound();
+});
+
 test('applications close at midnight in Thailand and an employer can extend an open deadline', function () {
     $this->travelTo(CarbonImmutable::parse('2026-12-05 16:59:59', 'UTC'));
     $employer = User::factory()->create(['role' => 'employer']);
