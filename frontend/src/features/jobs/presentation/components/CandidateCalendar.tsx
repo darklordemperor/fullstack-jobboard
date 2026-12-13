@@ -7,6 +7,8 @@ import {
 import { useState } from "react";
 
 type Entry = { href?:string; key: string; kind: string; title: string; start: string; minutes: number };
+const eventTypes = ["Application deadline", "Response deadline", "Interview"];
+const filterKey = "calendar.types";
 const timeZone = "Asia/Bangkok";
 const day = (date: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone }).format(date);
 const stamp = (date: Date) =>
@@ -76,7 +78,19 @@ export function CandidateCalendar() {
       setStatus("Retry");
     }
   }
-  const [kinds,setKinds]=useState(["Application deadline","Response deadline","Interview"]);
+  const [kinds,setKinds]=useState(eventTypes);
+  function choose(types:string[]) {
+    setKinds(types);
+    try {localStorage.setItem(filterKey, JSON.stringify(types));} catch { /* Use in-memory preferences. */ }
+  }
+  function restore() {
+    try {
+      const saved:unknown=JSON.parse(localStorage.getItem(filterKey) ?? "null");
+      if(Array.isArray(saved) && saved.every(k=>eventTypes.includes(k))) {
+        setKinds(eventTypes.filter(k=>saved.includes(k)));
+      }
+    } catch { /* Ignore unavailable or corrupt browser preferences. */ }
+  }
   const selected=rows.filter(e=>kinds.includes(e.kind)&&(!monthly||dateKey(e).startsWith(month)));
   function download() {
     const link = document.createElement("a");
@@ -100,6 +114,7 @@ export function CandidateCalendar() {
       className="rounded-xl border border-slate-200 bg-white p-4 text-sm"
       onToggle={(e) => {
         if (e.currentTarget.open) {
+          restore();
           try { toggle(localStorage.getItem("calendar.view")==="month"); } catch { /* Keep local state. */ }
           void load();
         }
@@ -109,7 +124,8 @@ export function CandidateCalendar() {
         {t("My calendar")} · {t("Bangkok time")}
       </summary>
       {rows.length>0 && <fieldset className="my-3 flex flex-wrap gap-4"><legend className="sr-only">{t("Event types")}</legend>
-      {["Application deadline","Response deadline","Interview"].map(kind=><label key={kind}><input type="checkbox" checked={kinds.includes(kind)} onChange={e=>setKinds(e.target.checked?[...kinds,kind]:kinds.filter(k=>k!==kind))}/> {t(kind)} <span aria-hidden="true">({rows.filter(row=>row.kind===kind && (!monthly || dateKey(row).startsWith(month))).length})</span></label>)}
+      {eventTypes.map(kind=><label key={kind}><input type="checkbox" checked={kinds.includes(kind)} onChange={e=>choose(e.target.checked?[...kinds,kind]:kinds.filter(k=>k!==kind))}/> {t(kind)} <span aria-hidden="true">({rows.filter(row=>row.kind===kind && (!monthly || dateKey(row).startsWith(month))).length})</span></label>)}
+      <button type="button" className="underline" onClick={()=>choose(eventTypes)}>{t("Reset event filters")}</button>
       </fieldset>}
       <div className="my-3 flex flex-wrap gap-4">
         <button className="underline" onClick={() => changeView(!monthly)}>

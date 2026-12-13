@@ -1072,3 +1072,27 @@ Checked an isolated Git snapshot without unrelated pending edits. The batch chan
 - Frontend typecheck, ESLint, Next.js production build and OpenAPI regeneration passed with no API type drift. Vitest passed all 739 tests across 58 files. jsdom printed non-fatal network errors.
 - Four Chromium tests passed in discovery.spec.ts and organizer.spec.ts against the isolated browser stack. Other browsers and the full E2E suite were not run. Sonar credentials were unavailable.
 - Deploy migrations before enabling the updated API and client. Restart workers and run the scheduler. No deployment or remote push was performed.
+
+## Batch E · 2026-12-13
+
+Each task has its own local commit. Git references use the unique subject. Backend tests run on the isolated test profile. The final checks use a clean snapshot.
+
+### E01 · Remember calendar filters · 2026-12-13
+
+**Goal** — Restore the selected event types alongside the existing display mode. Include a reset control.
+
+**Status** — Completed locally
+
+**Changes** — Persist the selected event types as browser preferences, including an empty selection. Validate values when opening the calendar. Reset restores every category. The existing selected event list drives both the calendar and export. Included the previously drafted Batch E backlog.
+
+**Verification** — 14 focused Vitest cases passed. Reopening retained an empty filter, disabled download and recovered via reset even when storage writes threw.
+
+**Follow-up** — Only preference labels are stored, with no event data. Preferences are shared by people using this browser profile.
+
+**Git** — E01 Remember calendar filters
+
+**Files**
+
+- [CandidateCalendar.tsx](<../frontend/src/features/jobs/presentation/components/CandidateCalendar.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [batchE.test.tsx](<../frontend/tests/batchE.test.tsx>)

@@ -86,3 +86,67 @@ Extend [recruitment analytics](../backend/app/Infrastructure/Persistence/Eloquen
 - [x] D08 · Forecast recruiting capacity and open redistribution
 - [x] D09 · Aggregate hiring metrics and paginate in SQL
 - [x] D10 · Accelerate cold rankings and coordinate cache misses
+
+## Batch E · Proposed 2026-12-13
+
+Ordered by estimated effort, smallest first. All ten items are proposals. Use the ID in the [task log](TASK_LOG.md) and commit each task separately when work starts.
+
+### E01 · Completed · Remember calendar filters
+
+Restore the selected event types alongside the existing display mode. Include a reset control.
+
+**Done when** — Reopening restores the selection, reset shows all types, exports match visible events, and unavailable browser storage leaves the calendar usable.
+
+### E02 · Clarify deferred notification times
+
+Show scheduled, last failed and processed times separately in Bangkok time. Explain how the date filter works.
+
+**Done when** — A notification that fails and later succeeds shows both timestamps correctly across midnight. Processing never implies confirmed delivery.
+
+### E03 · Localize application timelines
+
+Use the active English or Thai language for event descriptions, filters, pagination and timestamps.
+
+**Done when** — Switching language updates all timeline labels without losing the current page or event filter. Timed events show their time zone.
+
+### E04 · Make analytics listings searchable
+
+Replace the full workspace listing array on every report with a searchable, paginated selector.
+
+**Done when** — Duplicate titles are distinguishable, selected listings survive report pagination, foreign workspace listings are inaccessible, and the CSV preserves the selection.
+
+### E05 · Open the exact timeline event
+
+Link interview and offer events to the corresponding record, including older offers where available.
+
+**Done when** — Two interviews and two offers on one application resolve to the correct records. Removed or inaccessible records have a clear fallback and disclose no private content.
+
+### E06 · Resolve competing bookmark edits
+
+Show local and server versions side by side after a conflict. Allow keeping either version or editing a merged note.
+
+**Done when** — Two sessions can resolve a conflict without copying text manually. A third edit triggers another version check. Other unsaved bookmarks remain intact.
+
+### E07 · Expand cross-browser workflow tests
+
+Extend Firefox and WebKit coverage beyond the continuous hiring journey. Exercise calendar export, draft recovery, notification filters and analytics downloads alongside Chromium.
+
+**Done when** — All three engines run the selected journeys with isolated fixtures. CI retains traces on failures and reports results per engine.
+
+### E08 · Benchmark realistic hiring analytics
+
+Extend the single-listing benchmark with multiple workspaces, listings, sources, recruiters, interviews and offers.
+
+**Done when** — At 10,000 and 100,000 applications, confirm detail, summary and CSV parity against known fixture counts. Record query plans, query counts, median, p95 and memory. Address measured bottlenecks.
+
+### E09 · Schedule future recruiter reassignments
+
+Give owners an explicit choice between moving work immediately and scheduling it for a forecast date.
+
+**Done when** — Owners can review and cancel pending moves. At execution, recheck permissions, existing assignments, leave and available capacity. Record skipped and successful moves and prevent duplicate execution.
+
+### E10 · Scale multilingual recommendations
+
+Benchmark Thai, English and mixed-language listings with broad and narrow candidate preferences. Optimize candidate selection where the current multibyte fallback passes too many rows to PHP.
+
+**Done when** — Compare ordered results and reasons against exhaustive ranking at 10,000 and 100,000 listings. Measure cold and cached median, p95, peak memory and concurrent requests. Report whether the Batch D latency targets hold for each workload.

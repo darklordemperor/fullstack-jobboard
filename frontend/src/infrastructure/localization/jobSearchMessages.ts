@@ -195,6 +195,7 @@ const thaiMessages = {
   "Approved moves take effect immediately.": "การย้ายที่อนุมัติมีผลทันที",
   "Day off": "วันหยุด",
   "Days": "วัน",
+  "Reset event filters": "รีเซ็ตตัวกรองกิจกรรม",
   "Retry": "ลองอีกครั้ง",
   "Offer approval": "การอนุมัติข้อเสนองาน",
   "Draft offer terms": "เงื่อนไขข้อเสนอฉบับร่าง",
