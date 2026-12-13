@@ -100,6 +100,38 @@ export default function OperationsPage() {
     }
   }
 
+  async function retryMaintenance(id: number) {
+    setSubmitting(true);
+    setRetryMessage(null);
+    setRetryError(null);
+    try {
+      await apiClient.get("/sanctum/csrf-cookie");
+      await apiClient.post(`/api/v1/admin/operations/maintenance/${id}/retry`);
+      setRetryMessage(t("Maintenance retry finished."));
+    } catch {
+      setRetryError(t("The maintenance retry could not be completed."));
+    } finally {
+      setSubmitting(false);
+      refresh();
+    }
+  }
+
+  async function retryScan(id: string) {
+    setSubmitting(true);
+    setRetryMessage(null);
+    setRetryError(null);
+    try {
+      await apiClient.get("/sanctum/csrf-cookie");
+      await apiClient.post(`/api/v1/admin/operations/file-scans/${id}/retry`);
+      setRetryMessage(t("File scan queued."));
+    } catch {
+      setRetryError(t("The file scan could not be queued."));
+    } finally {
+      setSubmitting(false);
+      refresh();
+    }
+  }
+
   return (
     <main className="min-h-screen bg-slate-50 px-5 py-8 text-slate-950 sm:px-8">
       <div className="mx-auto max-w-6xl space-y-6">
@@ -154,6 +186,39 @@ export default function OperationsPage() {
                 })}
               </div>
             </section>
+            {data.fileScans && (
+              <section aria-labelledby="file-scans-heading" className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
+                <h2 id="file-scans-heading" className="text-xl font-bold">{t("Private file scanning")}</h2>
+                <dl className="grid gap-1 text-sm sm:grid-cols-[auto_1fr]">
+                  <dt>{t("Files waiting")}</dt><dd>{data.fileScans.waiting}</dd>
+                  <dt>{t("Oldest wait in minutes")}</dt><dd>{data.fileScans.oldestWaitingMinutes ?? "—"}</dd>
+                  <dt>{t("Last successful scan")}</dt><dd>{data.fileScans.lastSuccessfulScanAt ? <Timestamp value={data.fileScans.lastSuccessfulScanAt} /> : "—"}</dd>
+                </dl>
+                <ul className="divide-y divide-slate-100">
+                  {data.fileScans.retryable.map((id) => (
+                    <li key={id} className="flex flex-wrap items-center justify-between gap-3 py-2">
+                      <code className="break-all text-xs">{id}</code>
+                      <button type="button" disabled={busy || submitting} onClick={() => void retryScan(id)} className="rounded-md border px-3 py-2 disabled:opacity-50">{t("Retry file scan")}</button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {data.maintenance && (
+              <section aria-labelledby="maintenance-heading" className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
+                <h2 id="maintenance-heading" className="text-xl font-bold">{t("Pending maintenance")}</h2>
+                <p>{t("Onboarding reminders")} <strong>{data.maintenance.pendingReminders}</strong></p>
+                <p>{t("Closed-account resume purge")} <strong>{data.maintenance.pendingPurges}</strong></p>
+                <ul className="divide-y divide-slate-100">
+                  {data.maintenance.failures.map((failure) => (
+                    <li key={failure.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
+                      <span>{t(taskDetails[failure.command].name)} #{failure.itemId} · <Timestamp value={failure.failedAt} /></span>
+                      <button type="button" disabled={busy || submitting} onClick={() => retryMaintenance(failure.id)} className="rounded-md border px-3 py-2 disabled:opacity-50">{t("Retry this item")}</button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <section aria-labelledby="queue-heading" className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
               <h2 id="queue-heading" className="text-xl font-bold">{t("Failed queue jobs")}</h2>
               {data.failedQueue === null ? <p>Failed-job storage is unavailable for this queue configuration.</p> : (

@@ -48,6 +48,10 @@ Route::get('/admin/audit-entries', AdminAuditLogController::class)
     ->middleware('auth:sanctum');
 Route::get('/admin/operations', AdminOperationsController::class)
     ->middleware('auth:sanctum');
+Route::post('/admin/operations/file-scans/{scan}/retry', [AdminOperationsController::class, 'retryFileScan'])
+    ->middleware('auth:sanctum')->whereUuid('scan');
+Route::post('/admin/operations/maintenance/{failure}/retry', [AdminOperationsController::class, 'retryMaintenance'])
+    ->middleware(['auth:sanctum', 'throttle:10,1'])->whereNumber('failure');
 Route::post('/admin/operations/digest-runs/{run}/retry', [AdminOperationsController::class, 'retryDigest'])
     ->middleware(['auth:sanctum', 'throttle:20,1'])->whereNumber('run');
 Route::get('/admin/users', [AdminDashboardController::class, 'users'])

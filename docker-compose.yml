@@ -1,4 +1,9 @@
 services:
+  clamav:
+    image: clamav/clamav:1.5
+    networks:
+      - job-board
+
   laravel-api:
     build:
       context: ./backend

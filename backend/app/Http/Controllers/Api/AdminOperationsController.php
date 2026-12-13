@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Domain\Admin\Repositories\OperationsRepository;
 use App\Http\Controllers\Controller;
+use App\Infrastructure\Persistence\Eloquent\MaintenanceOperations;
 use App\Infrastructure\Queue\RetrySavedSearchDigestsJob;
+use App\Infrastructure\Storage\PrivateFileScans;
 use App\Support\ApiResponse;
 use DomainException;
 use Illuminate\Http\JsonResponse;
@@ -15,11 +17,29 @@ use Throwable;
 
 final class AdminOperationsController extends Controller
 {
-    public function __invoke(Request $request, OperationsRepository $operations): JsonResponse
+    public function __invoke(Request $request, OperationsRepository $operations, MaintenanceOperations $maintenance, PrivateFileScans $scans): JsonResponse
     {
         abort_unless($request->user()?->role === 'admin', 403);
 
-        return ApiResponse::success($operations->snapshot())->header('Cache-Control', 'private, no-store');
+        return ApiResponse::success($operations->snapshot() + [
+            'maintenance' => $maintenance->snapshot(), 'fileScans' => $scans->operations(),
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function retryFileScan(Request $request, string $scan, PrivateFileScans $scans): JsonResponse
+    {
+        abort_unless($request->user()?->role === 'admin', 403);
+        abort_unless($scans->retry($scan), 404);
+
+        return ApiResponse::success(message: 'File scan queued.', status: 202);
+    }
+    public function retryMaintenance(Request $request, int $failure, MaintenanceOperations $maintenance): JsonResponse
+    {
+        abort_unless($request->user()?->role === 'admin', 403);
+        $result = $maintenance->retry($failure);
+        abort_if($result === null, 404);
+
+        return $result['failed'] === 0 ? ApiResponse::success($result) : ApiResponse::error('The maintenance item could not be processed.', 503);
     }
 
     public function retryDigest(Request $request, int $run, OperationsRepository $operations, ClockInterface $clock): JsonResponse
