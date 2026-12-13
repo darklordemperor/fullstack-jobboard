@@ -200,6 +200,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/jobseeker/calendar', [DiscoveryController::class, 'calendar']);
     Route::get('/notifications/deferred', [NotificationController::class, 'deferred']);
     Route::match(['GET', 'PUT'], '/jobseeker/history-setting', [DiscoveryController::class, 'historySetting']);
+    Route::get('/jobseeker/activity/{jobApplication}', [DiscoveryController::class, 'activity'])->whereNumber('jobApplication');
     Route::get('/jobseeker/recommendations', [DiscoveryController::class, 'index']);
     Route::delete('/jobseeker/recommendations/{jobListing}', [DiscoveryController::class, 'dismiss'])->whereNumber('jobListing');
 });

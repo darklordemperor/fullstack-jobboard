@@ -78,4 +78,22 @@ final class CandidateOrganizer
 
         return $events;
     }
+
+    public function activity(int $user, int $application, string $event): ?array
+    {
+        [$type,$id] = explode('-', $event);
+        $owned = DB::table('job_applications')->where('id', $application)->where('applicant_id', $user)->select('id');
+        if ($type === 'activity') {
+            $record = DB::table('job_application_timeline_events as e')->join('interviews as i', 'i.id', '=', 'e.interview_id')->whereColumn('e.job_application_id', 'i.job_application_id')->whereIn('e.job_application_id', $owned)->where('i.candidate_id', $user)->where('e.id', $id)->where('e.type', 'like', 'interview_%')->first(['i.id', 'i.status', 'i.scheduled_at', 'i.location', 'i.duration_minutes']);
+
+            return $record ? ['id' => $record->id, 'kind' => 'interview', 'status' => $record->status, 'time' => CarbonImmutable::parse($record->scheduled_at, 'UTC')->toIso8601String(), 'description' => $record->location, 'minutes' => $record->duration_minutes] : null;
+        }
+        $record = DB::table('job_offers')->whereIn('job_application_id', $owned)->where('id', $id)->whereNotNull('sent_at')->first(['id', 'status', 'terms', 'sent_at', 'expires_at']);
+        if (! $record) {
+            return null;
+        }
+        $status = $record->status === 'pending' && $record->expires_at && CarbonImmutable::parse($record->expires_at, 'UTC')->isPast() ? 'expired' : $record->status;
+
+        return ['id' => $record->id, 'kind' => 'offer', 'status' => $status, 'time' => CarbonImmutable::parse($record->sent_at, 'UTC')->toIso8601String(), 'description' => $record->terms, 'minutes' => null];
+    }
 }

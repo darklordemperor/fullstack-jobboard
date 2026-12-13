@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/jobseeker/activity/{jobApplication}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** candidate activity */
+        get: operations["candidateActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employer/workday/analytics/listings": {
         parameters: {
             query?: never;
@@ -3722,6 +3739,46 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    candidateActivity: {
+        parameters: {
+            query: {
+                event: string;
+            };
+            header?: never;
+            path: {
+                jobApplication: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            kind: string;
+                            status: string;
+                            time: string;
+                            description: string;
+                            minutes: number | null;
+                        };
+                    };
+                };
+            };
+            /** @description Unavailable activity */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     analyticsListings: {
         parameters: {
             query?: {

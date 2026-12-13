@@ -1162,3 +1162,33 @@ Each task has its own local commit. Git references use the unique subject. Backe
 - [page.tsx](<../frontend/src/app/(dashboard)/employer/analytics/page.tsx>)
 - [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 - [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)
+
+### E05 · Open the exact timeline event · 2026-12-13
+
+**Goal** — Link interview and offer events to the corresponding record, including older offers where available.
+
+**Status** — Completed locally
+
+**Changes** — Persist the exact interview ID on creation, edits, proposals and cancellation. Use the existing offer row key for historical terms. Candidate buttons expand a read-only detail with time, status and location or terms. The server scopes each lookup to the application and signed-in applicant, omits private notes and returns 404 for missing or unauthorized records.
+
+**Verification** — Corrected missing fixture imports. Four isolated Pest cases passed with 72 assertions, including two interviews, two offers, deletion and a different candidate. 17 Vitest tests passed, including a removed-record fallback.
+
+**Follow-up** — Run the timeline migration. Legacy interview events lack reliable IDs and show the unavailable fallback. Interview details show the linked record in its current state.
+
+**Git** — E05 Open the exact timeline event
+
+**Files**
+
+- [2026_12_12_210000_timeline_interview_reference.php](<../backend/database/migrations/2026_12_12_210000_timeline_interview_reference.php>)
+- [EloquentJobApplicationTimeline.php](<../backend/app/Infrastructure/Persistence/Eloquent/EloquentJobApplicationTimeline.php>)
+- [EloquentInterviewRepository.php](<../backend/app/Infrastructure/Persistence/Eloquent/EloquentInterviewRepository.php>)
+- [CandidateOrganizer.php](<../backend/app/Infrastructure/Persistence/Eloquent/CandidateOrganizer.php>)
+- [DiscoveryController.php](<../backend/app/Http/Controllers/Api/DiscoveryController.php>)
+- [api.php](<../backend/routes/api.php>)
+- [openapi.json](<../backend/resources/openapi.json>)
+- [BatchETest.php](<../backend/tests/Feature/BatchETest.php>)
+- [JobApplicationDetailView.tsx](<../frontend/src/features/applications/presentation/components/JobApplicationDetailView.tsx>)
+- [JobApplicationTimeline.tsx](<../frontend/src/features/applications/presentation/components/JobApplicationTimeline.tsx>)
+- [jobSearchMessages.ts](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
+- [batchE.test.tsx](<../frontend/tests/batchE.test.tsx>)
+- [openapi.ts](<../frontend/src/infrastructure/http/generated/openapi.ts>)

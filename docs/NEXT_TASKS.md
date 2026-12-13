@@ -115,7 +115,7 @@ Replace the full workspace listing array on every report with a searchable, pagi
 
 **Done when** — Duplicate titles are distinguishable, selected listings survive report pagination, foreign workspace listings are inaccessible, and the CSV preserves the selection.
 
-### E05 · Open the exact timeline event
+### E05 · Completed · Open the exact timeline event
 
 Link interview and offer events to the corresponding record, including older offers where available.
 

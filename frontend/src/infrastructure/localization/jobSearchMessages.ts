@@ -235,6 +235,8 @@ const thaiMessages = {
   "No matching listings": "ไม่พบประกาศที่ตรงกัน",
   "Previous listings": "ประกาศหน้าก่อน",
   "More listings": "ประกาศเพิ่มเติม",
+  "This record is unavailable.": "ไม่สามารถเปิดข้อมูลนี้ได้",
+  "Loading…": "กำลังโหลด…",
   "Retry": "ลองอีกครั้ง",
   "Offer approval": "การอนุมัติข้อเสนองาน",
   "Draft offer terms": "เงื่อนไขข้อเสนอฉบับร่าง",

@@ -38,3 +38,11 @@ it("updates timeline language on page two without triggering pagination",()=>{
  result.rerender(view("th"));
  expect(screen.getByText("หน้า 2 จาก 3")).toBeTruthy();expect(screen.getByText(/01:30/)).toBeTruthy();expect(onPage).not.toHaveBeenCalled();
 });
+
+it("requests the selected event and shows a neutral fallback when removed",async()=>{
+ const get=vi.spyOn(apiClient,"get").mockRejectedValue(new Error("missing"));
+ render(<JobApplicationTimeline candidate applicationId={55} onPage={vi.fn()} timeline={{items:[{key:"sent-34",type:"offer_sent",occurredAt:"2026-01-02T00:00:00Z",relatedAt:null}],pagination:{currentPage:1,lastPage:1,perPage:10,total:1}}}/>);
+ fireEvent.click(screen.getByText("Job offer sent"));
+ await screen.findByText("This record is unavailable.");
+ expect(get).toHaveBeenCalledWith("/api/v1/jobseeker/activity/55",{params:{event:"sent-34"}});
+});

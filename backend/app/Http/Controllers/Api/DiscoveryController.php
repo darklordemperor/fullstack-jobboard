@@ -81,4 +81,13 @@ final class DiscoveryController
 
         return ApiResponse::success(['enabled' => (bool) $user->refresh()->track_recent])->header('Cache-Control', 'private, no-store');
     }
+
+    public function activity(ManageSavedJobListingsRequest $request, CandidateOrganizer $jobs, int $jobApplication): JsonResponse
+    {
+        $data = $request->validate(['event' => ['required', 'string', 'regex:/^(activity|sent|outcome)-[1-9][0-9]{0,17}$/D']]);
+        $detail = $jobs->activity($request->user()->id, $jobApplication, $data['event']);
+        abort_if(! $detail, 404);
+
+        return ApiResponse::success($detail)->header('Cache-Control', 'private, no-store');
+    }
 }

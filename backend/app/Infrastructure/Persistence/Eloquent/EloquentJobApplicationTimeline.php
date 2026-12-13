@@ -13,12 +13,12 @@ use Illuminate\Support\Facades\DB;
 
 final class EloquentJobApplicationTimeline implements JobApplicationTimeline
 {
-    public function record(int $applicationId, string $type, DateTimeImmutable $at, ?DateTimeImmutable $relatedAt = null): void
+    public function record(int $applicationId, string $type, DateTimeImmutable $at, ?DateTimeImmutable $relatedAt = null, ?int $interviewId = null): void
     {
         $utc = new DateTimeZone('UTC');
         DB::table('job_application_timeline_events')->insert([
             'job_application_id' => $applicationId,
-            'type' => $type,
+            'type' => $type, 'interview_id' => $interviewId,
             'occurred_at' => $at->setTimezone($utc)->format('Y-m-d H:i:s.u'),
             'related_at' => $relatedAt?->setTimezone($utc)->format('Y-m-d H:i:s.u'),
         ]);
@@ -28,19 +28,19 @@ final class EloquentJobApplicationTimeline implements JobApplicationTimeline
     {
         if ($after->status !== $before->status) {
             $rescheduled = $after->status === InterviewStatus::Scheduled;
-            $this->record($after->jobApplicationId, $rescheduled ? 'interview_rescheduled' : 'interview_'.$after->status->value, $after->updatedAt, $rescheduled ? $after->scheduledAt : null);
+            $this->record($after->jobApplicationId, $rescheduled ? 'interview_rescheduled' : 'interview_'.$after->status->value, $after->updatedAt, $rescheduled ? $after->scheduledAt : null, interviewId: $after->id);
         } elseif ($after->status === InterviewStatus::Scheduled && (
             $before->scheduledAt != $after->scheduledAt || $before->durationMinutes !== $after->durationMinutes ||
             $before->location !== $after->location || $before->timezone !== $after->timezone || $before->notes !== $after->notes
         )) {
-            $this->record($after->jobApplicationId, 'interview_rescheduled', $after->updatedAt, $after->scheduledAt);
+            $this->record($after->jobApplicationId, 'interview_rescheduled', $after->updatedAt, $after->scheduledAt, interviewId: $after->id);
         }
 
         $proposal = $after->rescheduleProposal;
         if ($proposal !== null && $proposal->id !== $before->rescheduleProposal?->id) {
-            $this->record($after->jobApplicationId, 'interview_reschedule_requested', $proposal->requestedAt, $proposal->scheduledAt);
+            $this->record($after->jobApplicationId, 'interview_reschedule_requested', $proposal->requestedAt, $proposal->scheduledAt, interviewId: $after->id);
         } elseif ($proposal?->resolvedAt !== null && $proposal->status !== $before->rescheduleProposal?->status) {
-            $this->record($after->jobApplicationId, 'interview_reschedule_'.$proposal->status->value, $proposal->resolvedAt);
+            $this->record($after->jobApplicationId, 'interview_reschedule_'.$proposal->status->value, $proposal->resolvedAt, interviewId: $after->id);
         }
     }
 

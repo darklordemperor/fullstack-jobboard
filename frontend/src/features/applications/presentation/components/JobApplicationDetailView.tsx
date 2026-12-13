@@ -163,7 +163,7 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
                   {["","application","interview","offer","message","onboarding"].map(k=><option key={k} value={k}>{t(k?k[0].toUpperCase()+k.slice(1):"All activity")}</option>)}
                 </select>
               </label>}
-              <JobApplicationTimeline candidate={!isEmployer} offer={!!application.offer} onboarding={application.offer?.status==="accepted"} timeline={detail.timeline} onPage={(nextPage) => { setIsLoading(true); setPage(nextPage); }} />
+              <JobApplicationTimeline applicationId={application.id} candidate={!isEmployer} offer={!!application.offer} onboarding={application.offer?.status==="accepted"} timeline={detail.timeline} onPage={(nextPage) => { setIsLoading(true); setPage(nextPage); }} />
               <ApplicationMessages key={application.id} applicationId={application.id} />
               {application.offer?.status === "accepted" && <div id="candidate-onboarding"><OnboardingChecklist applicationId={application.id} role={isEmployer ? "employer" : "jobseeker"} /></div>}
               {isEmployer && application.status === "shortlisted" && <OfferApprovalPanel applicationId={application.id} onChanged={refresh} />}

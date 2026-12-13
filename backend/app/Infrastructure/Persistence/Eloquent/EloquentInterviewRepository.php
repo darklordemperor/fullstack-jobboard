@@ -54,7 +54,7 @@ final class EloquentInterviewRepository implements InterviewRepository
         ]);
 
         $interview = $this->toEntity($model->load($this->relations()));
-        $this->timeline->record($jobApplicationId, 'interview_scheduled', $interview->createdAt, $interview->scheduledAt);
+        $this->timeline->record($jobApplicationId, 'interview_scheduled', $interview->createdAt, $interview->scheduledAt, $interview->id);
 
         return $interview;
     }
@@ -227,7 +227,7 @@ final class EloquentInterviewRepository implements InterviewRepository
         ]);
 
         foreach ($models as $model) {
-            $this->timeline->record($applicationId, 'interview_cancelled', $cancelledAt);
+            $this->timeline->record($applicationId, 'interview_cancelled', $cancelledAt, interviewId: $model->id);
         }
 
         return $models->map(fn (InterviewModel $model): InterviewEntity => $this->toEntity($model)->cancel($cancelledAt))->all();
