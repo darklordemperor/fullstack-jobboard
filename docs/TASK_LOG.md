@@ -1328,3 +1328,52 @@ Batch E final verification on isolated Git snapshots. Initial Pest run had one o
 - [JobRecommendations.php](<../backend/app/Infrastructure/Persistence/Eloquent/JobRecommendations.php>)
 - [Multilingual.php](<../backend/tests/Benchmarks/Multilingual.php>)
 - [BatchETest.php](<../backend/tests/Feature/BatchETest.php>)
+
+### 2026-12-14 · Organize outstanding JobBoard changes by scope
+
+**Status** — Completed locally
+
+**Goal** — Make 83 modified and 48 untracked files individually reviewable by feature.
+
+**Changes** — Split the existing work into 30 commits following f960aac. Shared routes, bindings and pages were staged in parts. The contract and generated types travel together. Tests spanning multiple features have separate commits.
+
+**Files** — See the index below for the changes under [backend](../backend/), [frontend](../frontend/), [scripts](../scripts/), [CI](../.github/workflows/ci.yml) and the root Docker and documentation files. Use `git show --stat <commit>` for the paths in each scope.
+
+**Verification** — The Git tree at 0ba271b matched the original working snapshot 7eec53cb388b7f56766a08bca6ab944b3adde39b. Git whitespace checks, frontend typecheck, ESLint and OpenAPI regeneration passed. Earlier coverage runs on this working tree recorded 220 Pest tests passed with one skipped and 798 Vitest tests passed. Frontend branch coverage was 78.77%, below 80%. Intermediate commits were not tested independently.
+
+**Follow-up** — Resolve the branch coverage shortfall and verify SonarQube on the new revision. No push, deployment or browser suite was run for this history cleanup.
+
+**Git** — Commits in dependency order
+
+| Commit | Scope |
+| --- | --- |
+| `d710acd` | api: align the JobBoard OpenAPI contract and generated client types |
+| `f5a4761` | fix(search): match bilingual terms across listing and employer fields |
+| `7755992` | test(search): verify salary floors in saved searches and alert links |
+| `ae82e78` | fix(applications): recheck applicant eligibility under lock |
+| `da6bc95` | feat(listings): save and reuse workspace job templates |
+| `146aff3` | feat(listings): start recruiting rounds and show prior hiring results |
+| `17926a6` | feat(analytics): track campaign visits and application sources |
+| `0a9edd8` | feat(team): filter recruiting activity and distinguish offer decisions |
+| `80229a3` | feat(applicants): support bulk stage changes and recruiter assignments |
+| `1ffc105` | feat(interviews): enforce recruiter availability and propose alternative times |
+| `5b16a77` | feat(onboarding): schedule monitored reminders and flag upcoming tasks |
+| `29cdc22` | feat(operations): monitor scans and retry individual maintenance failures |
+| `8980cc9` | feat(retention): preview and remove eligible application resumes |
+| `3143c54` | feat(moderation): assign triage cases and show change history |
+| `d032c7c` | feat(resumes): show scan status and restrict unavailable files |
+| `b587521` | feat(messages): reuse recruiter templates and identify the recipient |
+| `15f3fef` | feat(messages): scan PDF attachments and include them in account cleanup |
+| `428a437` | feat(candidates): surface pending actions and link to interview details |
+| `3129858` | fix(applications): focus feedback and improve mobile draft recovery |
+| `738373a` | i18n: add Thai labels for recruiting and operations workflows |
+| `da27642` | test(api): cover recruiting, reporting and account lifecycle workflows |
+| `1fdb83b` | test(api): exercise moderation, scheduling and file processing workflows |
+| `12599d0` | test(frontend): cover candidate, recruiter and admin interactions |
+| `7ebc0f8` | test(e2e): verify the template to candidate export journey |
+| `e3f2b08` | test(e2e): stabilize hiring, interview and offer journeys |
+| `401ec4d` | test(visual): refresh the jobseeker desktop baseline |
+| `3755644` | build(staging): prepare release images and verify queue processing |
+| `2e5a850` | test(staging): rehearse recovery with isolated services |
+| `e760488` | ci(staging): deploy and smoke test verified releases |
+| `0ba271b` | docs: describe API and dashboard workflow changes |
