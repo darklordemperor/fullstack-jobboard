@@ -7,6 +7,9 @@ import { listJobseekerApplications } from "@/features/applications/composition/a
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
+vi.mock("@/features/applications/presentation/components/CandidateActions", () => ({
+  CandidateActions: () => null,
+}));
 
 afterEach(() => {
   cleanup();

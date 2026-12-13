@@ -2,7 +2,8 @@
 
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import { InterviewRequestError } from "@/features/interviews/application/errors/InterviewRequestError";
 import {
@@ -34,9 +35,17 @@ function time(interview: Interview, date = interview.scheduledAt): string {
 }
 
 export default function CandidateInterviewsPage() {
+  return <Suspense><CandidateInterviews /></Suspense>;
+}
+
+function CandidateInterviews() {
   const t = useJobBoardText();
-  const [status, setStatus] = useState<InterviewStatus | undefined>();
-  const [page, setPage] = useState(1);
+  const params = useSearchParams();
+  const [status, setStatus] = useState<InterviewStatus | undefined>(params.get("status") === "scheduled" ? "scheduled" : undefined);
+  const [page, setPage] = useState(() => {
+    const requested = Number(params.get("page"));
+    return Number.isSafeInteger(requested) && requested >= 1 ? requested : 1;
+  });
   const [result, setResult] = useState<InterviewPage | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -66,6 +75,12 @@ export default function CandidateInterviewsPage() {
     };
   }, [page, reloadToken, status]);
 
+  useEffect(() => {
+    if (isLoading || !result || reloadToken !== 0) return;
+    const hash = window.location.hash;
+    if (/^#interview-\d+$/.test(hash)) document.getElementById(hash.slice(1))?.focus();
+  }, [isLoading, reloadToken, result]);
+
   const refreshSchedule = (): void => {
     setProposingId(null);
     setIsLoading(true);
@@ -77,6 +92,10 @@ export default function CandidateInterviewsPage() {
     setError(null);
     try {
       await (action === "confirm" ? confirmInterview : declineInterview).execute(id);
+      if (window.location.hash === `#interview-${id}`) {
+        setStatus(action === "confirm" ? "confirmed" : "declined");
+        setPage(1);
+      }
       refreshSchedule();
     } catch (caught) {
       setError(
@@ -197,6 +216,8 @@ export default function CandidateInterviewsPage() {
             ? result.items.map((interview) => (
                 <article
                   key={interview.id}
+                  id={`interview-${interview.id}`}
+                  tabIndex={-1}
                   className={`overflow-hidden rounded-xl border bg-white shadow-sm ${
                     interview.status === "scheduled" ? "border-amber-300" : "border-slate-200"
                   }`}

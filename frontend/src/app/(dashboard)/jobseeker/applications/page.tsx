@@ -30,6 +30,7 @@ import {
   readApplicationHistoryFilters,
 } from "@/features/applications/presentation/applicationHistoryNavigation";
 import { JobOfferSection } from "@/features/applications/presentation/components/JobOfferSection";
+import { CandidateActions } from "@/features/applications/presentation/components/CandidateActions";
 import { useJobseekerApplicationsStore } from "@/features/applications/presentation/store/jobseekerApplicationsStore";
 
 const withdrawableStatuses = new Set<JobApplicationStatus>([
@@ -255,6 +256,8 @@ function ApplicationHistory() {
           </div>
         ) : null}
         {success ? <p role="status" className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">{success}</p> : null}
+
+        <CandidateActions revision={reloadToken} />
 
         {loadFailed ? (
           <div className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
