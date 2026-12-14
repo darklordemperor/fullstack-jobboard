@@ -24,16 +24,27 @@ function Assert-Decision([string]$ExpectedFailure) {
 
 try {
     Write-Fixture 'checks.json' @{revision='test';baseline='parent';migrations=$true;openapi=$true;lint=$true;typecheck=$true;build=$true;tests=$true;browsers=$true}
-    Write-Fixture 'coverage-summary.json' @{total=@{lines=@{pct=90};branches=@{pct=85}}}
+    Write-Fixture 'coverage-summary.json' @{total=@{lines=@{pct=92};branches=@{pct=88}}}
     Write-Fixture 'browsers.json' @{chromium=0;firefox=0;webkit=0}
-    '<coverage><project><metrics statements="100" coveredstatements="95"/></project></coverage>' |
+    '<coverage><project><metrics statements="100" coveredstatements="96"/></project></coverage>' |
         Set-Content (Join-Path $dir 'backend-clover.xml')
-    $metrics=@{alert_status='OK';coverage=90;bugs=0;vulnerabilities=0;duplicated_lines_density=1.5;security_rating=1;reliability_rating=1;sqale_rating=1}
+    $metrics=@{alert_status='OK';coverage=93;bugs=0;vulnerabilities=0;duplicated_lines_density=1.5;security_rating=1;reliability_rating=1;sqale_rating=1}
     $measures=@($metrics.Keys | ForEach-Object {@{metric=$_;value=$metrics[$_]}})
     Write-Fixture 'metrics.json' @{component=@{measures=$measures}}
     Write-Fixture 'gate.json' @{projectStatus=@{status='OK';conditions=@(@{status='OK'})}}
     Assert-Decision ''
-    Write-Fixture 'coverage-summary.json' @{total=@{lines=@{pct=90};branches=@{pct=84.99}}}
+    Write-Fixture 'coverage-summary.json' @{total=@{lines=@{pct=91.99};branches=@{pct=88}}}
+    Assert-Decision 'frontendLines'
+    '<coverage><project><metrics statements="1000" coveredstatements="959"/></project></coverage>' |
+        Set-Content (Join-Path $dir 'backend-clover.xml')
+    ($measures | Where-Object metric -eq 'coverage').value=92.9
+    Write-Fixture 'metrics.json' @{component=@{measures=$measures}}
+    Assert-Decision 'phpStatements,frontendLines,sonarCoverage'
+    '<coverage><project><metrics statements="100" coveredstatements="96"/></project></coverage>' |
+        Set-Content (Join-Path $dir 'backend-clover.xml')
+    ($measures | Where-Object metric -eq 'coverage').value=93
+    Write-Fixture 'metrics.json' @{component=@{measures=$measures}}
+    Write-Fixture 'coverage-summary.json' @{total=@{lines=@{pct=92};branches=@{pct=87.99}}}
     Assert-Decision 'frontendBranches'
     Write-Fixture 'browsers.json' @{chromium=0;firefox=0}
     Assert-Decision 'webkit,frontendBranches'
@@ -41,7 +52,7 @@ try {
     Assert-Decision 'webkit,frontendBranches,sonarGate'
     Remove-Item -LiteralPath (Join-Path $dir 'metrics.json')
     Assert-Decision 'metrics.json'
-    Write-Host 'Five release report cases passed.'
+    Write-Host 'Seven release report cases passed.'
 } finally {
     foreach($file in 'checks.json','coverage-summary.json','browsers.json','backend-clover.xml','metrics.json','gate.json','readiness.json'){
         Remove-Item -LiteralPath (Join-Path $dir $file) -ErrorAction SilentlyContinue

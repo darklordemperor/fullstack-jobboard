@@ -85,4 +85,5 @@ it("retries recruiter lookup and clears an unavailable assignee",async()=>{
   fireEvent.change(select,{target:{value:""}});
   fireEvent.click(screen.getByText("Save assignment"));
   await screen.findByText(/Assignment cleared/);
+  expect((select as HTMLSelectElement).value).toBe("");
 });

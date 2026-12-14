@@ -106,6 +106,7 @@ it("paginates private notes and surfaces validation and transport errors",async(
   fireEvent.change(screen.getByRole("textbox"),{target:{value:"Follow up"}});
   fireEvent.submit(form); await screen.findByText(/note could not be saved/);
   fireEvent.submit(form); await screen.findByText("Archived");
+  expect(recruiterNotes.add).toHaveBeenCalledTimes(2);
 });
 it("shows assignment causes and distinguishes unlimited from paused capacity",async()=>{
   const data={date:"2026-12-01",assigned:[],unassigned:[],waitingForReply:[],interviews:[],pendingOffers:[],
