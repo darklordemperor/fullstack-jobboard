@@ -1663,3 +1663,19 @@ Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candi
 **Limitations** — Browser-specific weights do not sync across devices.
 
 **Commit** — Search history for G06 on jobboard/indexed-backlog.
+
+### 2026-12-14 · G07 · feat(talent): track invitation responses and applications
+
+**Status** — Completed
+
+**Goal** — Provide candidate decisions and conversion without duplicate notifications.
+
+**Changes** — Scope decisions to the active membership and workspace, recheck jobs and expiry, lock final decisions and count actual subsequent applications.
+
+**Files** — [TalentPoolController.php](../backend/app/Http/Controllers/Api/TalentPoolController.php), [openapi.json](../backend/resources/openapi.json), [api.php](../backend/routes/api.php), [page.tsx](../frontend/src/app/(dashboard)/employer/workday/page.tsx), [page.tsx](../frontend/src/app/(dashboard)/jobseeker/applications/page.tsx), [openapi.ts](../frontend/src/infrastructure/http/generated/openapi.ts), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [TalentResponsesController.php](../backend/app/Http/Controllers/Api/TalentResponsesController.php), [2026_12_14_000005_invitation_lifecycle.php](../backend/database/migrations/2026_12_14_000005_invitation_lifecycle.php), [InvitationLifecycleTest.php](../backend/tests/Feature/InvitationLifecycleTest.php), [Invitations.tsx](../frontend/src/features/applications/presentation/components/Invitations.tsx), [invitations.test.tsx](../frontend/tests/invitations.test.tsx)
+
+**Verification** — Pint, OpenAPI generation, 7 Pest cases with 77 assertions and 4 Vitest cases passed.
+
+**Limitations** — Invites expire after 14 days or on job closure. Legacy invitations lack timestamps and start expired. Metrics cover active memberships only.
+
+**Commit** — Search history for G07 on jobboard/indexed-backlog.

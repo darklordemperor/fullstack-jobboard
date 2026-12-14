@@ -40,6 +40,7 @@ use App\Http\Controllers\Api\SavedJobListingController;
 use App\Http\Controllers\Api\SavedJobSearchController;
 use App\Http\Controllers\Api\SavedResumeController;
 use App\Http\Controllers\Api\TalentPoolController;
+use App\Http\Controllers\Api\TalentResponsesController;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\RecruitingWorkspaceAccess;
 use Illuminate\Support\Facades\Route;
@@ -367,4 +368,11 @@ Route::middleware('auth:sanctum')->controller(TalentPoolController::class)->grou
         Route::put('/employer/talent/{member}', 'update')->whereNumber('member');
         Route::post('/employer/talent/{member}/invite', 'update')->whereNumber('member');
     });
+});
+
+Route::middleware('auth:sanctum')->controller(TalentResponsesController::class)->group(function () {
+    Route::get('/jobseeker/invitations', 'index');
+    Route::put('/jobseeker/invitations/{member}/{listing}', 'decide')->whereNumber(['member', 'listing']);
+    Route::get('/employer/talent/invitations', 'index')->middleware(RecruitingWorkspaceAccess::class.':applications');
+    Route::put('/employer/talent/invitations/{member}/{listing}', 'decide')->whereNumber(['member', 'listing'])->middleware(RecruitingWorkspaceAccess::class.':applications');
 });

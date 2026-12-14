@@ -30,6 +30,7 @@ import {
   readApplicationHistoryFilters,
 } from "@/features/applications/presentation/applicationHistoryNavigation";
 import { JobOfferSection } from "@/features/applications/presentation/components/JobOfferSection";
+import { Invitations } from "@/features/applications/presentation/components/Invitations";
 import { ConsentDashboard } from "@/features/applications/presentation/components/ConsentDashboard";
 import { CompareOffers, WeeklyGoals } from "@/features/applications/presentation/components/CandidatePlanning";
 import { CandidateActions } from "@/features/applications/presentation/components/CandidateActions";
@@ -268,7 +269,7 @@ function ApplicationHistory() {
           </div>
         ) : null}
 
-        <div className="my-4 grid gap-3"><CompareOffers/><WeeklyGoals/><ConsentDashboard/></div>
+        <div className="my-4 grid gap-3"><CompareOffers/><WeeklyGoals/><ConsentDashboard/><Invitations/></div>
         <CandidateActions revision={reloadToken} />
 
         {loadFailed ? (

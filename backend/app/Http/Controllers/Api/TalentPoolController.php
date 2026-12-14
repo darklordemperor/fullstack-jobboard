@@ -101,7 +101,7 @@ final class TalentPoolController
                 $job = JobListing::query()->acceptingApplications()->where('employer_id', $owner)->findOrFail($id);
                 $candidate = User::findOrFail($row->candidate_id);
                 abort_if($candidate->isSuspended() || DB::table('job_applications')->where('applicant_id', $candidate->id)->where('job_listing_id', $id)->exists(), 409);
-                abort_unless(DB::table('talent_invitations')->insertOrIgnore(['membership_id' => $member, 'listing_id' => $id]), 409);
+                abort_unless(DB::table('talent_invitations')->insertOrIgnore(['membership_id' => $member, 'listing_id' => $id, 'status' => 'pending', 'invited_at' => now('UTC')]), 409);
                 $candidate->notify(new TalentInvitation($job->id, $job->title));
             }
 

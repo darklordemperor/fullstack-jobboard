@@ -2,6 +2,16 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Job invitations": "คำเชิญสมัครงาน",
+  "Invitations last up to 14 days. Accepting does not submit an application.": "คำเชิญมีอายุสูงสุด 14 วัน การตอบรับไม่ได้ส่งใบสมัคร",
+  "Applications from active memberships": "ใบสมัครจากสมาชิกปัจจุบัน",
+  "No invitations": "ไม่มีคำเชิญ",
+  "Accept invitation": "ตอบรับคำเชิญ",
+  "Decline invitation": "ปฏิเสธคำเชิญ",
+  "Cancel invitation": "ยกเลิกคำเชิญ",
+  "View job": "ดูงาน",
+  "accepted": "ตอบรับแล้ว",
+  "declined": "ปฏิเสธแล้ว",
   "Personal fit score": "คะแนนความเหมาะสม",
   "Factor": "ปัจจัย",
   "Importance": "ความสำคัญ",
