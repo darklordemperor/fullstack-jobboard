@@ -10,4 +10,15 @@ cleanup() {
 
 trap cleanup EXIT
 cleanup
+if [[ "${FULL_BROWSER_SUITE:-0}" == "1" ]]; then
+  # Browser tests mutate fixtures. Give each engine a freshly seeded database.
+  failed=0
+  for engine in chromium firefox webkit; do
+    cleanup
+    docker compose --profile e2e run --rm --build -e FULL_BROWSER_SUITE=1 \
+      -e PLAYWRIGHT_HTML_OUTPUT_DIR="/app/playwright-report/$engine" \
+      playwright-e2e npx playwright test --project="$engine" --output="/app/test-results/$engine" || failed=1
+  done
+  exit "$failed"
+fi
 docker compose --profile e2e run --rm --build playwright-e2e

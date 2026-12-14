@@ -66,6 +66,8 @@ test("admin reviews analytics and manages a disposable user responsively", async
   await page.goto("/admin/dashboard");
   await expect(page).toHaveURL(/\/jobseeker\/browse$/);
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(page).toHaveURL(/\/login(?:\?|$)/);
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeEnabled();
 
   await signIn(page, "admin@jobboard.com");
   await expect(page).toHaveURL(/\/admin\/dashboard$/);

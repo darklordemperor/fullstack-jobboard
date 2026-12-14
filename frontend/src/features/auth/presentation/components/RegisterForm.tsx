@@ -95,6 +95,7 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
                 className="h-11 rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
                 type="text"
                 autoComplete="name"
+                disabled={!ready}
                 {...register("name")}
               />
             </FormField>
@@ -104,6 +105,7 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
                 className="h-11 rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
                 type="email"
                 autoComplete="email"
+                disabled={!ready}
                 {...register("email")}
               />
             </FormField>
@@ -111,6 +113,7 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
             <FormField label={t("Account role")} error={errors.role?.message}>
               <select
                 className="h-11 rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                disabled={!ready}
                 {...register("role")}
               >
                 <option value="jobseeker">{t("Jobseeker")}</option>
@@ -124,6 +127,7 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
                   className="h-11 rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
                   type="password"
                   autoComplete="new-password"
+                  disabled={!ready}
                   {...register("password")}
                 />
               </FormField>
@@ -132,6 +136,7 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
                   className="h-11 rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
                   type="password"
                   autoComplete="new-password"
+                  disabled={!ready}
                   {...register("passwordConfirmation")}
                 />
               </FormField>

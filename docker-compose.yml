@@ -98,6 +98,7 @@ services:
         && chown -R www-data:www-data /e2e storage bootstrap/cache
         && chmod -R ug+rwX storage bootstrap/cache /e2e
         && php artisan migrate:fresh --seeder=BrowserTestSeeder --force --no-interaction
+        && php -r 'exit((new PDO("sqlite:/e2e/database.sqlite"))->query("PRAGMA journal_mode=WAL")->fetchColumn() === "wal" ? 0 : 1);'
         && sed -i 's/^pm.max_children = .*/pm.max_children = 12/' /usr/local/etc/php-fpm.d/www.conf
         && php-fpm -D
         && nginx -g 'daemon off;'

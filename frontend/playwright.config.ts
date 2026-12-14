@@ -25,12 +25,14 @@ export default defineConfig({
     },
     {
       name: "firefox",
-      testMatch: ["**/continuous-hire.spec.ts", "**/candidate-workflows.spec.ts"],
+      testMatch: process.env.FULL_BROWSER_SUITE === "1" ? "**/*.spec.ts" : ["**/continuous-hire.spec.ts", "**/candidate-workflows.spec.ts", "**/batch-f.spec.ts"],
+      testIgnore: "**/*.visual.spec.ts",
       use: { ...devices["Desktop Firefox"] },
     },
     {
       name: "webkit",
-      testMatch: ["**/continuous-hire.spec.ts", "**/candidate-workflows.spec.ts"],
+      testMatch: process.env.FULL_BROWSER_SUITE === "1" ? "**/*.spec.ts" : ["**/continuous-hire.spec.ts", "**/candidate-workflows.spec.ts", "**/batch-f.spec.ts"],
+      testIgnore: "**/*.visual.spec.ts",
       use: { ...devices["Desktop Safari"] },
     },
   ],

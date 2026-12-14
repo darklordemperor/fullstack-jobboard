@@ -105,6 +105,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
               <input
                 className="h-11 rounded-md border border-slate-300 px-3 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
                 id="email"
+                disabled={!ready}
                 type="email"
                 autoComplete="email"
                 {...register("email")}
@@ -121,6 +122,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
               <input
                 className="h-11 rounded-md border border-slate-300 px-3 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
                 id="password"
+                disabled={!ready}
                 type="password"
                 autoComplete="current-password"
                 {...register("password")}
