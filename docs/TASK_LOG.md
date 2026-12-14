@@ -1615,3 +1615,19 @@ Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candi
 **Limitations** — Previously issued verification links require a resend. No scanner rules or exclusions changed.
 
 **Commit** — Search history for G01 on jobboard/indexed-backlog.
+
+### 2026-12-14 · G03 · test(dashboard): cover analytics and isolate jsdom requests
+
+**Status** — Partial
+
+**Goal** — Remove network leakage, stabilize admin runs and increase coverage.
+
+**Changes** — Traced three recent-view writes and a preference read. Mocked both at the HTTP boundary. Limited Vitest concurrency to four and exercised analytics, pagination, retry, CSV and date validation.
+
+**Files** — [dashboardJourneys.test.tsx](../frontend/tests/dashboardJourneys.test.tsx), [recruitingBacklog.test.tsx](../frontend/tests/recruitingBacklog.test.tsx), [vitest.config.mts](../frontend/vitest.config.mts), [analyticsDrill.test.tsx](../frontend/tests/analyticsDrill.test.tsx)
+
+**Verification** — 834 tests passed without jsdom errors. Branches rose from 80.12% to 81.50%, lines from 87.73% to 89.27%.
+
+**Limitations** — Pending further branch coverage toward 85%. Recheck after new features.
+
+**Commit** — Search history for G03 on jobboard/indexed-backlog.

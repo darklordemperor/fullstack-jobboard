@@ -123,6 +123,7 @@ it("records a moderation assignment and sends filters to the API", async () => {
 });
 
 it("sends saved search edits with the previous filters loaded and allows retry after a validation error", async () => {
+  vi.spyOn(apiClient, "get").mockResolvedValue({ data: { data: { timezone: "Asia/Bangkok" } } });
   const saved: SavedJobSearch = { id: 7, name: "Remote roles", url: "/jobseeker/browse", digestEnabled: true, filters: {
     keyword: "Engineering", location: "Bangkok", category: "Software", employmentTypes: ["remote"], salaryCap: 90000,
     salaryFloor: 60000, sort: "salary_desc", postedWithinDays: 7,

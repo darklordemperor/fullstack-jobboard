@@ -4,6 +4,7 @@ import tsconfigPaths from "vite-tsconfig-paths";
 export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
+    maxWorkers: 4,
     environment: "node",
     include: ["{src,tests}/**/*.test.{ts,tsx}"],
     coverage: {

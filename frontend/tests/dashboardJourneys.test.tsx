@@ -53,6 +53,7 @@ afterEach(() => {
 
 for (const mode of ["empty", "populated", "minimal", "failure"] as const) {
   it.each(cases)(mode + " response for %s", async (route, endpoint, heading, error) => {
+    if (route === "jobseeker/browse/[id]") vi.spyOn(apiClient, "put").mockResolvedValue({ data: {} });
     const unresolved: string[] = [];
     vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     const get = vi.spyOn(apiClient, "get").mockImplementation(async url => {
