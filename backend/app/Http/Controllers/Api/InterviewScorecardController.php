@@ -27,7 +27,7 @@ final readonly class InterviewScorecardController
     {
         $owned = $this->owned($request, $interview);
 
-        return ApiResponse::success($this->cards->detail($owned->jobListingId, $interview));
+        return ApiResponse::success($this->cards->detail($owned->jobListingId, $interview))->header('Cache-Control', 'private, no-store');
     }
 
     public function publishRubric(Request $request, int $interview): JsonResponse

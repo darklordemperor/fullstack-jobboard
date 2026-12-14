@@ -11,10 +11,16 @@ final class EloquentInterviewScorecards implements InterviewScorecards
     {
         $rubric = DB::table('interview_rubrics')->where('job_listing_id', $listing)->latest('id')->first();
         $cards = DB::table('interview_scorecards as c')->join('interview_rubrics as r', 'r.id', '=', 'c.rubric_id')->join('users as u', 'u.id', '=', 'c.author_id')
-            ->where('c.interview_id', $interview)->latest('c.id')->get(['u.name', 'c.rubric_id', 'r.criteria', 'c.answers']);
+            ->where('c.interview_id', $interview)->latest('c.id')->get(['u.name', 'c.rubric_id', 'r.criteria', 'c.answers', 'c.revisions']);
 
-        return ['version' => $rubric?->id, 'criteria' => $rubric ? json_decode($rubric->criteria, true) : [],
-            'cards' => $cards->map(fn ($row) => ['author' => $row->name, 'version' => $row->rubric_id, 'criteria' => json_decode($row->criteria, true), 'answers' => json_decode($row->answers, true)])->all()];
+        $templates = DB::table('interview_rubrics as r')->join('job_listings as j', 'j.id', '=', 'r.job_listing_id')
+            ->where('j.employer_id', DB::table('job_listings')->where('id', $listing)->select('employer_id'))
+            ->latest('r.id')->limit(100)->get(['r.id', 'j.title', 'r.criteria'])
+            ->map(fn ($row) => ['id' => $row->id, 'title' => $row->title, 'criteria' => json_decode($row->criteria, true)]);
+        $average = $cards->where('rubric_id', $rubric?->id)->flatMap(fn ($row) => array_column(json_decode($row->answers, true), 'score'))->avg();
+
+        return ['templates' => $templates, 'average' => $average === null ? null : round($average, 2), 'version' => $rubric?->id, 'criteria' => $rubric ? json_decode($rubric->criteria, true) : [],
+            'cards' => $cards->map(fn ($row) => ['revisions' => json_decode($row->revisions ?? '[]', true), 'author' => $row->name, 'version' => $row->rubric_id, 'criteria' => json_decode($row->criteria, true), 'answers' => json_decode($row->answers, true)])->all()];
     }
 
     public function publish(int $listing, array $criteria): void
@@ -33,7 +39,13 @@ final class EloquentInterviewScorecards implements InterviewScorecards
         if (! $rubric || (int) $rubric->id !== $version || count(json_decode($rubric->criteria, true)) !== count($answers)) {
             return false;
         }
-        DB::table('interview_scorecards')->upsert([['interview_id' => $interview, 'rubric_id' => $version, 'author_id' => $actor, 'answers' => json_encode($answers, JSON_THROW_ON_ERROR)]], ['interview_id', 'rubric_id', 'author_id'], ['answers']);
+        $key = ['interview_id' => $interview, 'rubric_id' => $version, 'author_id' => $actor];
+        $previous = DB::table('interview_scorecards')->where($key)->lockForUpdate()->first();
+        $revisions = json_decode($previous?->revisions ?? '[]', true);
+        if ($previous && json_decode($previous->answers, true) != $answers) {
+            $revisions[] = ['at' => now('UTC')->toISOString(), 'answers' => json_decode($previous->answers, true)];
+        }
+        DB::table('interview_scorecards')->updateOrInsert($key, ['answers' => json_encode($answers, JSON_THROW_ON_ERROR), 'revisions' => json_encode($revisions, JSON_THROW_ON_ERROR)]);
 
         return true;
     }

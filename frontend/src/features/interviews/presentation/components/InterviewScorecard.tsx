@@ -7,7 +7,10 @@ type Answer = { score: number; reason: string };
 type Rubric = {
   version: number | null;
   criteria: string[];
+  average?: number|null;
+  templates?: {id:number;title:string;criteria:string[]}[];
   cards: {
+    revisions?: {at:string;answers:Answer[]}[];
     author: string;
     version: number;
     criteria: string[];
@@ -62,6 +65,17 @@ export function InterviewScorecard({
               void submit(path + "/rubric", { criteria }, "Rubric published.");
             }}
           >
+            {data.average!=null && <p>{t("Current rubric average")} · {data.average}/5</p>}
+            <label>{t("Reuse criteria")}
+              <select className="mx-2 max-w-full border p-2" defaultValue="" onChange={e=>{
+                const choice=data.templates?.find(x=>x.id===Number(e.target.value));
+                const input=e.target.form?.elements.namedItem("criteria");
+                if(choice && input instanceof HTMLTextAreaElement)input.value=choice.criteria.join("\n");
+              }}>
+                <option value="">{t("Choose a template")}</option>
+                {data.templates?.map(template=><option key={template.id} value={template.id}>{template.title} · #{template.id}</option>)}
+              </select>
+            </label>
             <label>
               {t("Assessment criteria, one per line")}
               <textarea
@@ -120,6 +134,10 @@ export function InterviewScorecard({
               <strong>
                 {c.author} · Version {c.version}
               </strong>
+              {c.revisions?.map(revision=><details key={revision.at}>
+                <summary>{t("Replaced on")} {revision.at}</summary>
+                {revision.answers.map((answer,k)=><p key={c.criteria[k]}>{c.criteria[k]} · {answer.score}/5 · {answer.reason}</p>)}
+              </details>)}
               {c.criteria.map((criterion, j) => (
                 <p key={criterion}>
                   {criterion} · {c.answers[j].score}/5 · {c.answers[j].reason}

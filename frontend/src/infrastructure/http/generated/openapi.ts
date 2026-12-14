@@ -6292,9 +6292,22 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: {
+                            templates?: {
+                                id: number;
+                                title: string;
+                                criteria: string[];
+                            }[];
+                            average?: number | null;
                             version?: number | null;
                             criteria?: string[];
                             cards?: {
+                                revisions?: {
+                                    at: string;
+                                    answers: {
+                                        score: number;
+                                        reason: string;
+                                    }[];
+                                }[];
                                 author?: string;
                                 version?: number;
                                 criteria?: string[];

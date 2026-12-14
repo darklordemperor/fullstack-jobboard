@@ -2147,6 +2147,8 @@
                     "data": {
                       "type": "object",
                       "properties": {
+                        "templates": {"type":"array","items":{"type":"object","required":["id","title","criteria"],"properties":{"id":{"type":"integer"},"title":{"type":"string"},"criteria":{"type":"array","items":{"type":"string"}}}}},
+                        "average": {"type":["number","null"]},
                         "version": {
                           "type": [
                             "integer",
@@ -2164,6 +2166,7 @@
                           "items": {
                             "type": "object",
                             "properties": {
+                              "revisions": {"type":"array","items":{"type":"object","required":["at","answers"],"properties":{"at":{"type":"string"},"answers":{"type":"array","items":{"type":"object","required":["score","reason"],"properties":{"score":{"type":"integer"},"reason":{"type":"string"}}}}}}},
                               "author": {
                                 "type": "string"
                               },

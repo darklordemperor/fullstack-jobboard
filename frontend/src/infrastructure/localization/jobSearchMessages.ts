@@ -2,6 +2,9 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Current rubric average": "คะแนนเฉลี่ยตามเกณฑ์ปัจจุบัน",
+  "Reuse criteria": "ใช้เกณฑ์เดิม",
+  "Replaced on": "แก้ไขเมื่อ",
   "Job invitations": "คำเชิญสมัครงาน",
   "Invitations last up to 14 days. Accepting does not submit an application.": "คำเชิญมีอายุสูงสุด 14 วัน การตอบรับไม่ได้ส่งใบสมัคร",
   "Applications from active memberships": "ใบสมัครจากสมาชิกปัจจุบัน",
