@@ -1814,3 +1814,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Full release checks are recorded under H10.
 
 **Commit** — Search history for H02 on jobboard/indexed-backlog.
+
+### 2026-12-15 · H03 · feat(interviews): compare past scorecard revisions with current answers
+
+**Status** — Completed
+
+**Goal** — Make reviewer changes visible.
+
+**Changes** — Highlight score and feedback edits and show signed differences with revision dates.
+
+**Files** — [InterviewScorecard.tsx](../frontend/src/features/interviews/presentation/components/InterviewScorecard.tsx), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [recruitingProgress.test.tsx](../frontend/tests/recruitingProgress.test.tsx)
+
+**Verification** — Five recruiting progress tests passed.
+
+**Limitations** — Full release checks are recorded under H10.
+
+**Commit** — Search history for H03 on jobboard/indexed-backlog.

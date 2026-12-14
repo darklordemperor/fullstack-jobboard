@@ -135,8 +135,17 @@ export function InterviewScorecard({
                 {c.author} · Version {c.version}
               </strong>
               {c.revisions?.map(revision=><details key={revision.at}>
-                <summary>{t("Replaced on")} {revision.at}</summary>
-                {revision.answers.map((answer,k)=><p key={c.criteria[k]}>{c.criteria[k]} · {answer.score}/5 · {answer.reason}</p>)}
+                <summary>{t("Replaced on")} <time dateTime={revision.at}>{new Date(revision.at).toLocaleString()}</time></summary>
+                {revision.answers.map((answer,k)=>{
+                  const current=c.answers[k];
+                  const delta=current.score-answer.score;
+                  const edited=current.reason!==answer.reason;
+                  return <div key={c.criteria[k]} className={delta||edited?"rounded bg-amber-50 p-2":"p-2"}>
+                    <strong>{c.criteria[k]} · {answer.score}/5 → {current.score}/5 ({delta>0?"+":""}{delta})</strong>
+                    <p>{t("Previous feedback")} · {answer.reason}</p>
+                    {edited&&<p>{t("Current feedback")} · {current.reason}</p>}
+                  </div>;
+                })}
               </details>)}
               {c.criteria.map((criterion, j) => (
                 <p key={criterion}>

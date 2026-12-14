@@ -2,6 +2,8 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Previous feedback": "ความคิดเห็นเดิม",
+  "Current feedback": "ความคิดเห็นปัจจุบัน",
   "Restore default importance?": "คืนค่าน้ำหนักเริ่มต้นหรือไม่",
   "Reset importance": "คืนค่าน้ำหนัก",
   "Clear ratings for this offer?": "ล้างคะแนนข้อเสนอนี้หรือไม่",

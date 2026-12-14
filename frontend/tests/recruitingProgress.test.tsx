@@ -65,4 +65,6 @@ it("reuses an earlier rubric without copying reviewer scores",async()=>{
   fireEvent.change(screen.getByLabelText("Reuse criteria"),{target:{value:"1"}});
   expect((screen.getByLabelText(/Assessment criteria/) as HTMLTextAreaElement).value).toBe("UX\nResearch");
   expect(screen.getByText(/Original feedback/)).toBeTruthy();
+  expect(screen.getByText(/2\/5 → 5\/5/).textContent).toContain("(+3)");
+  expect(screen.getByText("Current feedback · Good")).toBeTruthy();
 });
