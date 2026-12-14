@@ -39,7 +39,14 @@ final class DeadlineReminders
         $query = self::offers()->where('o.id', $id);
 
         if ($kind !== 'expired') {
-            return $query->where('a.applicant_id', $user)->where('o.status', 'pending')->where('o.expires_at', '>', now('UTC'))->exists();
+            $offer = $query->where('a.applicant_id', $user)->where('o.status', 'pending')->first(['o.expires_at', 'o.extension_status']);
+            if (! $offer?->expires_at) {
+                return false;
+            }
+            $deadline = CarbonImmutable::parse($offer->expires_at, 'UTC');
+            $now = CarbonImmutable::now('UTC');
+
+            return $deadline > $now && $deadline <= $now->addDay() && $event === self::offerEvent($id, $deadline, $now, $offer->extension_status);
         }
         $offer = $query->where('o.expires_at', '<=', now('UTC'))->first(['j.employer_id', 'a.assigned_recruiter_id']);
         if (! $offer) {
@@ -48,6 +55,14 @@ final class DeadlineReminders
 
         return $user === (int) $offer->employer_id || ($user === (int) $offer->assigned_recruiter_id &&
             $this->teams->applicationAssignees($offer->employer_id, $user) !== []);
+    }
+
+    private static function offerEvent(int $id, CarbonImmutable $deadline, CarbonImmutable $now, ?string $status): string
+    {
+        $hours = $deadline <= $now->addHour() ? 1 : 24;
+
+        // Keep existing delivery keys until the original deadline changes.
+        return "offer:$id:$hours".($status === 'approved' ? ':'.$deadline->format('Uu') : '');
     }
 
     public function send(CarbonImmutable $now): int
@@ -66,18 +81,20 @@ final class DeadlineReminders
                 $hours === 24 ? 'Applications close within 24 hours' : 'Applications close within 72 hours',
                 $row->title.' · '.$row->application_deadline, "/jobseeker/browse/{$row->id}"));
         }
-        $offers = self::offers()->whereBetween('o.expires_at', [$now->subDay(), $now->addDay()])
-            ->select('o.id', 'o.expires_at', 'a.applicant_id', 'a.assigned_recruiter_id', 'a.id as application', 'j.employer_id', 'j.title');
+        $offers = self::offers()->whereBetween('o.expires_at', [$now->subDay()->format('Y-m-d H:i:s.u'), $now->addDay()->format('Y-m-d H:i:s.u')])
+            ->select('o.id', 'o.expires_at', 'o.extension_status', 'a.applicant_id', 'a.assigned_recruiter_id', 'a.id as application', 'j.employer_id', 'j.title');
         foreach ($offers->lazyById(100, 'o.id', 'id') as $offer) {
-            $expired = CarbonImmutable::parse($offer->expires_at, 'UTC') <= $now;
+            $deadline = CarbonImmutable::parse($offer->expires_at, 'UTC');
+            $expired = $deadline <= $now;
+            $title = $deadline <= $now->addHour() ? 'Offer expires within an hour' : 'Offer expires within 24 hours';
             if ($expired && $offer->assigned_recruiter_id && $offer->assigned_recruiter_id !== $offer->employer_id) {
                 $sent += $this->deliver($offer->assigned_recruiter_id, new DeadlineNotification("expired:{$offer->id}:24",
                     'Offer expired without a response', $offer->title,
                     "/employer/messages/{$offer->employer_id}/{$offer->application}?view=application"));
             }
             $sent += $this->deliver($expired ? $offer->employer_id : $offer->applicant_id,
-                new DeadlineNotification(($expired ? 'expired' : 'offer').":{$offer->id}:24",
-                    $expired ? 'Offer expired without a response' : 'Offer expires within 24 hours',
+                new DeadlineNotification($expired ? "expired:{$offer->id}:24" : self::offerEvent($offer->id, $deadline, $now, $offer->extension_status),
+                    $expired ? 'Offer expired without a response' : $title,
                     $offer->title, ($expired ? '/employer' : '/jobseeker')."/applications/{$offer->application}"));
         }
 
