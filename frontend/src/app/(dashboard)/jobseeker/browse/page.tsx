@@ -244,7 +244,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
         </section>
 
         <RecentViews />
-        <BookmarkNotes />
+        <BookmarkNotes key={`notes-${accountId}`} accountId={accountId}/>
         {accountId && <CandidateCalendar key={`calendar-${accountId}`} accountId={accountId} />}
         {!showSavedOnly && <Recommendations saved={savedJobIds} pending={pendingJobIds} toggle={toggleSavedJob} />}
         <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">

@@ -3,7 +3,27 @@ import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguage
 import { useEffect, useRef, useState } from "react";
 const path = "/api/v1/jobseeker/notes";
 type Row = { version?:string; draft?:{note:string|null;priority:string}|null; id: number; title: string; note: string | null; priority: string };
-export function BookmarkNotes() {
+export function BookmarkNotes({accountId}:{accountId?:number}) {
+  const recoveryKey = (id:number) => `bookmark.pending.${accountId}.${id}`;
+  function remember(row:Row){
+    if(!accountId || !versions.current[row.id])return;
+    try{
+      sessionStorage.setItem(recoveryKey(row.id),JSON.stringify({version:versions.current[row.id],note:row.note,priority:row.priority}));
+    }catch{/* The server autosave remains available without browser storage. */}
+  }
+  function forget(id:number){
+    if(!accountId)return;
+    try{sessionStorage.removeItem(recoveryKey(id))}catch{/* Storage may be blocked. */}
+  }
+  function recover(row:Row):Row|undefined{
+    if(!accountId || !row.version)return;
+    try{
+      const pending=JSON.parse(sessionStorage.getItem(recoveryKey(row.id))??"null");
+      if(!pending || typeof pending.version!=="string" || !["normal","high","low"].includes(pending.priority)
+        || !(pending.note===null || (typeof pending.note==="string" && pending.note.length<=2000)))return;
+      return {...row,note:pending.note,priority:pending.priority,version:pending.version};
+    }catch{return}
+  }
   const t = useJobBoardText();
   const [rows, setRows] = useState<Row[]>([]),
     [priority, filter] = useState("");
@@ -12,6 +32,7 @@ export function BookmarkNotes() {
   const [drafts,setDrafts]=useState<Record<number,Row>>({});
   const pending = useRef<Record<number,Promise<void>>>({});
   const timers = useRef<Record<number,ReturnType<typeof setTimeout>>>({});
+  const queued = useRef(new Map<number, () => void>());
   const versions = useRef<Record<number,string>>({});
   const [conflicts,setConflicts]=useState<Record<number,Row|null>>({});
   const generations=useRef<Record<number,number>>({});
@@ -20,6 +41,7 @@ export function BookmarkNotes() {
   }
   async function compare(id:number){
     clearTimeout(timers.current[id]);
+    queued.current.delete(id);
     const sequence=(generations.current[id]??0)+1;
     generations.current[id]=sequence;
     setConflicts(old=>({...old,[id]:null}));
@@ -39,6 +61,7 @@ export function BookmarkNotes() {
       if(!current || current.version!==server.version){await compare(server.id);return}
       versions.current[server.id]=server.version!;
       setRows(old=>old.map(row=>row.id===server.id?server:row));
+      forget(server.id);
       discard(server.id);
       if(server.draft)setDrafts(old=>({...old,[server.id]:{...server,...server.draft}}));
       clearConflict(server.id);
@@ -48,10 +71,12 @@ export function BookmarkNotes() {
   function persist(row: Row, mode:"save"|"draft"|"discard") {
     const id=row.id;
     clearTimeout(timers.current[id]);
+    queued.current.delete(id);
     const task=Promise.resolve(pending.current[id]).catch(()=>{}).then(async()=>{
       await apiClient.get("/sanctum/csrf-cookie");
       const result=await apiClient.put(path+"/"+id,{note:row.note,priority:row.priority,mode,version:versions.current[id]});
       if(result.data?.data?.version)versions.current[id]=result.data.data.version;
+      if(pending.current[id]===task && !queued.current.has(id))forget(id);
     });
     pending.current[id]=task;
     return task;
@@ -65,14 +90,29 @@ export function BookmarkNotes() {
     setDrafts(old=>({...old,[row.id]:row}));
     clearTimeout(timers.current[row.id]);
     setMessage("");
-    if(row.id in conflicts)return;
-    timers.current[row.id]=setTimeout(()=>{
-      void persist(row,"draft").then(()=>setMessage("Draft saved")).catch(error=>failure(error,row.id));
-    },400);
+    remember(row);
+    if(row.id in conflicts){setMessage("Review competing edits");return;}
+    setMessage("Saving…");
+    const flush = () => {
+      const saving=persist(row,"draft");
+      void saving.then(()=>{
+        if (pending.current[row.id]===saving && !queued.current.has(row.id)) setMessage("Draft saved");
+      }).catch(error=>failure(error,row.id));
+    };
+    queued.current.set(row.id,flush);
+    timers.current[row.id]=setTimeout(flush,400);
   }
   useEffect(()=>{
-    const active=timers.current;
-    return ()=>Object.values(active).forEach(clearTimeout);
+    const edits=queued.current;
+    const flush=()=>edits.forEach(save=>save());
+    const hidden=()=>{if(document.visibilityState==="hidden") flush()};
+    document.addEventListener("visibilitychange",hidden);
+    window.addEventListener("pagehide",flush);
+    return ()=>{
+      document.removeEventListener("visibilitychange",hidden);
+      window.removeEventListener("pagehide",flush);
+      flush();
+    };
   },[]);
   function discard(id:number){setDrafts(old=>{const next={...old};delete next[id];return next})}
   useEffect(()=>{
@@ -99,12 +139,19 @@ export function BookmarkNotes() {
       } else {
         const items:Row[]=(await apiClient.get(path)).data.data.items;
         const restored:Record<number,Row>={};
+        const stale:Record<number,Row>={};
         for(const item of items) {
           if(item.version) versions.current[item.id]=item.version;
           if(item.draft)restored[item.id]={...item,...item.draft};
+          const local=recover(item);
+          if(local){
+            restored[item.id]=local;
+            if(local.version!==item.version)stale[item.id]=item;
+          }
         }
-        setRows(items); setDrafts(restored);setConflicts({});
-        if(Object.keys(restored).length)setMessage("Draft restored");
+        setRows(items); setDrafts(restored);setConflicts(stale);
+        if(Object.keys(stale).length)setMessage("Review competing edits");
+        else if(Object.keys(restored).length)setMessage("Draft restored");
       }
     } catch(error) {
       failure(error,job?.id);
@@ -190,7 +237,7 @@ export function BookmarkNotes() {
               </select>
             </label>
             {!(row.id in conflicts) && <>
-            <button disabled={busy} className="font-bold text-emerald-800">
+            <button type="submit" disabled={busy} className="font-bold text-emerald-800">
               {t("Save note")}
             </button>
             {drafts[row.id] && <button type="button" disabled={busy} onClick={()=>{if(window.confirm(t("Discard unsaved changes?"))) void sync(row,true)}}>{t("Discard draft")}</button>}
