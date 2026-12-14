@@ -16,7 +16,7 @@ const advance = () => act(async()=>{await vi.advanceTimersByTimeAsync(350);});
 it("drills into cohorts, pages, switches period, clears filters and exports the displayed report",async()=>{
   vi.useFakeTimers();
   const get = vi.spyOn(apiClient,"get").mockImplementation(async(url,options)=>{
-    const p=options?.params;
+    const p=options?.params as {page?:number;listing?:string};
     if(url.endsWith("listings")) return {data:{data:{items:p.page===1?[{id:9,title:"Design"}]:[],more:p.page===1}}};
     return {data:{data:{current:{...current,page:p.page??1},previous,listings:p.listing?[{id:9,title:"Design"}]:[]}}};
   });
@@ -40,7 +40,7 @@ it("drills into cohorts, pages, switches period, clears filters and exports the 
   expect(screen.getByText("No matching listings")).toBeTruthy();
   await click("Previous listings");await advance();
   await act(async()=>{fireEvent.change(screen.getByLabelText("All listings"),{target:{value:"9"}});});
-  expect(get.mock.lastCall?.[1]?.params.listing).toBe("9");
+  expect(get.mock.lastCall?.[1]?.params).toMatchObject({listing:"9"});
   await advance();
   await act(async()=>{fireEvent.change(screen.getByLabelText("All listings"),{target:{value:""}});});
   const anchor=vi.spyOn(HTMLAnchorElement.prototype,"click").mockImplementation(()=>{});
