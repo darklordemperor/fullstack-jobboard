@@ -15,6 +15,7 @@ use App\Domain\JobApplications\ValueObjects\ResumeAttachment;
 use App\Models\JobApplication as JobApplicationModel;
 use App\Models\JobListing;
 use App\Models\JobOffer as JobOfferModel;
+use App\Models\User;
 use App\Support\LikeQuery;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -46,7 +47,7 @@ final class EloquentJobApplicationRepository implements JobApplicationRepository
         return DB::transaction(function () use ($jobListingId, $applicantId, $coverLetter, $resume, $careerProfile, $screeningResponses, $source): JobApplicationEntity {
             $listing = JobListing::query()->lockForUpdate()->find($jobListingId) ?? throw new JobListingNotFound;
             $listing->employer()->lockForUpdate()->first(['id']);
-            $applicant = \App\Models\User::query()->lockForUpdate()->find($applicantId);
+            $applicant = User::query()->lockForUpdate()->find($applicantId);
             if ($applicant === null || $applicant->isSuspended()) {
                 throw new DomainException('This account cannot submit applications.');
             }

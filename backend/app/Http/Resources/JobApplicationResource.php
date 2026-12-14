@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Domain\JobApplications\Entities\JobApplication;
+use App\Infrastructure\Storage\PrivateFileScans;
 use DateTimeZone;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -18,7 +19,7 @@ class JobApplicationResource extends JsonResource
         $application = $this->resource;
         $offer = $application->offer;
         $utc = new DateTimeZone('UTC');
-        $scan = $application->resume === null ? null : app(\App\Infrastructure\Storage\PrivateFileScans::class)->status($application->resume->path);
+        $scan = $application->resume === null ? null : app(PrivateFileScans::class)->status($application->resume->path);
 
         return [
             'id' => $application->id,

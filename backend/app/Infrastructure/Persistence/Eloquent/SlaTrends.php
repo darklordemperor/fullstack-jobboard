@@ -62,7 +62,7 @@ final class SlaTrends
     {
         $known = $row['completed'] - $row['unknown'];
         $row['compliance'] = $known ? round(100 * ($known - $row['delayed']) / $known, 1) : null;
-        $row['hours'] = round($row['totalSeconds'] / 3600 / $row['completed'],2);
+        $row['hours'] = round($row['totalSeconds'] / 3600 / $row['completed'], 2);
         unset($row['totalSeconds']);
 
         return $row;

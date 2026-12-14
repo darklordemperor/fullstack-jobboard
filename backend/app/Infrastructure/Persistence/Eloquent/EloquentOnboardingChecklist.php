@@ -5,6 +5,7 @@ namespace App\Infrastructure\Persistence\Eloquent;
 use App\Domain\JobApplications\Repositories\OnboardingChecklist;
 use App\Models\User;
 use App\Notifications\OnboardingTaskReminder;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 final class EloquentOnboardingChecklist implements OnboardingChecklist
@@ -92,7 +93,7 @@ final class EloquentOnboardingChecklist implements OnboardingChecklist
         return $sent;
     }
 
-    private function dueReminders(\DateTimeImmutable $now): \Illuminate\Database\Query\Builder
+    private function dueReminders(\DateTimeImmutable $now): Builder
     {
         $cutoff = $now->setTimezone(new \DateTimeZone('Asia/Bangkok'))->modify('+1 day')->format('Y-m-d');
 

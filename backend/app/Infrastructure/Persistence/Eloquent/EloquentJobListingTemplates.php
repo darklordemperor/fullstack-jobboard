@@ -3,8 +3,8 @@
 namespace App\Infrastructure\Persistence\Eloquent;
 
 use App\Domain\JobListings\Repositories\JobListingTemplates;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
 
 final class EloquentJobListingTemplates implements JobListingTemplates
 {

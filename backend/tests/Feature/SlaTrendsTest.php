@@ -25,5 +25,5 @@ it('groups completed stages by Bangkok entry and applies only limits already in 
     $this->getJson($url.'month&listing=98765')->assertJsonCount(0, 'data.rows');
     $this->getJson($url.'day')->assertUnprocessable();
     Sanctum::actingAs(User::factory()->create(['role' => 'employer']));
-    $this->getJson($url.'month')->assertJsonCount(0,'data.rows');
+    $this->getJson($url.'month')->assertJsonCount(0, 'data.rows');
 });

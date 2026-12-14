@@ -33,6 +33,7 @@ final class AdminOperationsController extends Controller
 
         return ApiResponse::success(message: 'File scan queued.', status: 202);
     }
+
     public function retryMaintenance(Request $request, int $failure, MaintenanceOperations $maintenance): JsonResponse
     {
         abort_unless($request->user()?->role === 'admin', 403);

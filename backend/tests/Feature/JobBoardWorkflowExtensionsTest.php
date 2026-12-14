@@ -5,6 +5,7 @@ use App\Models\Interview;
 use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -209,7 +210,7 @@ test('admins see scanner queue health and can retry only a temporarily unavailab
 });
 
 test('direct scheduling and accepted candidate changes share working hours and exclude the current slot from its own buffer', function (): void {
-    $this->travelTo(\Carbon\CarbonImmutable::parse('2027-01-04T01:00:00Z'));
+    $this->travelTo(CarbonImmutable::parse('2027-01-04T01:00:00Z'));
     $application = JobApplication::factory()->create(['status' => 'shortlisted']);
     $owner = $application->jobListing->employer;
     Sanctum::actingAs($owner);

@@ -1,5 +1,8 @@
 <?php
 
+use App\Application\JobApplications\Contracts\ResumeStorage;
+use App\Domain\JobApplications\Repositories\OnboardingChecklist;
+use App\Infrastructure\Persistence\Eloquent\EloquentCandidateAccountClosure;
 use App\Models\Interview;
 use App\Models\JobApplication;
 use App\Models\JobListing;
@@ -50,7 +53,7 @@ test('opening a new recruiting round preserves prior applications and is idempot
 test('the scheduled onboarding reminder sends each due item only to its responsible user', function () {
     $this->travelTo(now('Asia/Bangkok')->setTime(8, 15));
     $application = JobApplication::factory()->create(['status' => 'hired']);
-    $checklist = app(\App\Domain\JobApplications\Repositories\OnboardingChecklist::class);
+    $checklist = app(OnboardingChecklist::class);
     $checklist->initialize($application->id, bin2hex(random_bytes(16)), $application->jobListing->employer_id, now()->subDay()->toDateTimeImmutable());
 
     $this->artisan('onboarding:send-reminders')->expectsOutput('Sent 1 onboarding task reminders.')->assertSuccessful();
@@ -75,8 +78,8 @@ test('closing a candidate account blocks active applications and later redacts t
     $this->assertDatabaseHas('job_applications', ['id' => $application->id, 'status' => 'rejected', 'cover_letter' => '', 'resume_path' => null]);
     expect($candidate->fresh()->isSuspended())->toBeTrue();
     expect($candidate->fresh()->email)->toEndWith('@closed.invalid');
-    app(\App\Infrastructure\Persistence\Eloquent\EloquentCandidateAccountClosure::class)
-        ->purgeResumes(app(\App\Application\JobApplications\Contracts\ResumeStorage::class));
+    app(EloquentCandidateAccountClosure::class)
+        ->purgeResumes(app(ResumeStorage::class));
     $disk->assertMissing($application->resume_path);
     $this->assertDatabaseCount('candidate_resume_purges', 0);
 });

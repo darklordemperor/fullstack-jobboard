@@ -18,5 +18,5 @@ test('account settings reject competing versions and export typed values', funct
     $export = $this->getJson('/api/v1/jobseeker/account-export')->streamedContent();
     expect(json_decode($export, true)['preferences']['weights'])->toBe($payload['weights']);
     Sanctum::actingAs(User::factory()->create(['role' => 'jobseeker']));
-    $this->getJson($path)->assertJsonPath('data.weights',null);
+    $this->getJson($path)->assertJsonPath('data.weights', null);
 });
