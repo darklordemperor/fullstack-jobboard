@@ -3736,7 +3736,7 @@
         "security": [],
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
-          { "name": "hash", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[a-f0-9]{40}$" } },
+          { "name": "hash", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[a-f0-9]{64}$" } },
           { "name": "expires", "in": "query", "required": true, "schema": { "type": "integer" } },
           { "name": "signature", "in": "query", "required": true, "schema": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
         ],

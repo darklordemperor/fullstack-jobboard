@@ -1,0 +1,21 @@
+{
+  "Account closure could not be completed. Check your password and review outstanding tasks again.": "ปิดบัญชีไม่สำเร็จ ตรวจสอบรหัสผ่านและรายการค้างอีกครั้ง",
+  "Password to close account": "รหัสผ่านสำหรับปิดบัญชี",
+  "Password must contain at least 8 characters.": "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร",
+  "Confirm your password.": "กรุณายืนยันรหัสผ่าน",
+  "Passwords do not match.": "รหัสผ่านทั้งสองช่องไม่ตรงกัน",
+  "Password": "รหัสผ่าน",
+  "Password is required.": "กรุณากรอกรหัสผ่าน",
+  "Email and password do not match our records.": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+  "Forgot your password?": "ลืมรหัสผ่านหรือไม่",
+  "Confirm password": "ยืนยันรหัสผ่าน",
+  "New password": "รหัสผ่านใหม่",
+  "Current password": "รหัสผ่านปัจจุบัน",
+  "Update your display name, email address, or account password.": "แก้ไขชื่อที่แสดง อีเมล หรือรหัสผ่านบัญชี",
+  "Forgot password": "ลืมรหัสผ่าน",
+  "Reset password": "ตั้งรหัสผ่านใหม่",
+  "Password changed. Sign in with your new password.": "เปลี่ยนรหัสผ่านแล้ว โปรดเข้าสู่ระบบด้วยรหัสผ่านใหม่",
+  "This password reset link is incomplete.": "ลิงก์ตั้งรหัสผ่านใหม่นี้ไม่สมบูรณ์",
+  "Confirm new password": "ยืนยันรหัสผ่านใหม่",
+  "Set new password": "ตั้งรหัสผ่านใหม่"
+}

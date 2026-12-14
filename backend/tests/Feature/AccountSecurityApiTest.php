@@ -75,10 +75,11 @@ test('email changes revoke verification and outstanding password reset tokens', 
 test('email verification rejects tampered and expired signatures', function () {
     $user = User::factory()->unverified()->create();
     $path = emailedVerificationPath($user, new VerifyAccountEmail);
+    expect($path)->toMatch('~/[a-f0-9]{64}\?~');
     $this->postJson($path.'&extra=1')->assertForbidden();
     $expired = URL::temporarySignedRoute('auth.email.verify', now()->subMinute(), [
         'id' => $user->id,
-        'hash' => sha1($user->email),
+        'hash' => hash('sha256', $user->email),
     ], absolute: false);
     $this->postJson($expired)->assertForbidden();
     expect($user->refresh()->hasVerifiedEmail())->toBeFalse();

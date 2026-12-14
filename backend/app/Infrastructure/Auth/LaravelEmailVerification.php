@@ -20,7 +20,7 @@ final class LaravelEmailVerification
     {
         $verified = DB::transaction(function () use ($userId, $hash): User|bool {
             $user = User::query()->lockForUpdate()->find($userId);
-            if ($user === null || $user->isSuspended() || ! hash_equals(sha1($user->getEmailForVerification()), $hash)) {
+            if ($user === null || $user->isSuspended() || ! hash_equals(hash('sha256', $user->getEmailForVerification()), $hash)) {
                 return false;
             }
 

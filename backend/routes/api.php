@@ -92,7 +92,7 @@ Route::prefix('auth')->group(function (): void {
     Route::post('/verify-email/{id}/{hash}', [AccountSecurityController::class, 'verify'])
         ->name('auth.email.verify')
         ->whereNumber('id')
-        ->where('hash', '[a-f0-9]{40}')
+        ->where('hash', '[a-f0-9]{64}')
         ->middleware(['throttle:12,1', 'signed:relative']);
 
     Route::middleware('auth:sanctum')->group(function (): void {

@@ -63,7 +63,7 @@ it("rejects incomplete reset links and mismatched passwords before submitting va
 
 it.each(["missing", "invalid", "valid"])("handles a %s verification link", async variant => {
   dashboardApi();
-  const path = "/api/v1/auth/verify-email/1/" + "a".repeat(40) + "?expires=9999999999&signature=" + "b".repeat(64);
+  const path = "/api/v1/auth/verify-email/1/" + "a".repeat(64) + "?expires=9999999999&signature=" + "b".repeat(64);
   if (variant !== "missing") window.location.hash = new URLSearchParams({ verification: variant === "valid" ? path : "/invalid" }).toString();
   render(<VerifyEmailForm />);
   if (variant !== "missing") fireEvent.click(screen.getByRole("button", { name: /Verify email address/ }));

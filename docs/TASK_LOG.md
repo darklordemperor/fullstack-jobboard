@@ -1599,3 +1599,19 @@ Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candi
 **Limitations** — Full release checks are recorded under G10.
 
 **Commit** — Search history for G04 on jobboard/indexed-backlog.
+
+### 2026-12-14 · G01 · fix(auth): use SHA-256 email identifiers and separate Thai security copy
+
+**Status** — Completed
+
+**Goal** — Resolve the two SHA-1 findings and classify fourteen translation labels.
+
+**Changes** — Both sides now enforce 64 hex digits inside the signed verification URL. The flagged Thai UI strings contained no credentials and live in a JSON locale resource.
+
+**Files** — [LaravelEmailVerification.php](../backend/app/Infrastructure/Auth/LaravelEmailVerification.php), [VerifyAccountEmail.php](../backend/app/Notifications/VerifyAccountEmail.php), [openapi.json](../backend/resources/openapi.json), [api.php](../backend/routes/api.php), [AccountSecurityApiTest.php](../backend/tests/Feature/AccountSecurityApiTest.php), [LaravelAuthRepository.ts](../frontend/src/features/auth/infrastructure/http/LaravelAuthRepository.ts), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [accountJourneys.test.tsx](../frontend/tests/accountJourneys.test.tsx), [accountSecurity.th.json](../frontend/src/infrastructure/localization/accountSecurity.th.json)
+
+**Verification** — Before the change both updated verification tests failed. Afterward 17 Vitest and 12 isolated Pest cases passed. Regenerated API types.
+
+**Limitations** — Previously issued verification links require a resend. No scanner rules or exclusions changed.
+
+**Commit** — Search history for G01 on jobboard/indexed-backlog.

@@ -105,7 +105,7 @@ export class LaravelAuthRepository implements AuthRepository {
   }
 
   async verifyEmail(signedPath: string): Promise<void> {
-    const signedVerification = /^\/api\/v1\/auth\/verify-email\/\d+\/[a-f0-9]{40}\?expires=\d+&signature=[a-f0-9]{64}$/;
+    const signedVerification = /^\/api\/v1\/auth\/verify-email\/\d+\/[a-f0-9]{64}\?expires=\d+&signature=[a-f0-9]{64}$/;
     if (!signedVerification.test(signedPath)) {
       throw new AuthRequestError("This verification link is invalid or has expired.", 403);
     }
