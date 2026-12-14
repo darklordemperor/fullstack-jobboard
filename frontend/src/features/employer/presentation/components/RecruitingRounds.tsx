@@ -95,7 +95,7 @@ export function RecruitingRounds({ id, canStart }: { id: number; canStart: boole
           <label className="grid gap-1 text-sm font-semibold">New round application deadline
             <input name="applicationDeadline" type="date" required className="min-h-11 rounded-md border border-slate-300 px-3" />
           </label>
-          <button disabled={pending} className="min-h-11 rounded-md bg-emerald-700 px-4 text-sm font-bold text-white disabled:opacity-60">Create next round draft</button>
+          <button type="submit" disabled={pending} className="min-h-11 rounded-md bg-emerald-700 px-4 text-sm font-bold text-white disabled:opacity-60">Create next round draft</button>
         </form>
       )}
     </section>

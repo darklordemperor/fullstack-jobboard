@@ -52,7 +52,7 @@ export function BulkApplicantStage({ applications, onMoved }: { applications: Jo
         <label className="flex items-center gap-2 text-sm">{t("Destination stage")}<select className="rounded-md border border-slate-300 p-2" value={stage} disabled={busy} onChange={(event) => setStage(event.target.value === "shortlisted" ? "shortlisted" : "reviewing")}>
           <option value="reviewing">{t("Reviewing")}</option><option value="shortlisted">{t("Shortlisted")}</option>
         </select></label>
-        <button disabled={busy || !targets.length} className="rounded-md bg-emerald-700 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">{t("Move selected applicants")}</button>
+        <button type="submit" disabled={busy || !targets.length} className="rounded-md bg-emerald-700 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">{t("Move selected applicants")}</button>
       </form>
       {result ? <p role="status" className="mt-3 text-sm">{t("Applicants moved")} {result.moved} · {t("Could not move")} {result.failed.length}</p> : null}
       {result?.failed.length ? <ul className="text-sm text-rose-800">{result.failed.map(({ id, applicant }) => <li key={id}>{applicant.name} #{id}</li>)}</ul> : null}

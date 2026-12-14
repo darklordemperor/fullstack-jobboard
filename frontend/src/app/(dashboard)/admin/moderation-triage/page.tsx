@@ -77,7 +77,7 @@ export default function ModerationTriagePage() {
         <label className="grid gap-1">{t("Priority")}<select name="priority" className={field}><option value="">{t("All")}</option>{priorities.map((priority) => <option key={priority} value={priority}>{t(priority)}</option>)}</select></label>
         <label className="grid gap-1">{t("Assignment")}<select name="assignment" className={field}><option value="">{t("All")}</option><option value="mine">{t("Assigned to me")}</option><option value="unassigned">{t("Unassigned")}</option></select></label>
         <label className="flex items-center gap-2 px-2 py-2"><input type="checkbox" name="overdue" value="1" />{t("Overdue")}</label>
-        <button className={field}>{t("Apply filters")}</button>
+        <button type="submit" className={field}>{t("Apply filters")}</button>
       </form>
       {feedback && <p role={feedback.error ? "alert" : "status"}>{t(feedback.text)}</p>}
       {!queue && !feedback && <p role="status">{t("Loading…")}</p>}
@@ -92,15 +92,15 @@ export default function ModerationTriagePage() {
             <label className="grid gap-1">{t("Reviewer")}<select name="reviewerId" defaultValue={item.reviewerId ?? ""} className={field}><option value="">{t("Unassigned")}</option>{queue.reviewers.map((reviewer) => <option key={reviewer.id} value={reviewer.id}>{reviewer.name}</option>)}</select></label>
             <label className="grid gap-1">{t("Priority")}<select name="priority" defaultValue={item.priority} className={field}>{priorities.map((priority) => <option key={priority} value={priority}>{t(priority)}</option>)}</select></label>
             <label className="grid gap-1">{t("Due date")}<input name="dueOn" type="date" defaultValue={item.dueOn ?? ""} className={field} /></label>
-            <button disabled={saving !== null} className="rounded-md bg-emerald-700 px-3 py-2 font-semibold text-white disabled:opacity-50">{t("Save assignment")}</button>
+            <button type="submit" disabled={saving !== null} className="rounded-md bg-emerald-700 px-3 py-2 font-semibold text-white disabled:opacity-50">{t("Save assignment")}</button>
           </form>
           <ModerationTriageHistory endpoint={`${endpoint}/${key}/history`} revision={revision} />
         </li>;
       })}</ul>
       {queue && queue.lastPage > 1 && <nav className="flex items-center gap-3">
-        <button disabled={page <= 1} onClick={() => setPage(page - 1)} className={field}>{t("Previous")}</button>
+        <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className={field}>{t("Previous")}</button>
         <span>{page} / {queue.lastPage}</span>
-        <button disabled={page >= queue.lastPage} onClick={() => setPage(page + 1)} className={field}>{t("Next")}</button>
+        <button type="button" disabled={page >= queue.lastPage} onClick={() => setPage(page + 1)} className={field}>{t("Next")}</button>
       </nav>}
     </main>
   );

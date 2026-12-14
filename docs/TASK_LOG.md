@@ -1567,3 +1567,19 @@ Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candi
 | Reproduction | Run `FULL_BROWSER_SUITE=1 bash scripts/test-e2e.sh` and `npm run test:coverage -- --maxWorkers=4` from the root and frontend directory respectively. The verification machine retains logs and the Sonar results under `output/batch-f/`. |
 
 **Remaining checks** — Review the open security findings, investigate the jsdom network errors, and verify the intended release revision in hosted CI and staging. No development database was migrated.
+
+### 2026-12-14 · G02 · fix(forms): declare submit and navigation button behavior
+
+**Status** — Completed
+
+**Goal** — Resolve eleven implicit form actions.
+
+**Changes** — Preserve submit behavior and mark pagination and drill-down actions as buttons.
+
+**Files** — [page.tsx](../frontend/src/app/(dashboard)/admin/moderation-triage/page.tsx), [page.tsx](../frontend/src/app/(dashboard)/employer/analytics/page.tsx), [page.tsx](../frontend/src/app/(dashboard)/employer/jobs/templates/page.tsx), [page.tsx](../frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx), [BulkApplicantStage.tsx](../frontend/src/features/applications/presentation/components/BulkApplicantStage.tsx), [RecruitingMessageTemplates.tsx](../frontend/src/features/applications/presentation/components/RecruitingMessageTemplates.tsx), [RecruitingActivity.tsx](../frontend/src/features/employer/presentation/components/RecruitingActivity.tsx), [RecruitingRounds.tsx](../frontend/src/features/employer/presentation/components/RecruitingRounds.tsx), [RecruiterAvailabilityEditor.tsx](../frontend/src/features/interviews/presentation/components/RecruiterAvailabilityEditor.tsx), [formActions.test.ts](../frontend/tests/formActions.test.ts)
+
+**Verification** — Vitest formActions failed on all nine files before the fix and passed on all nine afterward.
+
+**Limitations** — Full release checks are recorded under G10.
+
+**Commit** — Search history for G02 on jobboard/indexed-backlog.

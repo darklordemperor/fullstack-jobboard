@@ -75,7 +75,7 @@ function SavedSearchEditor({ search, saving, onCancel, onSubmit }: {
           {(Object.keys(employmentTypeLabels) as EmploymentType[]).map((type) => <label key={type} className="flex items-center gap-1 text-sm"><input name={type} type="checkbox" defaultChecked={filters.employmentTypes?.includes(type)} />{t(employmentTypeLabels[type])}</label>)}
         </fieldset>
       </fieldset>
-      <div className="flex gap-3 text-sm"><button disabled={saving} className="rounded-md bg-emerald-700 px-3 py-2 font-bold text-white disabled:opacity-60">{t("Save changes")}</button><button disabled={saving} type="button" onClick={onCancel}>{t("Cancel")}</button></div>
+      <div className="flex gap-3 text-sm"><button type="submit" disabled={saving} className="rounded-md bg-emerald-700 px-3 py-2 font-bold text-white disabled:opacity-60">{t("Save changes")}</button><button disabled={saving} type="button" onClick={onCancel}>{t("Cancel")}</button></div>
     </form>
   );
 }
@@ -209,7 +209,7 @@ export default function SavedSearchesPage() {
                     <DigestSchedule search={search} preferred={preferred} control={fieldClass}/>
                     <label className="grid">{t("Channel")}<select className={fieldClass} name="channel" defaultValue={search.delivery?.channel ?? "in_app"}>
                       {["in_app","email","both"].map(value => <option key={value} value={value}>{t(value)}</option>)}</select></label>
-                    <button className="rounded bg-emerald-800 px-3 py-2 text-white" disabled={saving}>{t("Save and enable")}</button>
+                    <button type="submit" className="rounded bg-emerald-800 px-3 py-2 text-white" disabled={saving}>{t("Save and enable")}</button>
                   </form>
                   {search.lastDigestOn && <p>{t("Last digest")} · {search.lastDigestOn}</p>}
                   {Boolean(search.history?.length) && <ol aria-label={t("Digest history")} className="mt-2 text-slate-600">

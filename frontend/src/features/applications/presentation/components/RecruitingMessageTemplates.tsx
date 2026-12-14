@@ -58,7 +58,7 @@ export function RecruitingMessageTemplates({ body, onSelect }: { body: string; o
         <label className="grid gap-1">{t("Template name")}
           <input value={name} onChange={(event) => setName(event.target.value)} required maxLength={100} className={control} />
         </label>
-        <button disabled={status === "saving" || !body.trim() || !name.trim()} className={control}>{t("Save or replace from current message")}</button>
+        <button type="submit" disabled={status === "saving" || !body.trim() || !name.trim()} className={control}>{t("Save or replace from current message")}</button>
       </form>
       {status === "saved" && <p role="status">{t("Message template saved.")}</p>}
       {status === "failed" && <p role="alert" className="text-rose-800">{t("Message templates could not be loaded or saved.")}</p>}

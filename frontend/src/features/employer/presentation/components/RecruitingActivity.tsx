@@ -49,7 +49,7 @@ export function RecruitingActivity({ labels }: { labels: Record<string, string> 
         </select></label>
         <label className="grid gap-1 text-sm">{t("From")} <input name="from" type="date" className={control} /></label>
         <label className="grid gap-1 text-sm">{t("To")} <input name="to" type="date" className={control} /></label>
-        <button className={control}>{t("Filter activity")}</button>
+        <button type="submit" className={control}>{t("Filter activity")}</button>
       </form>
       {error && <p role="alert" className="text-sm text-rose-800">{t("Activity could not be loaded. Check the dates and try again.")}</p>}
       {!activity && !error && <p role="status">{t("Loading activity…")}</p>}
@@ -63,8 +63,8 @@ export function RecruitingActivity({ labels }: { labels: Record<string, string> 
         ))}
       </ul>
       {activity && activity.lastPage > 1 && <nav aria-label={t("Activity pages")} className="flex gap-2">
-        <button className={control} disabled={activity.page <= 1} onClick={() => fetchPage({ ...filters, page: activity.page - 1 })}>{t("Previous")}</button>
-        <button className={control} disabled={activity.page >= activity.lastPage} onClick={() => fetchPage({ ...filters, page: activity.page + 1 })}>{t("Next")}</button>
+        <button type="button" className={control} disabled={activity.page <= 1} onClick={() => fetchPage({ ...filters, page: activity.page - 1 })}>{t("Previous")}</button>
+        <button type="button" className={control} disabled={activity.page >= activity.lastPage} onClick={() => fetchPage({ ...filters, page: activity.page + 1 })}>{t("Next")}</button>
       </nav>}
     </section>
   );

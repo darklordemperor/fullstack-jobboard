@@ -79,7 +79,7 @@ export function RecruiterAvailabilityEditor() {
           <label className="grid gap-1">{t("Buffer (minutes)")}<input required type="number" name="bufferMinutes" min={0} max={120} defaultValue={rules.bufferMinutes} className={inputClass} /></label>
         </div>
         <label className="grid gap-1">{t("Days off (one YYYY-MM-DD date per line)")}<textarea rows={3} name="daysOff" defaultValue={rules.daysOff.join("\n")} className={inputClass} /></label>
-        <button disabled={saving} className="rounded-md bg-emerald-700 px-3 py-2 font-semibold text-white disabled:opacity-50">{t("Save working hours")}</button>
+        <button type="submit" disabled={saving} className="rounded-md bg-emerald-700 px-3 py-2 font-semibold text-white disabled:opacity-50">{t("Save working hours")}</button>
       </form>}
     </details>
   );

@@ -85,7 +85,7 @@ export default function JobListingTemplatesPage() {
             <label className="grid gap-1 text-sm font-semibold">Template name
               <input className={control} required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />
             </label>
-            <button disabled={busy || name.trim() === selected.name} className={control}>Rename template</button>
+            <button type="submit" disabled={busy || name.trim() === selected.name} className={control}>Rename template</button>
             <button type="button" disabled={busy} onClick={() => setDeleting(true)} className={`${control} text-rose-800`}>Delete template</button>
           </form>
         </section>

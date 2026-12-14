@@ -88,7 +88,7 @@ function Dashboard() {
             />
           </label>
         ))}
-        <button className="rounded-lg bg-emerald-800 px-5 py-2 font-semibold text-white">
+        <button type="submit" className="rounded-lg bg-emerald-800 px-5 py-2 font-semibold text-white">
           {t("Apply dates")}
         </button>
         {data && (
@@ -112,7 +112,7 @@ function Dashboard() {
           </p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {keys.map((k) => (
-              <button
+              <button type="button"
                 key={k}
                 aria-pressed={metric === k}
                 onClick={() => select(k)}
@@ -148,7 +148,7 @@ function Dashboard() {
           </section>
           <div className="flex flex-wrap gap-4">
             {periods.map((p) => (
-              <button
+              <button type="button"
                 key={p}
                 aria-pressed={period === p}
                 className="rounded border px-4 py-2 aria-pressed:bg-emerald-800 aria-pressed:text-white"
@@ -161,10 +161,10 @@ function Dashboard() {
           <section className="space-y-4 rounded-xl border bg-white p-4">
             <div className="flex flex-wrap gap-3">
               <ListingLookup selected={data.listings[0]} change={listing=>drill({...filters,page:1,listing})}/>
-              <button className="underline" onClick={()=>drill({})}>{t("Clear filters")}</button>
+              <button type="button" className="underline" onClick={()=>drill({})}>{t("Clear filters")}</button>
             </div>
             <div className="flex flex-wrap gap-2">
-              {dimensions.map(key=>filters[key] && <button key={key} className="rounded-full bg-emerald-50 px-3 py-2"
+              {dimensions.map(key=>filters[key] && <button type="button" key={key} className="rounded-full bg-emerald-50 px-3 py-2"
                 onClick={()=>drill(removeFilter(filters,key))}>
                 {t("Remove filter")} · {t(key[0].toUpperCase()+key.slice(1))} · {filters[key]} ×
               </button>)}
@@ -175,7 +175,7 @@ function Dashboard() {
               : rows.stages.map((s) => (
                   <div key={s.name}>
                     <p>
-                      <button onClick={()=>drill({...filters,stage:s.name,page:1})} className="underline">{t(s.name[0].toUpperCase() + s.name.slice(1))} · {s.count}</button> · {t("Oldest (days)")}{" "}
+                      <button type="button" onClick={()=>drill({...filters,stage:s.name,page:1})} className="underline">{t(s.name[0].toUpperCase() + s.name.slice(1))} · {s.count}</button> · {t("Oldest (days)")}{" "}
                       {s.oldestDays}
                     </p>
                     <div
@@ -188,7 +188,7 @@ function Dashboard() {
           <section className="overflow-auto rounded-xl border bg-white p-4">
             <div className="flex gap-4">
               {(["sources", "recruiters"] as const).map((g) => (
-                <button
+                <button type="button"
                   className="py-2 font-bold aria-pressed:text-emerald-800 aria-pressed:underline"
                   key={g}
                   aria-pressed={g === group}
@@ -217,7 +217,7 @@ function Dashboard() {
               <tbody>
                 {rows[group].map((r) => (
                   <tr key={r.name} className="border-t">
-                    <th className="p-2"><button className="underline"
+                    <th className="p-2"><button type="button" className="underline"
                       onClick={()=>drill({...filters,[group==="sources"?"source":"recruiter"]:r.name,page:1})}>{r.name}</button></th>
                     <td>{r.applications}</td>
                     <td>{r.active}</td>
@@ -236,9 +236,9 @@ function Dashboard() {
               {" · "}{t(item.stage)} · {item.source} · {item.recruiter}
             </p>)}
             <div className="flex gap-3">
-              <button disabled={rows.page<=1} onClick={()=>drill({...filters,page:rows.page-1})}>{t("Previous")}</button>
+              <button type="button" disabled={rows.page<=1} onClick={()=>drill({...filters,page:rows.page-1})}>{t("Previous")}</button>
               {rows.page} / {rows.lastPage}
-              <button disabled={rows.page>=rows.lastPage} onClick={()=>drill({...filters,page:rows.page+1})}>{t("Next")}</button>
+              <button type="button" disabled={rows.page>=rows.lastPage} onClick={()=>drill({...filters,page:rows.page+1})}>{t("Next")}</button>
             </div>
           </section>
         </>
@@ -277,10 +277,10 @@ function ListingLookup({selected,change}:{selected?: Report["listings"][number];
       {selected && <option value={selected.id}>{selected.title} #{selected.id}</option>}
       {result?.items.filter(job=>job.id!==selected?.id).map(job=><option key={job.id} value={job.id}>{job.title} #{job.id}</option>)}
     </select>
-    {error?<button onClick={()=>{go(page);setRetry(v=>v+1)}}>{t("Retry")}</button>:!result?<span role="status">{t("Searching listings")}</span>:<>
+    {error?<button type="button" onClick={()=>{go(page);setRetry(v=>v+1)}}>{t("Retry")}</button>:!result?<span role="status">{t("Searching listings")}</span>:<>
       {!result.items.length && <span>{t("No matching listings")}</span>}
-      {page>1 && <button className="underline" onClick={()=>go(page-1)}>{t("Previous listings")}</button>}
-      {result.more && <button className="underline" onClick={()=>go(page+1)}>{t("More listings")}</button>}
+      {page>1 && <button type="button" className="underline" onClick={()=>go(page-1)}>{t("Previous listings")}</button>}
+      {result.more && <button type="button" className="underline" onClick={()=>go(page+1)}>{t("More listings")}</button>}
     </>}
   </div>;
 }
