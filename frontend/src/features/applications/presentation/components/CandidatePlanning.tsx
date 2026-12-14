@@ -107,3 +107,84 @@ export function CompareOffers() {
     </details>
   );
 }
+export function ExtensionRequest({
+  offer,
+  employer,
+  refresh,
+}: {
+  offer: string;
+  employer: boolean;
+  refresh: () => void;
+}) {
+  const [data, set] = useState<Extension>();
+  const [days, choose] = useState(3);
+  const [busy, wait] = useState(false),
+    [error, fail] = useState(false);
+  async function load(decision?: string) {
+    const path = "/api/v1/offers/" + offer + "/extension";
+    wait(true);
+    fail(false);
+    try {
+      if (decision) await apiClient.get("/sanctum/csrf-cookie");
+      const response = decision
+        ? await apiClient.post(path, employer ? { decision } : { days })
+        : await apiClient.get(path);
+      set(response.data.data);
+      if (decision) refresh();
+    } catch {
+      fail(true);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <details
+      className={card}
+      onToggle={(e) => {
+        if (e.currentTarget.open) void load();
+      }}
+    >
+      <summary className="cursor-pointer font-bold">Offer deadline extension</summary>
+      {error && <p role="alert">Unable to update this offer. Refresh to check its deadline.</p>}
+      {data && (
+        <fieldset disabled={busy} className="mt-2 flex flex-wrap items-center gap-3">
+          {data.status ? (
+            <p>
+              {data.status} · {data.until && date(data.until)} Bangkok
+            </p>
+          ) : employer ? (
+            <p>No request yet</p>
+          ) : (
+            <>
+              <label>
+                Extra days{" "}
+                <select
+                  className="rounded border p-2"
+                  value={days}
+                  onChange={(e) => choose(Number(e.target.value))}
+                >
+                  {Array.from({ length: 14 }, (_, i) => (
+                    <option key={i}>{i + 1}</option>
+                  ))}
+                </select>
+              </label>
+              <button className={button} onClick={() => void load("request")}>
+                Request extension
+              </button>
+            </>
+          )}
+          {employer && data.status === "requested" && (
+            <>
+              <button className={button} onClick={() => void load("approved")}>
+                Approve extension
+              </button>
+              <button className={button} onClick={() => void load("rejected")}>
+                Decline extension
+              </button>
+            </>
+          )}
+        </fieldset>
+      )}
+    </details>
+  );
+}

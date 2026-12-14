@@ -15,6 +15,7 @@ import { applicationStatusLabels } from "@/features/applications/presentation/ap
 import { CareerProfileDetails } from "@/features/applications/presentation/components/CareerProfileDetails";
 import { ApplicationMessages } from "@/features/applications/presentation/components/ApplicationMessages";
 import { OnboardingChecklist } from "./OnboardingChecklist";
+import { ExtensionRequest } from "./CandidatePlanning";
 import { OfferApprovalPanel } from "./OfferApprovalPanel";
 import { InterviewChoicePanel } from "@/features/interviews/presentation/components/InterviewChoicePanel";
 import { ScreeningAnswers } from "@/features/applications/presentation/components/ScreeningAnswers";
@@ -174,6 +175,7 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
                   {["","application","interview","offer","message","onboarding"].map(k=><option key={k} value={k}>{t(k?k[0].toUpperCase()+k.slice(1):"All activity")}</option>)}
                 </select>
               </label>}
+              {application.offer?.status==="pending" && application.offer.expiresAt && <ExtensionRequest key={application.offer.id+application.offer.expiresAt} offer={application.offer.id} employer={isEmployer} refresh={refresh}/>}
               <JobApplicationTimeline applicationId={application.id} candidate={!isEmployer} offer={!!application.offer} onboarding={application.offer?.status==="accepted"} timeline={detail.timeline} onPage={(nextPage) => { setIsLoading(true); setPage(nextPage); }} />
               <ApplicationMessages key={application.id} applicationId={application.id} employerRecipient={isEmployer ? application.applicant.name : undefined} />
               {application.offer?.status === "accepted" && <div id="candidate-onboarding"><OnboardingChecklist applicationId={application.id} role={isEmployer ? "employer" : "jobseeker"} /></div>}

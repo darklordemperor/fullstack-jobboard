@@ -85,7 +85,7 @@ export interface JobApplicationTimelineEvent {
     | "message_posted" | "onboarding_completed"
     | `application_${JobApplicationStatus}`
     | `interview_${"scheduled" | "rescheduled" | "confirmed" | "cancelled" | "completed" | "declined" | "no_show" | "reschedule_requested" | "reschedule_accepted" | "reschedule_rejected"}`
-    | `offer_${"sent" | Exclude<JobOffer["status"], "pending">}`;
+    | `offer_${"extension_requested" | "extension_approved" | "extension_rejected" | "sent" | Exclude<JobOffer["status"], "pending">}`;
   occurredAt: string;
   relatedAt: string | null;
 }

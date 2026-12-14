@@ -23,6 +23,9 @@ const eventLabels: Record<JobApplicationTimelineEvent["type"], string> = {
   interview_reschedule_requested: "Interview reschedule requested",
   interview_reschedule_accepted: "Reschedule request accepted",
   interview_reschedule_rejected: "Reschedule request declined",
+  offer_extension_requested: "Extension requested",
+  offer_extension_approved: "Response deadline extended",
+  offer_extension_rejected: "Extension declined",
   offer_sent: "Job offer sent",
   offer_accepted: "Job offer accepted",
   offer_declined: "Job offer declined",
@@ -55,13 +58,13 @@ export function JobApplicationTimeline({ timeline, onPage, candidate, offer, onb
         <ol className="mt-4 divide-y divide-slate-100 border-l-2 border-emerald-200 pl-4">
           {items.map((event) => (
             <li key={event.key} className="py-3 first:pt-1 last:pb-1">
-              {candidate && applicationId && /^(interview|offer)_/.test(event.type)
+              {candidate && applicationId && !event.type.startsWith("offer_extension_") && /^(interview|offer)_/.test(event.type)
                 ? <EventRecord key={applicationId+"-"+event.key} applicationId={applicationId} event={event} />
                 : <p className="text-sm font-semibold text-slate-900">{candidate?<a className="underline" href={eventDestination(event.type,!!offer,!!onboarding)}>{t(eventLabels[event.type])}</a>:t(eventLabels[event.type])}</p>}
               <time dateTime={event.occurredAt} className="text-xs text-slate-500">{timestamp.format(new Date(event.occurredAt))}</time>
               {event.relatedAt ? (
                 <p className="mt-1 text-xs text-slate-600">
-                  {t(event.type === "offer_sent" ? "Response deadline" : event.type === "interview_reschedule_requested" ? "Proposed time" : "Scheduled for")}{" "}
+                  {t(event.type.startsWith("offer_extension_") ? "Requested deadline" : event.type === "offer_sent" ? "Response deadline" : event.type === "interview_reschedule_requested" ? "Proposed time" : "Scheduled for")}{" "}
                   <time dateTime={event.relatedAt}>{timestamp.format(new Date(event.relatedAt))}</time>
                 </p>
               ) : null}
