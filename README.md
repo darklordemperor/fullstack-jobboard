@@ -248,13 +248,17 @@ Failed browser runs retain their Playwright report, trace, screenshot, and video
 
 ### Verify a complete batch
 
-Run from a clean checkout in PowerShell 7.2 or later with Docker, Git, backend Composer dependencies and frontend npm dependencies installed. Use a dedicated SonarQube project with the previous-version period and the environment variables below. Analyze the pre-batch commit with `scripts/sonar-quality.ps1` first. For Batch G the baseline is `9432bcb`.
+Run from a clean checkout in PowerShell 7.2 or later with Docker, Git, backend Composer dependencies and frontend npm dependencies installed. Use a dedicated SonarQube project with the previous-version period and the environment variables below. Analyze the pre-batch commit with `scripts/sonar-quality.ps1` first. For Batch H the baseline is `fbf5280`.
 
 ```powershell
-./scripts/verify-release.ps1 -Baseline 9432bcb
+./scripts/verify-release.ps1 -Baseline fbf5280
 ```
 
 The command tests SQLite migration, rollback and reapplication, checks OpenAPI drift, lint, types and the production build, and gives each browser a fresh Compose project. It runs Pest and Vitest coverage and checks SonarQube. Repeat scans for the same baseline share a project version so fixes remain part of the full batch comparison. Reserve the project for this run. Each run records logs, step results and a readiness report under `output/release/`. The verifier exits with a failure if evidence is missing or a check fails. It does not deploy. Hosted CI and the staging journey still require their own results.
+
+Batch H requires at least 96% PHP statement coverage, 92% frontend line coverage, 88% frontend branch coverage and 93% overall Sonar coverage. Duplication must be at most 1.5%. The report also checks the quality gate, three A ratings, zero bugs and zero vulnerabilities. Run `./scripts/test-release-report.ps1` to exercise the thresholds locally.
+
+For local reruns, `-VendorArchive <path>` accepts a trusted tar containing the matching backend `vendor/` directory. This mode uses the existing `jobboard-php-coverage` PCOV image and installed frontend dependencies. Omit it for clean installs. For an isolated local scanner, set `SONAR_DOCKER_NETWORK` and `SONAR_DOCKER_HOST_URL` to the private Docker network and its internal URL for the same SonarQube instance. The host URL must still work from PowerShell. Run with `-Concurrency 3` only with a `-BrowserOverride` Compose file that removes fixed host ports and separates engine outputs.
 
 ### Reproduce SonarQube verification
 

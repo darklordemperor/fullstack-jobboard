@@ -1797,7 +1797,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Full release checks are recorded under H10.
 
-**Commit** — Search history for H01 on jobboard/indexed-backlog.
+**Commit** — `43d241e`.
 
 ### 2026-12-15 · H02 · feat(offers): explain contributions and confirm resets
 
@@ -1813,7 +1813,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Full release checks are recorded under H10.
 
-**Commit** — Search history for H02 on jobboard/indexed-backlog.
+**Commit** — `eb174b2`.
 
 ### 2026-12-15 · H03 · feat(interviews): compare past scorecard revisions with current answers
 
@@ -1829,7 +1829,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Full release checks are recorded under H10.
 
-**Commit** — Search history for H03 on jobboard/indexed-backlog.
+**Commit** — `20f97ff`.
 
 ### 2026-12-15 · H04 · feat(invitations): paginate, count and filter invitations in SQL
 
@@ -1845,7 +1845,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Full release checks are recorded under H10.
 
-**Commit** — Search history for H04 on jobboard/indexed-backlog.
+**Commit** — `20b64d1`.
 
 ### 2026-12-15 · H05 · feat(preferences): sync calendar filters and scoring weights across devices
 
@@ -1861,7 +1861,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Local changes stay on this device until saved. Ratings remain private to the session.
 
-**Commit** — Search history for H05 on jobboard/indexed-backlog.
+**Commit** — `125fc92`.
 
 ### 2026-12-15 · H06 · feat(consent): remind candidates seven days before expiry
 
@@ -1877,7 +1877,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Uses the existing deadline email and in-app preferences.
 
-**Commit** — Search history for H06 on jobboard/indexed-backlog.
+**Commit** — `e266daf`.
 
 ### 2026-12-15 · H07 · feat(interviews): version and organize reusable scoring templates
 
@@ -1893,7 +1893,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Full release checks are recorded under H10.
 
-**Commit** — Search history for H07 on jobboard/indexed-backlog.
+**Commit** — `403e1ab`.
 
 ### 2026-12-15 · H08 · feat(workday): compare stage compliance using historical SLA limits
 
@@ -1909,7 +1909,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Recruiters are current assignees. Stages preceding policy history are excluded from compliance and counted separately.
 
-**Commit** — Search history for H08 on jobboard/indexed-backlog.
+**Commit** — `b60a87d`.
 
 ### 2026-12-15 · H09 · perf(recruiting): index pool pages and verify concurrent recruiting writes
 
@@ -1925,20 +1925,20 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Single employer, first page, one scorecard per interview. Inbox counts still scale with cohort size. Scorecard reads showed no consistent improvement.
 
-**Commit** — Search history for H09 on jobboard/indexed-backlog.
+**Commit** — `f24028b`.
 
 ### 2026-12-15 · H10 · test(release): exercise recovery paths and enforce Batch H quality thresholds
 
-**Status** — Partial
+**Status** — Local checks passed · Hosted CI and staging pending
 
 **Goal** — Run the full release workflow against Batch G.
 
-**Changes** — Added scanner transport, pool withdrawal, reporting, settings, notification and recruiter journey tests. Corrected SLA button types. Raised local coverage requirements and supported a trusted dependency archive and private scanner network.
+**Changes** — Aligned 13 PHP files with Pint and added scanner transport, pool withdrawal, reporting, settings, notification and recruiter journey tests. Corrected SLA button types. Raised local coverage requirements and supported a trusted dependency archive and private scanner network.
 
-**Files** — [TalentConsentTest.php](../backend/tests/Feature/TalentConsentTest.php), [SlaAnalytics.tsx](../frontend/src/features/employer/presentation/SlaAnalytics.tsx), [accountJourneys.test.tsx](../frontend/tests/accountJourneys.test.tsx), [dashboardJourneys.test.tsx](../frontend/tests/dashboardJourneys.test.tsx), [moderationJourneys.test.tsx](../frontend/tests/moderationJourneys.test.tsx), [notificationCenter.test.tsx](../frontend/tests/notificationCenter.test.tsx), [pipelineJourneys.test.tsx](../frontend/tests/pipelineJourneys.test.tsx), [release-report.ps1](../scripts/release-report.ps1), [sonar-quality.ps1](../scripts/sonar-quality.ps1), [verify-release.ps1](../scripts/verify-release.ps1), [ScannerTransportTest.php](../backend/tests/Feature/ScannerTransportTest.php), [releaseJourneys.test.tsx](../frontend/tests/releaseJourneys.test.tsx)
+**Files** — [Complete file manifest](BATCH_H_RELEASE.md#changed-files), [test-release-report.ps1](../scripts/test-release-report.ps1), [TalentConsentTest.php](../backend/tests/Feature/TalentConsentTest.php), [SlaAnalytics.tsx](../frontend/src/features/employer/presentation/SlaAnalytics.tsx), [accountJourneys.test.tsx](../frontend/tests/accountJourneys.test.tsx), [dashboardJourneys.test.tsx](../frontend/tests/dashboardJourneys.test.tsx), [moderationJourneys.test.tsx](../frontend/tests/moderationJourneys.test.tsx), [notificationCenter.test.tsx](../frontend/tests/notificationCenter.test.tsx), [pipelineJourneys.test.tsx](../frontend/tests/pipelineJourneys.test.tsx), [release-report.ps1](../scripts/release-report.ps1), [sonar-quality.ps1](../scripts/sonar-quality.ps1), [verify-release.ps1](../scripts/verify-release.ps1), [ScannerTransportTest.php](../backend/tests/Feature/ScannerTransportTest.php), [releaseJourneys.test.tsx](../frontend/tests/releaseJourneys.test.tsx)
 
-**Verification** — Preflight Pest 238 and Vitest 937 passed before final extra regression cases. Focused consent and pipeline suites passed. Full revision evidence follows.
+**Verification** — The complete local release workflow passed on `3ee4c57`. See the [Batch H verification report](BATCH_H_RELEASE.md).
 
-**Limitations** — Pending local release verification, hosted CI and staging.
+**Limitations** — Local verification passed with cached dependencies and images. Hosted CI and staging remain pending.
 
-**Commit** — Search history for H10 on jobboard/indexed-backlog.
+**Commit** — `2845f89`, `b6550d1`, `3ee4c57`.
