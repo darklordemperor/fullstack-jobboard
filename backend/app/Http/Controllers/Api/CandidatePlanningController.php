@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Domain\JobApplications\Repositories\JobApplicationTimeline;
 use App\Http\Requests\Api\JobListings\ManageSavedJobListingsRequest;
+use App\Infrastructure\Persistence\Eloquent\CandidateProgress;
 use App\Support\ApiResponse;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -26,6 +27,18 @@ final class CandidatePlanningController
         }
 
         return ApiResponse::success(['items' => $offers])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function goals(ManageSavedJobListingsRequest $request, CandidateProgress $progress): JsonResponse
+    {
+        $id = $request->user()->id;
+        if ($request->isMethod('put')) {
+            $data = $request->validate(['target' => 'required|integer|min:1|max:500', 'notify' => 'required|boolean']);
+            DB::table('application_goals')->upsert([['user_id' => $id, ...$data]], ['user_id'], ['target', 'notify']);
+        }
+        $goal = DB::table('application_goals')->where('user_id', $id)->first();
+
+        return ApiResponse::success(['target' => $goal?->target, 'notify' => (bool) ($goal?->notify ?? false), 'weeks' => $progress->weeks($id)])->header('Cache-Control', 'private, no-store');
     }
 
     public function extension(Request $request, string $offer, JobApplicationTimeline $timeline): JsonResponse

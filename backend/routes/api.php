@@ -349,6 +349,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
 Route::middleware('auth:sanctum')->controller(CandidatePlanningController::class)->group(function () {
     Route::get('/jobseeker/compare-offers', 'offers');
+    Route::get('/jobseeker/goals', 'goals');
+    Route::put('/jobseeker/goals', 'goals');
     Route::get('/offers/{offer}/extension', 'extension')->where('offer', '[a-f0-9]{32}');
     Route::post('/offers/{offer}/extension', 'extension')->where('offer', '[a-f0-9]{32}');
 });

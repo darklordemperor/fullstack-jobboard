@@ -60,6 +60,7 @@ final class EloquentCandidateAccountClosure implements CandidateAccountClosure
             $this->drafts($candidate)->delete();
             $this->resumes($candidate)->delete();
             $user->notifications()->delete();
+            DB::table('application_goals')->where('user_id', $candidate)->delete();
             $user->tokens()->delete();
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
             if (config('session.driver') === 'database') {

@@ -7,6 +7,7 @@ use App\Application\JobListings\UseCases\SendSavedJobSearchDigests;
 use App\Domain\Admin\Enums\MonitoredScheduledTask;
 use App\Domain\Admin\Repositories\OperationsRepository;
 use App\Infrastructure\Persistence\Eloquent\AssignmentEscalation;
+use App\Infrastructure\Persistence\Eloquent\CandidateProgress;
 use App\Infrastructure\Persistence\Eloquent\DeadlineReminders;
 use App\Infrastructure\Persistence\Eloquent\MaintenanceOperations;
 use App\Infrastructure\Persistence\Eloquent\RecruitingSlaReminders;
@@ -147,3 +148,5 @@ Artisan::command('applications:run-reassignments', function (ScheduledReassignme
 });
 
 Schedule::command('applications:run-reassignments')->everyMinute()->withoutOverlapping(10);
+
+Schedule::call(fn () => app(CandidateProgress::class)->summaries())->name('weekly-goals')->weeklyOn(1, '09:00')->timezone('Asia/Bangkok')->withoutOverlapping();

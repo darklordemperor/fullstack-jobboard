@@ -107,6 +107,98 @@ export function CompareOffers() {
     </details>
   );
 }
+export function WeeklyGoals() {
+  const [data, set] = useState<Progress>();
+  const [status, message] = useState("");
+  const [busy, wait] = useState(false);
+  async function load(form?: FormData) {
+    wait(true);
+    message("");
+    const path = "/api/v1/jobseeker/goals";
+    try {
+      if (form) await apiClient.get("/sanctum/csrf-cookie");
+      const response = form
+        ? await apiClient.put(path, { target: Number(form.get("target")), notify: form.has("notify") })
+        : await apiClient.get(path);
+      set(response.data.data);
+      message(form ? "Saved" : "");
+    } catch {
+      message("Could not update goals. Please retry.");
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <details
+      className={card}
+      onToggle={(e) => {
+        if (e.currentTarget.open && !data) void load();
+      }}
+    >
+      <summary className="cursor-pointer font-bold">Weekly application goals</summary>
+      <p role="status">{busy ? "Loading…" : status}</p>
+      {data && (
+        <>
+          <form
+            className="my-3 flex flex-wrap items-center gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void load(new FormData(e.currentTarget));
+            }}
+          >
+            <label>
+              Applications per week{" "}
+              <input
+                className="rounded border p-2"
+                type="number"
+                name="target"
+                min={1}
+                max={500}
+                required
+                defaultValue={data.target ?? 5}
+              />
+            </label>
+            <label>
+              <input type="checkbox" name="notify" defaultChecked={data.notify} /> Monday in-app summary
+            </label>
+            <button type="submit" disabled={busy} className={button}>
+              Save goal
+            </button>
+          </form>
+          {data.target && (
+            <p>
+              This week · {data.weeks[0].applications}/{data.target}{" "}
+              <progress aria-label="Application goal" value={data.weeks[0].applications} max={data.target} />
+            </p>
+          )}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead>
+                <tr>
+                  {["Week of (Bangkok)", "Applications", "Interviews", "Offers"].map((k) => (
+                    <th key={k} className="p-2">
+                      {k}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {data.weeks.map((w) => (
+                  <tr className="border-t" key={w.week}>
+                    <th className="p-2">{w.week}</th>
+                    <td>{w.applications}</td>
+                    <td>{w.interviews}</td>
+                    <td>{w.offers}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </details>
+  );
+}
 export function ExtensionRequest({
   offer,
   employer,
