@@ -8,7 +8,6 @@ import { useState } from "react";
 
 type Entry = { href?:string; key: string; kind: string; title: string; start: string; minutes: number };
 const eventTypes = ["Application deadline", "Response deadline", "Interview"];
-const filterKey = "calendar.types";
 const timeZone = "Asia/Bangkok";
 const day = (date: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone }).format(date);
 const stamp = (date: Date) =>
@@ -51,7 +50,9 @@ export function calendarFile(rows: Entry[]) {
 function dateKey(e: Entry) {
   return e.minutes ? day(new Date(e.start)) : e.start;
 }
-export function CandidateCalendar() {
+export function CandidateCalendar({accountId}: {accountId?: number}) {
+  const filterKey = `calendar.types.${accountId ?? "guest"}`;
+  const viewKey = `calendar.view.${accountId ?? "guest"}`;
   const t = useJobBoardText(),
     lang = useJobSearchLanguage();
   const [rows, setRows] = useState<Entry[]>([]),
@@ -61,7 +62,7 @@ export function CandidateCalendar() {
   const today = day(new Date());
   function changeView(value: boolean) {
     toggle(value);
-    try { localStorage.setItem("calendar.view",value?"month":"agenda"); } catch { /* Storage can be disabled. */ }
+    try { localStorage.setItem(viewKey,value?"month":"agenda"); } catch { /* Storage can be disabled. */ }
   }
   function shift(offset: number) {
     setMonth(new Date(Date.UTC(year,m-1+offset,1)).toISOString().slice(0,7));
@@ -115,7 +116,7 @@ export function CandidateCalendar() {
       onToggle={(e) => {
         if (e.currentTarget.open) {
           restore();
-          try { toggle(localStorage.getItem("calendar.view")==="month"); } catch { /* Keep local state. */ }
+          try { toggle(localStorage.getItem(viewKey)==="month"); } catch { /* Keep local state. */ }
           void load();
         }
       }}

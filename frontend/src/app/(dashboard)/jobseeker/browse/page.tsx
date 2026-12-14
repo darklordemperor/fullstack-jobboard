@@ -18,6 +18,7 @@ import { JobSearchFilterPanel } from "@/features/jobs/presentation/components/Jo
 import { SaveJobSearchForm } from "@/features/jobs/presentation/components/SaveJobSearchForm";
 import { RecentViews } from "@/features/jobs/presentation/components/RecentViews";
 import { BookmarkNotes } from "@/features/jobs/presentation/components/BookmarkNotes";
+import { useAuthStore } from "@/features/auth/presentation/store/authStore";
 import { CandidateCalendar } from "@/features/jobs/presentation/components/CandidateCalendar";
 import { Recommendations } from "@/features/jobs/presentation/components/Recommendations";
 import { SavedJobsComparison } from "@/features/jobs/presentation/components/SavedJobsComparison";
@@ -81,6 +82,7 @@ function BrowseJobsWithFilters() {
 }
 
 function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; showSaveForm: boolean }) {
+  const accountId = useAuthStore(state => state.user?.id);
   const language = useJobSearchLanguage();
   const [keyword, setKeyword] = useState(initial.keyword ?? "");
   const [location, setLocation] = useState(initial.location ?? "");
@@ -243,7 +245,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
 
         <RecentViews />
         <BookmarkNotes />
-        <CandidateCalendar />
+        {accountId && <CandidateCalendar key={`calendar-${accountId}`} accountId={accountId} />}
         {!showSavedOnly && <Recommendations saved={savedJobIds} pending={pendingJobIds} toggle={toggleSavedJob} />}
         <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
           <JobSearchFilterPanel
