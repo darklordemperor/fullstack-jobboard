@@ -1763,3 +1763,18 @@ Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candi
 **Limitations** — Ran the checks in stages with cached Docker images and an isolated SonarQube instance. The new top-level wrapper was syntax checked. Its entire clean-install path was not run as a single command. Hosted CI and staging have not evaluated this revision.
 
 **Commit** — Search history for G10 on jobboard/indexed-backlog.
+
+#### Batch G release checks
+
+Release tooling commit `246e9c8` follows the tested application revision `8da8b25`. No application source changed after these checks. The verification machine retains local reports under `output/batch-g/`.
+
+| Check | Result |
+| --- | --- |
+| Laravel | 231 Pest tests and 5,018 assertions passed with the recommendation scale test enabled. PCOV covered 6,947 of 7,259 statements (95.70%). Pint passed for changed PHP files. |
+| Frontend | 913 Vitest cases in 68 files passed. V8 coverage reached 90.68% lines, 85.36% branches, 88.98% statements and 87.38% functions. No jsdom network errors. Lint, typecheck, build and API type regeneration passed. |
+| Migration safety | Applied the three G migrations, rolled back three steps and reapplied on dedicated SQLite and MySQL databases. The development database was untouched. |
+| Playwright | One uninterrupted run on the corrected application used three dedicated Compose projects. Chromium passed 55 cases including six visual checks. Firefox and WebKit passed 49 each. The staging journey was skipped once per engine. |
+| SonarQube | Local previous-version gate against the Batch F snapshot passed after correcting a cross-line benefit match and a missing test assertion. New coverage was 96.2% with 0% duplication and zero new violations. Overall coverage was 92.0%, duplication 1.4%, bugs 0 and vulnerabilities 0. Reliability, security and maintainability all received A. |
+| Report | The release report passed five fixture cases and the real evidence. The final report accepts the nonnumeric Sonar alert status separately from numeric metrics. |
+
+**Release decision** — Local checks passed. Production promotion still depends on hosted CI and staging. Existing verification emails issued before the hash change require resending. Invitations without original timestamps expire on migration.

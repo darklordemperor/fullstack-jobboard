@@ -183,4 +183,4 @@ Implementation order follows estimated size. [The task log](TASK_LOG.md#batch-g-
 | Medium | G07 | Invitation decisions and conversion | dfac537 |
 | Large | G08 | Shared rubric templates and score history | 7ee8afb, f0f86d3 |
 | Large | G09 | Hiring stage compliance and escalation | 2e2e2d9 |
-| Large | G10 | [Local release verification](../scripts/verify-release.ps1) | See task log |
+| Large | G10 | [Local release verification](../scripts/verify-release.ps1) | 246e9c8 |
