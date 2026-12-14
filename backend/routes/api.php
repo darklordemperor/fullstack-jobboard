@@ -302,6 +302,7 @@ Route::patch('/employer/applications/{jobApplication}/status', [JobApplicationCo
 
 Route::middleware(['auth:sanctum', RecruitingWorkspaceAccess::class.':applications'])->group(function (): void {
     Route::get('/employer/workday/forecast', [RecruiterWorkdayController::class, 'forecast']);
+    Route::get('/employer/workday/sla-trends', [RecruiterWorkdayController::class, 'trends']);
     Route::get('/employer/workday/reassignments', [RecruiterWorkdayController::class, 'plans']);
     Route::post('/employer/workday/reassignments', [RecruiterWorkdayController::class, 'schedule']);
     Route::delete('/employer/workday/reassignments/{plan}', [RecruiterWorkdayController::class, 'cancelPlan']);

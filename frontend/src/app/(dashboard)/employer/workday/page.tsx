@@ -3,6 +3,7 @@
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 
 import { Invitations } from "@/features/applications/presentation/components/Invitations";
+import { SlaAnalytics } from "@/features/employer/presentation/SlaAnalytics";
 import { TalentPool } from "@/features/applications/presentation/components/TalentPool";
 import { Rebalance } from "@/features/employer/presentation/Rebalance";
 import Link from "next/link";
@@ -92,6 +93,7 @@ export default function RecruiterWorkdayPage() {
       {!data && !error && <p role="status">{t("Loading today’s work…")}</p>}
       {data && <>
         <p className="text-sm text-slate-600"><time dateTime={data.date}>{new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-GB", { dateStyle: "long", timeZone: "Asia/Bangkok" }).format(new Date(data.date))}</time> · {t("Bangkok time")}</p>
+        {data.overdueFilters && <SlaAnalytics {...data.overdueFilters}/>}
         <TalentPool/><Invitations employer/>
         {data.canConfigureStageLimits && <Rebalance key={reload} refresh={()=>setReload(v=>v+1)} />}
         {data.canConfigureStageLimits && <form onSubmit={saveAssignment} className="grid gap-3 rounded-lg border bg-white p-4 text-sm">

@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/employer/workday/sla-trends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** sla trends */
+        get: operations["slaTrends"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employer/interviews/rubric-library": {
         parameters: {
             query?: never;
@@ -4396,6 +4413,72 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    slaTrends: {
+        parameters: {
+            query: {
+                period: "week" | "month";
+                listing?: number;
+                recruiter?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            rows: {
+                                period: string;
+                                recruiter: string | null;
+                                recruiterId: number | null;
+                                stage: string;
+                                completed: number;
+                                hours: number;
+                                delayed: number;
+                                unknown: number;
+                                compliance: number | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State changed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     rubricLibrary: {
         parameters: {
             query?: {

@@ -9,6 +9,7 @@ use App\Infrastructure\Persistence\Eloquent\RecruiterForecast;
 use App\Infrastructure\Persistence\Eloquent\RecruitingSlaReminders;
 use App\Infrastructure\Persistence\Eloquent\RecruitmentAnalytics;
 use App\Infrastructure\Persistence\Eloquent\ScheduledReassignments;
+use App\Infrastructure\Persistence\Eloquent\SlaTrends;
 use App\Infrastructure\Persistence\Eloquent\WorkloadRebalance;
 use App\Support\ApiResponse;
 use Carbon\CarbonImmutable;
@@ -92,6 +93,14 @@ final class RecruiterWorkdayController
         return ApiResponse::success($payload);
     }
 
+    public function trends(Request $request, SlaTrends $trends): JsonResponse
+    {
+        abort_unless($request->user()->role === 'employer', 403);
+        $filters = $request->validate(['period' => ['required', 'in:week,month'], 'listing' => ['integer', 'min:1'], 'recruiter' => ['integer', 'min:1']]);
+
+        return ApiResponse::success($trends->report(RecruitingWorkspaceAccess::employerId($request), $filters))->header('Cache-Control', 'private, no-store');
+    }
+
     public function configure(Request $request): JsonResponse
     {
         $actor = $request->user();
@@ -99,9 +108,12 @@ final class RecruiterWorkdayController
         abort_unless($actor->role === 'employer' && (int) $actor->id === $workspace, 403);
         $rules = array_fill_keys(self::STAGES, ['required', 'integer', 'min:1', 'max:365']);
         $limits = array_map(intval(...), $request->validate($rules));
-        DB::table('recruiting_stage_limits')->upsert([
-            ['employer_id' => $workspace, 'days' => json_encode($limits, JSON_THROW_ON_ERROR)],
-        ], ['employer_id'], ['days']);
+        DB::transaction(function () use ($workspace, $limits) {
+            DB::table('recruiting_stage_limits')->upsert([
+                ['employer_id' => $workspace, 'days' => json_encode($limits, JSON_THROW_ON_ERROR)],
+            ], ['employer_id'], ['days']);
+            DB::table('stage_limit_history')->insert(['employer_id' => $workspace, 'days' => json_encode($limits, JSON_THROW_ON_ERROR), 'effective_at' => now('UTC')->format('Y-m-d H:i:s.u')]);
+        });
 
         return ApiResponse::success($limits);
     }

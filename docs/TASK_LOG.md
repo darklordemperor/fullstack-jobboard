@@ -1894,3 +1894,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Full release checks are recorded under H10.
 
 **Commit** — Search history for H07 on jobboard/indexed-backlog.
+
+### 2026-12-15 · H08 · feat(workday): compare stage compliance using historical SLA limits
+
+**Status** — Completed
+
+**Goal** — Compare weekly or monthly completed-stage durations and delays.
+
+**Changes** — Captured policy changes transactionally and added scoped filters, delay ranking and CSV.
+
+**Files** — [RecruiterWorkdayController.php](../backend/app/Http/Controllers/Api/RecruiterWorkdayController.php), [openapi.json](../backend/resources/openapi.json), [api.php](../backend/routes/api.php), [page.tsx](../frontend/src/app/(dashboard)/employer/workday/page.tsx), [openapi.ts](../frontend/src/infrastructure/http/generated/openapi.ts), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [SlaTrends.php](../backend/app/Infrastructure/Persistence/Eloquent/SlaTrends.php), [2026_12_15_000003_stage_limit_history.php](../backend/database/migrations/2026_12_15_000003_stage_limit_history.php), [SlaTrendsTest.php](../backend/tests/Feature/SlaTrendsTest.php), [SlaAnalytics.tsx](../frontend/src/features/employer/presentation/SlaAnalytics.tsx), [slaTrends.test.tsx](../frontend/tests/slaTrends.test.tsx)
+
+**Verification** — Pest 12 assertions, Vitest report test, typecheck and API type generation passed.
+
+**Limitations** — Recruiters are current assignees. Stages preceding policy history are excluded from compliance and counted separately.
+
+**Commit** — Search history for H08 on jobboard/indexed-backlog.

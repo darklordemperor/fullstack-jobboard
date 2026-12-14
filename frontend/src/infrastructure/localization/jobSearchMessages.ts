@@ -2,6 +2,20 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Most delays first": "เรียงตามจำนวนที่ล่าช้ามากที่สุด",
+  "SLA trends": "แนวโน้ม SLA",
+  "Completed stages by Bangkok entry date and current recruiter. Compliance excludes stages with no recorded limit at entry.": "ขั้นตอนที่เสร็จแล้วตามวันที่เริ่มเวลาไทยและผู้รับผิดชอบปัจจุบัน อัตราตรงเวลาไม่นับขั้นตอนที่ไม่มีเกณฑ์เมื่อเริ่ม",
+  "Period": "ช่วงเวลา",
+  "Current recruiter": "ผู้สรรหาปัจจุบัน",
+  "Delayed": "ล่าช้า",
+  "Average hours": "ชั่วโมงเฉลี่ย",
+  "No recorded limit": "ไม่มีเกณฑ์",
+  "Compliance (%)": "ตรงเวลา (%)",
+  "Compare stages": "เปรียบเทียบขั้นตอน",
+  "Unable to load SLA trends.": "โหลดแนวโน้ม SLA ไม่ได้",
+  "No completed stages.": "ไม่มีขั้นตอนที่เสร็จแล้ว",
+  "Weekly": "รายสัปดาห์",
+  "Export CSV": "ส่งออก CSV",
   "Scorecard library": "คลังแบบประเมิน",
   "Find a template": "ค้นหาแม่แบบ",
   "Template criteria, one per line": "เกณฑ์ของแม่แบบ หนึ่งรายการต่อบรรทัด",
