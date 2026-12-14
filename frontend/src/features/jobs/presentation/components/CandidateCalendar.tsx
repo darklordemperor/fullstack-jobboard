@@ -1,3 +1,4 @@
+import {PreferenceSync} from "@/features/applications/presentation/components/PreferenceSync";
 import Link from "next/link";
 import { apiClient } from "@/infrastructure/http/apiClient";
 import {
@@ -125,6 +126,7 @@ export function CandidateCalendar({accountId}: {accountId?: number}) {
         {t("My calendar")} · {t("Bangkok time")}
       </summary>
       {rows.length>0 && <fieldset className="my-3 flex flex-wrap gap-4"><legend className="sr-only">{t("Event types")}</legend>
+      {accountId&&<PreferenceSync field="calendar" value={{monthly,kinds}} apply={v=>{changeView(v.monthly);choose(v.kinds);}}/>}
       {eventTypes.map(kind=><label key={kind}><input type="checkbox" checked={kinds.includes(kind)} onChange={e=>choose(e.target.checked?[...kinds,kind]:kinds.filter(k=>k!==kind))}/> {t(kind)} <span aria-hidden="true">({rows.filter(row=>row.kind===kind && (!monthly || dateKey(row).startsWith(month))).length})</span></label>)}
       <button type="button" className="underline" onClick={()=>choose(eventTypes)}>{t("Reset event filters")}</button>
       </fieldset>}

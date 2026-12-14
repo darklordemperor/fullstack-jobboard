@@ -29,6 +29,7 @@ use App\Http\Controllers\Api\ModerationTriageController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OnboardingTemplateController;
 use App\Http\Controllers\Api\OpenApiController;
+use App\Http\Controllers\Api\PlanningPreferencesController;
 use App\Http\Controllers\Api\RecruiterAvailabilityController;
 use App\Http\Controllers\Api\RecruiterNoteController;
 use App\Http\Controllers\Api\RecruiterWorkdayController;
@@ -375,4 +376,9 @@ Route::middleware('auth:sanctum')->controller(TalentResponsesController::class)-
     Route::put('/jobseeker/invitations/{member}/{listing}', 'decide')->whereNumber(['member', 'listing']);
     Route::get('/employer/talent/invitations', 'index')->middleware(RecruitingWorkspaceAccess::class.':applications');
     Route::put('/employer/talent/invitations/{member}/{listing}', 'decide')->whereNumber(['member', 'listing'])->middleware(RecruitingWorkspaceAccess::class.':applications');
+});
+
+Route::middleware('auth:sanctum')->controller(PlanningPreferencesController::class)->group(function () {
+    Route::get('/jobseeker/planning-preferences', 'handle');
+    Route::put('/jobseeker/planning-preferences', 'handle');
 });

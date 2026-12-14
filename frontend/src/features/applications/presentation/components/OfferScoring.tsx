@@ -1,4 +1,5 @@
 "use client";
+import {PreferenceSync} from "./PreferenceSync";
 import { useState } from "react";
 import { useAuthStore } from "@/features/auth/presentation/store/authStore";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
@@ -39,11 +40,12 @@ function Preferences({offers,storageKey}:{offers:Offers;storageKey:string}){
   }
   return <details className="mt-4 border-t py-3">
     <summary className="cursor-pointer font-bold">{t("Personal fit score")}</summary>
-    <p>{t("Rate each offer from 0 to 5. Scores divide weighted ratings by the maximum. Only importance is saved on this browser.")}</p>
+    <p>{t("Rate each offer from 0 to 5. Scores divide weighted ratings by the maximum. Only importance can sync across devices.")}</p>
     <button type="button" className="my-2 underline" onClick={()=>{
       if(window.confirm(t("Restore default importance?"))) save(defaults);
     }}>{t("Reset importance")}</button>
     {error&&<p role="alert">{t("Preferences could not be saved.")}</p>}
+    <PreferenceSync field="weights" value={weights} apply={save}/>
     <table className="w-full text-left"><thead><tr><th>{t("Factor")}</th><th>{t("Importance")}</th>
       {offers.map(o=><th key={o.id}>{o.title} · {o.company}
         <button type="button" className="block font-normal underline" onClick={()=>{

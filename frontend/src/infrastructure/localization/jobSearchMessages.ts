@@ -2,6 +2,13 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Load account settings": "โหลดการตั้งค่าบัญชี",
+  "Save to account": "บันทึกลงบัญชี",
+  "No account preferences yet": "ยังไม่มีการตั้งค่าในบัญชี",
+  "Account preferences loaded": "โหลดการตั้งค่าบัญชีแล้ว",
+  "Settings changed elsewhere. Load account settings first.": "การตั้งค่าถูกเปลี่ยนจากอุปกรณ์อื่น โหลดข้อมูลบัญชีก่อน",
+  "Sync unavailable. Local settings are unchanged.": "ซิงก์ไม่ได้ การตั้งค่าในเครื่องยังเหมือนเดิม",
+  "Rate each offer from 0 to 5. Scores divide weighted ratings by the maximum. Only importance can sync across devices.": "ให้คะแนนแต่ละข้อเสนอจาก 0 ถึง 5 แล้วหารคะแนนถ่วงน้ำหนักด้วยคะแนนเต็ม ซิงก์เฉพาะน้ำหนักระหว่างอุปกรณ์",
   "Invitation status": "สถานะคำเชิญ",
   "Invited on (Bangkok)": "วันที่เชิญ (กรุงเทพฯ)",
   "Filter invitations": "กรองคำเชิญ",

@@ -4,6 +4,24 @@
  */
 
 export interface paths {
+    "/jobseeker/planning-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** read planning preferences */
+        get: operations["readPlanningPreferences"];
+        /** write planning preferences */
+        put: operations["writePlanningPreferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employer/talent/invitations/{member}/{listing}": {
         parameters: {
             query?: never;
@@ -4360,6 +4378,126 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    readPlanningPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            version: number;
+                            weights: number[] | null;
+                            calendar: {
+                                monthly: boolean;
+                                kinds: string[];
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State changed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    writePlanningPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                    weights?: number[];
+                    calendar?: {
+                        monthly: boolean;
+                        kinds: string[];
+                    };
+                } & (unknown | unknown);
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            version: number;
+                        };
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description State changed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     employerInvitationDecision: {
         parameters: {
             query?: never;
@@ -9146,6 +9284,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        preferences: {
+                            version: number;
+                            weights: number[] | null;
+                            calendar: {
+                                monthly: boolean;
+                                kinds: string[];
+                            } | null;
+                        };
                         consents: {
                             id: number;
                             employer: string;

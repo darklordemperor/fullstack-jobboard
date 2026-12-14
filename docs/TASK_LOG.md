@@ -1846,3 +1846,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Full release checks are recorded under H10.
 
 **Commit** — Search history for H04 on jobboard/indexed-backlog.
+
+### 2026-12-15 · H05 · feat(preferences): sync calendar filters and scoring weights across devices
+
+**Status** — Completed
+
+**Goal** — Share choices safely between browsers.
+
+**Changes** — Provide explicit account save and load with version checks. Export and remove settings during closure. Correct a double-toggle race in the offer retry test.
+
+**Files** — [CandidateDataExportController.php](../backend/app/Http/Controllers/Api/CandidateDataExportController.php), [EloquentCandidateAccountClosure.php](../backend/app/Infrastructure/Persistence/Eloquent/EloquentCandidateAccountClosure.php), [openapi.json](../backend/resources/openapi.json), [api.php](../backend/routes/api.php), [OfferScoring.tsx](../frontend/src/features/applications/presentation/components/OfferScoring.tsx), [CandidateCalendar.tsx](../frontend/src/features/jobs/presentation/components/CandidateCalendar.tsx), [openapi.ts](../frontend/src/infrastructure/http/generated/openapi.ts), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [batchF.test.tsx](../frontend/tests/batchF.test.tsx), [PlanningPreferencesController.php](../backend/app/Http/Controllers/Api/PlanningPreferencesController.php), [2026_12_15_000001_planning_preferences.php](../backend/database/migrations/2026_12_15_000001_planning_preferences.php), [PlanningPreferencesTest.php](../backend/tests/Feature/PlanningPreferencesTest.php), [PreferenceSync.tsx](../frontend/src/features/applications/presentation/components/PreferenceSync.tsx), [preferenceSync.test.tsx](../frontend/tests/preferenceSync.test.tsx)
+
+**Verification** — 10 Pest assertions and 26 frontend tests passed after stabilizing the retry fixture. Types regenerated.
+
+**Limitations** — Local changes stay on this device until saved. Ratings remain private to the session.
+
+**Commit** — Search history for H05 on jobboard/indexed-backlog.

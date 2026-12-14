@@ -261,7 +261,7 @@ it("retries calendar loading and changes month with unavailable storage", async 
 });
 it("shows pending offer and goal failures and permits retry", async () => {
   const get = vi.spyOn(apiClient, "get").mockRejectedValue(new Error());
-  openPanel(<CompareOffers />);
+  fireEvent.click(render(<CompareOffers />).getByText("Compare offers"));
   await screen.findByText("Retry");
   get.mockResolvedValue(response({ items: [] }));
   fireEvent.click(screen.getByText("Retry"));

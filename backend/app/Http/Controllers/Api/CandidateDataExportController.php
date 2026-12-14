@@ -32,6 +32,7 @@ final class CandidateDataExportController
         $owned = static fn (string $table, array $columns, string $order = 'job_listing_id') => DB::table($table)->where('user_id', $user->id)->select($columns)->orderBy($order)->lazy(200)->getIterator();
 
         return response()->streamJson([
+            'preferences' => PlanningPreferencesController::settings($user->id),
             'consents' => $consents->active($user->id),
             'organizer' => [
                 'tracking' => (bool) $user->refresh()->track_recent,
