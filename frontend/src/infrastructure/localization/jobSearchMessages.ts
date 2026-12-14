@@ -2,6 +2,11 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Talent pool privacy": "ความเป็นส่วนตัวในกลุ่มผู้สมัคร",
+  "No active memberships": "ไม่มีสมาชิกที่ใช้งานอยู่",
+  "days remaining": "วันที่เหลือ",
+  "Renew for 90 days": "ต่ออายุ 90 วัน",
+  "Remove this membership and all team notes?": "ลบสมาชิกและบันทึกของทีมทั้งหมดใช่ไหม",
   ...accountSecurity,
   "Listed salary": "เงินเดือนตามประกาศ",
   "Work arrangement": "รูปแบบการทำงาน",

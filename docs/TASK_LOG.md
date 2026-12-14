@@ -1631,3 +1631,19 @@ Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candi
 **Limitations** — Pending further branch coverage toward 85%. Recheck after new features.
 
 **Commit** — Search history for G03 on jobboard/indexed-backlog.
+
+### 2026-12-14 · G05 · feat(privacy): manage talent consents and include them in exports
+
+**Status** — Completed
+
+**Goal** — Manage consent for all employers in one place.
+
+**Changes** — Add consent dates with a 90-day fallback for existing memberships, renewal, withdrawal and export without private notes.
+
+**Files** — [CandidateDataExportController.php](../backend/app/Http/Controllers/Api/CandidateDataExportController.php), [TalentPoolController.php](../backend/app/Http/Controllers/Api/TalentPoolController.php), [openapi.json](../backend/resources/openapi.json), [api.php](../backend/routes/api.php), [page.tsx](../frontend/src/app/(dashboard)/jobseeker/applications/page.tsx), [openapi.ts](../frontend/src/infrastructure/http/generated/openapi.ts), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [TalentConsents.php](../backend/app/Infrastructure/Persistence/Eloquent/TalentConsents.php), [2026_12_14_000004_consent_dates.php](../backend/database/migrations/2026_12_14_000004_consent_dates.php), [TalentConsentTest.php](../backend/tests/Feature/TalentConsentTest.php), [ConsentDashboard.tsx](../frontend/src/features/applications/presentation/components/ConsentDashboard.tsx), [consents.test.tsx](../frontend/tests/consents.test.tsx)
+
+**Verification** — Pint, regenerated types, isolated Pest with 10 assertions and Vitest passed.
+
+**Limitations** — Full release checks are recorded under G10.
+
+**Commit** — Search history for G05 on jobboard/indexed-backlog.

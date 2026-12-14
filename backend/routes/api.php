@@ -356,6 +356,9 @@ Route::middleware('auth:sanctum')->controller(CandidatePlanningController::class
     Route::post('/offers/{offer}/extension', 'extension')->where('offer', '[a-f0-9]{32}');
 });
 Route::middleware('auth:sanctum')->controller(TalentPoolController::class)->group(function () {
+    Route::get('/jobseeker/consents', 'memberships');
+    Route::put('/jobseeker/consents/{member}', 'manage')->whereNumber('member');
+    Route::delete('/jobseeker/consents/{member}', 'manage')->whereNumber('member');
     Route::get('/jobseeker/applications/{jobApplication}/talent', 'consent')->whereNumber('jobApplication');
     Route::post('/jobseeker/applications/{jobApplication}/talent', 'consent')->whereNumber('jobApplication');
     Route::delete('/jobseeker/applications/{jobApplication}/talent', 'consent')->whereNumber('jobApplication');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Middleware\RecruitingWorkspaceAccess;
 use App\Http\Requests\Api\JobListings\ManageSavedJobListingsRequest;
+use App\Infrastructure\Persistence\Eloquent\TalentConsents;
 use App\Models\JobListing;
 use App\Models\User;
 use App\Notifications\TalentInvitation;
@@ -15,6 +16,26 @@ use Illuminate\Support\Facades\DB;
 
 final class TalentPoolController
 {
+    public function memberships(ManageSavedJobListingsRequest $request, TalentConsents $consents): JsonResponse
+    {
+        return ApiResponse::success(['items' => $consents->active($request->user()->id)])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function manage(ManageSavedJobListingsRequest $request, int $member): JsonResponse
+    {
+        return DB::transaction(function () use ($request, $member) {
+            $row = DB::table('talent_memberships')->where('candidate_id', $request->user()->id)->where('id', $member)->where('expires_at', '>', now('UTC'));
+            abort_unless((clone $row)->lockForUpdate()->first(), 404);
+            if ($request->isMethod('put')) {
+                $row->update(['consented_at' => now('UTC'), 'expires_at' => now('UTC')->addDays(90)]);
+            } else {
+                $row->delete();
+            }
+
+            return ApiResponse::success(['id' => $member]);
+        });
+    }
+
     public function consent(ManageSavedJobListingsRequest $request, int $jobApplication): JsonResponse
     {
         return DB::transaction(function () use ($request, $jobApplication) {
@@ -29,7 +50,7 @@ final class TalentPoolController
             }
             if ($request->isMethod('post')) {
                 (clone $members)->where('expires_at', '<=', now('UTC'))->delete();
-                DB::table('talent_memberships')->insertOrIgnore($pair + ['application_id' => $jobApplication, 'expires_at' => now('UTC')->addDays(90)]);
+                DB::table('talent_memberships')->insertOrIgnore($pair + ['application_id' => $jobApplication, 'consented_at' => now('UTC'), 'expires_at' => now('UTC')->addDays(90)]);
             }
             $expiry = $members->where('expires_at', '>', now('UTC'))->value('expires_at');
 
