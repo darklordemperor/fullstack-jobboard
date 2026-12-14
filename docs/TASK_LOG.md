@@ -1688,9 +1688,9 @@ Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candi
 
 **Changes** — Expose up to 100 workspace rubric versions, average the current criteria, retain superseded answers and reasons and prevent caching.
 
-**Files** — [InterviewScorecardController.php](../backend/app/Http/Controllers/Api/InterviewScorecardController.php), [EloquentInterviewScorecards.php](../backend/app/Infrastructure/Persistence/Eloquent/EloquentInterviewScorecards.php), [openapi.json](../backend/resources/openapi.json), [InterviewScorecard.tsx](../frontend/src/features/interviews/presentation/components/InterviewScorecard.tsx), [openapi.ts](../frontend/src/infrastructure/http/generated/openapi.ts), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [NaNRecruitingWorkflowApiTest.php](../NaNRecruitingWorkflowApiTest.php), [NaNrecruitingProgress.test.tsx](../NaNrecruitingProgress.test.tsx), [2026_12_14_000006_score_revisions.php](../backend/database/migrations/2026_12_14_000006_score_revisions.php)
+**Files** — [InterviewScorecardController.php](../backend/app/Http/Controllers/Api/InterviewScorecardController.php), [EloquentInterviewScorecards.php](../backend/app/Infrastructure/Persistence/Eloquent/EloquentInterviewScorecards.php), [openapi.json](../backend/resources/openapi.json), [InterviewScorecard.tsx](../frontend/src/features/interviews/presentation/components/InterviewScorecard.tsx), [openapi.ts](../frontend/src/infrastructure/http/generated/openapi.ts), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [RecruitingWorkflowApiTest.php](../backend/tests/Feature/RecruitingWorkflowApiTest.php), [recruitingProgress.test.tsx](../frontend/tests/recruitingProgress.test.tsx), [2026_12_14_000006_score_revisions.php](../backend/database/migrations/2026_12_14_000006_score_revisions.php)
 
-**Verification** — 7 isolated Pest cases with 80 assertions and 4 Vitest cases passed. Generated API types and formatted PHP.
+**Verification** — After moving two misplaced test fragments into the discovered suites, 8 isolated Pest cases with 94 assertions and 5 Vitest cases passed. Generated API types and formatted PHP.
 
 **Limitations** — Historical edits before the migration cannot be reconstructed.
 
