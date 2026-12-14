@@ -57,10 +57,17 @@ DB::listen(function () use (&$queries) {
 $owner = User::factory()->create(['role' => 'employer']);
 
 $cases = ['thai-wide' => 'งาน', 'thai-rare' => 'บัญชี', 'english-wide' => 'Engineer', 'english-rare' => 'cobalt', 'mixed-wide' => 'งาน API', 'mixed-rare' => 'ระบบ Rust'];
+$combined = ($argv[1] ?? '') === 'combined';
+if ($combined) {
+    $cases = ['thai-rare' => 'บัญชี', 'english-wide' => 'Engineer', 'mixed-wide' => 'งาน API'];
+}
 $users = [];
 foreach ($cases as $key => $term) {
     $user = User::factory()->create(['role' => 'jobseeker']);
     $users[$key] = $user->id;
+    if ($combined) {
+        DB::table('saved_job_searches')->insert(['user_id' => $user->id, 'name' => 'Combined', 'filters' => json_encode(['location' => 'Bangkok', 'salaryFloor' => 65000, 'salaryCap' => 85000, 'workMode' => 'remote'])]);
+    }
     DB::table('career_profiles')->insert(['jobseeker_id' => $user->id, 'details' => json_encode(['skills' => [$term]])]);
 }
 $row = JobListing::factory()->published()->make(['employer_id' => $owner->id, 'published_at' => now()->subDays(5)])->getAttributes();
@@ -73,6 +80,12 @@ foreach ([10000, 100000] as $size) {
             $title = ['บัญชี', 'Cobalt', 'ระบบ RUST'][$i % 3];
         }
         $row['title'] = $title;
+        if ($combined) {
+            $row['location'] = $i % 4 === 0 ? 'Bangkok' : 'Chiang Mai';
+            $row['work_mode'] = $i % 5 === 0 ? 'remote' : 'hybrid';
+            $row['salary_minimum'] = $i % 7 === 0 ? 70000 : 30000;
+            $row['salary_maximum'] = $row['salary_minimum'] + 10000;
+        }
         $row['description'] = str_repeat(['พัฒนา ', 'general ', 'ทีม Dev '][$i % 3], 18);
         $batch[] = $row;
         if (count($batch) === 250) {
@@ -83,10 +96,36 @@ foreach ([10000, 100000] as $size) {
     $reference = array_fill_keys(array_keys($cases), []);
     // All publication times tie, so a full descending ID scan gives the tie order.
     $count = 0;
-    foreach (JobListing::query()->acceptingApplications()->select(['id', 'title', 'description'])->orderByDesc('id')->toBase()->cursor() as $job) {
+    foreach (JobListing::query()->acceptingApplications()->select(['id', 'title', 'description', 'salary_minimum', 'salary_maximum', 'location', 'work_mode'])->orderByDesc('id')->toBase()->cursor() as $job) {
         $count++;
         foreach ($cases as $key => $term) {
             $hit = mb_stripos($job->title.' '.$job->description, $term) !== false;
+            if ($combined) {
+                $points = [];
+                if ($hit) {
+                    $points['skills'] = 30;
+                }
+                if ($job->salary_maximum >= 65000 && $job->salary_minimum <= 85000) {
+                    $points['salary'] = 15;
+                }
+                if ($job->location === 'Bangkok') {
+                    $points['location'] = 15;
+                }
+                if ($job->work_mode === 'remote') {
+                    $points['mode'] = 10;
+                }
+                $score = array_sum($points);
+                // ID order is descending. Later equal scores never displace an earlier row.
+                if (count($reference[$key]) < 10 || $score > $reference[$key][9][1]) {
+                    $reference[$key][] = [$job->id, $score, array_keys($points)];
+                    usort($reference[$key], fn ($a, $b) => [$b[1], $b[0]] <=> [$a[1], $a[0]]);
+                    if (count($reference[$key]) > 10) {
+                        array_pop($reference[$key]);
+                    }
+                }
+
+                continue;
+            }
             if (($hit && count($reference[$key]) < 20) || count($reference[$key]) < 10) {
                 $reference[$key][] = [$job->id, $hit ? 30 : 0, $hit ? ['skills'] : []];
             }
@@ -118,7 +157,9 @@ foreach ([10000, 100000] as $size) {
             sort($times);
             $metrics[] = sprintf('%s %.2f %.2f %.1f %d', $mode, $times[2], $times[4], $peak / 1048576, $queries);
         }
+        $previous = Cache::get('ranking:catalog');
         JobRecommendations::invalidate();
+        verifyBenchmark(Cache::get('ranking:catalog') !== $previous, 'Invalidation did not change the ranking key');
         $barrier = 'ready:'.bin2hex(random_bytes(10));
         Cache::put($barrier, 0, 60);
         $readers = [];

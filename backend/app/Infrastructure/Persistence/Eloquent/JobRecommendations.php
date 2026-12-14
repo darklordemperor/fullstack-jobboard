@@ -58,11 +58,25 @@ final readonly class JobRecommendations
         // Keep the ten newest zero-score candidates as well as every possible positive match.
         if ($query->getConnection()->getDriverName() === 'mysql') {
             // A perfect score cannot be beaten. Newer rows also win every equal-score tie.
-            $recent = (clone $query)->latest('published_at')->orderByDesc('id')->limit(96)->get();
+            $ordered = (clone $query)->latest('published_at')->orderByDesc('id');
+            $recent = (clone $ordered)->limit(96)->get();
+            // For combined searches, inspect the newest rows satisfying all structured
+            // signals first. The exact PHP scorer still has to confirm ten perfect hits.
+            $probe = $recent;
+            if ($signals['salary'] && $signals['location'] && $signals['mode']) {
+                $probe = $ordered->whereIn('location', $signals['location'])
+                    ->whereIn('work_mode', $signals['mode'])
+                    ->where(function ($ranges) use ($signals) {
+                        foreach ($signals['salary'] as [$floor, $cap]) {
+                            $ranges->orWhere(fn ($range) => $range->where('salary_maximum', '>=', $floor)
+                                ->where('salary_minimum', '<=', $cap));
+                        }
+                    })->limit(96)->get();
+            }
             $weights = ['terms' => 30, 'category' => 20, 'salary' => 15, 'location' => 15, 'employment' => 10, 'mode' => 10];
             $maximum = array_sum(array_intersect_key($weights, array_filter($signals)));
             $perfect = [];
-            foreach ($recent as $job) {
+            foreach ($probe as $job) {
                 $points = self::matches($job, $signals);
                 if (array_sum($points) === $maximum) {
                     $perfect[] = ['id' => $job->id, 'score' => $maximum, 'reasons' => array_keys($points), 'published' => $job->published_at];
