@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Api\Auth\RegisteredUserController;
 use App\Http\Controllers\Api\CandidateAccountClosureController;
 use App\Http\Controllers\Api\CandidateDataExportController;
+use App\Http\Controllers\Api\CandidatePlanningController;
 use App\Http\Controllers\Api\CareerProfileController;
 use App\Http\Controllers\Api\CompanyProfileController;
 use App\Http\Controllers\Api\DiscoveryController;
@@ -344,4 +345,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->whereNumber('interview');
     Route::post('/jobseeker/interviews/{interview}/reschedule-requests', [InterviewController::class, 'proposeReschedule'])
         ->whereNumber('interview');
+});
+
+Route::middleware('auth:sanctum')->controller(CandidatePlanningController::class)->group(function () {
+    Route::get('/jobseeker/compare-offers', 'offers');
 });
