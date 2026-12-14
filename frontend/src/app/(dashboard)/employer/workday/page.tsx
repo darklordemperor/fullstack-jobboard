@@ -2,6 +2,7 @@
 
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 
+import { TalentPool } from "@/features/applications/presentation/components/TalentPool";
 import { Rebalance } from "@/features/employer/presentation/Rebalance";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
@@ -90,6 +91,7 @@ export default function RecruiterWorkdayPage() {
       {!data && !error && <p role="status">{t("Loading today’s work…")}</p>}
       {data && <>
         <p className="text-sm text-slate-600"><time dateTime={data.date}>{new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-GB", { dateStyle: "long", timeZone: "Asia/Bangkok" }).format(new Date(data.date))}</time> · {t("Bangkok time")}</p>
+        <TalentPool/>
         {data.canConfigureStageLimits && <Rebalance key={reload} refresh={()=>setReload(v=>v+1)} />}
         {data.canConfigureStageLimits && <form onSubmit={saveAssignment} className="grid gap-3 rounded-lg border bg-white p-4 text-sm">
           <h2 className="font-bold">{t("Assignment rules")}</h2>
@@ -100,7 +102,7 @@ export default function RecruiterWorkdayPage() {
           <span>{t("Capacity")} <input className="w-24 rounded border px-2 py-1" name={"capacity-"+row.id} type="number" min="0" max="10000" placeholder="∞" defaultValue={row.capacity??""}/></span></label>)}
           {data.workloads?.length?<p>{t("Blank means unlimited. Zero pauses automatic assignment.")}</p>:null}
           {!!data.decisions?.length&&<details><summary>{t("Assignment decisions")}</summary>{data.decisions.map(d=><p key={d.application_id}>#{d.application_id} · {d.code==="least_loaded" ? [d.recruiterName??t("Former recruiter"),t("Fewest active applications"),d.active_count].join(" · ") : t(d.code==="capacity"?"At capacity":d.code==="unavailable"?"No available recruiter":d.reason)} · {d.decided_at} UTC</p>)}</details>}
-          <button disabled={saving} className="justify-self-start rounded bg-emerald-800 px-3 py-2 text-white">{t("Save assignment rules")}</button>
+          <button type="submit" disabled={saving} className="justify-self-start rounded bg-emerald-800 px-3 py-2 text-white">{t("Save assignment rules")}</button>
           {assignmentStatus && <p role={assignmentStatus === "error" ? "alert" : "status"}>{t(assignmentStatus === "error" ? "Could not save assignment rules." : "Assignment rules saved.")}</p>}
         </form>}
         <div className="grid gap-4 md:grid-cols-2">
@@ -125,7 +127,7 @@ export default function RecruiterWorkdayPage() {
             {(Object.keys(stages) as (keyof typeof stages)[]).map((stage) => <label key={stage} className="grid gap-1 text-sm">{t(stages[stage])} ({t("Days")})
               <input type="number" required min={1} max={365} name={stage} defaultValue={data.stageLimits?.[stage] ?? ""} className="w-24 rounded-md border border-slate-300 p-2" />
             </label>)}
-            <button disabled={saving} className="rounded-md bg-emerald-700 px-3 py-2 text-sm font-bold text-white">{t("Save stage limits")}</button>
+            <button type="submit" disabled={saving} className="rounded-md bg-emerald-700 px-3 py-2 text-sm font-bold text-white">{t("Save stage limits")}</button>
           </form>}
           {saveError && <p role="alert" className="text-rose-800">{t("Stage limits could not be saved.")}</p>}
           {data.stageLimits && data.overdueFilters && <form onSubmit={applyFilters} className="flex flex-wrap items-end gap-3">
@@ -141,7 +143,7 @@ export default function RecruiterWorkdayPage() {
               <option value="">{t("All")}</option><option value="0">{t("Unassigned")}</option>
               {data.overdueFilters.recruiters.map((recruiter) => <option key={recruiter.id} value={recruiter.id}>{recruiter.name}</option>)}
             </select></label>
-            <button className="rounded-md border px-3 py-2 text-sm font-semibold">{t("Apply filters")}</button>
+            <button type="submit" className="rounded-md border px-3 py-2 text-sm font-semibold">{t("Apply filters")}</button>
           </form>}
           {data.overduePagination && <p role="status" className="text-sm text-slate-700">{t("Total overdue applications")} {data.overduePagination.total}</p>}
           {data.stageLimits && !data.overdue?.length && <p className="text-sm text-slate-600">{t("No overdue applications.")}</p>}

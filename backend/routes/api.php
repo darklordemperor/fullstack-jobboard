@@ -39,6 +39,7 @@ use App\Http\Controllers\Api\RecruitingTeamController;
 use App\Http\Controllers\Api\SavedJobListingController;
 use App\Http\Controllers\Api\SavedJobSearchController;
 use App\Http\Controllers\Api\SavedResumeController;
+use App\Http\Controllers\Api\TalentPoolController;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\RecruitingWorkspaceAccess;
 use Illuminate\Support\Facades\Route;
@@ -353,4 +354,14 @@ Route::middleware('auth:sanctum')->controller(CandidatePlanningController::class
     Route::put('/jobseeker/goals', 'goals');
     Route::get('/offers/{offer}/extension', 'extension')->where('offer', '[a-f0-9]{32}');
     Route::post('/offers/{offer}/extension', 'extension')->where('offer', '[a-f0-9]{32}');
+});
+Route::middleware('auth:sanctum')->controller(TalentPoolController::class)->group(function () {
+    Route::get('/jobseeker/applications/{jobApplication}/talent', 'consent')->whereNumber('jobApplication');
+    Route::post('/jobseeker/applications/{jobApplication}/talent', 'consent')->whereNumber('jobApplication');
+    Route::delete('/jobseeker/applications/{jobApplication}/talent', 'consent')->whereNumber('jobApplication');
+    Route::middleware(RecruitingWorkspaceAccess::class.':applications')->group(function () {
+        Route::get('/employer/talent', 'index');
+        Route::put('/employer/talent/{member}', 'update')->whereNumber('member');
+        Route::post('/employer/talent/{member}/invite', 'update')->whereNumber('member');
+    });
 });

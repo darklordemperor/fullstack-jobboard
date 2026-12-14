@@ -150,3 +150,4 @@ Artisan::command('applications:run-reassignments', function (ScheduledReassignme
 Schedule::command('applications:run-reassignments')->everyMinute()->withoutOverlapping(10);
 
 Schedule::call(fn () => app(CandidateProgress::class)->summaries())->name('weekly-goals')->weeklyOn(1, '09:00')->timezone('Asia/Bangkok')->withoutOverlapping();
+Schedule::call(fn () => DB::table('talent_memberships')->where('expires_at', '<=', now('UTC'))->delete())->name('expire-talent')->hourly()->withoutOverlapping();
