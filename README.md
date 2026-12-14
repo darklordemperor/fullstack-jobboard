@@ -240,11 +240,21 @@ Two PHP processes use the Laravel API routes simultaneously. MySQL confirms both
 
 - workflow validation with actionlint;
 - Laravel formatting, clean-architecture boundaries, and the complete Pest suite;
-- generated OpenAPI type drift, frontend dependency audit, lint, typecheck, Vitest with 80% minimums for both line and branch coverage, and production build;
+- generated OpenAPI type drift, frontend dependency audit, lint, typecheck, Vitest with minimums of 90% line and 85% branch coverage, and production build;
 - a separate MySQL 8.0 job for concurrent writes in the hiring flow.
 - the isolated Docker/Playwright suite after its prerequisite jobs pass.
 
 Failed browser runs retain their Playwright report, trace, screenshot, and video artifacts for seven days. The same commands can be exercised locally with the backend test profile, the frontend npm scripts, and `bash scripts/test-e2e.sh`.
+
+### Verify a complete batch
+
+Run from a clean checkout in PowerShell 7.2 or later with Docker, Git, backend Composer dependencies and frontend npm dependencies installed. Use a dedicated SonarQube project with the previous-version period and the environment variables below. Analyze the pre-batch commit with `scripts/sonar-quality.ps1` first. For Batch G the baseline is `9432bcb`.
+
+```powershell
+./scripts/verify-release.ps1 -Baseline 9432bcb
+```
+
+The command tests SQLite migration, rollback and reapplication, checks OpenAPI drift, lint, types and the production build, and gives each browser a fresh Compose project. It runs Pest and Vitest coverage and checks SonarQube. Repeat scans for the same baseline share a project version so fixes remain part of the full batch comparison. Reserve the project for this run. Each run records logs, step results and a readiness report under `output/release/`. The verifier exits with a failure if evidence is missing or a check fails. It does not deploy. Hosted CI and the staging journey still require their own results.
 
 ### Reproduce SonarQube verification
 

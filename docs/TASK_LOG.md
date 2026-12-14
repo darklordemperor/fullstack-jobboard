@@ -1568,6 +1568,10 @@ Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candi
 
 **Remaining checks** — Review the open security findings, investigate the jsdom network errors, and verify the intended release revision in hosted CI and staging. No development database was migrated.
 
+## Batch G · 2026-12-14
+
+[Task and commit index](NEXT_TASKS.md#batch-g--2026-12-14). Batch F ends at 9432bcb.
+
 ### 2026-12-14 · G02 · fix(forms): declare submit and navigation button behavior
 
 **Status** — Completed
@@ -1743,3 +1747,19 @@ Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candi
 **Limitations** — Full release checks are recorded under G10.
 
 **Commit** — Search history for G06 on jobboard/indexed-backlog.
+
+### 2026-12-14 · G10 · ci(release): verify a batch and consolidate local readiness evidence
+
+**Status** — Completed
+
+**Goal** — Run release checks against a clean revision and record readiness.
+
+**Changes** — Add a PowerShell release runner, isolated browser runner, aggregate report and five fixture cases. Keep a stable SonarQube project version across retries from the same baseline. Record the actual Git revision separately. The report rejects a gate with no conditions.
+
+**Files** — [README.md](../README.md), [NEXT_TASKS.md](../docs/NEXT_TASKS.md), [README.md](../frontend/README.md), [sonar-quality.ps1](../scripts/sonar-quality.ps1), [release-report.ps1](../scripts/release-report.ps1), [test-release-report.ps1](../scripts/test-release-report.ps1), [verify-browsers.ps1](../scripts/verify-browsers.ps1), [verify-release.ps1](../scripts/verify-release.ps1)
+
+**Verification** — Application 8da8b25 against Batch F 9432bcb. All five report tests passed. The actual local report at output/batch-g/release/readiness.json passed every requirement. See measurements below.
+
+**Limitations** — Ran the checks in stages with cached Docker images and an isolated SonarQube instance. The new top-level wrapper was syntax checked. Its entire clean-install path was not run as a single command. Hosted CI and staging have not evaluated this revision.
+
+**Commit** — Search history for G10 on jobboard/indexed-backlog.

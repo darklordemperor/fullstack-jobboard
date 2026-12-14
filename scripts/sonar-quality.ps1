@@ -2,6 +2,8 @@
 [CmdletBinding()]
 param(
     [string] $ProjectKey = 'dashboard-api',
+    [string] $EvidenceDirectory,
+    [string] $BatchBase,
     [string] $ScannerImage = 'sonarsource/sonar-scanner-cli:latest'
 )
 
@@ -38,7 +40,7 @@ try {
     $coverageMounts = @('--volume', "${snapshot}:/snapshot.tar:ro", '--volume', "${report}:/quality", '--workdir', '/workspace')
 
     Invoke-Checked docker @('build', '--build-arg', 'ENABLE_PCOV=1', '--tag', $coverageImage, 'backend')
-    Invoke-Checked docker (@('run', '--rm', '--env-file', 'backend/.env.testing') + $coverageMounts + @(
+    Invoke-Checked docker (@('run', '--rm', '-e', 'BENCHMARK_RECOMMENDATIONS=1', '--env-file', 'backend/.env.testing') + $coverageMounts + @(
         $coverageImage, 'sh', '-ec', 'tar -xf /snapshot.tar && cd backend &&
             composer install --no-interaction --prefer-dist --no-progress &&
             php -d pcov.directory=/workspace/backend/app vendor/bin/pest --compact --coverage-clover /quality/backend-clover.raw.xml'))
@@ -72,9 +74,10 @@ try {
         throw 'The checkout changed during coverage collection.'
     }
 
+    $version=if($BatchBase){"batch-$BatchBase"}else{$commit}
     $scanner = @('run', '--rm', '--user', '0:0', '--volume', "${repo}:/usr/src", '--workdir', '/usr/src',
         '--env', 'SONAR_HOST_URL', '--env', 'SONAR_TOKEN', $ScannerImage,
-        "-Dsonar.projectKey=$ProjectKey", "-Dsonar.projectVersion=$commit", '-Dsonar.sourceEncoding=UTF-8',
+        "-Dsonar.projectKey=$ProjectKey", "-Dsonar.projectVersion=$version", "-Dsonar.scm.revision=$commit", '-Dsonar.sourceEncoding=UTF-8',
         '-Dsonar.sources=backend/app,frontend/src', '-Dsonar.tests=backend/tests,frontend/src,frontend/tests,frontend/e2e',
         '-Dsonar.test.inclusions=backend/tests/**/*.php,frontend/tests/**/*,frontend/e2e/**/*.spec.ts,frontend/src/**/*.test.ts,frontend/src/**/*.test.tsx',
         '-Dsonar.exclusions=frontend/src/**/generated/**,frontend/src/**/*.d.ts',
@@ -83,7 +86,18 @@ try {
         "-Dsonar.working.directory=$reportPath/scanner-work", '-Dsonar.qualitygate.wait=true')
 
     & docker @scanner 2>&1 | Tee-Object -FilePath (Join-Path $report 'scanner.log')
-    if ($LASTEXITCODE -ne 0) {
+    $scannerExit=$LASTEXITCODE
+    if($EvidenceDirectory) {
+        foreach($name in 'coverage-summary.json','backend-clover.xml','scanner.log'){
+            Copy-Item -LiteralPath (Join-Path $report $name) -Destination $EvidenceDirectory
+        }
+        $encoded=[uri]::EscapeDataString($ProjectKey)
+        $headers=@{Authorization="Bearer $env:SONAR_TOKEN"}
+        $measures='coverage,bugs,vulnerabilities,security_rating,reliability_rating,sqale_rating,duplicated_lines_density'
+        Invoke-RestMethod "$env:SONAR_HOST_URL/api/measures/component?component=$encoded&metricKeys=$measures" -Headers $headers -OutFile (Join-Path $EvidenceDirectory 'metrics.json')
+        Invoke-RestMethod "$env:SONAR_HOST_URL/api/qualitygates/project_status?projectKey=$encoded" -Headers $headers -OutFile (Join-Path $EvidenceDirectory 'gate.json')
+    }
+    if ($scannerExit -ne 0) {
         throw "SonarQube scan or quality gate failed. See $reportPath/scanner.log."
     }
 } finally {

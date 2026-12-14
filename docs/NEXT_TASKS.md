@@ -167,3 +167,20 @@ Implemented locally. The [task log](TASK_LOG.md#batch-f--2026-12-14) records che
 | 3 | F08 | Consented talent pool |
 | 4 | F09 | Combined recommendation benchmark |
 | 4 | F10 | Cross-browser release verification |
+
+## Batch G · 2026-12-14
+
+Implementation order follows estimated size. [The task log](TASK_LOG.md#batch-g--2026-12-14) contains validation results and release limitations.
+
+| Size | ID | Scope | Commit |
+| --- | --- | --- | --- |
+| Small | G02 | Explicit form actions and navigation buttons | 6f20540 |
+| Small | G04 | Thai and English planning, recruiting and notifications | fb3e3aa |
+| Medium | G01 | Verification link hashing and account translations | 9b04b9c |
+| Medium | G03 | Coverage, isolated network tests and admin stability | aaebdbc, ae4b243, 27f732a |
+| Medium | G05 | Candidate consent dashboard and export | 9c4f752 |
+| Medium | G06 | Personal offer weights and benefit parsing | bffdae9, 8da8b25 |
+| Medium | G07 | Invitation decisions and conversion | dfac537 |
+| Large | G08 | Shared rubric templates and score history | 7ee8afb, f0f86d3 |
+| Large | G09 | Hiring stage compliance and escalation | 2e2e2d9 |
+| Large | G10 | [Local release verification](../scripts/verify-release.ps1) | See task log |
