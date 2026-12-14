@@ -32,7 +32,7 @@ final readonly class ScheduledReassignments
     {
         return DB::table('reassignment_plans')->where('owner_id', $owner)
             ->orderByRaw("case when status='pending' then 0 else 1 end")->orderByDesc('id')->get()
-            ->map(fn ($p) => ['id' => $p->id, 'date' => $p->forecast_date, 'status' => $p->status, 'moves' => json_decode($p->moves, true, flags: JSON_THROW_ON_ERROR)])->all();
+            ->map(fn ($p) => ['id' => $p->id, 'date' => $p->forecast_date, 'status' => $p->status, 'conflicts' => json_decode($p->conflicts ?? '[]', true), 'excluded' => json_decode($p->excluded, true), 'moves' => json_decode($p->moves, true, flags: JSON_THROW_ON_ERROR)])->all();
     }
 
     public function cancel(int $owner, int $id): bool
@@ -75,7 +75,26 @@ final readonly class ScheduledReassignments
         $excluded = json_decode($plan->excluded, true, flags: JSON_THROW_ON_ERROR);
         $current = $this->rebalance->plan($owner, $excluded, null, $plan->forecast_date);
         // A partial replay can consume capacity needed by another move. Apply the approved set atomically.
-        if ($current['moves'] != json_decode($plan->moves, true, flags: JSON_THROW_ON_ERROR)) {
+        $approved = json_decode($plan->moves, true, flags: JSON_THROW_ON_ERROR);
+        if ($current['moves'] != $approved) {
+            $next = array_column($current['moves'], null, 'id');
+            $blocked = array_column($current['blocked'], 'reason', 'id');
+            $conflicts = [];
+            foreach ($approved as $move) {
+                $id = $move['id'];
+                if (($next[$id] ?? null) != $move) {
+                    $conflicts[] = ['id' => $id, 'reason' => $blocked[$id] ?? (isset($next[$id]) ? 'Assignment changed' : 'No longer eligible')];
+                }
+                unset($next[$id]);
+            }
+            foreach ($next as $move) {
+                $conflicts[] = ['id' => $move['id'], 'reason' => 'New assignment required'];
+            }
+            if (! $conflicts) {
+                $conflicts[] = ['id' => $approved[0]['id'], 'reason' => 'Assignment order changed'];
+            }
+            DB::table('reassignment_plans')->where('id', $plan->id)->update(['conflicts' => json_encode($conflicts, JSON_THROW_ON_ERROR)]);
+
             return 'skipped';
         }
         $this->rebalance->plan($owner, $excluded, $current['token'], $plan->forecast_date);

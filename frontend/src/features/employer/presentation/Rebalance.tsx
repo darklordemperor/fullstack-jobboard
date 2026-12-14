@@ -20,6 +20,8 @@ export function Rebalance({ refresh }: {refresh:()=>void}) {
   const [date,setDate]=useState<string>();
   type Scheduled = operations["scheduledReassignments"]["responses"][200]["content"]["application/json"]["data"]["items"];
   const [history,setHistory]=useState<Scheduled>();
+  const [today] = useState(()=>Date.now());
+  const [retryDates,setDates]=useState<Record<number,string>>({});
   const endpoint="/api/v1/employer/workday/reassignments";
   async function review(action:"list"|"schedule"|"cancel",id?:number) {
     setBusy(true);
@@ -92,6 +94,17 @@ export function Rebalance({ refresh }: {refresh:()=>void}) {
       {history?.map(item=><article className="mt-2 border-t py-2" key={item.id}>
         <strong>#{item.id} · {item.date} 09:00 Bangkok · {t(item.status)}</strong>
         {item.moves.map(move=><p key={move.id}>#{move.id} {move.title} · {move.from} → {move.to}</p>)}
+        {item.conflicts?.map(conflict=><p className="text-amber-900" key={conflict.id}>#{conflict.id} · {t(conflict.reason)}</p>)}
+        {["skipped","failed","expired"].includes(item.status)&&<form className="flex flex-wrap gap-3" onSubmit={e=>{
+          e.preventDefault();setPlan(undefined);void request(item.excluded??[],undefined,retryDates[item.id]);
+        }}>
+          <label>New date (Bangkok) <input required type="date" value={retryDates[item.id]??""}
+            min={new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok"}).format(today+86400000)}
+            max={new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok"}).format(today+30*86400000)}
+            onChange={e=>setDates({...retryDates,[item.id]:e.target.value})}/></label>
+          <button type="submit" className="underline">Preview a new plan</button>
+          <span>Recalculates the whole workspace with the original exclusions. Review all moves before scheduling.</span>
+        </form>}
         {item.status==="pending" && <button className="underline" onClick={()=>void review("cancel",item.id)}>{t("Cancel plan")} #{item.id}</button>}
       </article>)}
     </div>

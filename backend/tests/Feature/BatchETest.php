@@ -90,6 +90,10 @@ test('scheduled moves recheck the approved set and only execute once', function 
     foreach ([1, 2] as $i) {
         $this->artisan('applications:run-reassignments')->assertSuccessful();
     }
+    if ($case === 'changed') {
+        $conflicts = json_decode(DB::table('reassignment_plans')->value('conflicts'), true);
+        expect(array_column($conflicts, 'id'))->toContain($id);
+    }
     expect(DB::table('reassignment_plans')->value('status'))->toBe($status)
         ->and(DB::table('job_applications')->where('assigned_recruiter_id', $recruiter->id)->count())->toBe($case === 'ok' ? 2 : 0);
 })->with([['ok', 'completed'], ['cancel', 'cancelled'], ['changed', 'skipped'], ['leave', 'skipped'], ['access', 'skipped'], ['capacity', 'skipped'], ['owner', 'revoked']]);
