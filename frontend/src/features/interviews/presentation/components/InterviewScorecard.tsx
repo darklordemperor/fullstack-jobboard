@@ -1,6 +1,7 @@
 "use client";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
-import { useState } from "react";
+import {RubricLibrary} from "./RubricLibrary";
+import { useRef, useState } from "react";
 import { useRecruitingPanel } from "@/features/applications/presentation/hooks/useRecruitingPanel";
 
 type Answer = { score: number; reason: string };
@@ -44,6 +45,7 @@ export function InterviewScorecard({
   canScore?: boolean;
 }) {
   const t = useJobBoardText();
+  const criteriaInput=useRef<HTMLTextAreaElement>(null);
   const path = `/api/v1/employer/interviews/${interviewId}/scorecard`;
   const { data, busy, notice, submit } = useRecruitingPanel<Rubric>(path);
   return (
@@ -51,6 +53,7 @@ export function InterviewScorecard({
       <h3 className="font-bold">{t("Position scorecard")}</h3>
       {data && (
         <>
+          <RubricLibrary apply={value=>{if(criteriaInput.current)criteriaInput.current.value=value;}}/>
           <form
             key={data.version}
             className="grid gap-2"
@@ -79,7 +82,7 @@ export function InterviewScorecard({
             <label>
               {t("Assessment criteria, one per line")}
               <textarea
-                name="criteria"
+                ref={criteriaInput} name="criteria"
                 className="block w-full border"
                 defaultValue={data.criteria.join("\n")}
                 required

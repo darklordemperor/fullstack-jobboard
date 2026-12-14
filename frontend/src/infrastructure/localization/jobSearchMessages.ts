@@ -2,6 +2,14 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Scorecard library": "คลังแบบประเมิน",
+  "Find a template": "ค้นหาแม่แบบ",
+  "Template criteria, one per line": "เกณฑ์ของแม่แบบ หนึ่งรายการต่อบรรทัด",
+  "Save new version": "บันทึกเวอร์ชันใหม่",
+  "Save as new template": "บันทึกเป็นแม่แบบใหม่",
+  "Copy into position rubric": "คัดลอกลงเกณฑ์ตำแหน่ง",
+  "Archive this template?": "จัดเก็บแม่แบบนี้หรือไม่",
+  "Check template name, version and criteria. Refresh to retry.": "ตรวจสอบชื่อ รุ่น และเกณฑ์ แล้วลองอีกครั้ง",
   "Load account settings": "โหลดการตั้งค่าบัญชี",
   "Save to account": "บันทึกลงบัญชี",
   "No account preferences yet": "ยังไม่มีการตั้งค่าในบัญชี",

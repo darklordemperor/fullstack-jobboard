@@ -1878,3 +1878,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Uses the existing deadline email and in-app preferences.
 
 **Commit** — Search history for H06 on jobboard/indexed-backlog.
+
+### 2026-12-15 · H07 · feat(interviews): version and organize reusable scoring templates
+
+**Status** — Completed
+
+**Goal** — Reuse scorecards without rewriting evaluations.
+
+**Changes** — Added searchable named templates, duplication, archiving and version selection.
+
+**Files** — [openapi.json](../backend/resources/openapi.json), [api.php](../backend/routes/api.php), [InterviewScorecard.tsx](../frontend/src/features/interviews/presentation/components/InterviewScorecard.tsx), [openapi.ts](../frontend/src/infrastructure/http/generated/openapi.ts), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [RubricLibraryController.php](../backend/app/Http/Controllers/Api/RubricLibraryController.php), [2026_12_15_000002_rubric_library.php](../backend/database/migrations/2026_12_15_000002_rubric_library.php), [RubricLibraryTest.php](../backend/tests/Feature/RubricLibraryTest.php), [RubricLibrary.tsx](../frontend/src/features/interviews/presentation/components/RubricLibrary.tsx), [rubricLibrary.test.tsx](../frontend/tests/rubricLibrary.test.tsx)
+
+**Verification** — 9 Pest and 6 Vitest tests passed, Pint passed and types regenerated.
+
+**Limitations** — Full release checks are recorded under H10.
+
+**Commit** — Search history for H07 on jobboard/indexed-backlog.

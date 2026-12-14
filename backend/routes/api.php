@@ -37,6 +37,7 @@ use App\Http\Controllers\Api\RecruitingApplicationController;
 use App\Http\Controllers\Api\RecruitingCampaignEventController;
 use App\Http\Controllers\Api\RecruitingMessageTemplateController;
 use App\Http\Controllers\Api\RecruitingTeamController;
+use App\Http\Controllers\Api\RubricLibraryController;
 use App\Http\Controllers\Api\SavedJobListingController;
 use App\Http\Controllers\Api\SavedJobSearchController;
 use App\Http\Controllers\Api\SavedResumeController;
@@ -381,4 +382,8 @@ Route::middleware('auth:sanctum')->controller(TalentResponsesController::class)-
 Route::middleware('auth:sanctum')->controller(PlanningPreferencesController::class)->group(function () {
     Route::get('/jobseeker/planning-preferences', 'handle');
     Route::put('/jobseeker/planning-preferences', 'handle');
+});
+
+Route::middleware('auth:sanctum')->controller(RubricLibraryController::class)->group(function () {
+    Route::match(['get', 'post'], '/employer/interviews/rubric-library', 'library')->middleware(RecruitingWorkspaceAccess::class.':applications');
 });
