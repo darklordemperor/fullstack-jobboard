@@ -1798,3 +1798,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Full release checks are recorded under H10.
 
 **Commit** — Search history for H01 on jobboard/indexed-backlog.
+
+### 2026-12-15 · H02 · feat(offers): explain contributions and confirm resets
+
+**Status** — Completed
+
+**Goal** — Let candidates correct their comparisons.
+
+**Changes** — Show each weighted contribution, confirm default weights and clear individual ratings.
+
+**Files** — [OfferScoring.tsx](../frontend/src/features/applications/presentation/components/OfferScoring.tsx), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [offerScoring.test.tsx](../frontend/tests/offerScoring.test.tsx)
+
+**Verification** — All three scoring tests passed.
+
+**Limitations** — Full release checks are recorded under H10.
+
+**Commit** — Search history for H02 on jobboard/indexed-backlog.

@@ -28,6 +28,10 @@ function Preferences({offers,storageKey}:{offers:Offers;storageKey:string}){
   const [weights,set]=useState(()=>readWeights(storageKey));
   const [ratings,rate]=useState<Record<number,number[]>>({});
   const [error,fail]=useState(false);
+  function save(next:number[]){
+    set(next);
+    try {localStorage.setItem(storageKey,JSON.stringify(next));fail(false);}catch{fail(true);}
+  }
   function control(name:string,value:number,change:(v:number)=>void){
     return <select className="rounded border p-2" aria-label={name} value={value} onChange={e=>change(Number(e.target.value))}>
       {levels.map(v=><option key={v}>{v}</option>)}
@@ -36,19 +40,23 @@ function Preferences({offers,storageKey}:{offers:Offers;storageKey:string}){
   return <details className="mt-4 border-t py-3">
     <summary className="cursor-pointer font-bold">{t("Personal fit score")}</summary>
     <p>{t("Rate each offer from 0 to 5. Scores divide weighted ratings by the maximum. Only importance is saved on this browser.")}</p>
+    <button type="button" className="my-2 underline" onClick={()=>{
+      if(window.confirm(t("Restore default importance?"))) save(defaults);
+    }}>{t("Reset importance")}</button>
     {error&&<p role="alert">{t("Preferences could not be saved.")}</p>}
     <table className="w-full text-left"><thead><tr><th>{t("Factor")}</th><th>{t("Importance")}</th>
-      {offers.map(o=><th key={o.id}>{o.title} · {o.company}</th>)}</tr></thead>
+      {offers.map(o=><th key={o.id}>{o.title} · {o.company}
+        <button type="button" className="block font-normal underline" onClick={()=>{
+          if(window.confirm(t("Clear ratings for this offer?")))rate({...ratings,[o.id]:[0,0,0,0]});
+        }}>{t("Clear ratings")}</button></th>)}</tr></thead>
       <tbody>{factors.map((factor,i)=><tr key={factor}>
         <th>{t(factor)}</th><td>{control(t(factor)+" · "+t("Importance"),weights[i],v=>{
-          const next=weights.map((w,k)=>k===i?v:w);
-          set(next);
-          try {localStorage.setItem(storageKey,JSON.stringify(next));fail(false);}catch{fail(true);}
+          save(weights.map((w,k)=>k===i?v:w));
         })}</td>
         {offers.map(o=><td key={o.id}>{control(t(factor)+" · "+o.company+" · "+o.title,ratings[o.id]?.[i]??0,v=>{
           const next=[...(ratings[o.id]??[0,0,0,0])];next[i]=v;
           rate({...ratings,[o.id]:next});
-        })}</td>)}
+        })}<span className="ml-2 text-xs">{weights[i]} × {ratings[o.id]?.[i]??0} = {weights[i]*(ratings[o.id]?.[i]??0)}</span></td>)}
       </tr>)}</tbody>
       <tfoot><tr><th colSpan={2}>{t("Weighted score")}</th>
         {offers.map(o=><td key={o.id} aria-live="polite">{score(weights,ratings[o.id]??[0,0,0,0])}</td>)}

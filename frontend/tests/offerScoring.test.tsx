@@ -26,3 +26,18 @@ it("isolates weights by account and keeps ratings ephemeral",()=>{
  act(()=>{ useAuthStore.setState({user:null}); });
  localStorage.clear();
 });
+
+it("confirms resets and isolates the selected offer",()=>{
+ useAuthStore.setState({user:{...useAuthStore.getState().user!,id:15}});
+ vi.spyOn(window,"confirm").mockReturnValueOnce(false).mockReturnValue(true);
+ render(<OfferScoring offers={[{id:1,company:"A",title:"QA"},{id:2,company:"B",title:"QA"}]}/>);
+ for(const label of ["Salary · Importance","Salary · A · QA","Salary · B · QA"])
+  fireEvent.change(screen.getByLabelText(label),{target:{value:"5"}});
+ fireEvent.click(screen.getByText("Reset importance"));
+ expect(screen.getAllByText("5 × 5 = 25")).toHaveLength(2);
+ fireEvent.click(screen.getAllByText("Clear ratings")[0]);
+ fireEvent.click(screen.getByText("Reset importance"));
+ expect(screen.getByText("3 × 5 = 15")).toBeTruthy();
+ expect(screen.getByText("0 / 60 · 0%")).toBeTruthy();
+ cleanup();useAuthStore.setState({user:null});localStorage.clear();
+});

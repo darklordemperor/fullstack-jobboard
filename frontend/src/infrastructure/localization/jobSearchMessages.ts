@@ -2,6 +2,10 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Restore default importance?": "คืนค่าน้ำหนักเริ่มต้นหรือไม่",
+  "Reset importance": "คืนค่าน้ำหนัก",
+  "Clear ratings for this offer?": "ล้างคะแนนข้อเสนอนี้หรือไม่",
+  "Clear ratings": "ล้างคะแนน",
   "Invited on": "วันที่เชิญ",
   "Expires soon": "ใกล้หมดอายุ",
   "Average hours to change stage": "ชั่วโมงเฉลี่ยก่อนเปลี่ยนขั้นตอน",
