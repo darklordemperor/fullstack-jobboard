@@ -1778,3 +1778,23 @@ Release tooling commit `246e9c8` follows the tested application revision `8da8b2
 | Report | The release report passed five fixture cases and the real evidence. The final report accepts the nonnumeric Sonar alert status separately from numeric metrics. |
 
 **Release decision** — Local checks passed. Production promotion still depends on hosted CI and staging. Existing verification emails issued before the hash change require resending. Invitations without original timestamps expire on migration.
+
+## Batch H · 2026-12-15
+
+Batch G baseline is fbf5280.
+
+### 2026-12-15 · H01 · feat(invitations): show expiry and retire overdue decisions
+
+**Status** — Completed
+
+**Goal** — Make invitation timing visible.
+
+**Changes** — Use the earlier of membership expiry and 14 days. Localize dates and highlight the last 48 hours.
+
+**Files** — [TalentResponsesController.php](../backend/app/Http/Controllers/Api/TalentResponsesController.php), [openapi.json](../backend/resources/openapi.json), [InvitationLifecycleTest.php](../backend/tests/Feature/InvitationLifecycleTest.php), [Invitations.tsx](../frontend/src/features/applications/presentation/components/Invitations.tsx), [openapi.ts](../frontend/src/infrastructure/http/generated/openapi.ts), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [invitations.test.tsx](../frontend/tests/invitations.test.tsx)
+
+**Verification** — Pint, Pest with 26 assertions, type generation and 5 Vitest cases passed.
+
+**Limitations** — Full release checks are recorded under H10.
+
+**Commit** — Search history for H01 on jobboard/indexed-backlog.

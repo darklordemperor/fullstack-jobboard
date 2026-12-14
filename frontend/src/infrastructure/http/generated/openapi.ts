@@ -4446,6 +4446,8 @@ export interface operations {
                                 title: string;
                                 status: string;
                                 applied: boolean;
+                                invitedAt: string | null;
+                                expiresAt: string | null;
                             }[];
                         };
                     };
@@ -4567,6 +4569,8 @@ export interface operations {
                                 title: string;
                                 status: string;
                                 applied: boolean;
+                                invitedAt: string | null;
+                                expiresAt: string | null;
                             }[];
                         };
                     };

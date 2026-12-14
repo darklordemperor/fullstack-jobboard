@@ -27,14 +27,16 @@ final class TalentResponsesController
         $rows = $this->scope($request)->join('job_listings as j', 'j.id', '=', 'i.listing_id')
             ->join('users as u', 'u.id', '=', $request->is('api/v1/employer/*') ? 'm.candidate_id' : 'm.owner_id')
             ->leftJoin('job_applications as a', fn ($q) => $q->on('a.job_listing_id', '=', 'i.listing_id')->on('a.applicant_id', '=', 'm.candidate_id')->on('a.created_at', '>=', 'i.invited_at'))
-            ->orderByDesc('i.invited_at')->get(['i.membership_id as member', 'i.listing_id as listing', 'i.status', 'i.invited_at', 'u.name', 'j.title', 'a.id as application']);
+            ->orderByDesc('i.invited_at')->get(['i.membership_id as member', 'i.listing_id as listing', 'i.status', 'i.invited_at', 'm.expires_at', 'u.name', 'j.title', 'a.id as application']);
         $open = JobListing::query()->acceptingApplications()->whereIn('id', $rows->pluck('listing'))->pluck('id')->flip();
         $items = $rows->map(function ($r) use ($open) {
-            if ($r->status === 'pending' && (! $open->has($r->listing) || CarbonImmutable::parse($r->invited_at, 'UTC')->addDays(14)->isPast())) {
+            $sent = $r->invited_at ? CarbonImmutable::parse($r->invited_at, 'UTC') : null;
+            $expires = $sent?->addDays(14)->min(CarbonImmutable::parse($r->expires_at, 'UTC'));
+            if ($r->status === 'pending' && (! $open->has($r->listing) || ! $expires?->isFuture())) {
                 $r->status = 'expired';
             }
 
-            return ['member' => $r->member, 'listing' => $r->listing, 'name' => $r->name, 'title' => $r->title, 'status' => $r->status, 'applied' => $r->application !== null];
+            return ['invitedAt' => $sent?->toISOString(), 'expiresAt' => $expires?->toISOString(), 'member' => $r->member, 'listing' => $r->listing, 'name' => $r->name, 'title' => $r->title, 'status' => $r->status, 'applied' => $r->application !== null];
         });
 
         return ApiResponse::success(['items' => $items])->header('Cache-Control', 'private, no-store');

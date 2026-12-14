@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { apiClient } from "@/infrastructure/http/apiClient";
 afterEach(()=>{ cleanup(); vi.restoreAllMocks(); });
@@ -21,4 +21,19 @@ it.each([["Accept invitation","accepted"],["Decline invitation","declined"],["Ca
 it("recovers from stale access",async()=>{
  vi.spyOn(apiClient,"get").mockRejectedValueOnce(new Error()).mockResolvedValue({data:{data:{items:[]}}});
  openPanel(<Invitations/>); fireEvent.click(await screen.findByText("Retry"));expect(await screen.findByText("No invitations")).toBeTruthy();
+});
+
+it("removes actions at expiry and flags the final 48 hours",async()=>{
+ vi.useFakeTimers();
+ try{
+ const now=Date.now();
+ const row={member:1,listing:3,title:"QA",name:"Studio",status:"pending",invitedAt:new Date(now-86400000).toISOString(),expiresAt:new Date(now+1000).toISOString()};
+ vi.spyOn(apiClient,"get").mockResolvedValue({data:{data:{items:[row]}}});
+ openPanel(<Invitations/>);
+ await act(async()=>{await vi.advanceTimersByTimeAsync(1);});
+ expect(screen.getByText(/Expires soon/)).toBeTruthy();
+ expect(screen.getByText("Accept invitation")).toBeTruthy();
+ await act(async()=>{await vi.advanceTimersByTimeAsync(1001);});
+ expect(screen.queryByText("Accept invitation")).toBeNull();
+ }finally{vi.useRealTimers();}
 });

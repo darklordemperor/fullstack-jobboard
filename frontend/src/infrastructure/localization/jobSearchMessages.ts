@@ -2,6 +2,8 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Invited on": "วันที่เชิญ",
+  "Expires soon": "ใกล้หมดอายุ",
   "Average hours to change stage": "ชั่วโมงเฉลี่ยก่อนเปลี่ยนขั้นตอน",
   "On time at current limits": "ตรงเวลาตามเกณฑ์ปัจจุบัน",
   "Current rubric average": "คะแนนเฉลี่ยตามเกณฑ์ปัจจุบัน",

@@ -39,7 +39,7 @@ test('invitation decisions are scoped, final, expiring and count actual applicat
             JobApplication::factory()->create(['applicant_id' => $candidate->id, 'job_listing_id' => $job->id]);
         }
     }
-    $this->getJson($inbox)->assertJsonFragment(['status' => 'expired'])->assertJsonFragment(['status' => 'cancelled']);
+    $this->getJson($inbox)->assertJsonStructure(['data' => ['items' => [['invitedAt', 'expiresAt']]]])->assertJsonFragment(['status' => 'expired'])->assertJsonFragment(['status' => 'cancelled']);
     Sanctum::actingAs($owner);
     $this->getJson("$pool/invitations")->assertJsonFragment(['applied' => true]);
 });
