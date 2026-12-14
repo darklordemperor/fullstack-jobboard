@@ -1647,3 +1647,19 @@ Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candi
 **Limitations** — Full release checks are recorded under G10.
 
 **Commit** — Search history for G05 on jobboard/indexed-backlog.
+
+### 2026-12-14 · G06 · feat(offers): compare personal fit with account-specific weights
+
+**Status** — Completed
+
+**Goal** — Compare four factors on a common scale.
+
+**Changes** — Candidates rate each factor themselves. Show weighted points and percentage. Store only weights locally per account, with an in-memory fallback.
+
+**Files** — [CandidatePlanning.tsx](../frontend/src/features/applications/presentation/components/CandidatePlanning.tsx), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [OfferScoring.tsx](../frontend/src/features/applications/presentation/components/OfferScoring.tsx), [offerScoring.test.tsx](../frontend/tests/offerScoring.test.tsx)
+
+**Verification** — 24 Vitest cases passed. Typecheck identified unrelated G03 test parameter types.
+
+**Limitations** — Browser-specific weights do not sync across devices.
+
+**Commit** — Search history for G06 on jobboard/indexed-backlog.

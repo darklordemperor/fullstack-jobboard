@@ -1,6 +1,7 @@
 "use client";
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useState } from "react";
+import { OfferScoring } from "./OfferScoring";
 import Link from "next/link";
 import { apiClient } from "@/infrastructure/http/apiClient";
 import type { operations } from "@/infrastructure/http/generated/openapi";
@@ -104,6 +105,7 @@ export function CompareOffers() {
               ))}
             </tbody>
           </table>
+          <OfferScoring offers={chosen}/>
         </div>
       )}
     </details>

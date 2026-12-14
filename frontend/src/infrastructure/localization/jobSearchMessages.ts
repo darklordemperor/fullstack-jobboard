@@ -2,6 +2,13 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Personal fit score": "คะแนนความเหมาะสม",
+  "Factor": "ปัจจัย",
+  "Importance": "ความสำคัญ",
+  "Weighted score": "คะแนนถ่วงน้ำหนัก",
+  "Preferences could not be saved.": "บันทึกการตั้งค่าไม่ได้",
+  "Rate each offer from 0 to 5. Scores divide weighted ratings by the maximum. Only importance is saved on this browser.": "ให้คะแนนแต่ละข้อเสนอจาก 0 ถึง 5 นำคะแนนถ่วงน้ำหนักหารด้วยคะแนนเต็ม บันทึกเฉพาะระดับความสำคัญในเบราว์เซอร์นี้",
+  "Salary": "เงินเดือน",
   "Talent pool privacy": "ความเป็นส่วนตัวในกลุ่มผู้สมัคร",
   "No active memberships": "ไม่มีสมาชิกที่ใช้งานอยู่",
   "days remaining": "วันที่เหลือ",
