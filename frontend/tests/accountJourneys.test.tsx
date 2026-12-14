@@ -102,3 +102,21 @@ it.each(["missing", "guest", "candidate", "accepted", "failed"])("handles the %s
     await screen.findByText(state === "failed" ? /Change rejected/ : /Invitation accepted\./);
   }
 });
+
+it("keeps candidate settings usable after field and connection errors",async()=>{
+  HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+  HTMLDialogElement.prototype.close=function(){this.open=false;};
+  const save=vi.fn().mockRejectedValueOnce(new AuthRequestError("Check fields",422,{name:["Missing name"],currentPassword:["Wrong password"],newPassword:["Too short"]}))
+    .mockRejectedValueOnce(new Error("Disconnected")).mockRejectedValueOnce(null);
+  const props={user:{...user,role:"jobseeker" as const},onClose:vi.fn(),onUpdateProfile:save};
+  const view=render(<AccountSettingsDialog isOpen {...props}/>);
+  submit(); await screen.findByText("Missing name");
+  screen.getByText("Wrong password"); screen.getByText("Too short");
+  submit(); await screen.findByText("Disconnected");
+  submit(); await screen.findByText("Could not update your account profile.");
+  const dialog=document.querySelector("dialog")!;
+  fireEvent.pointerUp(dialog,{clientX:10});
+  fireEvent.pointerDown(dialog,{clientX:10}); fireEvent.pointerUp(dialog,{clientX:10});
+  view.rerender(<AccountSettingsDialog isOpen={false} {...props}/>);
+  expect(dialog.open).toBe(false);
+});

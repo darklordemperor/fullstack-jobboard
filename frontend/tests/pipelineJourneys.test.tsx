@@ -64,3 +64,25 @@ it("retries failed stage loads and shows an empty stage", async () => {
   fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
   expect(await screen.findByText("No matching applicants.")).toBeTruthy();
 });
+
+it("retries recruiter lookup and clears an unavailable assignee",async()=>{
+  let offline=true;
+  dashboardApi({respond(req,body){
+    if(req.url.endsWith("/assignees")){
+      if(offline){offline=false;throw new Error("offline");}
+      return {data:{items:[{id:15,name:"Available"}]}};
+    }
+    if(req.url.endsWith("/applications")){
+      (body as {data:JobApplicationPage}).data.items[0].assignedRecruiterId=44;
+    }
+    return body;
+  }});
+  openPipeline();
+  fireEvent.click(await screen.findByText("Try again"));
+  await screen.findByText("Available");
+  const select=await screen.findByLabelText(/Recruiter for/);
+  screen.getByText("Unavailable recruiter");
+  fireEvent.change(select,{target:{value:""}});
+  fireEvent.click(screen.getByText("Save assignment"));
+  await screen.findByText(/Assignment cleared/);
+});

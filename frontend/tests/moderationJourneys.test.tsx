@@ -67,3 +67,38 @@ it.each(["hiring", "audit"])("validates the %s date range then requests the corr
   fill(/^To/, "2026-05-20"); fireEvent.submit(button.closest("form")!);
   await waitFor(() => expect(requests.some(r => r.params.from === "2026-05-15" && r.params.to === "2026-05-20")).toBe(true));
 });
+
+it("filters audit entries by actor and action then pages through results",async()=>{
+  const requests=dashboardApi({respond(req,body){
+    const data=(body as {data:{items:{action:string;id:number;previousValue:string|null}[];pagination:{lastPage:number;currentPage:number}}}).data;
+    data.pagination.lastPage=2;data.pagination.currentPage=Number(req.params.page??1);
+    data.items=["user_reactivated","user_suspended"].map((action,i)=>({...data.items[0],id:i+1,action,previousValue:null}));
+    return body;
+  }});
+  render(<AdminAuditLogPanel fullPage/>);
+  fireEvent.click(await screen.findByText("Next"));
+  await screen.findByText(/Page 2 of 2/);
+  fireEvent.click(screen.getByText("Previous"));
+  await screen.findByText(/Page 1 of 2/);
+  fireEvent.change(screen.getByRole("combobox"),{target:{value:"user_suspended"}});
+  fireEvent.change(screen.getByRole("spinbutton"),{target:{value:"7"}});
+  fireEvent.click(screen.getByText("Apply filters"));
+  fireEvent.change(screen.getByPlaceholderText(/Search actor/),{target:{value:" Pat "}});
+  await waitFor(()=>expect(JSON.stringify(requests.at(-1)?.params)).toContain("Pat"));
+});
+it.each([undefined,42])("exports a hiring funnel for listing %s",async listingId=>{
+  dashboardApi({respond(_,body){
+    const data=(body as {data:Record<string,unknown>}).data;
+    if(!listingId)Object.assign(data,{from:null,to:null,averageDaysToHire:null,conversion:{},sources:undefined,campaignFunnel:undefined});
+    else Object.assign(data,{sources:["search","untracked","referral"].map(source=>({source,applications:1})),campaignFunnel:[{campaign:"May",opened:3,started:2,submitted:1}]});
+    return body;
+  }});
+  const click=vi.spyOn(HTMLAnchorElement.prototype,"click").mockImplementation(()=>{});
+  const original=URL.createObjectURL;
+  URL.createObjectURL=vi.fn(()=>"blob:report");
+  try{
+    render(<HiringReport listingId={listingId}/>);
+    fireEvent.click(await screen.findByText("Download CSV"));
+    expect(click).toHaveBeenCalledOnce();
+  }finally{click.mockRestore();URL.createObjectURL=original;}
+});

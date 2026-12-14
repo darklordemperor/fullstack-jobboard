@@ -50,3 +50,19 @@ test('consent reminder respects preferences, expiry, renewal and duplicate deliv
     $this->putJson("/api/v1/jobseeker/consents/$id")->assertOk();
     expect($notice->shouldSend($u, 'database'))->toBeFalse();
 });
+
+test('searchable talent pool entries disappear immediately on withdrawal', function () {
+    $a = JobApplication::factory()->create();
+    Sanctum::actingAs($a->applicant);
+    $this->postJson("/api/v1/jobseeker/applications/{$a->id}/talent")->assertOk();
+    $id = DB::table('talent_memberships')->value('id');
+    DB::table('talent_memberships')->update(['tags' => 'Thai language']);
+    Sanctum::actingAs($a->jobListing->employer);
+    $url = '/api/v1/employer/talent?search=Thai';
+    $this->getJson($url)->assertOk()->assertJsonPath('data.items.0.id', $id);
+    $this->getJson($url.'&skill=absent')->assertJsonCount(0, 'data.items');
+    Sanctum::actingAs($a->applicant);
+    $this->deleteJson("/api/v1/jobseeker/consents/$id")->assertOk();
+    Sanctum::actingAs($a->jobListing->employer);
+    $this->getJson($url)->assertJsonCount(0, 'data.items');
+});

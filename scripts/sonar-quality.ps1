@@ -4,6 +4,8 @@ param(
     [string] $ProjectKey = 'dashboard-api',
     [string] $EvidenceDirectory,
     [string] $BatchBase,
+    # Optional local mode uses a trusted vendor/ tar, prebuilt PCOV image and installed frontend modules.
+    [string] $VendorArchive,
     [string] $ScannerImage = 'sonarsource/sonar-scanner-cli:latest'
 )
 
@@ -39,11 +41,17 @@ try {
     $coverageImage = 'jobboard-php-coverage'
     $coverageMounts = @('--volume', "${snapshot}:/snapshot.tar:ro", '--volume', "${report}:/quality", '--workdir', '/workspace')
 
-    Invoke-Checked docker @('build', '--build-arg', 'ENABLE_PCOV=1', '--tag', $coverageImage, 'backend')
+    if ($VendorArchive) {
+        $vendor=(Resolve-Path -LiteralPath $VendorArchive).Path
+        $coverageMounts+=@('--volume', "${vendor}:/vendor.tar:ro")
+        $install='tar xf /vendor.tar'
+    } else {
+        Invoke-Checked docker @('build', '--build-arg', 'ENABLE_PCOV=1', '--tag', $coverageImage, 'backend')
+        $install='composer install --no-interaction --prefer-dist --no-progress'
+    }
     Invoke-Checked docker (@('run', '--rm', '-e', 'BENCHMARK_RECOMMENDATIONS=1', '--env-file', 'backend/.env.testing') + $coverageMounts + @(
-        $coverageImage, 'sh', '-ec', 'tar -xf /snapshot.tar && cd backend &&
-            composer install --no-interaction --prefer-dist --no-progress &&
-            php -d pcov.directory=/workspace/backend/app vendor/bin/pest --compact --coverage-clover /quality/backend-clover.raw.xml'))
+        $coverageImage, 'sh', '-ec', "tar -xf /snapshot.tar && cd backend && $install &&
+            php -d pcov.directory=/workspace/backend/app vendor/bin/pest --compact --coverage-clover /quality/backend-clover.raw.xml"))
 
     $clover = Get-Content -Raw -LiteralPath (Join-Path $report 'backend-clover.raw.xml')
     if (-not $clover.Contains('/workspace/backend/app/')) {
@@ -52,11 +60,20 @@ try {
     $clover.Replace('/workspace/backend/app/', '/usr/src/backend/app/') |
         Set-Content -NoNewline -LiteralPath (Join-Path $report 'backend-clover.xml')
 
-    Invoke-Checked docker (@('run', '--rm') + $coverageMounts + @(
-        'node:20.20.2-alpine', 'sh', '-ec', 'tar -xf /snapshot.tar && cd frontend &&
-            npm ci && npm run test:coverage &&
-            cp coverage/lcov.info /quality/frontend-lcov.raw.info &&
-            cp coverage/coverage-summary.json /quality/'))
+    if ($VendorArchive) {
+        Push-Location frontend
+        try {
+            Invoke-Checked npm @('run','test:coverage')
+            Copy-Item coverage/lcov.info (Join-Path $report 'frontend-lcov.raw.info')
+            Copy-Item coverage/coverage-summary.json $report
+        } finally { Pop-Location }
+    } else {
+        Invoke-Checked docker (@('run', '--rm') + $coverageMounts + @(
+            'node:20.20.2-alpine', 'sh', '-ec', 'tar -xf /snapshot.tar && cd frontend &&
+                npm ci && npm run test:coverage &&
+                cp coverage/lcov.info /quality/frontend-lcov.raw.info &&
+                cp coverage/coverage-summary.json /quality/'))
+    }
     $lcov = Get-Content -LiteralPath (Join-Path $report 'frontend-lcov.raw.info')
     $mappedLcov = foreach ($line in $lcov) {
         if (-not $line.StartsWith('SF:')) {
@@ -75,8 +92,16 @@ try {
     }
 
     $version=if($BatchBase){"batch-$BatchBase"}else{$commit}
-    $scanner = @('run', '--rm', '--user', '0:0', '--volume', "${repo}:/usr/src", '--workdir', '/usr/src',
-        '--env', 'SONAR_HOST_URL', '--env', 'SONAR_TOKEN', $ScannerImage,
+    $scanner = @('run', '--rm', '--user', '0:0', '--env', 'SONAR_TOKEN', '--workdir', '/usr/src')
+    if($env:SONAR_DOCKER_NETWORK -and $env:SONAR_DOCKER_HOST_URL){
+        $scanner+=@('--network',$env:SONAR_DOCKER_NETWORK,'--env',"SONAR_HOST_URL=$env:SONAR_DOCKER_HOST_URL",
+            '--volume',"${snapshot}:/snapshot.tar:ro",'--volume',"${report}:/quality",'--entrypoint','sh',$ScannerImage,
+            '-ec','tar xf /snapshot.tar && exec sonar-scanner "$@"','scan','-Dsonar.scm.disabled=true')
+        $reportPath='/quality'
+    } else {
+        $scanner+=@('--volume', "${repo}:/usr/src",'--env','SONAR_HOST_URL',$ScannerImage)
+    }
+    $scanner+=@(
         "-Dsonar.projectKey=$ProjectKey", "-Dsonar.projectVersion=$version", "-Dsonar.scm.revision=$commit", '-Dsonar.sourceEncoding=UTF-8',
         '-Dsonar.sources=backend/app,frontend/src', '-Dsonar.tests=backend/tests,frontend/src,frontend/tests,frontend/e2e',
         '-Dsonar.test.inclusions=backend/tests/**/*.php,frontend/tests/**/*,frontend/e2e/**/*.spec.ts,frontend/src/**/*.test.ts,frontend/src/**/*.test.tsx',

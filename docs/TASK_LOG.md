@@ -1926,3 +1926,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Single employer, first page, one scorecard per interview. Inbox counts still scale with cohort size. Scorecard reads showed no consistent improvement.
 
 **Commit** — Search history for H09 on jobboard/indexed-backlog.
+
+### 2026-12-15 · H10 · test(release): exercise recovery paths and enforce Batch H quality thresholds
+
+**Status** — Partial
+
+**Goal** — Run the full release workflow against Batch G.
+
+**Changes** — Added scanner transport, pool withdrawal, reporting, settings, notification and recruiter journey tests. Corrected SLA button types. Raised local coverage requirements and supported a trusted dependency archive and private scanner network.
+
+**Files** — [TalentConsentTest.php](../backend/tests/Feature/TalentConsentTest.php), [SlaAnalytics.tsx](../frontend/src/features/employer/presentation/SlaAnalytics.tsx), [accountJourneys.test.tsx](../frontend/tests/accountJourneys.test.tsx), [dashboardJourneys.test.tsx](../frontend/tests/dashboardJourneys.test.tsx), [moderationJourneys.test.tsx](../frontend/tests/moderationJourneys.test.tsx), [notificationCenter.test.tsx](../frontend/tests/notificationCenter.test.tsx), [pipelineJourneys.test.tsx](../frontend/tests/pipelineJourneys.test.tsx), [release-report.ps1](../scripts/release-report.ps1), [sonar-quality.ps1](../scripts/sonar-quality.ps1), [verify-release.ps1](../scripts/verify-release.ps1), [ScannerTransportTest.php](../backend/tests/Feature/ScannerTransportTest.php), [releaseJourneys.test.tsx](../frontend/tests/releaseJourneys.test.tsx)
+
+**Verification** — Preflight Pest 238 and Vitest 937 passed before final extra regression cases. Focused consent and pipeline suites passed. Full revision evidence follows.
+
+**Limitations** — Pending local release verification, hosted CI and staging.
+
+**Commit** — Search history for H10 on jobboard/indexed-backlog.

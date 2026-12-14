@@ -43,7 +43,7 @@ export function SlaAnalytics({ listings, recruiters }: Readonly<{ listings: Opti
         {([["listing", "All listings", listings], ["recruiter", "All recruiters", recruiters]] as const).map(([name, label, options]) =>
           <select key={name} name={name} aria-label={t(label)}><option value="">{t(label)}</option>
             {options.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select>)}
-        <button className="font-semibold text-emerald-800 underline">{t("Compare stages")}</button>
+        <button type="submit" className="font-semibold text-emerald-800 underline">{t("Compare stages")}</button>
       </fieldset>
     </form>
     {status === "error" && <p role="alert">{t("Unable to load SLA trends.")}</p>}
@@ -52,7 +52,7 @@ export function SlaAnalytics({ listings, recruiters }: Readonly<{ listings: Opti
       <label><input type="checkbox" checked={rank} onChange={event => setRank(event.target.checked)}/> {t("Most delays first")}</label>
       <table className="w-full text-left text-sm"><thead><tr>{headings.map(h => <th className="p-2" key={h}>{t(h)}</th>)}</tr></thead>
       <tbody>{values.map(row => <tr className="border-t" key={row.slice(0,3).join("/")}>{row.map((v,i) => <td className="p-2" key={headings[i]}>{v ?? "—"}</td>)}</tr>)}</tbody></table>
-      <button onClick={download} className="mt-3 underline">{t("Export CSV")}</button>
+      <button type="button" onClick={download} className="mt-3 underline">{t("Export CSV")}</button>
     </div>}
   </details>;
 }

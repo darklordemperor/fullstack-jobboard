@@ -4,6 +4,7 @@ param(
     [Parameter(Mandatory)][string]$Baseline,
     [string]$ProjectKey='dashboard-api',
     [string]$BrowserOverride,
+    [string]$VendorArchive,
     [ValidateRange(1,3)][int]$Concurrency=1
 )
 $ErrorActionPreference='Stop'
@@ -51,8 +52,8 @@ try {
         }
         foreach($task in 'lint','typecheck','build'){Measure-Check $task { npm run $task }}
     } finally {Pop-Location}
+    Measure-Check tests { & "$PSScriptRoot/sonar-quality.ps1" -ProjectKey $ProjectKey -EvidenceDirectory $report -BatchBase $base -VendorArchive $VendorArchive }
     Measure-Check browsers { & "$PSScriptRoot/verify-browsers.ps1" -Report $report -Override $BrowserOverride -Concurrency $Concurrency }
-    Measure-Check tests { & "$PSScriptRoot/sonar-quality.ps1" -ProjectKey $ProjectKey -EvidenceDirectory $report -BatchBase $base }
     if((git rev-parse HEAD) -ne $revision -or (git status --porcelain)){throw 'Checkout changed during verification.'}
     & "$PSScriptRoot/release-report.ps1" -Report $report
 } finally {Pop-Location}

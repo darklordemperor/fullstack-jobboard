@@ -63,3 +63,22 @@ it("opens account settings from the session header and signs out to the login pa
   fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/login"));
 });
+
+it.each([true,false])("opens a notification link with unread=%s and a large badge",async unread=>{
+  const requests=dashboardApi({respond(req,body){
+    if(req.url==="/api/v1/notifications"){
+      const data=(body as {data:{items:{url:string|null;readAt:string|null;id:string}[];unreadCount:number}}).data;
+      data.unreadCount=15;
+      const row=data.items[0];
+      data.items=[{...row,url:"#detail",readAt:unread?null:"2026-01-01"},{...row,id:"extra",url:null}];
+    }
+    return body;
+  }});
+  render(<NotificationCenterDropdown/>);
+  await screen.findByText("9+"); open();
+  const link=await screen.findByRole("link",{name:/View details/});
+  fireEvent.keyDown(document,{key:"Tab"}); fireEvent.mouseDown(link);
+  await act(async()=>{fireEvent.click(link);});
+  await waitFor(()=>expect(screen.queryByRole("dialog")).toBeNull());
+  expect(requests.some(r=>r.method!=="get")).toBe(unread);
+});

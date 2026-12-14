@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, cleanup, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentType } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { apiClient } from "@/infrastructure/http/apiClient";
@@ -104,3 +104,25 @@ for (const failure of [false,true]){
    expect(screen.queryByRole("alert")).toBeNull();
  });
 }
+
+it("preserves application history filters during pagination and normalizes searches",async()=>{
+  window.history.replaceState(null,"","/jobseeker/applications");
+  vi.spyOn(apiClient,"get").mockImplementation(async url=>{
+    const data=contractResponse("get",url,url.endsWith("/jobseeker/applications")?"populated":"empty");
+    if(url.endsWith("/jobseeker/applications"))(data as {data:{pagination:{lastPage:number}}}).data.pagination.lastPage=3;
+    return {data};
+  });
+  const {default:Page}=await pages["../src/app/(dashboard)/jobseeker/applications/page.tsx"]();
+  const view=render(<Page/>);
+  const next=await screen.findByText("Next");
+  fireEvent.click(next);
+  expect(window.location.search).toContain("page=2"); view.rerender(<Page/>);
+  fireEvent.click(await screen.findByText("Previous"));
+  fireEvent.change(screen.getByLabelText("Filter application history by status"),{target:{value:"submitted"}});
+  expect(window.location.search).toContain("submitted"); view.rerender(<Page/>);
+  const search=screen.getByLabelText("Search application history");
+  fireEvent.change(search,{target:{value:" QA "}});
+  await waitFor(()=>expect(window.location.search).toContain("QA"));
+  view.rerender(<Page/>); fireEvent.click(screen.getByText("Clear"));
+  expect((search as HTMLInputElement).value).toBe("");
+});
