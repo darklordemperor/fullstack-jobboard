@@ -1695,3 +1695,19 @@ Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candi
 **Limitations** — Historical edits before the migration cannot be reconstructed.
 
 **Commit** — Search history for G08 on jobboard/indexed-backlog.
+
+### 2026-12-14 · G09 · feat(recruiting): measure stage compliance and escalate overdue work
+
+**Status** — Completed
+
+**Goal** — Extend the existing stage limits and overdue dashboard.
+
+**Changes** — Compute average hours to leave each stage, current overdue counts and percent meeting current limits. Recheck assignments, skip days off and notify the owner after one day overdue or immediately when the assignee is away.
+
+**Files** — [EloquentStageDurationReport.php](../backend/app/Infrastructure/Persistence/Eloquent/EloquentStageDurationReport.php), [RecruitingSlaReminders.php](../backend/app/Infrastructure/Persistence/Eloquent/RecruitingSlaReminders.php), [openapi.json](../backend/resources/openapi.json), [RecruitingWorkflowApiTest.php](../backend/tests/Feature/RecruitingWorkflowApiTest.php), [StageDurations.tsx](../frontend/src/features/applications/presentation/components/StageDurations.tsx), [openapi.ts](../frontend/src/infrastructure/http/generated/openapi.ts), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [recruitingProgress.test.tsx](../frontend/tests/recruitingProgress.test.tsx), [SlaCoverageTest.php](../backend/tests/Feature/SlaCoverageTest.php)
+
+**Verification** — 19 Pest tests with 220 assertions, four Vitest tests, Pint and API generation passed.
+
+**Limitations** — Compliance uses recorded transitions and current limits. Unassigned work retains its existing escalation policy.
+
+**Commit** — Search history for G09 on jobboard/indexed-backlog.

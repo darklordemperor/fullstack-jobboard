@@ -43,10 +43,11 @@ it.each(["employer","jobseeker"] as const)("completes only onboarding tasks assi
 it("orders waiting stages and paginates applicants within the selected stage", async () => {
   const calls = dashboardApi({ respond() { return { data: { stages: [
     { stage: "submitted", medianHours: null, waitingMedianHours: null, completed: 0, waiting: 2 },
-    { stage: "reviewing", medianHours: 6, waitingMedianHours: 12, completed: 1, waiting: 4 },
+    { stage: "reviewing", averageHours:7,compliance:80,overdue:1,medianHours: 6, waitingMedianHours: 12, completed: 1, waiting: 4 },
   ], applications: [{ id: 1, title: "Engineer", name: "Jane" }], lastPage: 2 } }; } });
   render(<StageDurations query="listing=42" />);
   const buttons = await screen.findAllByRole("button", { name: /waiting/ });
+  expect(screen.getByText(/80%/)).toBeTruthy();
   expect(buttons[0].textContent).toBe("4 waiting");
   fireEvent.click(buttons[0]);
   await screen.findByText("Waiting in reviewing");

@@ -14,7 +14,7 @@ final class RecruitingSlaReminders
 {
     public const array STAGES = ['submitted', 'reviewing', 'shortlisted'];
 
-    public function __construct(private readonly RecruitingTeamRepository $teams) {}
+    public function __construct(private readonly RecruitingTeamRepository $teams, private readonly RecruiterAvailability $availability) {}
 
     public function send(CarbonImmutable $now): int
     {
@@ -38,37 +38,61 @@ final class RecruitingSlaReminders
         return $sent;
     }
 
-    private function sendOne(int $id, stdClass $workspace, array $limits, CarbonImmutable $now): bool
+    private function sendOne(int $id, stdClass $workspace, array $limits, CarbonImmutable $now): int
     {
-        return DB::transaction(function () use ($id, $workspace, $limits, $now): bool {
+        return DB::transaction(function () use ($id, $workspace, $limits, $now): int {
             $item = DB::table('job_applications as a')->join('job_listings as j', 'j.id', '=', 'a.job_listing_id')
                 ->where('j.employer_id', $workspace->employer_id)->where('a.id', $id)
                 ->whereIn('a.status', self::STAGES)->whereNotNull('a.assigned_recruiter_id')
                 ->select('a.*', 'j.title')->lockForUpdate()->first();
             if ($item === null) {
-                return false;
+                return 0;
             }
             $entered = CarbonImmutable::parse($item->status_changed_at ?? $item->created_at, 'UTC');
             $due = $entered->addDays($limits[$item->status]);
             $recipient = User::query()->where('role', 'employer')->whereNull('suspended_at')->find($item->assigned_recruiter_id);
             if ($due->isAfter($now->addDay()) || $recipient === null) {
-                return false;
+                return 0;
             }
             $owner = (int) $workspace->employer_id;
             if ($owner !== $recipient->id && ! $this->teams->permissions($owner, $recipient->id, lock: false)?->manageApplications) {
-                return false;
+                return 0;
             }
             $overdue = $due->lessThanOrEqualTo($now);
-            $created = DB::table('recruiting_sla_deliveries')->insertOrIgnore([
-                'application_id' => $id, 'recruiter_id' => $recipient->id, 'stage' => $item->status,
-                'entered_at' => $entered->format('Y-m-d H:i:s.u'), 'event' => $overdue ? 'overdue' : 'due-soon',
-            ]);
-            if ($created !== 1) {
-                return false;
+            $sent = 0;
+            $away = $this->onLeave($recipient->id, $now);
+            if (! $away) {
+                $sent += (int) $this->deliver($item, $entered, $recipient, $owner, $overdue);
             }
-            $recipient->notifyNow(new RecruitingSlaReminder($id, $item->title, $overdue, $owner === $recipient->id ? null : $owner));
+            if ($overdue && $owner !== $recipient->id && ($due->addDay() <= $now || $away)) {
+                $manager = User::query()->where('role', 'employer')->whereNull('suspended_at')->find($owner);
+                if ($manager && ! $this->onLeave($owner, $now)) {
+                    $sent += (int) $this->deliver($item, $entered, $manager, $owner, true);
+                }
+            }
 
-            return true;
+            return $sent;
         }, 3);
+    }
+
+    private function onLeave(int $id, CarbonImmutable $now): bool
+    {
+        $rules = $this->availability->rules($id);
+
+        return $rules && in_array($now->setTimezone($rules['timezone'])->toDateString(), $rules['daysOff'], true);
+    }
+
+    private function deliver(object $item, CarbonImmutable $entered, User $recipient, int $owner, bool $overdue): bool
+    {
+        $created = DB::table('recruiting_sla_deliveries')->insertOrIgnore([
+            'application_id' => $item->id, 'recruiter_id' => $recipient->id, 'stage' => $item->status,
+            'entered_at' => $entered->format('Y-m-d H:i:s.u'), 'event' => $overdue ? 'overdue' : 'due-soon',
+        ]);
+        if (! $created) {
+            return false;
+        }
+        $recipient->notifyNow(new RecruitingSlaReminder($item->id, $item->title, $overdue, $owner === $recipient->id ? null : $owner));
+
+        return true;
     }
 }

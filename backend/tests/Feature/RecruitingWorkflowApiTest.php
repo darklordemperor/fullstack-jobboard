@@ -94,8 +94,9 @@ test('stage report separates completed time and current waiting age', function (
         DB::table('job_application_timeline_events')->insert(['job_application_id' => $app->id, 'type' => 'application_'.$stage, 'occurred_at' => now()->subHours($hours)]);
     }
     Sanctum::actingAs($app->jobListing->employer);
+    $this->putJson('/api/v1/employer/workday/stage-limits', ['submitted' => 1, 'reviewing' => 1, 'shortlisted' => 1])->assertOk();
     $this->getJson('/api/v1/employer/job-listings/stage-durations?stage=reviewing')->assertOk()
-        ->assertJsonPath('data.stages.0.medianHours', 4)->assertJsonPath('data.stages.1.waitingMedianHours', 5)->assertJsonPath('data.stages.1.waiting', 1)->assertJsonPath('data.applications.0.id', $app->id);
+        ->assertJsonPath('data.stages.0.averageHours', 4)->assertJsonPath('data.stages.0.compliance', 100)->assertJsonPath('data.stages.0.medianHours', 4)->assertJsonPath('data.stages.1.waitingMedianHours', 5)->assertJsonPath('data.stages.1.waiting', 1)->assertJsonPath('data.applications.0.id', $app->id);
 });
 
 test('onboarding templates are owner scoped and accepted offers keep their task snapshot', function () {

@@ -33,12 +33,17 @@ final class EloquentStageDurationReport implements StageDurationReport
             $previous = $next;
             $start = $time;
         }
-        foreach ((clone $cohort)->whereIn('a.status', array_keys($waiting))->select('a.status', 'a.status_changed_at')->cursor() as $row) {
-            $waiting[$row->status][] = max(0, $now - CarbonImmutable::parse($row->status_changed_at, 'UTC')->timestamp);
+        foreach ((clone $cohort)->whereIn('a.status', array_keys($waiting))->select('a.status', 'a.status_changed_at', 'a.created_at')->cursor() as $row) {
+            $waiting[$row->status][] = max(0, $now - CarbonImmutable::parse($row->status_changed_at ?? $row->created_at, 'UTC')->timestamp);
         }
+        $limits = json_decode(DB::table('recruiting_stage_limits')->where('employer_id', $owner)->value('days') ?? '{}', true);
         $rows = [];
         foreach ($durations as $name => $values) {
-            $rows[] = ['stage' => $name, 'completed' => count($values), 'medianHours' => $this->hours($values), 'waiting' => count($waiting[$name]), 'waitingMedianHours' => $this->hours($waiting[$name])];
+            $limit = isset($limits[$name]) ? $limits[$name] * 86400 : null;
+            $onTime = count(array_filter($values, fn ($v) => $v <= $limit));
+            $rows[] = ['averageHours' => $values ? round(array_sum($values) / count($values) / 3600, 2) : null,
+                'compliance' => $limit && $values ? round(100 * $onTime / count($values), 1) : null,
+                'overdue' => $limit ? count(array_filter($waiting[$name], fn ($v) => $v >= $limit)) : null, 'stage' => $name, 'completed' => count($values), 'medianHours' => $this->hours($values), 'waiting' => count($waiting[$name]), 'waitingMedianHours' => $this->hours($waiting[$name])];
         }
         $items = $stage === null ? null : $cohort->join('users as u', 'u.id', '=', 'a.applicant_id')->where('a.status', $stage)->orderBy('a.status_changed_at')->orderBy('a.id')
             ->paginate(20, ['a.id', 'u.name', 'j.title'], page: $page);

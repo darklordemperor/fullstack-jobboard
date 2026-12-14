@@ -6813,6 +6813,9 @@ export interface operations {
                                 stage?: string;
                                 waiting?: number;
                                 completed?: number;
+                                averageHours?: number | null;
+                                compliance?: number | null;
+                                overdue?: number | null;
                                 medianHours?: number | null;
                                 waitingMedianHours?: number | null;
                             }[];
