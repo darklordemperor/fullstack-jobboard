@@ -2,6 +2,10 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Invitation status": "สถานะคำเชิญ",
+  "Invited on (Bangkok)": "วันที่เชิญ (กรุงเทพฯ)",
+  "Filter invitations": "กรองคำเชิญ",
+  "Listing": "ประกาศงาน",
   "Previous feedback": "ความคิดเห็นเดิม",
   "Current feedback": "ความคิดเห็นปัจจุบัน",
   "Restore default importance?": "คืนค่าน้ำหนักเริ่มต้นหรือไม่",

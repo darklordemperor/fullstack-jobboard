@@ -37,3 +37,22 @@ it("removes actions at expiry and flags the final 48 hours",async()=>{
  expect(screen.queryByText("Accept invitation")).toBeNull();
  }finally{vi.useRealTimers();}
 });
+
+it("retains filters across pages and resets to page one",async()=>{
+ const get=vi.spyOn(apiClient,"get").mockImplementation(async(_,config)=>{
+  const p=config?.params as {page?:string};
+  return {data:{data:{items:[],page:Number(p.page??1),lastPage:2,counts:{accepted:21},applied:3}}};
+ });
+ openPanel(<Invitations employer/>);
+ await screen.findByText("1 / 2");
+ fireEvent.change(screen.getByLabelText("Invitation status"),{target:{value:"accepted"}});
+ fireEvent.click(screen.getByText("Filter invitations"));
+ await waitFor(()=>expect(get.mock.lastCall?.[1]?.params).toEqual({status:"accepted"}));
+ fireEvent.click(screen.getByText("Next"));
+ await screen.findByText("2 / 2");
+ expect(window.location.search).toContain("invite_status=accepted");
+ fireEvent.click(screen.getByText("Previous"));
+ await screen.findByText("1 / 2");
+ fireEvent.click(screen.getByText("Clear filters"));
+ await waitFor(()=>expect(get.mock.lastCall?.[1]?.params).toEqual({}));
+});

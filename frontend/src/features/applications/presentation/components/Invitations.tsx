@@ -4,13 +4,30 @@ import { apiClient } from "@/infrastructure/http/apiClient";
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import type { operations } from "@/infrastructure/http/generated/openapi";
 import Link from "next/link";
-type Items=operations["candidateInvitations"]["responses"][200]["content"]["application/json"]["data"]["items"];
+type Inbox=operations["candidateInvitations"]["responses"][200]["content"]["application/json"]["data"];
+type Items=Inbox["items"];
 export function Invitations({employer=false}:{employer?:boolean}){
  const t=useJobBoardText();
  const locale=useJobSearchLanguage();
  const [now,tick]=useState(()=>Date.now());
  const path=employer?"/api/v1/employer/talent/invitations":"/api/v1/jobseeker/invitations";
- const [items,set]=useState<Items>();
+ const [inbox,set]=useState<Inbox>();
+ const items=inbox?.items;
+ const [filters,filter]=useState<Record<string,string>>({});
+ function navigate(values:Record<string,string>){
+   const url=new URL(window.location.href);
+   for(const key of ["name","listing","date","status","page"]){
+     if(values[key])url.searchParams.set("invite_"+key,values[key]);
+     else url.searchParams.delete("invite_"+key);
+   }
+   window.history.replaceState(window.history.state,"",url);
+   filter(values);
+   void load(undefined,undefined,values);
+ }
+ function restore(){
+   const query=new URLSearchParams(window.location.search);
+   navigate(Object.fromEntries(["name","listing","date","status","page"].map(k=>[k,query.get("invite_"+k)??""])));
+ }
  const [error,fail]=useState(false);
  const [busy,wait]=useState(false);
  useEffect(()=>{
@@ -20,7 +37,7 @@ export function Invitations({employer=false}:{employer?:boolean}){
    const timer=setTimeout(()=>tick(Date.now()),Math.min(60000,remaining));
    return ()=>clearTimeout(timer);
  },[items,now]);
- async function load(item?:Items[number],status?:string){
+ async function load(item?:Items[number],status?:string,values=filters){
   fail(false);wait(true);
   try{
     if(item){
@@ -28,15 +45,35 @@ export function Invitations({employer=false}:{employer?:boolean}){
       await apiClient.put(path+"/"+item.member+"/"+item.listing,{status});
     }
     tick(Date.now());
-    set((await apiClient.get(path)).data.data.items);
+    set((await apiClient.get(path,{params:Object.fromEntries(Object.entries(values).filter(([,v])=>v))})).data.data);
   }catch{set(undefined);fail(true);}finally{wait(false);}
  }
- return <details className="rounded-xl border bg-white p-4 text-sm" onToggle={e=>{if(e.currentTarget.open)void load();}}>
+ return <details className="rounded-xl border bg-white p-4 text-sm" onToggle={e=>{if(e.currentTarget.open)restore();}}>
   <summary className="cursor-pointer font-bold">{t("Job invitations")}</summary>
   <p>{t("Invitations last up to 14 days. Accepting does not submit an application.")}</p>
+  <form key={JSON.stringify(filters)} className="flex flex-wrap gap-2 py-2" onSubmit={e=>{
+    e.preventDefault();
+    navigate(Object.fromEntries(Array.from(new FormData(e.currentTarget),([key,value])=>[key,String(value)])));
+  }}>
+    {["name","listing","date"].map(key=><label key={key}>{t(key==="name"?(employer?"Candidate":"Employer"):key==="date"?"Invited on (Bangkok)":"Listing")}
+      <input className="block rounded border p-2" type={key==="date"?"date":"text"} maxLength={100} name={key} defaultValue={filters[key]}/>
+    </label>)}
+    <select aria-label={t("Invitation status")} name="status" defaultValue={filters.status} className="rounded border p-2">
+      <option value="">{t("All statuses")}</option>
+      {["pending","accepted","declined","cancelled","expired"].map(k=><option key={k} value={k}>{t(k)}</option>)}
+    </select>
+    <button type="submit" disabled={busy}>{t("Filter invitations")}</button>
+    <button type="button" disabled={busy} onClick={()=>navigate({})}>{t("Clear filters")}</button>
+  </form>
+  {inbox?.counts&&<p>{Object.entries(inbox.counts).map(([k,n])=>t(k)+" "+n).join(" · ")}</p>}
+  {inbox&&inbox.lastPage>1&&<div className="flex gap-3">
+    <button type="button" disabled={busy||inbox.page===1} onClick={()=>navigate({...filters,page:String(inbox.page-1)})}>{t("Previous")}</button>
+    {inbox.page} / {inbox.lastPage}
+    <button type="button" disabled={busy||inbox.page===inbox.lastPage} onClick={()=>navigate({...filters,page:String(inbox.page+1)})}>{t("Next")}</button>
+  </div>}
   {error&&<button type="button" onClick={()=>void load()}>{t("Retry")}</button>}
   {items && <fieldset disabled={busy}>
-   {employer && <p>{t("Applications from active memberships")} · {items.filter(i=>i.applied).length} / {items.length}</p>}
+   {employer && <p>{t("Applications from active memberships")} · {inbox.applied} / {Object.values(inbox.counts??{}).reduce((a,b)=>a+b,0)}</p>}
    {!items.length&&<p>{t("No invitations")}</p>}
    {items.map(i=>{
     const left=i.expiresAt?Date.parse(i.expiresAt)-now:Infinity;

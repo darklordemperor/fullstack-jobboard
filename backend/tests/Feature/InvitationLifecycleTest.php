@@ -40,6 +40,9 @@ test('invitation decisions are scoped, final, expiring and count actual applicat
         }
     }
     $this->getJson($inbox)->assertJsonStructure(['data' => ['items' => [['invitedAt', 'expiresAt']]]])->assertJsonFragment(['status' => 'expired'])->assertJsonFragment(['status' => 'cancelled']);
+    $this->getJson($inbox.'?status=declined&page=7')->assertJsonCount(1, 'data.items')->assertJsonPath('data.counts.accepted', 1)->assertJsonPath('data.page', 1);
+    $this->getJson($inbox.'?listing=neverMatch999&name=missing&date=2025-01-01')->assertJsonCount(0, 'data.items');
+    $this->getJson($inbox.'?page=0')->assertUnprocessable();
     Sanctum::actingAs($owner);
     $this->getJson("$pool/invitations")->assertJsonFragment(['applied' => true]);
 });

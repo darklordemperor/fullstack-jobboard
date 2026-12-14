@@ -1830,3 +1830,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Full release checks are recorded under H10.
 
 **Commit** — Search history for H03 on jobboard/indexed-backlog.
+
+### 2026-12-15 · H04 · feat(invitations): paginate, count and filter invitations in SQL
+
+**Status** — Completed
+
+**Goal** — Keep invitation history usable as it grows.
+
+**Changes** — Return 20 rows, count all matching statuses and retain name, listing, Bangkok date, status and page in the URL.
+
+**Files** — [TalentResponsesController.php](../backend/app/Http/Controllers/Api/TalentResponsesController.php), [openapi.json](../backend/resources/openapi.json), [InvitationLifecycleTest.php](../backend/tests/Feature/InvitationLifecycleTest.php), [Invitations.tsx](../frontend/src/features/applications/presentation/components/Invitations.tsx), [openapi.ts](../frontend/src/infrastructure/http/generated/openapi.ts), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [invitations.test.tsx](../frontend/tests/invitations.test.tsx)
+
+**Verification** — Pint, API types, 31 Pest assertions and 6 Vitest tests passed.
+
+**Limitations** — Full release checks are recorded under H10.
+
+**Commit** — Search history for H04 on jobboard/indexed-backlog.

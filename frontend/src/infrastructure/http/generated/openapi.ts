@@ -4424,7 +4424,13 @@ export interface operations {
     };
     employerInvitations: {
         parameters: {
-            query?: never;
+            query?: {
+                name?: string;
+                listing?: string;
+                date?: string;
+                status?: string;
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -4449,6 +4455,16 @@ export interface operations {
                                 invitedAt: string | null;
                                 expiresAt: string | null;
                             }[];
+                            counts: {
+                                pending: number;
+                                accepted: number;
+                                cancelled: number;
+                                declined: number;
+                                expired: number;
+                            };
+                            page: number;
+                            lastPage: number;
+                            applied: number;
                         };
                     };
                 };
@@ -4547,7 +4563,13 @@ export interface operations {
     };
     candidateInvitations: {
         parameters: {
-            query?: never;
+            query?: {
+                name?: string;
+                listing?: string;
+                date?: string;
+                status?: string;
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -4572,6 +4594,16 @@ export interface operations {
                                 invitedAt: string | null;
                                 expiresAt: string | null;
                             }[];
+                            counts: {
+                                pending: number;
+                                accepted: number;
+                                cancelled: number;
+                                declined: number;
+                                expired: number;
+                            };
+                            page: number;
+                            lastPage: number;
+                            applied: number;
                         };
                     };
                 };
