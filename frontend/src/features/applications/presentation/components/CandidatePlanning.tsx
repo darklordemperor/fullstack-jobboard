@@ -1,4 +1,5 @@
 "use client";
+import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useState } from "react";
 import Link from "next/link";
 import { apiClient } from "@/infrastructure/http/apiClient";
@@ -9,12 +10,14 @@ type Extension = operations["readExtension"]["responses"][200]["content"]["appli
 const card = "rounded-xl border border-slate-200 bg-white p-4 text-sm";
 const button =
   "rounded-lg border border-emerald-700 px-3 py-2 font-semibold text-emerald-900 disabled:opacity-50";
-const date = (s: string) => new Date(s).toLocaleString(undefined, { timeZone: "Asia/Bangkok" });
-const missing = "Not specified";
+const date = (s: string, locale: string) => new Date(s).toLocaleString(locale, { timeZone: "Asia/Bangkok" });
 function benefit(terms: string) {
-  return /(?:^|\n)\s*(?:benefits|สวัสดิการ)\s*[:：]\s*([^\n]+)/i.exec(terms)?.[1] ?? "See full terms";
+  return /(?:^|\n)\s*(?:benefits|สวัสดิการ)\s*[:：]\s*([^\n]+)/i.exec(terms)?.[1];
 }
 export function CompareOffers() {
+  const t = useJobBoardText();
+  const language = useJobSearchLanguage();
+  const missing = t("Not specified");
   const [offers, setOffers] = useState<Offers>();
   const [ids, select] = useState<number[]>([]);
   const [error, fail] = useState(false);
@@ -32,17 +35,17 @@ export function CompareOffers() {
   const chosen = offers?.filter((item) => ids.includes(item.id)) ?? [];
   const rows = [
     [
-      "Listed salary",
+      t("Listed salary"),
       ...chosen.map((o) =>
         o.minimum == null && o.maximum == null
           ? missing
           : [o.currency, o.minimum ?? "?", "–", o.maximum ?? "?"].join(" "),
       ),
     ],
-    ["Work arrangement", ...chosen.map((o) => [o.mode, o.location].filter(Boolean).join(" · ") || missing)],
-    ["Benefits", ...chosen.map((o) => benefit(o.terms))],
-    ["Deadline (Bangkok)", ...chosen.map((o) => (o.deadline ? date(o.deadline) : missing))],
-    ["Offer terms", ...chosen.map((o) => o.terms)],
+    [t("Work arrangement"), ...chosen.map((o) => [o.mode, o.location].filter(Boolean).join(" · ") || missing)],
+    [t("Benefits"), ...chosen.map((o) => benefit(o.terms) ?? t("See full terms"))],
+    [t("Deadline (Bangkok)"), ...chosen.map((o) => (o.deadline ? date(o.deadline, language) : missing))],
+    [t("Offer terms"), ...chosen.map((o) => o.terms)],
   ];
   return (
     <details
@@ -51,13 +54,12 @@ export function CompareOffers() {
         if (e.currentTarget.open) void load();
       }}
     >
-      <summary className="cursor-pointer font-bold">Compare offers</summary>
-      {error && <button onClick={load}>Retry</button>}
-      {offers?.length === 0 && <p>No pending offers</p>}
+      <summary className="cursor-pointer font-bold">{t("Compare offers")}</summary>
+      {error && <button onClick={load}>{t("Retry")}</button>}
+      {offers?.length === 0 && <p>{t("No pending offers")}</p>}
       {!!offers?.length && (
         <p className="my-2">
-          Choose up to three offers. Salary and work arrangements come from the listing. Check the offer terms
-          for confirmed details.
+          {t("Choose up to three offers. Salary and work arrangements come from the listing. Check the offer terms for confirmed details.")}
         </p>
       )}
       {offers?.map((o) => (
@@ -76,7 +78,7 @@ export function CompareOffers() {
           <table className="w-full text-left">
             <thead>
               <tr>
-                <th>Compare</th>
+                <th>{t("Compare")}</th>
                 {chosen.map((o) => (
                   <th className="min-w-44 p-2" key={o.id}>
                     <Link className="underline" href={"/jobseeker/applications/" + o.id}>
@@ -108,6 +110,8 @@ export function CompareOffers() {
   );
 }
 export function WeeklyGoals() {
+  const t = useJobBoardText();
+  const language = useJobSearchLanguage();
   const [data, set] = useState<Progress>();
   const [status, message] = useState("");
   const [busy, wait] = useState(false);
@@ -121,9 +125,9 @@ export function WeeklyGoals() {
         ? await apiClient.put(path, { target: Number(form.get("target")), notify: form.has("notify") })
         : await apiClient.get(path);
       set(response.data.data);
-      message(form ? "Saved" : "");
+      message(form ? t("Saved") : "");
     } catch {
-      message("Could not update goals. Please retry.");
+      message(t("Could not update goals. Please retry."));
     } finally {
       wait(false);
     }
@@ -135,8 +139,8 @@ export function WeeklyGoals() {
         if (e.currentTarget.open && !data) void load();
       }}
     >
-      <summary className="cursor-pointer font-bold">Weekly application goals</summary>
-      <p role="status">{busy ? "Loading…" : status}</p>
+      <summary className="cursor-pointer font-bold">{t("Weekly application goals")}</summary>
+      <p role="status">{busy ? t("Loading…") : status}</p>
       {data && (
         <>
           <form
@@ -147,7 +151,7 @@ export function WeeklyGoals() {
             }}
           >
             <label>
-              Applications per week{" "}
+              {t("Applications per week")}{" "}
               <input
                 className="rounded border p-2"
                 type="number"
@@ -159,23 +163,23 @@ export function WeeklyGoals() {
               />
             </label>
             <label>
-              <input type="checkbox" name="notify" defaultChecked={data.notify} /> Monday in-app summary
+              <input type="checkbox" name="notify" defaultChecked={data.notify} /> {t("Monday in-app summary")}
             </label>
             <button type="submit" disabled={busy} className={button}>
-              Save goal
+              {t("Save goal")}
             </button>
           </form>
           {data.target && (
             <p>
-              This week · {data.weeks[0].applications}/{data.target}{" "}
-              <progress aria-label="Application goal" value={data.weeks[0].applications} max={data.target} />
+              {t("This week ·")} {data.weeks[0].applications}/{data.target}{" "}
+              <progress aria-label={t("Application goal")} value={data.weeks[0].applications} max={data.target} />
             </p>
           )}
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead>
                 <tr>
-                  {["Week of (Bangkok)", "Applications", "Interviews", "Offers"].map((k) => (
+                  {[t("Week of (Bangkok)"), t("Applications"), t("Interviews"), t("Offers")].map((k) => (
                     <th key={k} className="p-2">
                       {k}
                     </th>
@@ -185,7 +189,7 @@ export function WeeklyGoals() {
               <tbody>
                 {data.weeks.map((w) => (
                   <tr className="border-t" key={w.week}>
-                    <th className="p-2">{w.week}</th>
+                    <th className="p-2">{new Date(w.week+"T00:00:00+07:00").toLocaleDateString(language,{timeZone:"Asia/Bangkok"})}</th>
                     <td>{w.applications}</td>
                     <td>{w.interviews}</td>
                     <td>{w.offers}</td>
@@ -208,6 +212,8 @@ export function ExtensionRequest({
   employer: boolean;
   refresh: () => void;
 }) {
+  const t = useJobBoardText();
+  const language = useJobSearchLanguage();
   const [data, set] = useState<Extension>();
   const [days, choose] = useState(3);
   const [busy, wait] = useState(false),
@@ -236,20 +242,20 @@ export function ExtensionRequest({
         if (e.currentTarget.open) void load();
       }}
     >
-      <summary className="cursor-pointer font-bold">Offer deadline extension</summary>
-      {error && <p role="alert">Unable to update this offer. Refresh to check its deadline.</p>}
+      <summary className="cursor-pointer font-bold">{t("Offer deadline extension")}</summary>
+      {error && <p role="alert">{t("Unable to update this offer. Refresh to check its deadline.")}</p>}
       {data && (
         <fieldset disabled={busy} className="mt-2 flex flex-wrap items-center gap-3">
           {data.status ? (
             <p>
-              {data.status} · {data.until && date(data.until)} Bangkok
+              {t(data.status)} · {data.until && date(data.until, language)} {t("Bangkok")}
             </p>
           ) : employer ? (
-            <p>No request yet</p>
+            <p>{t("No request yet")}</p>
           ) : (
             <>
               <label>
-                Extra days{" "}
+                {t("Extra days")}{" "}
                 <select
                   className="rounded border p-2"
                   value={days}
@@ -261,17 +267,17 @@ export function ExtensionRequest({
                 </select>
               </label>
               <button className={button} onClick={() => void load("request")}>
-                Request extension
+                {t("Request extension")}
               </button>
             </>
           )}
           {employer && data.status === "requested" && (
             <>
               <button className={button} onClick={() => void load("approved")}>
-                Approve extension
+                {t("Approve extension")}
               </button>
               <button className={button} onClick={() => void load("rejected")}>
-                Decline extension
+                {t("Decline extension")}
               </button>
             </>
           )}

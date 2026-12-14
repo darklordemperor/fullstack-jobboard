@@ -1583,3 +1583,19 @@ Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candi
 **Limitations** — Full release checks are recorded under G10.
 
 **Commit** — Search history for G02 on jobboard/indexed-backlog.
+
+### 2026-12-14 · G04 · feat(i18n): translate candidate planning and talent workflows
+
+**Status** — Completed
+
+**Goal** — Support Thai and English for the new forms and notifications.
+
+**Changes** — Use the language provider for labels, validation feedback, Bangkok dates and conflicts. Translate summaries, invitations and the one-hour reminder using the recipient locale.
+
+**Files** — [GoalSummary.php](../backend/app/Notifications/GoalSummary.php), [TalentInvitation.php](../backend/app/Notifications/TalentInvitation.php), [th.json](../backend/lang/th.json), [CandidatePlanning.tsx](../frontend/src/features/applications/presentation/components/CandidatePlanning.tsx), [TalentPool.tsx](../frontend/src/features/applications/presentation/components/TalentPool.tsx), [Rebalance.tsx](../frontend/src/features/employer/presentation/Rebalance.tsx), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [planningLanguage.test.ts](../frontend/tests/planningLanguage.test.ts)
+
+**Verification** — Vitest passed 23 planning and localization cases.
+
+**Limitations** — Full release checks are recorded under G10.
+
+**Commit** — Search history for G04 on jobboard/indexed-backlog.

@@ -1,4 +1,8 @@
 {
+    "Weekly application progress": "ผลการสมัครงานประจำสัปดาห์",
+    "Invitation to apply": "คำเชิญให้สมัครงาน",
+    "Offer expires within an hour": "ข้อเสนอจะหมดอายุภายในหนึ่งชั่วโมง",
+    "%s · %d/%d applications, %d interviews, %d offers": "%s · สมัครงาน %d/%d ครั้ง สัมภาษณ์ %d ครั้ง ข้อเสนอ %d รายการ",
     "Application needs a recruiter": "ใบสมัครยังไม่มีผู้รับผิดชอบ",
     "Applications close within 24 hours": "ปิดรับสมัครภายใน 24 ชั่วโมง",
     "Applications close within 72 hours": "ปิดรับสมัครภายใน 72 ชั่วโมง",

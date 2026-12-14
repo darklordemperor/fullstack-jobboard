@@ -98,12 +98,12 @@ export function Rebalance({ refresh }: {refresh:()=>void}) {
         {["skipped","failed","expired"].includes(item.status)&&<form className="flex flex-wrap gap-3" onSubmit={e=>{
           e.preventDefault();setPlan(undefined);void request(item.excluded??[],undefined,retryDates[item.id]);
         }}>
-          <label>New date (Bangkok) <input required type="date" value={retryDates[item.id]??""}
+          <label>{t("New date (Bangkok)")} <input required type="date" value={retryDates[item.id]??""}
             min={new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok"}).format(today+86400000)}
             max={new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok"}).format(today+30*86400000)}
             onChange={e=>setDates({...retryDates,[item.id]:e.target.value})}/></label>
-          <button type="submit" className="underline">Preview a new plan</button>
-          <span>Recalculates the whole workspace with the original exclusions. Review all moves before scheduling.</span>
+          <button type="submit" className="underline">{t("Preview a new plan")}</button>
+          <span>{t("Recalculates the whole workspace with the original exclusions. Review all moves before scheduling.")}</span>
         </form>}
         {item.status==="pending" && <button className="underline" onClick={()=>void review("cancel",item.id)}>{t("Cancel plan")} #{item.id}</button>}
       </article>)}

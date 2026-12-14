@@ -15,6 +15,8 @@ final class GoalSummary extends Notification
 
     public function toArray(object $user): array
     {
-        return ['title' => 'Weekly application progress', 'message' => sprintf('%s · %d/%d applications, %d interviews, %d offers', $this->stats['week'], $this->stats['applications'], $this->target, $this->stats['interviews'], $this->stats['offers']), 'type' => 'weekly_progress', 'url' => '/jobseeker/applications'];
+        $locale = $user->preferredLocale();
+
+        return ['title' => __('Weekly application progress', [], $locale), 'message' => sprintf(__('%s · %d/%d applications, %d interviews, %d offers', [], $locale), $this->stats['week'], $this->stats['applications'], $this->target, $this->stats['interviews'], $this->stats['offers']), 'type' => 'weekly_progress', 'url' => '/jobseeker/applications'];
     }
 }

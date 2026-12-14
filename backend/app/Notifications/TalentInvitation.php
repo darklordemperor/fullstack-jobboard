@@ -15,6 +15,8 @@ final class TalentInvitation extends Notification
 
     public function toArray(object $user): array
     {
-        return ['title' => 'Invitation to apply', 'message' => $this->title, 'type' => 'talent_invitation', 'url' => '/jobseeker/browse/'.$this->listing];
+        $locale = $user->preferredLocale();
+
+        return ['title' => __('Invitation to apply', [], $locale), 'message' => $this->title, 'type' => 'talent_invitation', 'url' => '/jobseeker/browse/'.$this->listing];
     }
 }
