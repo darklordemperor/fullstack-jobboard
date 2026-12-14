@@ -20,5 +20,5 @@ it.each([["Accept invitation","accepted"],["Decline invitation","declined"],["Ca
 });
 it("recovers from stale access",async()=>{
  vi.spyOn(apiClient,"get").mockRejectedValueOnce(new Error()).mockResolvedValue({data:{data:{items:[]}}});
- openPanel(<Invitations/>); fireEvent.click(await screen.findByText("Retry"));await screen.findByText("No invitations");
+ openPanel(<Invitations/>); fireEvent.click(await screen.findByText("Retry"));expect(await screen.findByText("No invitations")).toBeTruthy();
 });

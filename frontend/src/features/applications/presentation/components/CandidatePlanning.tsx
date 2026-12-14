@@ -13,7 +13,14 @@ const button =
   "rounded-lg border border-emerald-700 px-3 py-2 font-semibold text-emerald-900 disabled:opacity-50";
 const date = (s: string, locale: string) => new Date(s).toLocaleString(locale, { timeZone: "Asia/Bangkok" });
 function benefit(terms: string) {
-  return /(?:^|\n)\s*(?:benefits|สวัสดิการ)\s*[:：]\s*([^\n]+)/i.exec(terms)?.[1];
+  for (const line of terms.split("\n")) {
+    const separator = line.search(/[:：]/);
+    if (separator < 0) continue;
+    const label = line.slice(0, separator).trim().toLowerCase();
+    const value = line.slice(separator + 1).trim();
+    if (value && (label === "benefits" || label === "สวัสดิการ")) return value;
+  }
+  return undefined;
 }
 export function CompareOffers() {
   const t = useJobBoardText();

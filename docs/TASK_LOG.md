@@ -1727,3 +1727,19 @@ Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candi
 **Limitations** — Full release checks are recorded under G10.
 
 **Commit** — Search history for G03 on jobboard/indexed-backlog.
+
+### 2026-12-14 · G06 · fix(offers): parse individual benefit lines without cross-line matches
+
+**Status** — Completed
+
+**Goal** — Resolve the Sonar complexity finding and prevent unrelated offer text from appearing as benefits.
+
+**Changes** — Scan bilingual labels line by line and skip blank values. The invitation retry case now asserts the recovered empty state explicitly.
+
+**Files** — [CandidatePlanning.tsx](../frontend/src/features/applications/presentation/components/CandidatePlanning.tsx), [batchF.test.tsx](../frontend/tests/batchF.test.tsx), [invitations.test.tsx](../frontend/tests/invitations.test.tsx)
+
+**Verification** — The new blank-line regression failed before the change. All 26 planning and invitation tests passed afterward.
+
+**Limitations** — Full release checks are recorded under G10.
+
+**Commit** — Search history for G06 on jobboard/indexed-backlog.

@@ -55,7 +55,7 @@ it("limits comparison to three pending offers and distinguishes listing details"
     id,
     title: "Job " + id,
     company: "ACME",
-    terms: id === 1 ? "Benefits: Health" : "Terms",
+    terms: id === 1 ? "Benefits: Health" : id === 2 ? "Benefits:  \nLocation: Remote\n สวัสดิการ ： ประกัน  " : "Terms",
     location: "Bangkok",
     minimum: id === 1 ? 50000 : null,
     maximum: null,
@@ -69,6 +69,7 @@ it("limits comparison to three pending offers and distinguishes listing details"
   boxes.slice(0, 3).forEach((b) => fireEvent.click(b));
   expect((boxes[3] as HTMLInputElement).disabled).toBe(true);
   expect(screen.getByText("Health")).toBeTruthy();
+  expect(screen.getByText("ประกัน")).toBeTruthy();
   expect(screen.getByText(/THB 50000/)).toBeTruthy();
   fireEvent.click(boxes[1]);
   fireEvent.click(boxes[3]);
