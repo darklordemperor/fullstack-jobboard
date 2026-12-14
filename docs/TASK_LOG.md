@@ -1377,3 +1377,193 @@ Batch E final verification on isolated Git snapshots. Initial Pest run had one o
 | `2e5a850` | test(staging): rehearse recovery with isolated services |
 | `e760488` | ci(staging): deploy and smoke test verified releases |
 | `0ba271b` | docs: describe API and dashboard workflow changes |
+
+## Batch F · 2026-12-14
+
+### 2026-12-14 · F01 · Account-specific calendar preferences
+
+**Status** — Completed locally
+
+**Goal** — Keep the view and event types separate when people share a browser.
+
+**Changes** — Key calendar preferences by account ID and remount the calendar on account change. Ignore the old shared keys.
+
+**Files** — [CandidateCalendar.tsx](<../frontend/src/features/jobs/presentation/components/CandidateCalendar.tsx>). Shared [Pest checks](../backend/tests/Feature/BatchFTest.php), [Vitest checks](../frontend/tests/batchF.test.tsx) and [API schema](../backend/resources/openapi.json) are verified together.
+
+**Verification** — The two-account regression and calendar export journeys passed.
+
+**Follow-up** — Preferences stay on this browser.
+
+**Git** — Local working changes following 326ac2a.
+
+### 2026-12-14 · F02 · Bookmark draft recovery
+
+**Status** — Completed locally
+
+**Goal** — Protect the last edit when navigating during autosave.
+
+**Changes** — Flush pending edits on navigation or page hiding. Keep unsent text in account-scoped session storage and compare revisions before restoring a competing copy.
+
+**Files** — [BookmarkNotes.tsx](<../frontend/src/features/jobs/presentation/components/BookmarkNotes.tsx>). Shared [Pest checks](../backend/tests/Feature/BatchFTest.php), [Vitest checks](../frontend/tests/batchF.test.tsx) and [API schema](../backend/resources/openapi.json) are verified together.
+
+**Verification** — Tests cover the 400 ms debounce, offline recovery, conflict handling and unavailable storage.
+
+**Follow-up** — Closing the tab can lose an unacknowledged edit if the network request fails.
+
+**Git** — Local working changes following 326ac2a.
+
+### 2026-12-14 · F03 · Offer reminders
+
+**Status** — Completed locally
+
+**Goal** — Notify candidates once at each relevant deadline.
+
+**Changes** — Extend jobs:deadline-reminders with a one-hour window. Keep original 24-hour delivery keys, recheck preferences, quiet hours and deadline validity, and distinguish approved extensions.
+
+**Files** — [DeadlineReminders.php](<../backend/app/Infrastructure/Persistence/Eloquent/DeadlineReminders.php>). Shared [Pest checks](../backend/tests/Feature/BatchFTest.php), [Vitest checks](../frontend/tests/batchF.test.tsx) and [API schema](../backend/resources/openapi.json) are verified together.
+
+**Verification** — Pest covered duplicate runs, disabled channels, quiet hours, delayed notices, expiry and revocation.
+
+**Follow-up** — The existing five-minute scheduler must be active. Late runs send only the current window.
+
+**Git** — Local working changes following 326ac2a.
+
+### 2026-12-14 · F04 · Compare pending offers
+
+**Status** — Completed locally
+
+**Goal** — Help candidates review active offers side by side.
+
+**Changes** — Let the signed-in candidate select up to three offers. Show listing pay and work mode separately from original terms, display Bangkok deadlines and highlight differing rows.
+
+**Files** — [CandidatePlanning.tsx](<../frontend/src/features/applications/presentation/components/CandidatePlanning.tsx>). Shared [Pest checks](../backend/tests/Feature/BatchFTest.php), [Vitest checks](../frontend/tests/batchF.test.tsx) and [API schema](../backend/resources/openapi.json) are verified together.
+
+**Verification** — Pest verified ownership. Vitest exercised the selection limit, missing values and retry.
+
+**Follow-up** — Benefits are extracted from labelled lines. Free-form terms remain visible.
+
+**Git** — Local working changes following 326ac2a.
+
+### 2026-12-14 · F05 · Offer extension requests
+
+**Status** — Completed locally
+
+**Goal** — Allow additional decision time without an unapproved deadline change.
+
+**Changes** — Allow one request of 1–14 days and one owner decision per pending dated offer. Lock the record, record the timeline event and recalculate reminder eligibility.
+
+**Files** — [CandidatePlanningController.php](<../backend/app/Http/Controllers/Api/CandidatePlanningController.php>). Shared [Pest checks](../backend/tests/Feature/BatchFTest.php), [Vitest checks](../frontend/tests/batchF.test.tsx) and [API schema](../backend/resources/openapi.json) are verified together.
+
+**Verification** — Tests covered approval, decline, unauthorized users, replay, expiry and rescheduled reminders.
+
+**Follow-up** — Apply the candidate planning migration before serving requests.
+
+**Git** — Local working changes following 326ac2a.
+
+### 2026-12-14 · F06 · Weekly application goals
+
+**Status** — Completed locally
+
+**Goal** — Measure personal progress over four weeks.
+
+**Changes** — Store a weekly application target and optional Monday 09:00 Bangkok in-app summary. Count submissions, scheduled interviews excluding cancellations, and offers by week.
+
+**Files** — [CandidateProgress.php](<../backend/app/Infrastructure/Persistence/Eloquent/CandidateProgress.php>). Shared [Pest checks](../backend/tests/Feature/BatchFTest.php), [Vitest checks](../frontend/tests/batchF.test.tsx) and [API schema](../backend/resources/openapi.json) are verified together.
+
+**Verification** — Tests covered isolation, recurring delivery deduplication, goal editing and persistence.
+
+**Follow-up** — The schedule runs on Bangkok time. Account closure clears goals.
+
+**Git** — Local working changes following 326ac2a.
+
+### 2026-12-14 · F07 · Recover skipped reassignment plans
+
+**Status** — Completed locally
+
+**Goal** — Identify changed assignments without partially applying stale moves.
+
+**Changes** — Store conflicting application IDs and reasons. Reuse original exclusions to preview a fresh date, then schedule through the existing confirmation flow. Retain the original plan.
+
+**Files** — [ScheduledReassignments.php](<../backend/app/Infrastructure/Persistence/Eloquent/ScheduledReassignments.php>). Shared [Pest checks](../backend/tests/Feature/BatchFTest.php), [Vitest checks](../frontend/tests/batchF.test.tsx) and [API schema](../backend/resources/openapi.json) are verified together.
+
+**Verification** — Batch E verified the changed application ID. Batch F verified the preview request and restored exclusions.
+
+**Follow-up** — Older skipped records have no captured reason. A fresh preview can include other eligible work.
+
+**Git** — Local working changes following 326ac2a.
+
+### 2026-12-14 · F08 · Consented talent pool
+
+**Status** — Completed locally
+
+**Goal** — Let recruiters follow up with candidates who opt in.
+
+**Changes** — One membership per employer and candidate. Filter submitted skills, experience, name and tags. Save private notes and invite once per eligible job. Withdrawal, expiry and account closure remove membership data.
+
+**Files** — [TalentPoolController.php](<../backend/app/Http/Controllers/Api/TalentPoolController.php>). Shared [Pest checks](../backend/tests/Feature/BatchFTest.php), [Vitest checks](../frontend/tests/batchF.test.tsx) and [API schema](../backend/resources/openapi.json) are verified together.
+
+**Verification** — Pest covered workspace isolation, expiry, withdrawal and duplicate invitations. Browser tests exercised joining and leaving.
+
+**Follow-up** — Membership lasts 90 days with hourly cleanup. Invitations use in-app notifications.
+
+**Git** — Local working changes following 326ac2a.
+
+### 2026-12-14 · F09 · Combined recommendation benchmark
+
+**Status** — Completed locally
+
+**Goal** — Measure ranking correctness and latency with multiple simultaneous signals.
+
+**Changes** — Combine skills, location, salary overlap and work mode. Probe the newest structured matches before falling back to normal ranking. Return early only for ten exact maximum scores.
+
+**Files** — [Multilingual.php](<../backend/tests/Benchmarks/Multilingual.php>). Shared [Pest checks](../backend/tests/Feature/BatchFTest.php), [Vitest checks](../frontend/tests/batchF.test.tsx) and [API schema](../backend/resources/openapi.json) are verified together.
+
+**Verification** — All six MySQL/Redis cases matched the exhaustive top ten, scores and reasons. Each pair of cold readers produced one ranking write after invalidation.
+
+**Follow-up** — Synthetic tied publication times. Five samples per mode make p95 the maximum.
+
+**Git** — Local working changes following 326ac2a.
+
+### 2026-12-14 · F10 · Cross-browser release verification
+
+**Status** — Completed locally
+
+**Goal** — Check the integrated changes and report outstanding release risks.
+
+**Changes** — Add FULL_BROWSER_SUITE=1, fresh fixtures per engine and the goal and talent consent journey. Wait for auth form readiness and completed sign-out. Enable WAL after E2E migrations. Refresh six reviewed Chromium role baselines.
+
+**Files** — [test-e2e.sh](<../scripts/test-e2e.sh>). Shared [Pest checks](../backend/tests/Feature/BatchFTest.php), [Vitest checks](../frontend/tests/batchF.test.tsx) and [API schema](../backend/resources/openapi.json) are verified together.
+
+**Verification** — See the Batch F release verification section below.
+
+**Follow-up** — No remote staging deployment or push. The hosted PR describes an earlier revision.
+
+**Git** — Local working changes following 326ac2a.
+
+### Batch F release verification
+
+Run `docker compose -p <fresh-project> -f compose.benchmark.yml run --rm -T benchmark php tests/Benchmarks/Multilingual.php combined` on an empty isolated project. Timings are milliseconds. Memory is peak PHP MiB. The final column is the duration of each concurrent request after invalidation.
+
+| Jobs | Case | Cold median / p95 | Cached median / p95 | Cold / cached MiB | Queries cold / cached | Pair |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10000 | thai-rare | 130.40 / 149.64 | 9.59 / 10.44 | 34.8 / 33.0 | 10 / 7 | 101.56/277.83 |
+| 10000 | english-wide | 41.73 / 49.73 | 7.72 / 8.70 | 33.5 / 33.3 | 9 / 7 | 74.68/281.03 |
+| 10000 | mixed-wide | 34.08 / 46.54 | 4.57 / 5.44 | 33.6 / 33.5 | 9 / 7 | 48.45/270.74 |
+| 100000 | thai-rare | 940.20 / 972.82 | 10.51 / 27.28 | 49.9 / 33.6 | 10 / 7 | 775.78/741.89 |
+| 100000 | english-wide | 360.45 / 407.44 | 7.21 / 9.01 | 34.0 / 33.8 | 9 / 7 | 521.89/299.9 |
+| 100000 | mixed-wide | 329.74 / 395.59 | 4.33 / 5.63 | 34.1 / 33.9 | 9 / 7 | 523.86/359.68 |
+
+Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candidate_planning.php) and [recruiting recovery](../backend/database/migrations/2026_12_14_000003_recruiting_recovery.php) rolled back and reapplied on isolated MySQL. Run the Laravel scheduler and queue worker after migration.
+
+**Release decision** — Hold production promotion. The local functional checks passed across runs. The remote PR still has a failing security gate on 61d6300 and has not evaluated this checkout.
+
+| Check | Evidence from 14 December 2026 |
+| --- | --- |
+| Laravel | 227 passed with 4,939 assertions, including the scale test on isolated SQLite. PCOV covered 6,878 of 7,189 statements (95.67%). Pint passed. |
+| Frontend | Vitest passed 822 tests in 61 files with four workers. Line coverage 87.73%, branch coverage 80.12%. Two admin tests timed out in an earlier concurrent run. Four jsdom XHR errors were still printed. Typecheck, lint, API type regeneration and production build passed. |
+| Playwright | 55 Chromium cases including six visual checks, 49 Firefox cases and 49 WebKit cases passed across runs. Three staging-only instances skipped. The full runs and targeted reruns used isolated databases. No single uninterrupted run at the final revision was performed. |
+| Browser fixes | Reviewed differences in candidate tools, recruitment analytics and seeded user counts before refreshing the six baselines. The new goal and consent journey passed in all three engines. WebKit reruns passed after waiting for login and registration readiness, waiting for logout to finish, and enabling SQLite WAL after E2E seeding. |
+| SonarQube | A fresh local server reported 89.7% combined coverage, 1.4% duplication, maintainability A, reliability C and security D. The second scan passed relative to the first Batch F scan with zero new violations and 0% new duplication. It does not compare all of Batch F against the parent commit. There were 11 open bugs and 16 vulnerability findings overall, none on files changed by this batch. |
+| Reproduction | Run `FULL_BROWSER_SUITE=1 bash scripts/test-e2e.sh` and `npm run test:coverage -- --maxWorkers=4` from the root and frontend directory respectively. The verification machine retains logs and the Sonar results under `output/batch-f/`. |
+
+**Remaining checks** — Review the open security findings, investigate the jsdom network errors, and verify the intended release revision in hosted CI and staging. No development database was migrated.

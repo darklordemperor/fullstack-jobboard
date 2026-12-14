@@ -150,3 +150,20 @@ Give owners an explicit choice between moving work immediately and scheduling it
 Benchmark Thai, English and mixed-language listings with broad and narrow candidate preferences. Optimize candidate selection where the current multibyte fallback passes too many rows to PHP.
 
 **Done when** — Compare ordered results and reasons against exhaustive ranking at 10,000 and 100,000 listings. Measure cold and cached median, p95, peak memory and concurrent requests. Report whether the Batch D latency targets hold for each workload.
+
+## Batch F · 2026-12-14
+
+Implemented locally. The [task log](TASK_LOG.md#batch-f--2026-12-14) records checks and limits.
+
+| Phase | Task | Scope |
+| --- | --- | --- |
+| 1 | F01 | Account-specific calendar preferences |
+| 1 | F02 | Bookmark draft recovery |
+| 1 | F03 | Offer reminders |
+| 2 | F04 | Compare pending offers |
+| 2 | F05 | Offer extension requests |
+| 2 | F06 | Weekly application goals |
+| 3 | F07 | Recover skipped reassignment plans |
+| 3 | F08 | Consented talent pool |
+| 4 | F09 | Combined recommendation benchmark |
+| 4 | F10 | Cross-browser release verification |

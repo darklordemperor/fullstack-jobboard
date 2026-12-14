@@ -204,7 +204,9 @@ bash scripts/test-e2e.sh
 
 The E2E profile uses dedicated Laravel, Next.js, SQLite-volume, and Playwright services. It seeds an ended confirmed interview through `BrowserTestSeeder` to verify no-show from both roles and the unchanged application stage. It also covers browsing published jobs, applying, scheduling interviews, handling job offers, and account and admin flows.
 
-The hiring journey also runs on Firefox and WebKit. The other browser tests and visual reference comparisons run on Chromium.
+The default run includes hiring, candidate workflow, weekly goal and consent checks on Firefox and WebKit alongside Chromium. To run the full functional suite on each engine with fresh fixtures, use `FULL_BROWSER_SUITE=1 bash scripts/test-e2e.sh`. Visual baselines are Chromium-specific. The staging sign-in test requires a separately configured staging environment.
+
+See [Batch F release verification](docs/TASK_LOG.md#batch-f-release-verification) for the local benchmark, test results and open release risks.
 
 ### Local staging rehearsal
 
