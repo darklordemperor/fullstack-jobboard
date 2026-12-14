@@ -2,7 +2,9 @@
 
 use App\Models\JobApplication;
 use App\Models\User;
+use App\Notifications\DeadlineNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Sanctum\Sanctum;
 
 test('consents are private, renewable and exported without recruiter notes', function () {
@@ -24,4 +26,27 @@ test('consents are private, renewable and exported without recruiter notes', fun
     $this->getJson($path)->assertJsonPath('data.items.0.days', 90);
     $this->travel(91)->days();
     $this->putJson("$path/$id")->assertNotFound();
+});
+
+test('consent reminder respects preferences, expiry, renewal and duplicate delivery', function () {
+    Notification::fake();
+    $a = JobApplication::factory()->create();
+    $u = $a->applicant;
+    Sanctum::actingAs($u);
+    $this->postJson("/api/v1/jobseeker/applications/{$a->id}/talent")->assertOk();
+    $id = DB::table('talent_memberships')->value('id');
+    $u->forceFill(['in_app_deadlines' => false, 'email_deadlines' => false])->save();
+    $this->travel(83)->days();
+    $this->artisan('jobs:deadline-reminders');
+    Notification::assertNothingSent();
+    $u->forceFill(['in_app_deadlines' => true])->save();
+    $this->artisan('jobs:deadline-reminders');
+    $this->artisan('jobs:deadline-reminders');
+    $sent = Notification::sent($u, DeadlineNotification::class);
+    expect($sent)->toHaveCount(1);
+    $notice = $sent->first();
+    expect($notice->toArray($u)['url'])->toEndWith("#consent-$id");
+    expect($notice->shouldSend($u, 'database'))->toBeTrue();
+    $this->putJson("/api/v1/jobseeker/consents/$id")->assertOk();
+    expect($notice->shouldSend($u, 'database'))->toBeFalse();
 });

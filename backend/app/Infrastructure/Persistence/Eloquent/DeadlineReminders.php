@@ -33,6 +33,15 @@ final class DeadlineReminders
     public function current(string $event, int $user): bool
     {
         [$kind,$id,$value] = explode(':', $event);
+        if ($kind === 'consent') {
+            $expiry = DB::table('talent_memberships')->where('candidate_id', $user)->where('id', $id)->value('expires_at');
+            if (! $expiry) {
+                return false;
+            }
+            $end = CarbonImmutable::parse($expiry, 'UTC');
+
+            return $end->isFuture() && $end <= now('UTC')->addDays(7) && (string) $end->timestamp === $value;
+        }
         if ($kind === 'saved') {
             return self::bookmarks()->where('s.user_id', $user)->where('j.id', $id)->where('j.application_deadline', $value)->exists();
         }
@@ -68,6 +77,13 @@ final class DeadlineReminders
     public function send(CarbonImmutable $now): int
     {
         $sent = 0;
+        $members = DB::table('talent_memberships as m')->join('users as u', 'u.id', '=', 'm.owner_id')
+            ->where('m.expires_at', '>', $now)->where('m.expires_at', '<=', $now->addDays(7))
+            ->select('m.id', 'm.candidate_id', 'm.expires_at', 'u.name');
+        foreach ($members->lazyById(100, 'm.id', 'id') as $m) {
+            $end = CarbonImmutable::parse($m->expires_at, 'UTC')->timestamp;
+            $sent += $this->deliver($m->candidate_id, new DeadlineNotification("consent:{$m->id}:$end", 'Talent consent expires within seven days', $m->name, "/jobseeker/applications#consent-{$m->id}"));
+        }
         $local = $now->setTimezone('Asia/Bangkok');
         $saved = self::bookmarks()->where('j.application_deadline', '<=', $local->addDays(3)->toDateString())
             ->select('s.user_id', 'j.id', 'j.title', 'j.application_deadline')->orderBy('j.id')->orderBy('s.user_id');

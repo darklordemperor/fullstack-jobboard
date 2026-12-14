@@ -22,3 +22,11 @@ it("retries, renews and confirms withdrawal",async()=>{
   fireEvent.click(screen.getByText("Withdraw consent"));expect(remove).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText("Withdraw consent"));await screen.findByText("No active memberships");
 });
+
+it("opens the matching consent from a reminder",async()=>{
+ window.history.replaceState(null,"","#consent-4");
+ vi.spyOn(apiClient,"get").mockResolvedValue({data:{data:{items:[{id:4,employer:"Studio",since:"2026-01-01",expires:"2026-04-01",days:7}]}}});
+ render(<ConsentDashboard/>);
+ expect((await screen.findByText("Studio")).closest("article")?.id).toBe("consent-4");
+ window.history.replaceState(null,"","/");
+});

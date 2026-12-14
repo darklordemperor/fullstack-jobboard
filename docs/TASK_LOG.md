@@ -1862,3 +1862,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Local changes stay on this device until saved. Ratings remain private to the session.
 
 **Commit** — Search history for H05 on jobboard/indexed-backlog.
+
+### 2026-12-15 · H06 · feat(consent): remind candidates seven days before expiry
+
+**Status** — Completed
+
+**Goal** — Give candidates time to renew or withdraw.
+
+**Changes** — Reuse deadline channels and delivery receipts, recheck expiry on delivery, link directly to the matching membership.
+
+**Files** — [DeadlineReminders.php](../backend/app/Infrastructure/Persistence/Eloquent/DeadlineReminders.php), [DeadlineNotification.php](../backend/app/Notifications/DeadlineNotification.php), [th.json](../backend/lang/th.json), [TalentConsentTest.php](../backend/tests/Feature/TalentConsentTest.php), [ConsentDashboard.tsx](../frontend/src/features/applications/presentation/components/ConsentDashboard.tsx), [consents.test.tsx](../frontend/tests/consents.test.tsx)
+
+**Verification** — 8 Pest cases with 73 assertions and two consent UI tests passed after correcting the fragment matcher.
+
+**Limitations** — Uses the existing deadline email and in-app preferences.
+
+**Commit** — Search history for H06 on jobboard/indexed-backlog.

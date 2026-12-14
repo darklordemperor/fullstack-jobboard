@@ -11,7 +11,7 @@ final class DeadlineNotification extends ApplicationNotification
 
     protected function emailPreference(): string
     {
-        return str_starts_with($this->event, 'saved:') ? 'email_deadlines' : 'email_offers';
+        return (str_starts_with($this->event, 'consent:') || str_starts_with($this->event, 'saved:')) ? 'email_deadlines' : 'email_offers';
     }
 
     public function shouldSend(object $recipient, string $channel): bool
@@ -22,8 +22,10 @@ final class DeadlineNotification extends ApplicationNotification
 
     public function toArray(object $recipient): array
     {
+        $type = $this->emailPreference() === 'email_deadlines' ? 'saved_deadline' : 'job_offer';
+
         return ['title' => $this->translate($recipient, $this->title), 'message' => $this->message,
-            'url' => $this->url, 'type' => $this->emailPreference() === 'email_deadlines' ? 'saved_deadline' : 'job_offer'];
+            'url' => $this->url, 'type' => str_starts_with($this->event, 'consent:') ? 'talent_consent' : $type];
     }
 
     public function toMail(object $recipient): MailMessage
