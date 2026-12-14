@@ -59,12 +59,14 @@ const actions: Action[] = [
   { route: "employer/interviews", button: "Decline request", endpoint: /reschedule-requests\/[^/]+$/, error: /Change rejected/ },
   { route: "employer/jobs/[id]/applicants", button: "Withdraw offer", confirm: true, endpoint: /offers\/[^/]+\/revoke$/, error: /Change rejected/ },
   { route: "jobseeker/applications", button: "Withdraw application", confirm: true, endpoint: /\/withdraw$/, error: /Change rejected/ },
+  { route: "jobseeker/applications", button: "Accept offer", confirm: true, endpoint: /\/offers\/[^/]+$/, error: /Change rejected/ },
   { route: "jobseeker/applications", button: "Decline offer", confirm: true, endpoint: /\/offers\/[^/]+$/, error: /Change rejected/ },
 ];
 
 for (const failWrites of [false, true]) {
   it.each(actions)((failWrites ? "rejects" : "saves") + " $route · $button", async action => {
     const requests = dashboardApi({ failWrites, respond(req, body) {
+      if(action.button==="Accept offer"&&req.url.endsWith("/jobseeker/applications"))(body as {data:{items:{hiringTargetReached:boolean}[]}}).data.items[0].hiringTargetReached=false;
       if (req.method === "get" && req.url.endsWith("/interviews")) {
         const record = (body as { data: { items: { status: string; rescheduleProposal: { id: string } | null }[] } }).data.items[0];
         if (action.button.startsWith("Mark ")) record.status = "confirmed";
@@ -143,4 +145,21 @@ it("keeps the applicant in the same stage and restores both controls after rejec
   expect(await within(shortlisted).findByRole("link", { name: "Pending Candidate" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Table view" }));
   expect(await screen.findByRole("combobox", { name: "Update Pending Candidate application status" })).toBeTruthy();
+});
+
+it.each(["reactivate","role"])("confirms the admin %s action",async action=>{
+ const requests=dashboardApi({respond(req,body){
+  if(req.method==="get"&&req.url.endsWith("/admin/users")){
+   const row=(body as {data:{items:Record<string,string>[]}}).data.items[0];
+   row.role="admin";row.status=action==="role"?"verified":"suspended";
+  }
+  return body;
+ }});
+ const {default:Page}=await pages["../src/app/(dashboard)/admin/dashboard/page.tsx"]();
+ render(<Page/>);
+ if(action==="role")fireEvent.change(await screen.findByLabelText(/Change role for/),{target:{value:"employer"}});
+ else fireEvent.click(await screen.findByText("Reactivate"));
+ const dialog=await screen.findByRole("dialog");
+ await act(async()=>{(dialog as HTMLDialogElement).close("confirm");});
+ await waitFor(()=>expect(requests.some(r=>r.method!=="get"&&/admin\/users\/\d+/.test(r.url))).toBe(true));
 });

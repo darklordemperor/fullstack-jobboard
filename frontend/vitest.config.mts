@@ -13,8 +13,8 @@ export default defineConfig({
       exclude: ["**/*.test.*", "src/infrastructure/http/generated/**", "**/*.d.ts"],
       reporter: ["text-summary", "json-summary", "lcov"],
       thresholds: {
-        lines: 80,
-        branches: 80,
+        lines: 90,
+        branches: 85,
       },
     },
   },

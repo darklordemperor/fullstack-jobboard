@@ -1618,7 +1618,7 @@ Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candi
 
 ### 2026-12-14 · G03 · test(dashboard): cover analytics and isolate jsdom requests
 
-**Status** — Partial
+**Status** — Completed
 
 **Goal** — Remove network leakage, stabilize admin runs and increase coverage.
 
@@ -1628,7 +1628,7 @@ Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candi
 
 **Verification** — 834 tests passed without jsdom errors. Branches rose from 80.12% to 81.50%, lines from 87.73% to 89.27%.
 
-**Limitations** — Pending further branch coverage toward 85%. Recheck after new features.
+**Limitations** — Resolved in the follow-up coverage entry below.
 
 **Commit** — Search history for G03 on jobboard/indexed-backlog.
 
@@ -1711,3 +1711,19 @@ Both [candidate planning](../backend/database/migrations/2026_12_14_000002_candi
 **Limitations** — Compliance uses recorded transitions and current limits. Unassigned work retains its existing escalation policy.
 
 **Commit** — Search history for G09 on jobboard/indexed-backlog.
+
+### 2026-12-14 · G03 · test(journeys): cover late requests and enforce 90% lines and 85% branches
+
+**Status** — Completed
+
+**Goal** — Close gaps in failure and navigation coverage.
+
+**Changes** — Exercise late responses, admin actions, activity ages, quiet hours, deferrals, resume handling, template retry and role-specific application views. Raise the aggregate Vitest thresholds.
+
+**Files** — [JobApplicationForm.test.tsx](../frontend/src/features/applications/presentation/components/JobApplicationForm.test.tsx), [dashboardActions.test.tsx](../frontend/tests/dashboardActions.test.tsx), [dashboardFilters.test.tsx](../frontend/tests/dashboardFilters.test.tsx), [dashboardJourneys.test.tsx](../frontend/tests/dashboardJourneys.test.tsx), [vitest.config.mts](../frontend/vitest.config.mts), [listingBoundaries.test.tsx](../frontend/tests/listingBoundaries.test.tsx)
+
+**Verification** — 913 Vitest cases passed across 68 files, lines 90.65% and branches 85.34%. No jsdom network errors. Typecheck and lint passed.
+
+**Limitations** — Full release checks are recorded under G10.
+
+**Commit** — Search history for G03 on jobboard/indexed-backlog.

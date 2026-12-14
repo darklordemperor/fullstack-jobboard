@@ -138,3 +138,54 @@ it("autosaves the edited letter against the loaded revision", async () => {
   expect(save).toHaveBeenCalledTimes(1);
   expect(save).toHaveBeenCalledWith(7, expect.objectContaining({ expectedRevision: "v1", coverLetter: letter }));
 });
+
+it.each(["upload","draft","library"])("reviews and submits the %s attachment with career details",async mode=>{
+ const profile={skills:["SQL"],experience:"Lead",portfolioUrl:"https://example.test"};
+ vi.mocked(manageJobApplicationDraft.get).mockResolvedValue({...draft,resume:{originalName:"old.pdf",size:12},careerProfile:profile,screeningVersion:"previous"});
+ vi.mocked(manageSavedResumes.list).mockResolvedValue([{id:1,originalName:"ready.pdf",size:10,createdAt:draft.updatedAt,scanStatus:"clean"},{id:2,originalName:"blocked.pdf",size:10,createdAt:draft.updatedAt,scanStatus:"pending"}]);
+ const submit=vi.fn().mockResolvedValue(undefined);
+ render(<JobApplicationForm jobListingId={7} screeningVersion="new" screeningQuestions={[{prompt:"Languages",required:false}]} onSubmit={submit} onRefreshScreening={vi.fn()}/>);
+ const input=await screen.findByLabelText("Resume PDF");
+ expect((await screen.findByText(/blocked.pdf/)).closest("option")?.disabled).toBe(true);
+ if(mode==="upload"){
+   const pdf=Object.assign(new File(["pdf"],"new.pdf"),{arrayBuffer:async()=>new ArrayBuffer(3)});
+   fireEvent.change(input,{target:{files:[]}});
+   fireEvent.change(input,{target:{files:[pdf]}});
+ }
+ if(mode==="library"){
+   const library=screen.getByLabelText("Choose a saved resume");
+   for(const value of ["1","","1"])fireEvent.change(library,{target:{value}});
+ }
+ await reviewAndSubmit();
+ await waitFor(()=>expect(submit).toHaveBeenCalledOnce());
+ expect(submit.mock.calls[0][0]).toMatchObject(mode==="draft"?{draftResumeRevision:"v2"}:mode==="library"?{savedResumeId:1}:{resume:{fileName:"new.pdf"}});
+});
+it.each([new JobApplicationRequestError("Stale questions",422,{screeningVersion:["expired"]}),"offline"])("surfaces failed draft writes with attached PDFs %s",async error=>{
+ vi.mocked(careerProfiles.get).mockRejectedValue(new Error());
+ vi.mocked(manageSavedResumes.list).mockRejectedValue(new Error());
+ const save=vi.spyOn(manageJobApplicationDraft,"save").mockRejectedValue(error);
+ render(<JobApplicationForm jobListingId={7} onSubmit={vi.fn()} onRefreshScreening={vi.fn()}/>);
+ const file=Object.assign(new File(["pdf"],"copy.pdf"),{arrayBuffer:async()=>new ArrayBuffer(3)});
+ fireEvent.change(await screen.findByLabelText("Resume PDF"),{target:{files:[file]}});
+ fireEvent.click(screen.getByText("Save draft"));
+ await screen.findByRole("alert");
+ expect(save).toHaveBeenCalledWith(7,expect.objectContaining({resume:expect.objectContaining({fileName:"copy.pdf"})}));
+});
+it.each(["savedResumeId","resume"])("returns a rejected %s to edit mode",async field=>{
+ vi.mocked(manageJobApplicationDraft.get).mockResolvedValue(draft);
+ const submit=vi.fn().mockRejectedValue(new JobApplicationRequestError("Rejected",422,{[field]:["Invalid attachment"]}));
+ render(<JobApplicationForm jobListingId={7} onSubmit={submit} onRefreshScreening={vi.fn()}/>);
+ await reviewAndSubmit();
+ await screen.findByRole("alert");
+ expect(screen.getByDisplayValue(letter)).toBeTruthy();
+ if(field==="resume")expect(screen.getByText("Invalid attachment")).toBeTruthy();
+});
+it("ignores late profile and attachment failures after navigation",async()=>{
+ vi.mocked(manageJobApplicationDraft.get).mockRejectedValue(new Error());
+ vi.mocked(careerProfiles.get).mockRejectedValue(new Error());
+ vi.mocked(manageSavedResumes.list).mockRejectedValue(new Error());
+ const view=render(<JobApplicationForm jobListingId={7} onSubmit={vi.fn()} onRefreshScreening={vi.fn()}/>);
+ view.unmount();
+ await Promise.resolve();
+ expect(screen.queryByRole("alert")).toBeNull();
+});

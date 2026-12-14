@@ -79,3 +79,28 @@ for (const mode of ["empty", "populated", "minimal", "failure"] as const) {
     }
   });
 }
+
+for (const failure of [false,true]){
+ it.each(cases.filter(([route])=>!route.endsWith("applications/[id]")))("ignores late responses after leaving %s (failure="+failure+")",async(route,endpoint)=>{
+   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+   let release!:()=>void;
+   const gate=new Promise<void>(resolve=>{release=resolve;});
+   const read=vi.spyOn(apiClient,"get").mockImplementation(async url=>{
+     await gate;
+     if(failure)throw new Error("Late rejection");
+     return {data:contractResponse("get",url,"populated")};
+   });
+   const put=vi.spyOn(apiClient,"put").mockResolvedValue({});
+   const {default:Page}=await pages["../src/app/(dashboard)/"+route+"/page.tsx"]();
+   window.history.replaceState(null,"","/"+route.replace("[id]","42"));
+   const view=render(<Page/>);
+   await waitFor(()=>expect(read.mock.calls.some(([url])=>url.split("?")[0]==="/api/v1"+endpoint)).toBe(true));
+   view.unmount();
+   const destination=window.location.href;
+   await act(async()=>{release();await gate;});
+   expect(window.location.href).toBe(destination);
+   expect(navigation.push).not.toHaveBeenCalled();
+   expect(put).not.toHaveBeenCalled();
+   expect(screen.queryByRole("alert")).toBeNull();
+ });
+}

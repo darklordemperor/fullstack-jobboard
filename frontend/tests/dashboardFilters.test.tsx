@@ -126,3 +126,53 @@ it("exports the per-listing report using the applied date range and counts", asy
   expect(csv).toContain("Listing ID,42,");
   expect(csv).toContain("From,2026-01-12,Asia/Bangkok\r\nTo,2026-01-19,Asia/Bangkok\r\nApplications,7,applicants");
 });
+
+it("filters, retries and pages deferred deliveries and clears quiet hours",async()=>{
+ let fail=true;
+ const requests=dashboardApi({respond(req,body){
+  if(!req.url.includes("/deferred"))return body;
+  if(fail)throw new Error("offline");
+  const page=Number(req.params.page);
+  return {data:{page,lastPage:2,items:page===1?[{id:1,channel:"email",notice:"Interview notice",outcome:"failed",resume_at:"2026-01-01 04:00:00",failed_at:"2026-01-01 04:02:00",processed_at:null}]:[]}};
+ }});
+ await open("dashboard/notifications");
+ const details=screen.getByText("Deferred notifications").closest("details")!;
+ details.open=true;
+ fireEvent(details,new Event("toggle"));
+ const retry=await screen.findByText("Retry");fail=false;
+ fireEvent.click(retry);
+ await screen.findByText(/Automatic retries/);
+ for(const [label,value] of [["All channels","email"],["All outcomes","failed"],["Scheduled date (Bangkok)","2026-01-01"]]){
+   await act(async()=>{fireEvent.change(screen.getByLabelText(label),{target:{value}});});
+ }
+ expect(requests.at(-1)?.params).toMatchObject({channel:"email",outcome:"failed",date:"2026-01-01"});
+ fireEvent.click(screen.getAllByText("Next")[0]);
+ await screen.findByText("No deferrals");
+ fireEvent.click(screen.getByText(/Refresh · 2/));
+ await screen.findByText("No deferrals");
+ fireEvent.click(screen.getAllByText("Previous")[0]);
+ await screen.findByText(/Automatic retries/);
+ for(const field of document.querySelectorAll('input[type="time"]')){
+  fireEvent.change(field,{target:{value:"22:00"}});fireEvent.change(field,{target:{value:""}});
+ }
+ fireEvent.click(screen.getByLabelText("Allow offers and deadlines immediately"));
+ fireEvent.click(screen.getByText("Disable quiet hours"));
+ expect([...document.querySelectorAll<HTMLInputElement>('input[type="time"]')].every(input=>!input.value)).toBe(true);
+});
+it("shows relative activity times and exports fallback users when the directory is unavailable",async()=>{
+ dashboardApi({respond(req,body){
+   if(req.url.endsWith("/admin/users"))throw new Error("unavailable");
+   if(req.url.endsWith("/admin/dashboard")){
+    const d=(body as {data:{generatedAt:string;recentActivity:object[];stats:Record<string,{changePercent:number|null}>}}).data;
+    d.recentActivity=[0,120,7200,172800].map((seconds,id)=>({...d.recentActivity[0],id,occurredAt:new Date(Date.parse(d.generatedAt)-seconds*1000).toISOString()}));
+    for(const metric of Object.values(d.stats))metric.changePercent=null;
+   }
+   return body;
+ }});
+ Object.defineProperties(URL,{createObjectURL:{configurable:true,value:()=>"blob:admin"},revokeObjectURL:{configurable:true,value:vi.fn()}});
+ const click=vi.spyOn(HTMLAnchorElement.prototype,"click").mockImplementation(()=>{});
+ await open("admin/dashboard");
+ for(const stamp of ["Just now","2m ago","2h ago","2d ago"])expect(document.body.textContent).toContain(stamp);
+ fireEvent.click(screen.getByRole("button",{name:/CSV/}));
+ expect(click).toHaveBeenCalledOnce();
+});
