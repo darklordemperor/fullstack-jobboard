@@ -42,10 +42,18 @@ final class EloquentInterviewScorecards implements InterviewScorecards
         $key = ['interview_id' => $interview, 'rubric_id' => $version, 'author_id' => $actor];
         $previous = DB::table('interview_scorecards')->where($key)->lockForUpdate()->first();
         $revisions = json_decode($previous?->revisions ?? '[]', true);
-        if ($previous && json_decode($previous->answers, true) != $answers) {
+        if ($previous && json_decode($previous->answers, true) == $answers) {
+            return true;
+        }
+        if ($previous) {
             $revisions[] = ['at' => now('UTC')->toISOString(), 'answers' => json_decode($previous->answers, true)];
         }
-        DB::table('interview_scorecards')->updateOrInsert($key, ['answers' => json_encode($answers, JSON_THROW_ON_ERROR), 'revisions' => json_encode($revisions, JSON_THROW_ON_ERROR)]);
+        $values = ['answers' => json_encode($answers, JSON_THROW_ON_ERROR), 'revisions' => json_encode($revisions, JSON_THROW_ON_ERROR)];
+        if ($previous) {
+            DB::table('interview_scorecards')->where('id', $previous->id)->update($values);
+        } else {
+            DB::table('interview_scorecards')->insert($key + $values);
+        }
 
         return true;
     }

@@ -1910,3 +1910,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Recruiters are current assignees. Stages preceding policy history are excluded from compliance and counted separately.
 
 **Commit** — Search history for H08 on jobboard/indexed-backlog.
+
+### 2026-12-15 · H09 · perf(recruiting): index pool pages and verify concurrent recruiting writes
+
+**Status** — Completed
+
+**Goal** — Measure real MySQL reads, contested updates and Redis delivery.
+
+**Changes** — Added a guarded compose.benchmark.yml workload (php tests/Benchmarks/Recruiting.php on a fresh project). EXPLAIN showed a user scan before the pool index. Fetch profiles and invitation names for page rows, skip redundant score writes.
+
+**Files** — [TalentPoolController.php](../backend/app/Http/Controllers/Api/TalentPoolController.php), [TalentResponsesController.php](../backend/app/Http/Controllers/Api/TalentResponsesController.php), [EloquentInterviewScorecards.php](../backend/app/Infrastructure/Persistence/Eloquent/EloquentInterviewScorecards.php), [2026_12_15_000004_pool_page_index.php](../backend/database/migrations/2026_12_15_000004_pool_page_index.php), [Recruiting.php](../backend/tests/Benchmarks/Recruiting.php)
+
+**Verification** — 9 Pest tests passed. Median of three reads in ms before → after, 10k / 100k records each. Pool 52.69 → 10.68 / 483.62 → 94.43, inbox 101.13 → 74.18 / 1183.79 → 896.58, scorecard 1.77 → 1.30 / 1.16 → 1.38. Queries remained 3/2/3. Forked MySQL workers produced one decision and one conflict, preserved both score revisions. Two reminder sweeps delivered one database notification via Redis.
+
+**Limitations** — Single employer, first page, one scorecard per interview. Inbox counts still scale with cohort size. Scorecard reads showed no consistent improvement.
+
+**Commit** — Search history for H09 on jobboard/indexed-backlog.

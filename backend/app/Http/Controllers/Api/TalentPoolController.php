@@ -63,7 +63,7 @@ final class TalentPoolController
         abort_unless($request->user()->role === 'employer', 403);
         $owner = RecruitingWorkspaceAccess::employerId($request);
         $filters = $request->validate(['search' => 'nullable|string|max:100', 'skill' => 'nullable|string|max:80', 'experience' => 'nullable|string|max:100', 'page' => 'integer|min:1']);
-        $query = DB::table('talent_memberships as m')->join('job_applications as a', 'a.id', '=', 'm.application_id')->join('users as u', 'u.id', '=', 'm.candidate_id')
+        $query = DB::table('talent_memberships as m')->when(! empty($filters['experience']) || ! empty($filters['skill']), fn ($q) => $q->join('job_applications as a', 'a.id', '=', 'm.application_id'))->when(empty($filters['skill']) && empty($filters['experience']), fn ($q) => $q->forceIndex('pool_page_idx'))->join('users as u', 'u.id', '=', 'm.candidate_id')
             ->where('m.owner_id', $owner)->where('m.expires_at', '>', now('UTC'))->whereNull('u.suspended_at')->whereNull('u.closed_at');
         if (! empty($filters['search'])) {
             $term = '%'.$filters['search'].'%';
@@ -74,7 +74,7 @@ final class TalentPoolController
                 $query->where('a.career_profile->'.$key, 'like', '%'.$filters[$filter].'%');
             }
         }
-        $results = $query->orderByDesc('m.id')->paginate(20, ['m.id', 'm.tags', 'm.notes', 'u.name', 'a.career_profile', 'm.expires_at']);
+        $results = $query->orderByDesc('m.id')->paginate(20, ['m.id', 'm.tags', 'm.notes', 'u.name', DB::raw('(select career_profile from job_applications where id=m.application_id) as career_profile'), 'm.expires_at']);
         $items = $results->getCollection()->map(function ($r) {
             $profile = json_decode($r->career_profile ?? '{}', true);
 

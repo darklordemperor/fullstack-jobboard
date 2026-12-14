@@ -25,11 +25,13 @@ final class TalentResponsesController
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate(['name' => 'nullable|string|max:100', 'listing' => 'nullable|string|max:100', 'date' => 'nullable|date_format:Y-m-d', 'status' => 'nullable|in:pending,accepted,cancelled,declined,expired', 'page' => 'integer|min:1']);
-        $base = $this->scope($request)->join('job_listings as j', 'j.id', '=', 'i.listing_id')
-            ->join('users as u', 'u.id', '=', $request->is('api/v1/employer/*') ? 'm.candidate_id' : 'm.owner_id')
+        $person = $request->is('api/v1/employer/*') ? 'm.candidate_id' : 'm.owner_id';
+        $base = $this->scope($request)
+            ->when(! empty($filters['listing']), fn ($q) => $q->join('job_listings as j', 'j.id', '=', 'i.listing_id'))
+            ->when(! empty($filters['name']), fn ($q) => $q->join('users as u', 'u.id', '=', $person))
             ->leftJoinSub(JobListing::query()->acceptingApplications()->select('id'), 'open_jobs', 'open_jobs.id', '=', 'i.listing_id')
             ->leftJoin('job_applications as a', fn ($q) => $q->on('a.job_listing_id', '=', 'i.listing_id')->on('a.applicant_id', '=', 'm.candidate_id')->on('a.created_at', '>=', 'i.invited_at'))
-            ->select(['i.membership_id as member', 'i.listing_id as listing', 'i.invited_at', 'm.expires_at', 'u.name', 'j.title', 'a.id as application'])
+            ->select(['i.membership_id as member', 'i.listing_id as listing', 'i.invited_at', 'm.expires_at', $person.' as person', 'a.id as application'])
             ->selectRaw("CASE WHEN i.status = 'pending' AND (i.invited_at IS NULL OR i.invited_at <= ? OR open_jobs.id IS NULL) THEN 'expired' ELSE i.status END as status", [now('UTC')->subDays(14)]);
         foreach (['name' => 'u.name', 'listing' => 'j.title'] as $field => $column) {
             if (! empty($filters[$field])) {
@@ -49,12 +51,15 @@ final class TalentResponsesController
         $total = ! empty($filters['status']) ? $counts[$filters['status']] : array_sum($counts);
         $last = max(1, (int) ceil($total / 20));
         $page = min($last, (int) ($filters['page'] ?? 1));
-        $items = $rows->orderByDesc('invited_at')->orderByDesc('member')->orderByDesc('listing')->forPage($page, 20)->get()->map(function ($r) {
-            $sent = $r->invited_at ? CarbonImmutable::parse($r->invited_at, 'UTC') : null;
-            $expires = $sent?->addDays(14)->min(CarbonImmutable::parse($r->expires_at, 'UTC'));
+        $slice = $rows->orderByDesc('invited_at')->orderByDesc('member')->orderByDesc('listing')->forPage($page, 20);
+        $items = DB::query()->fromSub($slice, 'page_rows')->join('users as u', 'u.id', '=', 'page_rows.person')->join('job_listings as j', 'j.id', '=', 'page_rows.listing')
+            ->orderByDesc('page_rows.invited_at')->orderByDesc('page_rows.member')->orderByDesc('page_rows.listing')
+            ->get(['page_rows.*', 'u.name', 'j.title'])->map(function ($r) {
+                $sent = $r->invited_at ? CarbonImmutable::parse($r->invited_at, 'UTC') : null;
+                $expires = $sent?->addDays(14)->min(CarbonImmutable::parse($r->expires_at, 'UTC'));
 
-            return ['invitedAt' => $sent?->toISOString(), 'expiresAt' => $expires?->toISOString(), 'member' => $r->member, 'listing' => $r->listing, 'name' => $r->name, 'title' => $r->title, 'status' => $r->status, 'applied' => $r->application !== null];
-        });
+                return ['invitedAt' => $sent?->toISOString(), 'expiresAt' => $expires?->toISOString(), 'member' => $r->member, 'listing' => $r->listing, 'name' => $r->name, 'title' => $r->title, 'status' => $r->status, 'applied' => $r->application !== null];
+            });
 
         return ApiResponse::success(['items' => $items, 'counts' => $counts, 'applied' => $groups->sum('applied'), 'page' => $page, 'lastPage' => $last])->header('Cache-Control', 'private, no-store');
     }
