@@ -1976,3 +1976,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Restoring an already active template returns a conflict.
 
 **Commit** — Search history for I02 on jobboard/indexed-backlog.
+
+### 2026-12-15 · I03 · feat(invitations): refresh the open inbox at the next expiry
+
+**Status** — Completed locally
+
+**Goal** — Keep invitation decisions, counts and pagination current.
+
+**Changes** — Both APIs calculate the next change across matching statuses and pages during aggregation. The open panel refreshes on invitation, Bangkok listing or membership expiry and corrects the URL when a page disappears.
+
+**Files** — [TalentResponsesController.php](../backend/app/Http/Controllers/Api/TalentResponsesController.php), [openapi.json](../backend/resources/openapi.json), [InvitationLifecycleTest.php](../backend/tests/Feature/InvitationLifecycleTest.php), [openapi.ts](../frontend/src/infrastructure/http/generated/openapi.ts), [Invitations.tsx](../frontend/src/features/applications/presentation/components/Invitations.tsx), [invitations.test.tsx](../frontend/tests/invitations.test.tsx)
+
+**Verification** — Expiry regressions failed before implementation. Phase 1 passed 16 Pest tests (1,229 assertions), 15 Vitest tests, Pint, TypeScript, targeted ESLint and OpenAPI drift checks.
+
+**Limitations** — Scheduled expiry only. Manual changes in another session require a reload. No full release scan for this phase.
+
+**Commit** — Search history for I03 on jobboard/indexed-backlog.

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { apiClient } from "@/infrastructure/http/apiClient";
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import type { operations } from "@/infrastructure/http/generated/openapi";
@@ -16,13 +16,7 @@ export function Invitations({employer=false}:{employer?:boolean}){
  const [filters,filter]=useState<Record<string,string>>({});
  const labels:Record<string,string>={name:employer?"Candidate":"Employer",listing:"Listing",date:"Invited on (Bangkok)",status:"Invitation status"};
  const active=Object.keys(labels).filter(key=>filters[key]);
- function removeFilter(key:string){
-   const next={...filters};
-   delete next[key];
-   delete next.page;
-   navigate(next);
- }
- function navigate(values:Record<string,string>){
+ function storeFilters(values:Record<string,string>){
    const url=new URL(window.location.href);
    for(const key of ["name","listing","date","status","page"]){
      if(values[key])url.searchParams.set("invite_"+key,values[key]);
@@ -30,21 +24,10 @@ export function Invitations({employer=false}:{employer?:boolean}){
    }
    window.history.replaceState(window.history.state,"",url);
    filter(values);
-   void load(undefined,undefined,values);
- }
- function restore(){
-   const query=new URLSearchParams(window.location.search);
-   navigate(Object.fromEntries(["name","listing","date","status","page"].map(k=>[k,query.get("invite_"+k)??""])));
  }
  const [error,fail]=useState(false);
  const [busy,wait]=useState(false);
- useEffect(()=>{
-   const pending=items?.filter(i=>i.status==="pending"&&i.expiresAt&&Date.parse(i.expiresAt)>now);
-   if(!pending?.length)return;
-   const remaining=Math.min(...pending.map(i=>Date.parse(i.expiresAt!)-now));
-   const timer=setTimeout(()=>tick(Date.now()),Math.min(60000,remaining));
-   return ()=>clearTimeout(timer);
- },[items,now]);
+ const [open,setOpen]=useState(false);
  async function load(item?:Items[number],status?:string,values=filters){
   fail(false);wait(true);
   try{
@@ -52,11 +35,45 @@ export function Invitations({employer=false}:{employer?:boolean}){
       await apiClient.get("/sanctum/csrf-cookie");
       await apiClient.put(path+"/"+item.member+"/"+item.listing,{status});
     }
-    tick(Date.now());
-    set((await apiClient.get(path,{params:Object.fromEntries(Object.entries(values).filter(([,v])=>v))})).data.data);
+    const params=Object.fromEntries(Object.entries(values).filter(([,v])=>v));
+    const {data}=await apiClient.get<{data:Inbox}>(path,{params});
+    if(values.page&&data.data.page!==Number(values.page)){
+      storeFilters({...values,page:data.data.page>1?String(data.data.page):""});
+    }
+    set(data.data);
   }catch{set(undefined);fail(true);}finally{wait(false);}
  }
- return <details className="rounded-xl border bg-white p-4 text-sm" onToggle={e=>{if(e.currentTarget.open)restore();}}>
+ function navigate(values:Record<string,string>){
+   storeFilters(values);
+   void load(undefined,undefined,values);
+ }
+ function removeFilter(key:string){
+   const next={...filters};
+   delete next[key];
+   delete next.page;
+   navigate(next);
+ }
+ function restore(){
+   const query=new URLSearchParams(window.location.search);
+   navigate(Object.fromEntries(["name","listing","date","status","page"].map(k=>[k,query.get("invite_"+k)??""])));
+ }
+ const refresh=useEffectEvent(()=>void load());
+ useEffect(()=>{
+   if(!open||busy||!inbox)return;
+   const pending=inbox.items.flatMap(row=>row.status==="pending"&&row.expiresAt?[Date.parse(row.expiresAt)]:[]);
+   const next=inbox.nextRefreshAt?Date.parse(inbox.nextRefreshAt):Math.min(...pending);
+   if(!Number.isFinite(next))return;
+   const remaining=next-Date.now();
+   // Back off if a client clock is ahead of the API.
+   const delay=remaining<=0?60000:Math.min(60000,remaining);
+   const timer=setTimeout(()=>{
+     const time=Date.now();
+     tick(time);
+     if(time>=next)refresh();
+   },delay);
+   return ()=>clearTimeout(timer);
+ },[inbox,now,open,busy]);
+ return <details className="rounded-xl border bg-white p-4 text-sm" onToggle={e=>{setOpen(e.currentTarget.open);if(e.currentTarget.open&&!busy){tick(Date.now());restore();}}}>
   <summary className="cursor-pointer font-bold">{t("Job invitations")}</summary>
   <p>{t("Invitations last up to 14 days. Accepting does not submit an application.")}</p>
   <form key={JSON.stringify(filters)} className="flex flex-wrap gap-2 py-2" onSubmit={e=>{

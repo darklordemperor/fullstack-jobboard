@@ -76,3 +76,26 @@ it("removes applied filters individually and clears drafts without losing other 
   expect((screen.getByLabelText("Listing") as HTMLInputElement).value).toBe("");
  }finally{window.history.replaceState(null,"","/");}
 });
+
+it("refreshes counts for hidden expirations once and stops when closed",async()=>{
+ vi.useFakeTimers();
+ window.history.replaceState(null,"","/?invite_status=expired&invite_page=2");
+ try{
+  const start=Date.now();
+  const get=vi.spyOn(apiClient,"get").mockImplementation(async()=>{
+   const expired=Date.now()>=start+1000;
+   return {data:{data:{items:[],page:expired?1:2,lastPage:expired?1:2,counts:{pending:expired?0:1,expired:expired?1:0},nextRefreshAt:new Date(start+(expired?5000:1000)).toISOString()}}};
+  });
+  openPanel(<Invitations/>);
+  await act(async()=>{await vi.advanceTimersByTimeAsync(10);});
+  const initial=get.mock.calls.length;
+  await act(async()=>{await vi.advanceTimersByTimeAsync(1000);});
+  expect(get).toHaveBeenCalledTimes(initial+1);
+  expect(get.mock.lastCall?.[1]?.params).toEqual({status:"expired",page:"2"});
+  expect(window.location.search).toBe("?invite_status=expired");
+  expect(screen.getByText(/expired 1/i)).toBeTruthy();
+  fireEvent.click(screen.getByText("Job invitations"));
+  await act(async()=>{await vi.advanceTimersByTimeAsync(6000);});
+  expect(get).toHaveBeenCalledTimes(initial+1);
+ }finally{vi.useRealTimers();window.history.replaceState(null,"","/");}
+});

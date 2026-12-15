@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Domain\JobListings\ValueObjects\JobListingDeadline;
 use App\Http\Middleware\RecruitingWorkspaceAccess;
 use App\Models\JobListing;
 use App\Support\ApiResponse;
@@ -29,9 +30,9 @@ final class TalentResponsesController
         $base = $this->scope($request)
             ->when(! empty($filters['listing']), fn ($q) => $q->join('job_listings as j', 'j.id', '=', 'i.listing_id'))
             ->when(! empty($filters['name']), fn ($q) => $q->join('users as u', 'u.id', '=', $person))
-            ->leftJoinSub(JobListing::query()->acceptingApplications()->select('id'), 'open_jobs', 'open_jobs.id', '=', 'i.listing_id')
+            ->leftJoinSub(JobListing::query()->acceptingApplications()->select('id', 'application_deadline'), 'open_jobs', 'open_jobs.id', '=', 'i.listing_id')
             ->leftJoin('job_applications as a', fn ($q) => $q->on('a.job_listing_id', '=', 'i.listing_id')->on('a.applicant_id', '=', 'm.candidate_id')->on('a.created_at', '>=', 'i.invited_at'))
-            ->select(['i.membership_id as member', 'i.listing_id as listing', 'i.invited_at', 'm.expires_at', $person.' as person', 'a.id as application'])
+            ->select(['i.membership_id as member', 'i.listing_id as listing', 'i.invited_at', 'm.expires_at', 'open_jobs.application_deadline', $person.' as person', 'a.id as application'])
             ->selectRaw("CASE WHEN i.status = 'pending' AND (i.invited_at IS NULL OR i.invited_at <= ? OR open_jobs.id IS NULL) THEN 'expired' ELSE i.status END as status", [now('UTC')->subDays(14)]);
         foreach (['name' => 'u.name', 'listing' => 'j.title'] as $field => $column) {
             if (! empty($filters[$field])) {
@@ -43,7 +44,12 @@ final class TalentResponsesController
             $base->where('i.invited_at', '>=', $start)->where('i.invited_at', '<', $start->addDay());
         }
         $rows = DB::query()->fromSub($base, 'invites');
-        $groups = (clone $rows)->selectRaw('status, count(*) as total, count(application) as applied')->groupBy('status')->get();
+        $groups = (clone $rows)->selectRaw('status, count(*) as total, count(application) as applied, min(expires_at) as membership_end, min(invited_at) as first_sent, min(application_deadline) as first_deadline')->groupBy('status')->get();
+        $nextRefresh = null;
+        foreach ($groups as $group) {
+            $expiry = $this->expiry($group->membership_end, $group->status === 'pending' ? $group->first_sent : null, $group->first_deadline);
+            $nextRefresh = $nextRefresh?->min($expiry) ?? $expiry;
+        }
         $counts = array_replace(array_fill_keys(['pending', 'accepted', 'declined', 'cancelled', 'expired'], 0), $groups->pluck('total', 'status')->all());
         if (! empty($filters['status'])) {
             $rows->where('status', $filters['status']);
@@ -56,12 +62,23 @@ final class TalentResponsesController
             ->orderByDesc('page_rows.invited_at')->orderByDesc('page_rows.member')->orderByDesc('page_rows.listing')
             ->get(['page_rows.*', 'u.name', 'j.title'])->map(function ($r) {
                 $sent = $r->invited_at ? CarbonImmutable::parse($r->invited_at, 'UTC') : null;
-                $expires = $sent?->addDays(14)->min(CarbonImmutable::parse($r->expires_at, 'UTC'));
+                $expires = $sent ? $this->expiry($r->expires_at, $r->invited_at, $r->application_deadline) : null;
 
                 return ['invitedAt' => $sent?->toISOString(), 'expiresAt' => $expires?->toISOString(), 'member' => $r->member, 'listing' => $r->listing, 'name' => $r->name, 'title' => $r->title, 'status' => $r->status, 'applied' => $r->application !== null];
             });
 
-        return ApiResponse::success(['items' => $items, 'counts' => $counts, 'applied' => $groups->sum('applied'), 'page' => $page, 'lastPage' => $last])->header('Cache-Control', 'private, no-store');
+        return ApiResponse::success(['nextRefreshAt' => $nextRefresh?->toISOString(), 'items' => $items, 'counts' => $counts, 'applied' => $groups->sum('applied'), 'page' => $page, 'lastPage' => $last])->header('Cache-Control', 'private, no-store');
+    }
+
+    private function expiry(string $membershipEnd, ?string $sent, ?string $deadline): CarbonImmutable
+    {
+        $end = CarbonImmutable::parse($membershipEnd, 'UTC');
+        if ($sent === null) {
+            return $end;
+        }
+        $end = $end->min(CarbonImmutable::parse($sent, 'UTC')->addDays(14));
+
+        return $deadline === null ? $end : $end->min(CarbonImmutable::parse($deadline, JobListingDeadline::TIME_ZONE)->addDay()->utc());
     }
 
     public function decide(Request $request, int $member, int $listing): JsonResponse

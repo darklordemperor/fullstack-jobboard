@@ -4905,6 +4905,11 @@ export interface operations {
                             page: number;
                             lastPage: number;
                             applied: number;
+                            /**
+                             * Format: date-time
+                             * @description Next time a count can change across all matching pages and statuses.
+                             */
+                            nextRefreshAt: string | null;
                         };
                     };
                 };
@@ -5044,6 +5049,11 @@ export interface operations {
                             page: number;
                             lastPage: number;
                             applied: number;
+                            /**
+                             * Format: date-time
+                             * @description Next time a count can change across all matching pages and statuses.
+                             */
+                            nextRefreshAt: string | null;
                         };
                     };
                 };

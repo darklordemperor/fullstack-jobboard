@@ -46,3 +46,25 @@ test('invitation decisions are scoped, final, expiring and count actual applicat
     Sanctum::actingAs($owner);
     $this->getJson("$pool/invitations")->assertJsonFragment(['applied' => true]);
 });
+
+test('refresh times include pending invitations outside the visible filter and membership expiry', function () {
+    $this->travelTo(now('UTC')->startOfDay());
+    $a = JobApplication::factory()->create();
+    Sanctum::actingAs($a->applicant);
+    $this->postJson("/api/v1/jobseeker/applications/{$a->id}/talent")->assertOk();
+    $member = DB::table('talent_memberships')->value('id');
+    $job = JobListing::factory()->published()->create(['employer_id' => $a->jobListing->employer_id, 'application_deadline' => null]);
+    DB::table('talent_invitations')->insert(['membership_id' => $member, 'listing_id' => $job->id, 'status' => 'pending', 'invited_at' => now()->subDays(14)->addSeconds(10)]);
+    $path = '/api/v1/jobseeker/invitations';
+    $this->getJson($path.'?status=expired')->assertJsonCount(0, 'data.items')->assertJsonPath('data.nextRefreshAt', now()->addSeconds(10)->toISOString());
+    $this->travel(10)->seconds();
+    $this->getJson($path.'?status=pending')->assertJsonPath('data.counts.expired', 1)->assertJsonCount(0, 'data.items');
+    $job->update(['application_deadline' => now('Asia/Bangkok')->toDateString()]);
+    DB::table('talent_invitations')->update(['invited_at' => now()]);
+    $midnight = now('Asia/Bangkok')->addDay()->startOfDay()->utc()->toISOString();
+    $this->getJson($path)->assertJsonPath('data.nextRefreshAt', $midnight)->assertJsonPath('data.items.0.expiresAt', $midnight);
+    DB::table('talent_memberships')->update(['expires_at' => now()->addMinute()]);
+    $this->getJson($path)->assertJsonPath('data.nextRefreshAt', now()->addMinute()->toISOString());
+    $this->travel(1)->minute();
+    $this->getJson($path)->assertJsonCount(0, 'data.items')->assertJsonPath('data.nextRefreshAt', null);
+});
