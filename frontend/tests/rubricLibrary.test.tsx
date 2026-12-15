@@ -23,3 +23,26 @@ it("copies a prior version and duplicates independently",async()=>{
  fireEvent.click(screen.getByText("Save as new template"));
  await waitFor(()=>expect(post.mock.lastCall?.[1]).toMatchObject({name:"Copy",criteria:["Old"],version:0}));
 });
+
+it("previews archived versions and restores the original without publishing edits",async()=>{
+ const template={id:7,name:"Archived team",versions:[["Old"],["New"]]};
+ let archived=true;
+ vi.spyOn(apiClient,"get").mockImplementation(async(_,config)=>({
+   data:{data:{items:Number(archived)===(config?.params as {archived?:number}|undefined)?.archived?[template]:[],page:1,lastPage:1}}
+ }));
+ const post=vi.spyOn(apiClient,"post").mockImplementation(async()=>{archived=false; return {};});
+ render(<RubricLibrary apply={vi.fn()}/>);
+ fireEvent.click(screen.getByText("Scorecard library"));
+ const toggle=screen.getByLabelText("Archived templates");
+ await waitFor(()=>expect(toggle.closest("fieldset")?.disabled).toBe(false));
+ fireEvent.click(toggle);
+ fireEvent.click(await screen.findByText(template.name));
+ expect(screen.getByText("v1 · Old")).toBeTruthy();
+ expect(screen.queryByText("Save as new template")).toBeNull();
+ fireEvent.click(screen.getByText("Restore template"));
+ await screen.findByText("No archived templates found");
+ expect(post).toHaveBeenCalledWith("/api/v1/employer/interviews/rubric-library/7/restore",{version:2});
+ fireEvent.click(toggle);
+ fireEvent.click(await screen.findByText(template.name));
+ expect(screen.getByDisplayValue("New")).toBeTruthy();
+});

@@ -1960,3 +1960,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Focused component tests only.
 
 **Commit** — Search history for I01 on jobboard/indexed-backlog.
+
+### 2026-12-15 · I02 · feat(interviews): browse and restore archived scorecard templates
+
+**Status** — Completed locally
+
+**Goal** — Recover an archived template without changing its history.
+
+**Changes** — Added archive search, read-only version previews and a workspace-scoped restore route with version checks. Updated OpenAPI and regenerated types.
+
+**Files** — [RubricLibraryController.php](../backend/app/Http/Controllers/Api/RubricLibraryController.php), [openapi.json](../backend/resources/openapi.json), [api.php](../backend/routes/api.php), [RubricLibraryTest.php](../backend/tests/Feature/RubricLibraryTest.php), [RubricLibrary.tsx](../frontend/src/features/interviews/presentation/components/RubricLibrary.tsx), [openapi.ts](../frontend/src/infrastructure/http/generated/openapi.ts), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [rubricLibrary.test.tsx](../frontend/tests/rubricLibrary.test.tsx)
+
+**Verification** — Archive regression failed before implementation. Nine Pest tests (113 assertions), two Vitest tests and Pint passed.
+
+**Limitations** — Restoring an already active template returns a conflict.
+
+**Commit** — Search history for I02 on jobboard/indexed-backlog.

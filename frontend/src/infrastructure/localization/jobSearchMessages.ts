@@ -2,6 +2,10 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Archived templates": "แม่แบบที่เก็บถาวร",
+  "No archived templates found": "ไม่พบแม่แบบที่เก็บถาวร",
+  "Restore template": "กู้คืนแม่แบบ",
+  "Template restored": "กู้คืนแม่แบบแล้ว",
   "Active filters": "ตัวกรองที่ใช้",
   "Most delays first": "เรียงตามจำนวนที่ล่าช้ามากที่สุด",
   "SLA trends": "แนวโน้ม SLA",

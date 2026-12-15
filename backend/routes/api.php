@@ -387,4 +387,5 @@ Route::middleware('auth:sanctum')->controller(PlanningPreferencesController::cla
 
 Route::middleware('auth:sanctum')->controller(RubricLibraryController::class)->group(function () {
     Route::match(['get', 'post'], '/employer/interviews/rubric-library', 'library')->middleware(RecruitingWorkspaceAccess::class.':applications');
+    Route::post('/employer/interviews/rubric-library/{template}/restore', 'restore')->whereNumber('template')->middleware(RecruitingWorkspaceAccess::class.':applications');
 });
