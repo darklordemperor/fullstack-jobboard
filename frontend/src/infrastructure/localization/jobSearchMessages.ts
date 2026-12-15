@@ -2,6 +2,7 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Saved job, invitation and consent deadlines": "กำหนดเวลาของงานที่บันทึกไว้ คำเชิญ และความยินยอม",
   "Archived templates": "แม่แบบที่เก็บถาวร",
   "No archived templates found": "ไม่พบแม่แบบที่เก็บถาวร",
   "Restore template": "กู้คืนแม่แบบ",

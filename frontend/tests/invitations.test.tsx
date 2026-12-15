@@ -99,3 +99,14 @@ it("refreshes counts for hidden expirations once and stops when closed",async()=
   expect(get).toHaveBeenCalledTimes(initial+1);
  }finally{vi.useRealTimers();window.history.replaceState(null,"","/");}
 });
+
+it("opens the pending inbox from a reminder link",async()=>{
+ window.history.replaceState(null,"","/jobseeker/applications?invite_status=pending#invitations");
+ try{
+  const get=vi.spyOn(apiClient,"get").mockResolvedValue({data:{data:{items:[]}}});
+  render(<Invitations/>);
+  await screen.findByText("No invitations");
+  expect(document.querySelector("details")?.open).toBe(true);
+  expect(get.mock.lastCall?.[1]?.params).toEqual({status:"pending"});
+ }finally{window.history.replaceState(null,"","/");}
+});

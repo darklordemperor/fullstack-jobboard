@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { apiClient } from "@/infrastructure/http/apiClient";
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import type { operations } from "@/infrastructure/http/generated/openapi";
@@ -7,6 +7,19 @@ import Link from "next/link";
 type Inbox=operations["candidateInvitations"]["responses"][200]["content"]["application/json"]["data"];
 type Items=Inbox["items"];
 export function Invitations({employer=false}:{employer?:boolean}){
+ const panel=useRef<HTMLDetailsElement>(null);
+ useEffect(()=>{
+   if(employer)return;
+   function reveal(){
+     if(window.location.hash==="#invitations"&&panel.current){
+       panel.current.open=true;
+       panel.current.querySelector("summary")?.focus();
+     }
+   }
+   reveal();
+   window.addEventListener("hashchange",reveal);
+   return ()=>window.removeEventListener("hashchange",reveal);
+ },[employer]);
  const t=useJobBoardText();
  const locale=useJobSearchLanguage();
  const [now,tick]=useState(()=>Date.now());
@@ -73,7 +86,7 @@ export function Invitations({employer=false}:{employer?:boolean}){
    },delay);
    return ()=>clearTimeout(timer);
  },[inbox,now,open,busy]);
- return <details className="rounded-xl border bg-white p-4 text-sm" onToggle={e=>{setOpen(e.currentTarget.open);if(e.currentTarget.open&&!busy){tick(Date.now());restore();}}}>
+ return <details ref={panel} id={employer?undefined:"invitations"} className="rounded-xl border bg-white p-4 text-sm" onToggle={e=>{setOpen(e.currentTarget.open);if(e.currentTarget.open&&!busy){tick(Date.now());restore();}}}>
   <summary className="cursor-pointer font-bold">{t("Job invitations")}</summary>
   <p>{t("Invitations last up to 14 days. Accepting does not submit an application.")}</p>
   <form key={JSON.stringify(filters)} className="flex flex-wrap gap-2 py-2" onSubmit={e=>{

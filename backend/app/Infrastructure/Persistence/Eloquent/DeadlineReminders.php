@@ -3,10 +3,12 @@
 namespace App\Infrastructure\Persistence\Eloquent;
 
 use App\Domain\JobListings\Repositories\RecruitingTeamRepository;
+use App\Domain\JobListings\ValueObjects\JobListingDeadline;
 use App\Models\JobListing;
 use App\Models\User;
 use App\Notifications\DeadlineNotification;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 final class DeadlineReminders
@@ -30,9 +32,50 @@ final class DeadlineReminders
                 ->whereColumn('newer.job_application_id', 'a.id')->whereColumn('newer.id', '>', 'o.id'));
     }
 
+    private static function dueInvitations(CarbonImmutable $now): Builder
+    {
+        $cutoff = $now->addHours(48);
+        // A listing stays open through its last local calendar day.
+        $lastDay = $cutoff->setTimezone(JobListingDeadline::TIME_ZONE)->subDay()->toDateString();
+
+        return DB::table('talent_invitations as i')
+            ->join('talent_memberships as m', 'm.id', '=', 'i.membership_id')
+            ->joinSub(JobListing::query()->acceptingApplications()->select('id', 'title', 'application_deadline', 'employer_id'), 'j', 'j.id', '=', 'i.listing_id')
+            ->whereColumn('j.employer_id', 'm.owner_id')
+            ->where('i.status', 'pending')
+            ->where('i.invited_at', '>', $now->subDays(14))
+            ->where('m.expires_at', '>', $now)
+            ->where(fn ($q) => $q->where('i.invited_at', '<=', $cutoff->subDays(14))
+                ->orWhere('m.expires_at', '<=', $cutoff)
+                ->orWhere('j.application_deadline', '<=', $lastDay))
+            ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('job_applications as a')
+                ->whereColumn('a.applicant_id', 'm.candidate_id')->whereColumn('a.job_listing_id', 'i.listing_id'));
+    }
+
+    private function sendInvitationReminders(CarbonImmutable $now): int
+    {
+        $sent = 0;
+        $invitations = self::dueInvitations($now)
+            ->select('m.candidate_id', 'i.membership_id', 'i.listing_id', 'j.title')
+            ->orderBy('i.membership_id')->orderBy('i.listing_id');
+        foreach ($invitations->lazy(100) as $invitation) {
+            $event = "invitation:{$invitation->membership_id}:{$invitation->listing_id}";
+            $sent += $this->deliver($invitation->candidate_id, new DeadlineNotification(
+                $event, 'Job invitation expires within 48 hours', $invitation->title,
+                '/jobseeker/applications?invite_status=pending#invitations',
+            ));
+        }
+
+        return $sent;
+    }
+
     public function current(string $event, int $user): bool
     {
         [$kind,$id,$value] = explode(':', $event);
+        if ($kind === 'invitation') {
+            return self::dueInvitations(CarbonImmutable::now('UTC'))
+                ->where('m.candidate_id', $user)->where('i.membership_id', $id)->where('i.listing_id', $value)->exists();
+        }
         if ($kind === 'consent') {
             $expiry = DB::table('talent_memberships')->where('candidate_id', $user)->where('id', $id)->value('expires_at');
             if (! $expiry) {
@@ -76,7 +119,7 @@ final class DeadlineReminders
 
     public function send(CarbonImmutable $now): int
     {
-        $sent = 0;
+        $sent = $this->sendInvitationReminders($now);
         $members = DB::table('talent_memberships as m')->join('users as u', 'u.id', '=', 'm.owner_id')
             ->where('m.expires_at', '>', $now)->where('m.expires_at', '<=', $now->addDays(7))
             ->select('m.id', 'm.candidate_id', 'm.expires_at', 'u.name');

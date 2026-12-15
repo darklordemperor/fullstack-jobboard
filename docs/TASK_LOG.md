@@ -1992,3 +1992,21 @@ Batch G baseline is fbf5280.
 **Limitations** — Scheduled expiry only. Manual changes in another session require a reload. No full release scan for this phase.
 
 **Commit** — Search history for I03 on jobboard/indexed-backlog.
+
+## Batch I · Phase 2
+
+### 2026-12-15 · I04 · Invitation expiry reminders
+
+**Status** — Completed locally
+
+**Goal** — Remind candidates once in the last 48 hours of a pending invitation.
+
+**Changes** — The five-minute deadline job checks invitation, membership and Bangkok listing deadlines. Delivery rechecks candidate eligibility and preferences. The reminder opens the pending inbox. English and Thai settings explain the shared deadline controls.
+
+**Files** — DeadlineReminders.php, DeadlineNotification.php, th.json, InvitationLifecycleTest.php, Invitations.tsx, dashboard/notifications/page.tsx, jobSearchMessages.ts and invitations.test.tsx.
+
+**Verification** — Two regression cases failed before implementation. 39 Pest tests (1,389 assertions), 15 Vitest tests, Pint, targeted ESLint and typecheck passed.
+
+**Limitations** — Notification tests used fakes. No external mail or full release scan.
+
+**Commit** — Search history for I04 on jobboard/indexed-backlog.
