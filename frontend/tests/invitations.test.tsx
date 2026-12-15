@@ -56,3 +56,23 @@ it("retains filters across pages and resets to page one",async()=>{
  fireEvent.click(screen.getByText("Clear filters"));
  await waitFor(()=>expect(get.mock.lastCall?.[1]?.params).toEqual({}));
 });
+
+it("removes applied filters individually and clears drafts without losing other URL state",async()=>{
+ window.history.replaceState(null,"","/?tab=work&invite_page=2&invite_name=Team&invite_status=pending#inbox");
+ try {
+  const get=vi.spyOn(apiClient,"get").mockResolvedValue({data:{data:{items:[]}}});
+  render(<Invitations/>);
+  fireEvent.click(screen.getByText("Job invitations"));
+  await screen.findByText("No invitations");
+  fireEvent.click(screen.getByRole("button",{name:"Remove filter Employer: Team"}));
+  await waitFor(()=>expect(get.mock.lastCall?.[1]?.params).toEqual({status:"pending"}));
+  expect(window.location.search).toBe("?tab=work&invite_status=pending");
+  fireEvent.click(screen.getByText("Clear filters"));
+  await waitFor(()=>expect(get.mock.lastCall?.[1]?.params).toEqual({}));
+  expect(window.location.search+window.location.hash).toBe("?tab=work#inbox");
+  expect(screen.queryByLabelText("Active filters")).toBeNull();
+  fireEvent.change(screen.getByLabelText("Listing"),{target:{value:"Draft"}});
+  fireEvent.click(screen.getByText("Clear filters"));
+  expect((screen.getByLabelText("Listing") as HTMLInputElement).value).toBe("");
+ }finally{window.history.replaceState(null,"","/");}
+});

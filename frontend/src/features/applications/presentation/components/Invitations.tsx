@@ -14,6 +14,14 @@ export function Invitations({employer=false}:{employer?:boolean}){
  const [inbox,set]=useState<Inbox>();
  const items=inbox?.items;
  const [filters,filter]=useState<Record<string,string>>({});
+ const labels:Record<string,string>={name:employer?"Candidate":"Employer",listing:"Listing",date:"Invited on (Bangkok)",status:"Invitation status"};
+ const active=Object.keys(labels).filter(key=>filters[key]);
+ function removeFilter(key:string){
+   const next={...filters};
+   delete next[key];
+   delete next.page;
+   navigate(next);
+ }
  function navigate(values:Record<string,string>){
    const url=new URL(window.location.href);
    for(const key of ["name","listing","date","status","page"]){
@@ -55,7 +63,7 @@ export function Invitations({employer=false}:{employer?:boolean}){
     e.preventDefault();
     navigate(Object.fromEntries(Array.from(new FormData(e.currentTarget),([key,value])=>[key,String(value)])));
   }}>
-    {["name","listing","date"].map(key=><label key={key}>{t(key==="name"?(employer?"Candidate":"Employer"):key==="date"?"Invited on (Bangkok)":"Listing")}
+    {["name","listing","date"].map(key=><label key={key}>{t(labels[key])}
       <input className="block rounded border p-2" type={key==="date"?"date":"text"} maxLength={100} name={key} defaultValue={filters[key]}/>
     </label>)}
     <select aria-label={t("Invitation status")} name="status" defaultValue={filters.status} className="rounded border p-2">
@@ -63,8 +71,17 @@ export function Invitations({employer=false}:{employer?:boolean}){
       {["pending","accepted","declined","cancelled","expired"].map(k=><option key={k} value={k}>{t(k)}</option>)}
     </select>
     <button type="submit" disabled={busy}>{t("Filter invitations")}</button>
-    <button type="button" disabled={busy} onClick={()=>navigate({})}>{t("Clear filters")}</button>
+    <button type="button" disabled={busy} onClick={event=>{event.currentTarget.form?.reset();navigate({});}}>{t("Clear filters")}</button>
   </form>
+  {active.length>0&&<ul aria-label={t("Active filters")} className="flex flex-wrap gap-2 py-2">
+   {active.map(key=>{
+    const value=key==="status"?t(filters[key]):filters[key];
+    const label=t(labels[key])+": "+value;
+    return <li key={key}><button type="button" disabled={busy} className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-900" aria-label={t("Remove filter")+" "+label} onClick={()=>removeFilter(key)}>
+     {label} <span aria-hidden="true">×</span>
+    </button></li>;
+   })}
+  </ul>}
   {inbox?.counts&&<p>{Object.entries(inbox.counts).map(([k,n])=>t(k)+" "+n).join(" · ")}</p>}
   {inbox&&inbox.lastPage>1&&<div className="flex gap-3">
     <button type="button" disabled={busy||inbox.page===1} onClick={()=>navigate({...filters,page:String(inbox.page-1)})}>{t("Previous")}</button>

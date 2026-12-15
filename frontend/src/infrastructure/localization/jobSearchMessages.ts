@@ -2,6 +2,7 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Active filters": "ตัวกรองที่ใช้",
   "Most delays first": "เรียงตามจำนวนที่ล่าช้ามากที่สุด",
   "SLA trends": "แนวโน้ม SLA",
   "Completed stages by Bangkok entry date and current recruiter. Compliance excludes stages with no recorded limit at entry.": "ขั้นตอนที่เสร็จแล้วตามวันที่เริ่มเวลาไทยและผู้รับผิดชอบปัจจุบัน อัตราตรงเวลาไม่นับขั้นตอนที่ไม่มีเกณฑ์เมื่อเริ่ม",

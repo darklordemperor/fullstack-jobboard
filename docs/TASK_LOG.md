@@ -1942,3 +1942,21 @@ Batch G baseline is fbf5280.
 **Limitations** — Local verification passed with cached dependencies and images. Hosted CI and staging remain pending.
 
 **Commit** — `2845f89`, `b6550d1`, `3ee4c57`.
+
+## Batch I · Phase 1 · 2026-12-15
+
+### 2026-12-15 · I01 · feat(invitations): show applied filters and reset the inbox
+
+**Status** — Completed locally
+
+**Goal** — Make active filters easy to inspect and remove.
+
+**Changes** — Added removable filter indicators for both roles and reset unsaved inputs. Filter changes return to page one while preserving unrelated URL state.
+
+**Files** — [Invitations.tsx](../frontend/src/features/applications/presentation/components/Invitations.tsx), [invitations.test.tsx](../frontend/tests/invitations.test.tsx), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts)
+
+**Verification** — Seven invitation tests passed, including the regression case that initially failed for missing filter indicators.
+
+**Limitations** — Focused component tests only.
+
+**Commit** — Search history for I01 on jobboard/indexed-backlog.
