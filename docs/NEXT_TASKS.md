@@ -2,18 +2,20 @@
 
 ## Batch J
 
+16 December 2026 · All ten tasks complete locally. [Performance report and deployment prerequisites](BATCH_J_PERFORMANCE.md). Cold-cache rebuilds remain above target.
+
 | Phase | Task | Scope | Status |
 | --- | --- | --- | --- |
-| 1 | J01 | Inspect actual MySQL plans | Planned |
-| 1 | J02 | Separate aggregate and page timings | Planned |
-| 1 | J03 | Record P50, P95 and P99 over repeated reads | Planned |
-| 2 | J04 | Model multiple employers and mixed traffic | Planned |
-| 2 | J05 | Add invitation cursor pagination | Planned |
-| 2 | J06 | Optimize status aggregation | Planned |
-| 3 | J07 | Cache totals in Redis with transactional invalidation | Planned |
-| 3 | J08 | Refresh invitation statistics incrementally | Planned |
-| 4 | J09 | Exercise concurrent HTTP requests using k6 | Planned |
-| 4 | J10 | Benchmark one million invitations | Planned |
+| 1 | J01 | Inspect actual MySQL plans | Complete · `9aa4870` |
+| 1 | J02 | Separate aggregate and page timings | Complete · `03db530` |
+| 1 | J03 | Record P50, P95 and P99 over repeated reads | Complete · `d9dfa2a` |
+| 2 | J04 | Model multiple employers and mixed traffic | Complete · `69fb185` |
+| 2 | J05 | Add invitation cursor pagination | Complete · `7c32a6a` |
+| 2 | J06 | Optimize status aggregation | Complete · `a5a1271` |
+| 3 | J07 | Cache totals in Redis with transactional invalidation | Complete · `4b3586d` |
+| 3 | J08 | Refresh invitation statistics incrementally | Complete · `d2e7dd2` |
+| 4 | J09 | Exercise concurrent HTTP requests using k6 | Complete · `f3b660f` |
+| 4 | J10 | Benchmark one million invitations | Complete · `15376c8` |
 
 ## Batch I
 

@@ -4,9 +4,9 @@ Full-stack job board project with a Laravel API backend and a Next.js frontend i
 
 ## Current work
 
-**Batch I · 10 of 10 tasks completed locally · 16 December 2026** — Recruiters can save workspace filters, restore rubric versions, track private follow-ups and compare historical and current stage ownership. The 100,000-record invitation inbox remains above the proposed latency target.
+**Batch J · 10 of 10 tasks completed locally · 16 December 2026** — [Performance and scalability report](docs/BATCH_J_PERFORMANCE.md). MySQL 8.0 remains the development database. The opt-in Redis path met all four median targets. A cold million-invitation recount still took 19–25 seconds.
 
-See the [phase plan](docs/NEXT_TASKS.md#batch-i) and [implementation log](docs/TASK_LOG.md#batch-i-progress) for task status, commits and checks.
+See the [phase plan](docs/NEXT_TASKS.md#batch-j) and [implementation log](docs/TASK_LOG.md#batch-j-progress) for task status, commits and checks.
 
 ## Current capabilities
 

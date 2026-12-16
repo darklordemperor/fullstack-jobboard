@@ -2,6 +2,10 @@
 
 Use this log for work in progress and completed tasks. [Next tasks](NEXT_TASKS.md) lists the proposals. The first two batches are retrospective entries reconstructed from local commits and test results. Dates use Bangkok time.
 
+## Batch J progress
+
+**Batch J · 10 of 10 tasks completed locally · 16 December 2026** — [Performance and scalability report](BATCH_J_PERFORMANCE.md). MySQL 8.0 remains the development database. The opt-in Redis path met all four median targets. A cold million-invitation recount still took 19–25 seconds.
+
 ## Batch I progress
 
 **Batch I · 10 of 10 tasks completed locally · 16 December 2026** — Recruiters can save workspace filters, restore rubric versions, track private follow-ups and compare historical and current stage ownership. The 100,000-record invitation inbox remains above the proposed latency target.
@@ -2117,7 +2121,7 @@ Batch G baseline is fbf5280.
 
 **Commit** — `b377c5b`
 
-## Batch J · Performance engineering and scalability
+## Batch J implementation
 
 ### 2026-12-16 · J01 · perf(bench): capture actual MySQL query plans
 
@@ -2131,7 +2135,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Final measurements are recorded in the Batch J report.
 
-**Commit** — Search for J01 in local history.
+**Commit** — `9aa4870`
 
 ### 2026-12-16 · J02 · perf(bench): measure totals and page SQL separately
 
@@ -2145,7 +2149,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Final measurements are recorded in the Batch J report.
 
-**Commit** — Search for J02 in local history.
+**Commit** — `03db530`
 
 ### 2026-12-16 · J03 · perf(bench): report nearest-rank latency percentiles
 
@@ -2159,7 +2163,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Final measurements are recorded in the Batch J report.
 
-**Commit** — Search for J03 in local history.
+**Commit** — `d9dfa2a`
 
 ### 2026-12-16 · J04 · perf(bench): add mixed multi-employer invitation workloads
 
@@ -2173,7 +2177,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Final measurements are recorded in the Batch J report.
 
-**Commit** — Search for J04 in local history.
+**Commit** — `69fb185`
 
 ### 2026-12-16 · J05 · feat(invitations): seek forward using scoped cursors
 
@@ -2187,7 +2191,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Final measurements are recorded in the Batch J report.
 
-**Commit** — Search for J05 in local history.
+**Commit** — `7c32a6a`
 
 ### 2026-12-16 · J06 · perf(invitations): scope aggregate joins to workspace memberships
 
@@ -2201,7 +2205,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Final measurements are recorded in the Batch J report.
 
-**Commit** — Search for J06 in local history.
+**Commit** — `a5a1271`
 
 ### 2026-12-16 · J07 · perf(invitations): cache exact workspace totals with MySQL revisions
 
@@ -2215,7 +2219,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Opt-in SQL install requires MySQL trigger privileges and a paused writer window. Existing databases remain unchanged.
 
-**Commit** — Search for J07 in local history.
+**Commit** — `4b3586d`
 
 ### 2026-12-16 · J08 · perf(invitations): recompute only changed membership ranges
 
@@ -2229,7 +2233,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Final measurements are recorded in the Batch J report.
 
-**Commit** — Search for J08 in local history.
+**Commit** — `d2e7dd2`
 
 ### 2026-12-16 · J09 · test(load): exercise authenticated invitation pages with k6
 
@@ -2243,7 +2247,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — 20 seconds on the PHP development server with a 250 ms pause between requests. This is not a saturation test.
 
-**Commit** — Search for J09 in local history.
+**Commit** — `f3b660f`
 
 ### 2026-12-16 · J10 · perf(scale): run million-row benchmarks and verify incremental totals
 
@@ -2257,4 +2261,4 @@ Batch G baseline is fbf5280.
 
 **Limitations** — The first full recount remains expensive. See the report for repeats, HTTP tests, resource contention and operational prerequisites. The consent fixture uses a single native toggle after an intermittent test failure (64e7a76).
 
-**Commit** — Search for J10 in local history.
+**Commit** — `15376c8`
