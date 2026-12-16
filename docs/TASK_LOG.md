@@ -2362,3 +2362,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Pause writes during installation. Cache remains disabled by default.
 
 **Commit** — Search for K07 in local history.
+
+### 2026-12-16 · K08 · test(database): run Pest on disposable MySQL and PostgreSQL schemas
+
+**Goal** — Verify the complete backend matrix.
+
+**Changes** — Add a Compose wrapper with per-run project isolation and a temporary Pest configuration removed on exit.
+
+**Files** — scripts/test-databases.ps1, backend/tests/database-check.sh
+
+**Verification** — Ran the inner script on both isolated servers from archived sources. Each passed 253 tests with 5231 assertions and 3 skips. SQLite passed 255 with 5239 assertions and 1 skip. Pint passed.
+
+**Limitations** — Two tests replay DDL specifically in SQLite. The optional recommendation stress test is separate. Discarded an earlier overlapping run after detecting inherited PostgreSQL settings and reran with explicit isolation.
+
+**Commit** — Search for K08 in local history.

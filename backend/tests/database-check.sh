@@ -9,3 +9,8 @@ export APP_CONFIG_CACHE="/tmp/database-check-$$.php"
 php artisan migrate --force
 php artisan migrate:reset --force
 php artisan migrate --force
+
+config=$(mktemp ./phpunit.engine.XXXXXX)
+trap 'rm -f "$config"' EXIT
+sed -e "s/value=\"sqlite\"/value=\"$DB_CONNECTION\"/" -e 's/value=":memory:"/value="board_test"/' phpunit.xml > "$config"
+php vendor/bin/pest --configuration "$config" --compact
