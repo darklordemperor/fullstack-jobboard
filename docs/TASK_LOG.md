@@ -2188,3 +2188,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Final measurements are recorded in the Batch J report.
 
 **Commit** — Search for J05 in local history.
+
+### 2026-12-16 · J06 · perf(invitations): scope aggregate joins to workspace memberships
+
+**Goal** — Reduce unnecessary cross-workspace reads.
+
+**Changes** — Start employer aggregates and sparse pages with indexed membership lookups. Keep chronological seeks for high-volume pages. Isolate aggregate SQL in InvitationStatistics.
+
+**Files** — backend/app/Infrastructure/Persistence/Eloquent/InvitationStatistics.php, backend/app/Http/Controllers/Api/TalentResponsesController.php
+
+**Verification** — Nine feature tests passed. Mixed 10k inbox P50 fell from 166.87 ms to 53.09 ms in a three-read smoke run. Large 100k remained near 487 ms.
+
+**Limitations** — Final measurements are recorded in the Batch J report.
+
+**Commit** — Search for J06 in local history.

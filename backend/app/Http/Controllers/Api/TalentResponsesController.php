@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Domain\JobListings\ValueObjects\JobListingDeadline;
 use App\Http\Middleware\RecruitingWorkspaceAccess;
+use App\Infrastructure\Persistence\Eloquent\InvitationStatistics;
 use App\Models\JobListing;
 use App\Support\ApiResponse;
 use Carbon\CarbonImmutable;
@@ -14,12 +15,14 @@ use Illuminate\Support\Facades\DB;
 
 final class TalentResponsesController
 {
-    private function scope(Request $request)
+    private function scope(Request $request, bool $ordered = true)
     {
         $employer = $request->is('api/v1/employer/*');
         abort_unless($request->user()->role === ($employer ? 'employer' : 'jobseeker'), 403);
 
-        return DB::table('talent_invitations as i')->join('talent_memberships as m', 'm.id', '=', 'i.membership_id')
+        $query = $ordered ? DB::table('talent_invitations as i')->join('talent_memberships as m', 'm.id', '=', 'i.membership_id') : DB::table('talent_memberships as m')->join('talent_invitations as i', 'm.id', '=', 'i.membership_id');
+
+        return $query
             ->where($employer ? 'm.owner_id' : 'm.candidate_id', $employer ? RecruitingWorkspaceAccess::employerId($request) : $request->user()->id)
             ->where('m.expires_at', '>', now('UTC'));
     }
@@ -35,7 +38,7 @@ final class TalentResponsesController
         $person = $request->is('api/v1/employer/*') ? 'm.candidate_id' : 'm.owner_id';
         $base = $this->filteredInvitations($request, $filters, $person);
         $mysql = DB::getDriverName() === 'mysql';
-        $groups = DB::query()->fromSub($base, 'invites')->selectRaw('status, count(*) as total, count(application) as applied, min(expires_at) as membership_end, min(invited_at) as first_sent, min(application_deadline) as first_deadline')->groupBy('status')->get();
+        $groups = (new InvitationStatistics)->totals($base);
         $nextRefresh = null;
         foreach ($groups as $group) {
             $expiry = $this->expiry($group->membership_end, $group->status === 'pending' ? $group->first_sent : null, $group->first_deadline);
@@ -44,8 +47,8 @@ final class TalentResponsesController
         $counts = array_replace(array_fill_keys(['pending', 'accepted', 'declined', 'cancelled', 'expired'], 0), $groups->pluck('total', 'status')->all());
         // Seek by invitation time only for large result sets. Sparse filters favor membership lookup.
         if ($mysql && ($counts[$filters['status'] ?? ''] ?? array_sum($counts)) >= 5000) {
-            $base->forceIndex('invitation_page_idx');
-            $base->columns[0] = DB::raw('STRAIGHT_JOIN i.membership_id as member');
+            $base = $this->filteredInvitations($request, $filters, $person, true)->forceIndex('invitation_page_idx');
+
         }
         $rows = DB::query()->fromSub($base, 'invites');
         if (! empty($filters['status'])) {
@@ -73,14 +76,14 @@ final class TalentResponsesController
         return ApiResponse::success(['nextCursor' => $page < $last && $records->isNotEmpty() ? $cursor->encode($records->last(), $page + 1) : null, 'nextRefreshAt' => $nextRefresh?->toISOString(), 'items' => $items, 'counts' => $counts, 'applied' => $groups->sum('applied'), 'page' => $page, 'lastPage' => $last])->header('Cache-Control', 'private, no-store');
     }
 
-    private function filteredInvitations(Request $request, array $filters, string $person): Builder
+    private function filteredInvitations(Request $request, array $filters, string $person, bool $ordered = false): Builder
     {
         $mysql = DB::getDriverName() === 'mysql';
         $jobs = JobListing::query()->acceptingApplications()->select('id', 'application_deadline');
         if ($request->is('api/v1/employer/*')) {
             $jobs->where('employer_id', RecruitingWorkspaceAccess::employerId($request))->distinct();
         }
-        $base = $this->scope($request)
+        $base = $this->scope($request, $ordered)
             ->when(! empty($filters['listing']), fn ($q) => $q->join('job_listings as j', 'j.id', '=', 'i.listing_id'))
             ->when(! empty($filters['name']), fn ($q) => $q->join('users as u', 'u.id', '=', $person))
             ->leftJoinSub($jobs, 'open_jobs', 'open_jobs.id', '=', 'i.listing_id')
@@ -95,6 +98,14 @@ final class TalentResponsesController
         if (! empty($filters['date'])) {
             $start = CarbonImmutable::parse($filters['date'], 'Asia/Bangkok')->utc();
             $base->where('i.invited_at', '>=', $start)->where('i.invited_at', '<', $start->addDay());
+        }
+
+        // Keep multi-tenant totals scoped to the selected memberships before probing invitations.
+        if ($mysql) {
+            $base->columns[0] = DB::raw('STRAIGHT_JOIN i.membership_id as member');
+            if (! $ordered && $request->is('api/v1/employer/*') && empty($filters['name'])) {
+                $base->forceIndex('pool_page_idx');
+            }
         }
 
         return $base;
