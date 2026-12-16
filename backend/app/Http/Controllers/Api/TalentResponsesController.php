@@ -29,7 +29,14 @@ final class TalentResponsesController
 
     public function index(Request $request): JsonResponse
     {
-        return DB::transaction(fn () => $this->inbox($request));
+        return DB::transaction(function () use ($request) {
+            // Keep cache revisions, aggregates and page rows on one snapshot.
+            if (DB::getDriverName() === 'pgsql' && DB::transactionLevel() === 1) {
+                DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+            }
+
+            return $this->inbox($request);
+        });
     }
 
     private function inbox(Request $request): JsonResponse

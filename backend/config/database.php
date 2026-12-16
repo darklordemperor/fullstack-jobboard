@@ -86,7 +86,6 @@ return [
 
         'pgsql' => [
             'driver' => 'pgsql',
-            'isolation_level' => 'REPEATABLE READ',
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '5432'),

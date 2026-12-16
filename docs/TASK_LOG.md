@@ -2390,3 +2390,17 @@ Batch G baseline is fbf5280.
 **Limitations** — HTTP load uses four local clients and a CLI server. Shared Docker host results are directional.
 
 **Commit** — Search for K09 in local history.
+
+### 2026-12-16 · K09-fix · fix(postgres): scope repeatable reads to inbox snapshots
+
+**Goal** — Resolve authenticated HTTP failures under shared-token load.
+
+**Changes** — Remove the session-wide isolation setting. Request a repeatable snapshot only as the first operation in a top-level PostgreSQL inbox transaction.
+
+**Files** — backend/app/Http/Controllers/Api/TalentResponsesController.php, backend/config/database.php
+
+**Verification** — Reproduced 4/276 and 9/274 failed requests and captured PostgreSQL concurrent update errors on personal_access_tokens. Both database suites passed again with 253 tests per engine. Pint passed.
+
+**Limitations** — Final k6 and gate results are reported in K10. Supersedes the connection-wide setting from K03.
+
+**Commit** — Search for K09-fix in local history.
