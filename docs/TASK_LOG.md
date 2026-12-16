@@ -2306,3 +2306,17 @@ Batch G baseline is fbf5280.
 **Limitations** — MySQL remains the default. Boost documentation lookup failed DNS in the internal network. Checked the installed Laravel connector.
 
 **Commit** — Search for K03 in local history.
+
+### 2026-12-16 · K04 · test(database): replay migrations on both SQL engines
+
+**Goal** — Validate portability of migration history.
+
+**Changes** — Add guarded migrate, reset and reapply checks without rewriting existing migrations.
+
+**Files** — backend/tests/database-check.sh
+
+**Verification** — Both isolated servers completed all 93 rollbacks and 93 reapplications.
+
+**Limitations** — Fresh schema only. No existing data was moved.
+
+**Commit** — Search for K04 in local history.
