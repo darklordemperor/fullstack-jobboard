@@ -46,3 +46,23 @@ it("previews archived versions and restores the original without publishing edit
  fireEvent.click(await screen.findByText(template.name));
  expect(screen.getByDisplayValue("New")).toBeTruthy();
 });
+
+it("compares changes and restores an immutable copy after confirmation",async()=>{
+ const row={id:1,name:"Dev",versions:[["A","B"],["B","C"],["B","C","D"]]};
+ vi.spyOn(apiClient,"get").mockResolvedValue({data:{data:{items:[row],page:1,lastPage:1}}});
+ const post=vi.spyOn(apiClient,"post").mockResolvedValue({});
+ vi.spyOn(window,"confirm").mockReturnValueOnce(false).mockReturnValue(true);
+ render(<RubricLibrary apply={vi.fn()}/>);
+ fireEvent.click(screen.getByText("Scorecard library"));
+ fireEvent.click(await screen.findByText("Dev"));
+ fireEvent.click(screen.getByText("Compare template versions"));
+ fireEvent.change(screen.getByLabelText("Earlier version"),{target:{value:"0"}});
+ fireEvent.change(screen.getByLabelText("Comparison version"),{target:{value:"1"}});
+ expect(screen.getByText(/· Removed/)).toBeTruthy();
+ expect(screen.getByText(/· Added/)).toBeTruthy();
+ expect(screen.getAllByText(/· Moved/)).toHaveLength(2);
+ const restore=screen.getByText(/Restore as new version/);
+ fireEvent.click(restore);expect(post).not.toHaveBeenCalled();
+ fireEvent.click(restore);
+ await waitFor(()=>expect(post).toHaveBeenCalledWith(expect.any(String),{name:"Dev",version:3,archive:false,criteria:["A","B"]}));
+});

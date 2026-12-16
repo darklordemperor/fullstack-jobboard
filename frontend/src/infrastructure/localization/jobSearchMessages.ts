@@ -2,6 +2,15 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Version": "เวอร์ชัน",
+  "Earlier version": "เวอร์ชันก่อนหน้า",
+  "Comparison version": "เวอร์ชันเปรียบเทียบ",
+  "Compare template versions": "เปรียบเทียบเวอร์ชันของแม่แบบ",
+  "Removed": "ลบออก",
+  "Added": "เพิ่ม",
+  "Moved": "ย้ายตำแหน่ง",
+  "Create a new version from the selected criteria?": "สร้างเวอร์ชันใหม่จากเกณฑ์ที่เลือกหรือไม่",
+  "Restore as new version": "กู้คืนเป็นเวอร์ชันใหม่",
   "Filter name": "ชื่อตัวกรอง",
   "Saved filters": "ตัวกรองที่บันทึกไว้",
   "Save applied filters": "บันทึกตัวกรองที่ใช้",

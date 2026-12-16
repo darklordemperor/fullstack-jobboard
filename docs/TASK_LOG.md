@@ -2032,3 +2032,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Full release checks are tracked in I10.
 
 **Commit** — Search history for I05.
+
+### 2026-12-16 · I06 · feat(interviews): compare and restore template versions
+
+**Status** — Completed locally
+
+**Goal** — Compare criteria and recover an earlier set.
+
+**Changes** — Two version selectors highlight added, removed and moved criteria. Confirmed restore appends a new version through the optimistic save endpoint.
+
+**Files** — [RubricComparison.tsx](../frontend/src/features/interviews/presentation/components/RubricComparison.tsx), [RubricLibrary.tsx](../frontend/src/features/interviews/presentation/components/RubricLibrary.tsx), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [rubricLibrary.test.tsx](../frontend/tests/rubricLibrary.test.tsx)
+
+**Verification** — Eight rubric and recruiting Vitest cases passed including cancellation, comparisons and exact restore payload.
+
+**Limitations** — Full release checks are tracked in I10.
+
+**Commit** — Search history for I06.

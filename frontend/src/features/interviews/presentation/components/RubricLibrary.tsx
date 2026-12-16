@@ -1,4 +1,5 @@
 "use client";
+import { RubricComparison } from "./RubricComparison";
 import { useState } from "react";
 import { apiClient } from "@/infrastructure/http/apiClient";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
@@ -22,7 +23,7 @@ export function RubricLibrary({apply}:{apply:(value:string)=>void}){
    rename(row?.name??"");
    edit(row?.versions[index].join("\n")??"");
  }
- async function load({page=1,write=false,archive=false,view=archived,restore}:{page?:number;write?:boolean;archive?:boolean;view?:boolean;restore?:Template}={}){
+ async function load({page=1,write=false,archive=false,view=archived,restore,copy}:{page?:number;write?:boolean;archive?:boolean;view?:boolean;restore?:Template;copy?:string[]}={}){
    wait(true);tell("");
    try{
      if(restore){
@@ -33,7 +34,7 @@ export function RubricLibrary({apply}:{apply:(value:string)=>void}){
      }else if(write){
        const version=source?.name===name.trim()?source.versions.length:0;
        await apiClient.get("/sanctum/csrf-cookie");
-       await apiClient.post(uri,{name:name.trim(),version,archive,criteria:criteria.split("\n").map(v=>v.trim()).filter(Boolean)});
+       await apiClient.post(uri,{name:name.trim(),version,archive,criteria:copy??criteria.split("\n").map(v=>v.trim()).filter(Boolean)});
        pick();tell("Saved");
      }
      set((await apiClient.get(uri,{params:{page,search:query,archived:view?1:0}})).data.data);
@@ -69,6 +70,8 @@ export function RubricLibrary({apply}:{apply:(value:string)=>void}){
      <button type="button" disabled={result.page===result.lastPage} onClick={()=>void load({page:result.page+1})}>{t("Next")}</button>
    </div>}
    {!archived&&<>
+   {source&&source.name===name.trim()&&source.versions.length>1&&
+     <RubricComparison key={source.id} versions={source.versions} restore={copy=>void load({write:true,copy})}/>}
    <form className="grid gap-2" onSubmit={e=>{e.preventDefault();void load({write:true});}}>
     <label>{t("Template name")}<input className="block rounded border p-2" required maxLength={100} value={name} onChange={e=>rename(e.target.value)}/></label>
     <label>{t("Template criteria, one per line")}<textarea className="block w-full border" required value={criteria} onChange={e=>edit(e.target.value)}/></label>
