@@ -99,3 +99,6 @@ dialog::backdrop {
 .recruiting-panel :is(input,textarea,select) { background-color: var(--background); }
 .recruiting-panel button { color: light-dark(#065f46, #6ee7b7); }
 .recharts-default-tooltip { color-scheme: light; color: #0f172a; }
+
+.recharts-cartesian-axis-tick-value { fill: light-dark(#475569, #cbd5e1); }
+.text-orange-600 { color: light-dark(#c2410c, #fdba74); }

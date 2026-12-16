@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { JobBoardIcon, type JobBoardIconName } from "@/components/ui/JobBoardIcon";
 import { useJobseekerApplicationsStore } from "@/features/applications/presentation/store/jobseekerApplicationsStore";
 import type { User } from "@/features/auth/domain/entities/User";
@@ -89,6 +89,18 @@ export function DashboardSessionHeaderView({
     if (item.href === "/employer/messages" || item.href === "/employer/interviews") return workspace.manageApplications;
     return true;
   });
+  const navigation = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = navigation.current;
+    const current = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !current) return;
+    const bounds = nav.getBoundingClientRect();
+    const link = current.getBoundingClientRect();
+    if (link.left < bounds.left || link.right > bounds.right) {
+      nav.scrollLeft += link.left - bounds.left - (bounds.width - link.width) / 2;
+    }
+  }, [pathname, language, activeRole]);
+
   const homeHref = getDefaultDashboardPath(activeRole);
   const roleLabel = getRoleLabel(activeRole);
 
@@ -110,7 +122,7 @@ export function DashboardSessionHeaderView({
             </span>
           </Link>
 
-          <nav aria-label={t("Workspace navigation")} className="order-last w-full overflow-x-auto overscroll-x-contain border-t border-white/15 py-2">
+          <nav ref={navigation} aria-label={t("Workspace navigation")} className="order-last w-full overflow-x-auto overscroll-x-contain border-t border-white/15 py-2">
             <ul className="flex w-max items-center gap-1 whitespace-nowrap text-sm font-medium">
               {navItems.map((item) => {
                 const active = isNavItemActive(item, pathname);

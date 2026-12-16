@@ -2550,3 +2550,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Cross-role browser checks are recorded in L10.
 
 **Commit** — Search for L09 in local history.
+
+### 2026-12-17 · L10 · test(ui): cover role, theme, language and viewport combinations
+
+**Goal** — Protect localized responsive interfaces and stored preferences.
+
+**Changes** — Add 36 layout checks plus the four Thai routes, OS theme checks, focus and current tab visibility. Refresh six reviewed baselines, adjust chart labels and separate the mobile application fixture from hiring.
+
+**Files** — frontend/e2e/01-locale-theme.visual.spec.ts, frontend/e2e/__screenshots__/00-role-entry.visual.spec.ts/admin-desktop.png, frontend/e2e/__screenshots__/00-role-entry.visual.spec.ts/admin-mobile.png, frontend/e2e/__screenshots__/00-role-entry.visual.spec.ts/employer-desktop.png, frontend/e2e/__screenshots__/00-role-entry.visual.spec.ts/employer-mobile.png, frontend/e2e/__screenshots__/00-role-entry.visual.spec.ts/jobseeker-desktop.png, frontend/e2e/__screenshots__/00-role-entry.visual.spec.ts/jobseeker-mobile.png, frontend/e2e/mobile-job-search.spec.ts, frontend/src/app/globals.css, frontend/src/features/auth/presentation/components/DashboardSessionHeader.tsx, frontend/src/infrastructure/localization/JobSearchLanguagePicker.tsx
+
+**Verification** — All matrix cases, six snapshot comparisons, 972 unit tests, ESLint, TypeScript and production build passed.
+
+**Limitations** — These are sampled desktop, tablet and mobile Chromium checks. Full run and gate results are recorded in the report.
+
+**Commit** — Search for L10 in local history.

@@ -23,7 +23,7 @@ test("mobile public filters can be opened by keyboard and applied filters stay v
 
 test("a mobile jobseeker can collapse search and use Tab and Escape in the application form and dialog", async ({ page }) => {
   await page.goto("/login");
-  await page.getByLabel("Email", { exact: true }).fill("hiring-target-1@jobboard.test");
+  await page.getByLabel("Email", { exact: true }).fill("saved-search@jobboard.test");
   await page.getByLabel("Password", { exact: true }).fill("password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL("/jobseeker/browse");

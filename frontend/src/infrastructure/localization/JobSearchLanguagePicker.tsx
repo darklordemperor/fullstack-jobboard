@@ -46,8 +46,8 @@ export function JobSearchLanguagePicker({ language, account = false }: { languag
     <div className="inline-flex items-center gap-2">
       <ThemePicker />
       <form action={account ? save : setJobSearchLanguage} className="inline-flex flex-col">
-      <LanguageToggle language={language} />
-      {error && <p role="alert" className="max-w-44 px-2 py-1 text-xs text-rose-800">{jobSearchText(language, "Language could not be saved.")}</p>}
+        <LanguageToggle language={language} />
+        {error && <p role="alert" className="max-w-44 px-2 py-1 text-xs text-rose-800">{jobSearchText(language, "Language could not be saved.")}</p>}
       </form>
     </div>
   );
