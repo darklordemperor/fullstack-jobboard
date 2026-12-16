@@ -11,6 +11,22 @@ use Illuminate\Support\Facades\DB;
 require __DIR__.'/BenchmarkBoot.php';
 require __DIR__.'/Timings.php';
 
+function seedPostgres(int $last, int $owner, int $job, int $limit, bool $mixed): void
+{
+    DB::statement("insert into users(name,email,password,role)
+        select case when n%20=0 then 'Specialist' else 'Benchmark' end,
+        concat('bench',?::bigint+n,'@example.test'),'disabled','jobseeker' from generate_series(1,?::int) n", [$last, $limit]);
+    DB::statement("insert into job_applications(job_listing_id,applicant_id,cover_letter,status,created_at,status_changed_at,source)
+        select ?,id,'Test','shortlisted',case when ?::boolean and id%4=0 then now() else now()-interval '30 days' end,
+        now(),'direct' from users where id>?", [$job, $mixed, $last]);
+    DB::statement("insert into talent_memberships(owner_id,candidate_id,application_id,expires_at,consented_at)
+        select ?,applicant_id,id,now()+interval '60 days',now() from job_applications where applicant_id>?", [$owner, $last]);
+    DB::statement("insert into talent_invitations(membership_id,listing_id,invited_at,status)
+        select id,?,case when ?::boolean then now()-(candidate_id%18)*interval '1 day' else now() end,
+        case when ?::boolean then (array['pending','accepted','declined','cancelled','pending'])[1+candidate_id%5] else 'pending' end
+        from talent_memberships where candidate_id>?", [$job, $mixed, $mixed, $last]);
+}
+
 function seedWorkspace(string $name, int $size, bool $mixed): void
 {
     $owner = User::factory()->create(['role' => 'employer', 'email' => $name.'@example.test']);
@@ -23,6 +39,11 @@ function seedWorkspace(string $name, int $size, bool $mixed): void
         $last = DB::table('users')->max('id');
         $limit = min(10000, $size - $offset);
         DB::transaction(function () use ($last, $owner, $job, $limit, $mixed, $digits) {
+            if (DB::getDriverName() === 'pgsql') {
+                seedPostgres($last, $owner->id, $job->id, $limit, $mixed);
+
+                return;
+            }
             DB::statement("insert into users(name,email,password,role) select if(n%20=0,'Specialist','Benchmark'),concat('bench',?+n,'@example.test'),'disabled','jobseeker' from (select row_number() over() n from $digits a cross join $digits b cross join $digits c cross join $digits d limit $limit) z", [$last]);
             DB::statement("insert into job_applications(job_listing_id,applicant_id,cover_letter,status,created_at,status_changed_at,source) select ?,id,'Test','shortlisted',if(? and id%4=0,now(),now()-interval 30 day),now(),'direct' from users where id>?", [$job->id, $mixed, $last]);
             DB::statement('insert into talent_memberships(owner_id,candidate_id,application_id,expires_at,consented_at) select ?,applicant_id,id,now()+interval 60 day,now() from job_applications where applicant_id>?', [$owner->id, $last]);
@@ -35,11 +56,14 @@ function seedWorkspace(string $name, int $size, bool $mixed): void
 $large = (int) (getenv('BENCH_SIZE') ?: 100000);
 verifyBenchmark(in_array($large, [100000, 1000000], true), 'Use 100k or 1M');
 if (getenv('BENCH_SEED') === '1') {
-    verifyBenchmark(DB::select('SHOW TABLES') === [], 'Use an empty project');
+    verifyBenchmark(DB::connection()->getSchemaBuilder()->getTables() === [], 'Use an empty project');
     verifyBenchmark(Artisan::call('migrate', ['--force' => true]) === 0, Artisan::output());
     seedWorkspace('large', $large, false);
     seedWorkspace('mixed', 10000, true);
     seedWorkspace('small', 1000, true);
+    if (DB::getDriverName() === 'pgsql') {
+        DB::statement('ANALYZE');
+    }
     if (getenv('BENCH_SEED_ONLY') === '1') {
         return;
     }

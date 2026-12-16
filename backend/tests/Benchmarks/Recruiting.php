@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 require __DIR__.'/BenchmarkBoot.php';
+verifyBenchmark(DB::getDriverName() === 'mysql', 'Use MySQL for Recruiting');
 verifyBenchmark(DB::select('SHOW TABLES') === [], 'Use a fresh project');
 verifyBenchmark(Artisan::call('migrate', ['--force' => true]) === 0, Artisan::output());
 

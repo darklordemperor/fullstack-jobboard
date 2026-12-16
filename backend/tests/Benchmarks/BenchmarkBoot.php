@@ -12,7 +12,6 @@ function verifyBenchmark(bool $condition, string $message): void
         throw new RuntimeException($message);
     }
 }
-verifyBenchmark($app->environment('testing') && config('database.default') === 'mysql'
-&& DB::connection()->getConfig('host') === 'bench-mysql' && DB::connection()->getDatabaseName() === 'ranking_bench'
+verifyBenchmark($app->environment('testing') && in_array([DB::getDriverName(), DB::connection()->getConfig('host')], [['mysql', 'bench-mysql'], ['pgsql', 'bench-postgres']], true) && DB::connection()->getDatabaseName() === 'ranking_bench'
 && config('database.redis.default.host') === 'bench-redis' && config('database.redis.cache.host') === 'bench-redis'
 && config('queue.default') === 'redis' && config('cache.default') === 'redis', 'Use compose.benchmark.yml');

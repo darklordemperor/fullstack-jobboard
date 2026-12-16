@@ -2376,3 +2376,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Two tests replay DDL specifically in SQLite. The optional recommendation stress test is separate. Discarded an earlier overlapping run after detecting inherited PostgreSQL settings and reran with explicit isolation.
 
 **Commit** — Search for K08 in local history.
+
+### 2026-12-16 · K09 · perf(bench): measure invitation workloads on PostgreSQL and MySQL
+
+**Goal** — Run the same invitation workload across 10k, 100k and 1M workspaces.
+
+**Changes** — Select the engine in the disposable runner, seed PostgreSQL via generate_series, capture its query plans and record seed time, server memory and data volume usage for both engines.
+
+**Files** — compose.benchmark.pgsql.yml, backend/tests/Benchmarks/BenchmarkBoot.php, backend/tests/Benchmarks/Recruiting.php, backend/tests/Benchmarks/Scale.php, backend/tests/Benchmarks/Timings.php, scripts/benchmark-invitations.ps1
+
+**Verification** — PostgreSQL 100k smoke completed, including mixed 10k, 248 HTTP requests, 496 passing checks, deep cursor equivalence and revision checks. Pint passed. Measured runs recorded in K10.
+
+**Limitations** — HTTP load uses four local clients and a CLI server. Shared Docker host results are directional.
+
+**Commit** — Search for K09 in local history.

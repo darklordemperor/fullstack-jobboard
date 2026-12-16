@@ -49,6 +49,13 @@ function measureReads(int $size, string $name, Closure $read): void
                 echo array_values((array) $step)[0].PHP_EOL;
             }
         }
+        if (DB::getDriverName() === 'pgsql') {
+            foreach ($plan as $step) {
+                echo array_values((array) $step)[0].PHP_EOL;
+            }
+
+            continue;
+        }
         echo implode(' ', array_map(fn ($p) => $p->table.':'.$p->key.':'.$p->rows, $plan)).PHP_EOL;
     }
 }
