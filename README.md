@@ -4,7 +4,7 @@ Full-stack job board project with a Laravel API backend and a Next.js frontend i
 
 ## Current work
 
-**Batch I · 4 of 10 tasks complete locally · 15 December 2026** — Phase 1 is complete. Phase 2 started with 48-hour invitation reminders. Next up is **I05 · Saved recruiter filter presets**.
+**Batch I · 10 of 10 tasks completed locally · 16 December 2026** — Recruiters can save workspace filters, restore rubric versions, track private follow-ups and compare historical and current stage ownership. The 100,000-record invitation inbox remains above the proposed latency target.
 
 See the [phase plan](docs/NEXT_TASKS.md#batch-i) and [implementation log](docs/TASK_LOG.md#batch-i-progress) for task status, commits and checks.
 
@@ -25,7 +25,7 @@ Public job pages include canonical links and share metadata. The live `/sitemap.
 
 Batch I has passed focused checks through `f5a1f52`. The I04 run passed 39 Pest tests and 15 Vitest tests. Reminder tests used simulated notifications. External email delivery and the full Batch I release checks remain unverified.
 
-The [Batch H release report](docs/BATCH_H_RELEASE.md) is the latest full local verification. At `3ee4c57`, the local SonarQube gate passed with 93.5% coverage, and 153 browser tests passed across three engines. The three staging checks were skipped.
+The [Batch I release report](docs/BATCH_I_RELEASE.md) records test coverage, the SonarQube gate, browser results and performance measurements. Hosted CI and staging remain unverified.
 
 ### Historical baseline · 9 December 2026
 
@@ -260,15 +260,15 @@ Failed browser runs retain their Playwright report, trace, screenshot, and video
 
 ### Verify a complete batch
 
-Run from a clean checkout in PowerShell 7.2 or later with Docker, Git, backend Composer dependencies and frontend npm dependencies installed. Use a dedicated SonarQube project with the previous-version period and the environment variables below. Analyze the pre-batch commit with `scripts/sonar-quality.ps1` first. For Batch H the baseline is `fbf5280`.
+Run from a clean checkout in PowerShell 7.2 or later with Docker, Git, backend Composer dependencies and frontend npm dependencies installed. Use a dedicated SonarQube project with the previous-version period and the environment variables below. Analyze the pre-batch commit with `scripts/sonar-quality.ps1` first. For Batch I the baseline is `022c2ff`.
 
 ```powershell
-./scripts/verify-release.ps1 -Baseline fbf5280
+./scripts/verify-release.ps1 -Baseline 022c2ff
 ```
 
 The command tests SQLite migration, rollback and reapplication, checks OpenAPI drift, lint, types and the production build, and gives each browser a fresh Compose project. It runs Pest and Vitest coverage and checks SonarQube. Repeat scans for the same baseline share a project version so fixes remain part of the full batch comparison. Reserve the project for this run. Each run records logs, step results and a readiness report under `output/release/`. The verifier exits with a failure if evidence is missing or a check fails. It does not deploy. Hosted CI and the staging journey still require their own results.
 
-Batch H requires at least 96% PHP statement coverage, 92% frontend line coverage, 88% frontend branch coverage and 93% overall Sonar coverage. Duplication must be at most 1.5%. The report also checks the quality gate, three A ratings, zero bugs and zero vulnerabilities. Run `./scripts/test-release-report.ps1` to exercise the thresholds locally.
+Batch I requires at least 96.5% PHP statement coverage, 94% frontend line coverage, 90% frontend branch coverage and 94% overall SonarQube coverage. Duplication must stay at or below 1.3%. The report also requires a passing gate, three A ratings and zero bugs, vulnerabilities and new violations. Run `./scripts/test-release-report.ps1` to exercise the thresholds locally.
 
 For local reruns, `-VendorArchive <path>` accepts a trusted tar containing the matching backend `vendor/` directory. This mode uses the existing `jobboard-php-coverage` PCOV image and installed frontend dependencies. Omit it for clean installs. For an isolated local scanner, set `SONAR_DOCKER_NETWORK` and `SONAR_DOCKER_HOST_URL` to the private Docker network and its internal URL for the same SonarQube instance. The host URL must still work from PowerShell. Run with `-Concurrency 3` only with a `-BrowserOverride` Compose file that removes fixed host ports and separates engine outputs.
 

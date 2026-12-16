@@ -4,9 +4,9 @@ Use this log for work in progress and completed tasks. [Next tasks](NEXT_TASKS.m
 
 ## Batch I progress
 
-As of 15 December 2026, **4 of 10 tasks are complete locally** on `jobboard/indexed-backlog`. Phase 1 is complete and Phase 2 is underway. [I05 · Saved recruiter filter presets](NEXT_TASKS.md#batch-i) is next.
+**Batch I · 10 of 10 tasks completed locally · 16 December 2026** — Recruiters can save workspace filters, restore rubric versions, track private follow-ups and compare historical and current stage ownership. The 100,000-record invitation inbox remains above the proposed latency target.
 
-The latest focused run covered I04 at `f5a1f52`. The [Batch H report](BATCH_H_RELEASE.md) remains the latest full release verification. Test counts below are per run and overlap.
+The [Batch I verification report](BATCH_I_RELEASE.md) records results at `b377c5b`. Focused runs below overlap.
 
 ## How to record a task
 
@@ -2031,7 +2031,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Full release checks are tracked in I10.
 
-**Commit** — Search history for I05.
+**Commit** — `592be49`
 
 ### 2026-12-16 · I06 · feat(interviews): compare and restore template versions
 
@@ -2047,7 +2047,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Full release checks are tracked in I10.
 
-**Commit** — Search history for I06.
+**Commit** — `54e0780`
 
 ### 2026-12-16 · I07 · feat(recruiting): manage private follow-ups and due reminders
 
@@ -2063,7 +2063,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Full release checks are tracked in I10.
 
-**Commit** — Search history for I07.
+**Commit** — `366441e`
 
 ## Batch I · Phase 3
 
@@ -2081,7 +2081,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Historical IDs use current display names. Existing events have no inferred owners.
 
-**Commit** — Search history for I08.
+**Commit** — `9f77402`
 
 ### 2026-12-16 · I09 · perf(recruiting): index inbox pages and active pool counts
 
@@ -2097,13 +2097,13 @@ Batch G baseline is fbf5280.
 
 **Limitations** — The 100k inbox exceeded 400 ms. Full aggregate counts still scan matching invitations.
 
-**Commit** — Search history for I09.
+**Commit** — `c2f8161`
 
 ## Batch I · Phase 4
 
 ### 2026-12-16 · I10 · test(release): cover recovery paths and enforce Batch I thresholds
 
-**Status** — Verification in progress
+**Status** — Completed locally
 
 **Goal** — Verify the complete batch against 022c2ff.
 
@@ -2111,8 +2111,8 @@ Batch G baseline is fbf5280.
 
 **Files** — [ReleaseRecoveryTest.php](../backend/tests/Feature/ReleaseRecoveryTest.php), [releasePaths.test.tsx](../frontend/tests/releasePaths.test.tsx), [RecruiterFollowUpTest.php](../backend/tests/Feature/RecruiterFollowUpTest.php), [package-lock.json](../frontend/package-lock.json), [applicationDetailStates.test.tsx](../frontend/tests/applicationDetailStates.test.tsx), [notificationCenter.test.tsx](../frontend/tests/notificationCenter.test.tsx), [publicCatalog.test.tsx](../frontend/tests/publicCatalog.test.tsx), [release-report.ps1](../scripts/release-report.ps1), [test-release-report.ps1](../scripts/test-release-report.ps1)
 
-**Verification** — Clean Composer and npm installs, npm audit with zero findings, full Pint, eight release fixtures, 253 Pest tests (5,226 assertions) and 36 focused UI tests passed.
+**Verification** — Clean Composer and npm installs, npm audit with zero findings, full Pint, eight release fixtures, 253 Pest tests (5,226 assertions) and 36 focused UI tests passed. The release run passed 967 Vitest tests, migration rollback, API drift, lint, typecheck, build and SonarQube. Two Firefox cases timed out in the first run. The complete Firefox rerun passed, giving 153 distinct local browser passes across three engines. Three staging cases were skipped.
 
-**Limitations** — See the Batch I report for the full verification and outstanding checks.
+**Limitations** — See the [Batch I report](BATCH_I_RELEASE.md) for the full verification and outstanding checks.
 
-**Commit** — Search history for I10.
+**Commit** — `b377c5b`
