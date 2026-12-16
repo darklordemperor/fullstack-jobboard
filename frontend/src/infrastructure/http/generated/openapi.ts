@@ -5385,6 +5385,7 @@ export interface operations {
                 date?: string;
                 status?: string;
                 page?: number;
+                cursor?: string;
             };
             header?: never;
             path?: never;
@@ -5425,6 +5426,7 @@ export interface operations {
                              * @description Next time a count can change across all matching pages and statuses.
                              */
                             nextRefreshAt: string | null;
+                            nextCursor?: string | null;
                         };
                     };
                 };
@@ -5529,6 +5531,7 @@ export interface operations {
                 date?: string;
                 status?: string;
                 page?: number;
+                cursor?: string;
             };
             header?: never;
             path?: never;
@@ -5569,6 +5572,7 @@ export interface operations {
                              * @description Next time a count can change across all matching pages and statuses.
                              */
                             nextRefreshAt: string | null;
+                            nextCursor?: string | null;
                         };
                     };
                 };

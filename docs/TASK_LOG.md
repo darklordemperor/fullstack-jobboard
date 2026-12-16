@@ -2174,3 +2174,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Final measurements are recorded in the Batch J report.
 
 **Commit** — Search for J04 in local history.
+
+### 2026-12-16 · J05 · feat(invitations): seek forward using scoped cursors
+
+**Goal** — Avoid growing offsets during forward browsing.
+
+**Changes** — Return encrypted cursors bound to viewer, workspace, filters and page. Seek by timestamp, membership and listing with null timestamps last. Keep page-based URLs, back navigation and refresh. Regenerated API types.
+
+**Files** — backend/app/Http/Controllers/Api/InvitationCursor.php, backend/tests/Feature/InvitationCursorTest.php, backend/app/Http/Controllers/Api/TalentResponsesController.php, backend/resources/openapi.json, frontend/src/features/applications/presentation/components/Invitations.tsx, frontend/src/infrastructure/http/generated/openapi.ts, frontend/tests/invitations.test.tsx
+
+**Verification** — 9 Pest tests (96 assertions) and 10 UI tests passed. Fixed cursor validation when the page count shrinks.
+
+**Limitations** — Final measurements are recorded in the Batch J report.
+
+**Commit** — Search for J05 in local history.

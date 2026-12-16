@@ -42,7 +42,7 @@ export function Invitations({employer=false}:{employer?:boolean}){
  const [error,fail]=useState(false);
  const [busy,wait]=useState(false);
  const [open,setOpen]=useState(false);
- async function load(item?:Items[number],status?:string,values=filters){
+ async function load(item?:Items[number],status?:string,values=filters,cursor?:string|null){
   fail(false);wait(true);
   try{
     if(item){
@@ -50,6 +50,7 @@ export function Invitations({employer=false}:{employer?:boolean}){
       await apiClient.put(path+"/"+item.member+"/"+item.listing,{status});
     }
     const params=Object.fromEntries(Object.entries(values).filter(([,v])=>v));
+    if(cursor)params.cursor=cursor;
     const {data}=await apiClient.get<{data:Inbox}>(path,{params});
     if(values.page&&data.data.page!==Number(values.page)){
       storeFilters({...values,page:data.data.page>1?String(data.data.page):""});
@@ -57,9 +58,9 @@ export function Invitations({employer=false}:{employer?:boolean}){
     set(data.data);
   }catch{set(undefined);fail(true);}finally{wait(false);}
  }
- function navigate(values:Record<string,string>){
+ function navigate(values:Record<string,string>,cursor?:string|null){
    storeFilters(values);
-   void load(undefined,undefined,values);
+   void load(undefined,undefined,values,cursor);
  }
  function removeFilter(key:string){
    const next={...filters};
@@ -118,7 +119,7 @@ export function Invitations({employer=false}:{employer?:boolean}){
   {inbox&&inbox.lastPage>1&&<div className="flex gap-3">
     <button type="button" disabled={busy||inbox.page===1} onClick={()=>navigate({...filters,page:String(inbox.page-1)})}>{t("Previous")}</button>
     {inbox.page} / {inbox.lastPage}
-    <button type="button" disabled={busy||inbox.page===inbox.lastPage} onClick={()=>navigate({...filters,page:String(inbox.page+1)})}>{t("Next")}</button>
+    <button type="button" disabled={busy||inbox.page===inbox.lastPage} onClick={()=>navigate({...filters,page:String(inbox.page+1)},inbox.nextCursor)}>{t("Next")}</button>
   </div>}
   {error&&<button type="button" onClick={()=>void load()}>{t("Retry")}</button>}
   {items && <fieldset disabled={busy}>

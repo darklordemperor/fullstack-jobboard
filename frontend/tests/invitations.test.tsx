@@ -110,3 +110,11 @@ it("opens the pending inbox from a reminder link",async()=>{
   expect(get.mock.lastCall?.[1]?.params).toEqual({status:"pending"});
  }finally{window.history.replaceState(null,"","/");}
 });
+
+it("uses the next cursor without persisting it in the URL",async()=>{
+ const get=vi.spyOn(apiClient,"get").mockResolvedValue({data:{data:{items:[],page:1,lastPage:2,nextCursor:"opaque"}}});
+ openPanel(<Invitations/>);
+ fireEvent.click(await screen.findByText("Next"));
+ await waitFor(()=>expect(get).toHaveBeenLastCalledWith(expect.any(String),{params:expect.objectContaining({cursor:"opaque",page:"2"})}));
+ expect(window.location.href).not.toContain("opaque");
+});

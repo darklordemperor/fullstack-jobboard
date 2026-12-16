@@ -31,7 +31,7 @@ final class TalentResponsesController
 
     private function inbox(Request $request): JsonResponse
     {
-        $filters = $request->validate(['name' => 'nullable|string|max:100', 'listing' => 'nullable|string|max:100', 'date' => 'nullable|date_format:Y-m-d', 'status' => 'nullable|in:pending,accepted,cancelled,declined,expired', 'page' => 'integer|min:1']);
+        $filters = $request->validate(['name' => 'nullable|string|max:100', 'listing' => 'nullable|string|max:100', 'date' => 'nullable|date_format:Y-m-d', 'status' => 'nullable|in:pending,accepted,cancelled,declined,expired', 'page' => 'integer|min:1', 'cursor' => 'sometimes|string|max:2048']);
         $person = $request->is('api/v1/employer/*') ? 'm.candidate_id' : 'm.owner_id';
         $base = $this->filteredInvitations($request, $filters, $person);
         $mysql = DB::getDriverName() === 'mysql';
@@ -54,17 +54,23 @@ final class TalentResponsesController
         $total = ! empty($filters['status']) ? $counts[$filters['status']] : array_sum($counts);
         $last = max(1, (int) ceil($total / 20));
         $page = min($last, (int) ($filters['page'] ?? 1));
-        $slice = $rows->orderByDesc('invited_at')->orderByDesc('member')->orderByDesc('listing')->forPage($page, 20);
-        $items = DB::query()->fromSub($slice, 'page_rows')->join('users as u', 'u.id', '=', 'page_rows.person')->join('job_listings as j', 'j.id', '=', 'page_rows.listing')
+        $cursor = new InvitationCursor($request, $filters);
+        $seek = isset($filters['cursor']) && $page === (int) ($filters['page'] ?? 1);
+        if (isset($filters['cursor'])) {
+            $cursor->seek($seek ? $rows : clone $rows, $filters['cursor'], (int) ($filters['page'] ?? 1));
+        }
+        $slice = $rows->orderByDesc('invited_at')->orderByDesc('member')->orderByDesc('listing')->forPage($seek ? 1 : $page, 20);
+        $records = DB::query()->fromSub($slice, 'page_rows')->join('users as u', 'u.id', '=', 'page_rows.person')->join('job_listings as j', 'j.id', '=', 'page_rows.listing')
             ->orderByDesc('page_rows.invited_at')->orderByDesc('page_rows.member')->orderByDesc('page_rows.listing')
-            ->get(['page_rows.*', 'u.name', 'j.title'])->map(function ($r) {
-                $sent = $r->invited_at ? CarbonImmutable::parse($r->invited_at, 'UTC') : null;
-                $expires = $sent ? $this->expiry($r->expires_at, $r->invited_at, $r->application_deadline) : null;
+            ->get(['page_rows.*', 'u.name', 'j.title']);
+        $items = $records->map(function ($r) {
+            $sent = $r->invited_at ? CarbonImmutable::parse($r->invited_at, 'UTC') : null;
+            $expires = $sent ? $this->expiry($r->expires_at, $r->invited_at, $r->application_deadline) : null;
 
-                return ['invitedAt' => $sent?->toISOString(), 'expiresAt' => $expires?->toISOString(), 'member' => $r->member, 'listing' => $r->listing, 'name' => $r->name, 'title' => $r->title, 'status' => $r->status, 'applied' => $r->application !== null];
-            });
+            return ['invitedAt' => $sent?->toISOString(), 'expiresAt' => $expires?->toISOString(), 'member' => $r->member, 'listing' => $r->listing, 'name' => $r->name, 'title' => $r->title, 'status' => $r->status, 'applied' => $r->application !== null];
+        });
 
-        return ApiResponse::success(['nextRefreshAt' => $nextRefresh?->toISOString(), 'items' => $items, 'counts' => $counts, 'applied' => $groups->sum('applied'), 'page' => $page, 'lastPage' => $last])->header('Cache-Control', 'private, no-store');
+        return ApiResponse::success(['nextCursor' => $page < $last && $records->isNotEmpty() ? $cursor->encode($records->last(), $page + 1) : null, 'nextRefreshAt' => $nextRefresh?->toISOString(), 'items' => $items, 'counts' => $counts, 'applied' => $groups->sum('applied'), 'page' => $page, 'lastPage' => $last])->header('Cache-Control', 'private, no-store');
     }
 
     private function filteredInvitations(Request $request, array $filters, string $person): Builder
