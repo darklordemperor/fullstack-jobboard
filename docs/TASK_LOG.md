@@ -2348,3 +2348,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Requires pg_trgm privileges. Rollback retains the shared extension. JSONB normalizes key order. Plan eligibility alone does not prove speed.
 
 **Commit** — Search for K06 in local history.
+
+### 2026-12-16 · K07 · feat(postgres): invalidate invitation aggregates on transactional changes
+
+**Goal** — Support opt-in Redis totals on PostgreSQL.
+
+**Changes** — Provide atomic installation, range revision triggers, global invalidation for transfers, conversions and cascades, and a separate uninstall script.
+
+**Files** — backend/database/drop-invitation-versions.pgsql.sql, backend/database/invitation-versions.pgsql.sql, backend/app/Infrastructure/Persistence/Eloquent/InvitationStatistics.php
+
+**Verification** — PostgreSQL 16 installed and removed the trigger set using ON_ERROR_STOP. Mutation and expiry checks follow with the seeded benchmark.
+
+**Limitations** — Pause writes during installation. Cache remains disabled by default.
+
+**Commit** — Search for K07 in local history.

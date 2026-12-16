@@ -12,7 +12,7 @@ final class InvitationStatistics
 {
     public function totals(Builder $base, ?int $owner): Collection
     {
-        if (! $owner || ! config('cache.invitation_statistics') || config('cache.default') !== 'redis' || DB::getDriverName() !== 'mysql' || DB::transactionLevel() !== 1) {
+        if (! $owner || ! config('cache.invitation_statistics') || config('cache.default') !== 'redis' || ! in_array(DB::getDriverName(), ['mysql', 'pgsql'], true) || DB::transactionLevel() !== 1) {
             return $this->aggregate($base);
         }
         $versions = DB::table('invitation_versions')->whereIn('owner_id', [0, $owner])->orderBy('owner_id')->orderBy('part')->pluck('revision', 'part')->all();

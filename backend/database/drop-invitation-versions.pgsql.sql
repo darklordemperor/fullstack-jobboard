@@ -1,0 +1,15 @@
+BEGIN;
+DROP TRIGGER iv_invite ON talent_invitations;
+DROP TRIGGER iv_move ON talent_invitations;
+DROP TRIGGER iv_membership ON talent_memberships;
+DROP TRIGGER iv_withdraw ON talent_memberships;
+DROP TRIGGER iv_employer ON users;
+DROP TRIGGER iv_listing ON job_listings;
+DROP TRIGGER iv_insert ON job_applications;
+DROP TRIGGER iv_conversion ON job_applications;
+DROP TRIGGER iv_remove_users ON users;
+DROP TRIGGER iv_remove_jobs ON job_listings;
+DROP TRIGGER iv_remove_apps ON job_applications;
+DROP FUNCTION iv_refresh_all(), iv_refresh_range(), iv_conversion_insert();
+DROP TABLE invitation_versions;
+COMMIT;
