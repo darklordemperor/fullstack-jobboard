@@ -2230,3 +2230,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Final measurements are recorded in the Batch J report.
 
 **Commit** — Search for J08 in local history.
+
+### 2026-12-16 · J09 · test(load): exercise authenticated invitation pages with k6
+
+**Goal** — Measure concurrent HTTP latency and verify response content.
+
+**Changes** — Use a short-lived synthetic Sanctum token, four virtual users and alternating unfiltered and status-filtered pages on an internal network.
+
+**Files** — backend/tests/Benchmarks/HttpToken.php, backend/tests/Benchmarks/inbox.js
+
+**Verification** — 292 requests, zero failures, 584 checks passed. HTTP median 20.93 ms and P95 31.69 ms. Token revoked after the run.
+
+**Limitations** — 20 seconds on the PHP development server with a 250 ms pause between requests. This is not a saturation test.
+
+**Commit** — Search for J09 in local history.
