@@ -2438,3 +2438,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Cross-role browser checks are recorded in L10.
 
 **Commit** — Search for L01 in local history.
+
+### 2026-12-17 · L02 · fix(ui): pair inbox text and surface colors
+
+**Goal** — Restore legibility in Messages.
+
+**Changes** — Explicitly pair foreground and background. Remove partial dark overrides pending palette support in L06.
+
+**Files** — frontend/src/app/globals.css, frontend/src/features/applications/presentation/components/ConversationInbox.test.tsx, frontend/src/features/applications/presentation/components/ConversationInbox.tsx
+
+**Verification** — Foreground regression failed first, then all four ConversationInbox tests passed.
+
+**Limitations** — Cross-role browser checks are recorded in L10.
+
+**Commit** — Search for L02 in local history.

@@ -37,7 +37,7 @@ export function ConversationInbox({
   }, [key, page, unread]);
   const data = result?.key === key ? result.data : undefined;
   return (
-    <section className="mx-auto max-w-3xl space-y-4 rounded-xl bg-white p-6">
+    <section className="mx-auto max-w-3xl space-y-4 rounded-xl border border-slate-200 bg-white p-6 text-slate-900">
       <h1 className="text-2xl font-bold">{t("Messages")}</h1>
       <label>
         <input

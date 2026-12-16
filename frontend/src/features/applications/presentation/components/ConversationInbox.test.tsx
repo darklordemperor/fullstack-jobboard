@@ -12,6 +12,7 @@ it("paginates, opens the role-specific conversation, and resets the page for unr
   const { get } = mockPanelApi(() => ({ items: [thread], lastPage: 2 }));
   render(<ConversationInbox role="employer" />);
   const link = await screen.findByRole("link", { name: /Interview details/ });
+  expect(link.closest("section")?.className).toContain("text-slate-900");
   expect(link.getAttribute("href")).toBe("/employer/applications/9#application-messages");
   expect(link.textContent).toContain("2 Unread");
   expect((screen.getByText("Previous") as HTMLButtonElement).disabled).toBe(true);
