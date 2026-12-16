@@ -2262,3 +2262,19 @@ Batch G baseline is fbf5280.
 **Limitations** — The first full recount remains expensive. See the report for repeats, HTTP tests, resource contention and operational prerequisites. The consent fixture uses a single native toggle after an intermittent test failure (64e7a76).
 
 **Commit** — `15376c8`
+
+## Batch K · Database portability
+
+### 2026-12-16 · K01 · docs(database): audit SQL dependencies and index Batch K
+
+**Goal** — Plan a second supported database.
+
+**Changes** — Recorded driver-specific code paths and the four-phase plan.
+
+**Files** — docs/BATCH_K_DATABASES.md, docs/NEXT_TASKS.md, docs/TASK_LOG.md
+
+**Verification** — Inspected Compose, PHP drivers, Laravel configuration, migrations, tests and SQL call sites.
+
+**Limitations** — Final measurements are recorded in the Batch K report.
+
+**Commit** — Search for K01 in local history.

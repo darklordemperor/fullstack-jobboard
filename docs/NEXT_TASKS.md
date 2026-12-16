@@ -1,5 +1,20 @@
 # JobBoard backlog
 
+## Batch K
+
+| Phase | Task | Scope | Status |
+| --- | --- | --- | --- |
+| 1 | K01 | Audit MySQL dependencies | Planned |
+| 1 | K02 | Isolate PostgreSQL 16 in Compose | Planned |
+| 1 | K03 | Enable PDO and configure Laravel | Planned |
+| 2 | K04 | Verify migration compatibility and rollback | Planned |
+| 2 | K05 | Separate driver-specific queries | Planned |
+| 2 | K06 | Optimize PostgreSQL indexes and JSONB | Planned |
+| 3 | K07 | Support PostgreSQL cache invalidation | Planned |
+| 3 | K08 | Run both database test suites | Planned |
+| 4 | K09 | Benchmark 10k, 100k and 1M rows | Planned |
+| 4 | K10 | Compare results, resources and maintenance | Planned |
+
 ## Batch J
 
 16 December 2026 · All ten tasks complete locally. [Performance report and deployment prerequisites](BATCH_J_PERFORMANCE.md). Cold-cache rebuilds remain above target.
