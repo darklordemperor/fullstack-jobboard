@@ -74,7 +74,7 @@ function BrowseJobsWithFilters() {
   return (
     <BrowseJobs
       key={searchIdentity.toString()}
-      initial={{ ...filters, salaryCap: searchIdentity.size ? filters.salaryCap : 200000 }}
+      initial={filters}
       showSaveForm={params.get("saveSearch") === "1"}
     />
   );
@@ -216,18 +216,17 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 px-5 py-8 text-slate-950 sm:px-8 lg:px-10">
-      <div className="mx-auto flex max-w-7xl flex-col gap-6">
-        <RecentViews />
-        <BookmarkNotes key={`notes-${accountId}`} accountId={accountId}/>
-        {accountId && <CandidateCalendar key={`calendar-${accountId}`} accountId={accountId} />}
-        {!showSavedOnly && <Recommendations saved={savedJobIds} pending={pendingJobIds} toggle={toggleSavedJob} />}
-        <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+    <main className="min-h-screen bg-slate-50 px-4 py-5 text-slate-950 sm:px-8 lg:px-10">
+      <div className="mx-auto flex max-w-7xl flex-col gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{jobSearchText(language, "Browse Jobs")}</h1>
+          <a href="#job-tools" className="text-sm font-semibold text-emerald-800 underline underline-offset-4">{jobSearchText(language, "My job tools")} ↓</a>
+        </div>
+        <div className="grid gap-4 lg:gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
           <JobSearchFilterPanel
             language={language}
             filters={{ ...searchFilters, savedOnly: showSavedOnly }}
             initialOpen={showSaveForm}
-            header={<h1 className="text-xl font-bold text-slate-950">{jobSearchText(language, "Browse Jobs")}</h1>}
           >
             <div className="space-y-5">
               <label className="block">
@@ -376,13 +375,10 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
             ) : null}
           </JobSearchFilterPanel>
 
-          <section className="space-y-4" aria-live="polite">
+          <section id="job-results" className="min-w-0 space-y-4" aria-live="polite">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
-                <p className="text-sm font-semibold text-emerald-700">
-                  {showSavedOnly ? jobSearchText(language, "Saved jobs view") : jobSearchText(language, "Published roles")}
-                </p>
-                <h2 className="text-2xl font-bold text-slate-950">
+                <h2 className="text-xl font-bold text-slate-950">
                   {jobResultCount(language, showSavedOnly ? visibleItems.length : result?.pagination.total ?? 0, showSavedOnly)}
                 </h2>
               </div>
@@ -542,6 +538,16 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
             )}
           </section>
         </div>
+        <section id="job-tools" className="scroll-mt-4 space-y-3 border-t border-slate-200 pt-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold">{jobSearchText(language, "My job tools")}</h2>
+            <a href="#job-results" className="text-sm font-semibold text-emerald-800 underline">{jobSearchText(language, "Back to results")} ↑</a>
+          </div>
+          <RecentViews />
+          <BookmarkNotes key={`notes-${accountId}`} accountId={accountId}/>
+          {accountId && <CandidateCalendar key={`calendar-${accountId}`} accountId={accountId} />}
+          {!showSavedOnly && <Recommendations saved={savedJobIds} pending={pendingJobIds} toggle={toggleSavedJob} />}
+        </section>
       </div>
     </main>
   );

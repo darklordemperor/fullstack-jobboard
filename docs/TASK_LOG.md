@@ -2522,3 +2522,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Cross-role browser checks are recorded in L10.
 
 **Commit** — Search for L07 in local history.
+
+### 2026-12-17 · L08 · feat(search): prioritize filters and matching jobs
+
+**Goal** — Get users to listings sooner.
+
+**Changes** — Move optional job tools below results with jump links. Remove the implicit 200000 salary cap so unfiltered browsing includes higher salaries.
+
+**Files** — frontend/src/app/(dashboard)/jobseeker/browse/page.tsx, frontend/src/infrastructure/localization/jobSearchMessages.ts
+
+**Verification** — 26 search and discovery tests passed.
+
+**Limitations** — The default result set can include more jobs. Explicit salary filters remain available.
+
+**Commit** — Search for L08 in local history.

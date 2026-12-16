@@ -3,6 +3,8 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "My job tools": "เครื่องมือของฉัน",
+  "Back to results": "กลับไปที่ผลการค้นหา",
   "Suspend Account": "ระงับบัญชี",
   "Reactivate Account": "เปิดใช้งานบัญชีอีกครั้ง",
   "Confirm Role Change": "ยืนยันการเปลี่ยนบทบาท",
