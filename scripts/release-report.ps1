@@ -26,6 +26,7 @@ foreach($item in (Read-Result 'metrics.json').component.measures){
     $metrics[$item.metric]=[double]::Parse([string]$item.value,[cultureinfo]::InvariantCulture)
 }
 $gate=(Read-Result 'gate.json').projectStatus
+$violations=@($gate.conditions | Where-Object metricKey -eq 'new_violations')
 $requirements=[ordered]@{
     browserRun=$checks.browsers
     migrations=$checks.migrations
@@ -37,12 +38,12 @@ $requirements=[ordered]@{
     chromium=($null -ne $engines.chromium -and $engines.chromium -eq 0)
     firefox=($null -ne $engines.firefox -and $engines.firefox -eq 0)
     webkit=($null -ne $engines.webkit -and $engines.webkit -eq 0)
-    phpStatements=($coverage -ge 96)
-    frontendLines=($web.lines.pct -ge 92)
-    frontendBranches=($web.branches.pct -ge 88)
-    sonarGate=($gate.status -eq 'OK' -and $gate.conditions.Count -gt 0)
-    sonarCoverage=($metrics.coverage -ge 93)
-    duplication=($metrics.ContainsKey('duplicated_lines_density') -and $metrics.duplicated_lines_density -le 1.5)
+    phpStatements=($coverage -ge 96.5)
+    frontendLines=($web.lines.pct -ge 94)
+    frontendBranches=($web.branches.pct -ge 90)
+    sonarGate=($gate.status -eq 'OK' -and $violations.Count -eq 1 -and $violations[0].actualValue -ceq '0')
+    sonarCoverage=($metrics.coverage -ge 94)
+    duplication=($metrics.ContainsKey('duplicated_lines_density') -and $metrics.duplicated_lines_density -le 1.3)
     bugs=($metrics.ContainsKey('bugs') -and $metrics.bugs -eq 0)
     vulnerabilities=($metrics.ContainsKey('vulnerabilities') -and $metrics.vulnerabilities -eq 0)
     ratings=($metrics.security_rating -eq 1 -and $metrics.reliability_rating -eq 1 -and $metrics.sqale_rating -eq 1)

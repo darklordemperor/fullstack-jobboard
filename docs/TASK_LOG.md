@@ -2098,3 +2098,21 @@ Batch G baseline is fbf5280.
 **Limitations** — The 100k inbox exceeded 400 ms. Full aggregate counts still scan matching invitations.
 
 **Commit** — Search history for I09.
+
+## Batch I · Phase 4
+
+### 2026-12-16 · I10 · test(release): cover recovery paths and enforce Batch I thresholds
+
+**Status** — Verification in progress
+
+**Goal** — Verify the complete batch against 022c2ff.
+
+**Changes** — Expanded recovery, visibility, pagination and moderation tests. Updated locked semver versions and required explicit zero new violations and higher coverage in the release decision.
+
+**Files** — [ReleaseRecoveryTest.php](../backend/tests/Feature/ReleaseRecoveryTest.php), [releasePaths.test.tsx](../frontend/tests/releasePaths.test.tsx), [RecruiterFollowUpTest.php](../backend/tests/Feature/RecruiterFollowUpTest.php), [package-lock.json](../frontend/package-lock.json), [applicationDetailStates.test.tsx](../frontend/tests/applicationDetailStates.test.tsx), [notificationCenter.test.tsx](../frontend/tests/notificationCenter.test.tsx), [publicCatalog.test.tsx](../frontend/tests/publicCatalog.test.tsx), [release-report.ps1](../scripts/release-report.ps1), [test-release-report.ps1](../scripts/test-release-report.ps1)
+
+**Verification** — Clean Composer and npm installs, npm audit with zero findings, full Pint, eight release fixtures, 253 Pest tests (5,226 assertions) and 36 focused UI tests passed.
+
+**Limitations** — See the Batch I report for the full verification and outstanding checks.
+
+**Commit** — Search history for I10.

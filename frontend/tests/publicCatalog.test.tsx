@@ -85,3 +85,11 @@ it.each([0, 1, 17])("renders company profile links and openings with %i results"
   expect(result).toContain(total === 17 ? 'href="/jobs/42"' : total === 0 ? "no open jobs" : "No jobs on this page");
   expect(result).toContain("/jobs/companies/3?page=3");
 });
+
+it("retains custom facets and warns about inverted salary bounds",async()=>{
+ vi.mocked(searchPublicJobs.execute).mockResolvedValue({items:[],pagination:paginate(0),facets:{locations:[],categories:[],employmentTypes:[]}});
+ const result=html(await PublicJobs(params("",{location:"Mae Hong Son",category:"Arts",postedWithinDays:"7",salaryFloor:"50000",salaryCap:"30000"})));
+ expect(result).toContain("Mae Hong Son");
+ expect(result).toContain("Arts");
+ expect(result).toContain("Minimum salary cannot exceed");
+});

@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, expect, it, vi } from "vitest";
 import { NotificationCenterDropdown } from "@/features/notifications/presentation/components/NotificationCenterDropdown";
 import { useNotificationsStore } from "@/features/notifications/presentation/store/notificationsStore";
-import { DashboardSessionHeader } from "@/features/auth/presentation/components/DashboardSessionHeader";
+import { DashboardSessionHeader, DashboardSessionHeaderView } from "@/features/auth/presentation/components/DashboardSessionHeader";
 import { useAuthStore } from "@/features/auth/presentation/store/authStore";
 import { dashboardApi } from "./dashboardTestApi";
 
@@ -81,4 +81,11 @@ it.each([true,false])("opens a notification link with unread=%s and a large badg
   await act(async()=>{fireEvent.click(link);});
   await waitFor(()=>expect(screen.queryByRole("dialog")).toBeNull());
   expect(requests.some(r=>r.method!=="get")).toBe(unread);
+});
+
+it.each([true,false])("shows only the shared workspace permissions for application access %s",manageApplications=>{
+ dashboardApi();
+ const {container}=render(<DashboardSessionHeaderView user={null} pathname="/employer/jobs" isLoading={false} isLoggingOut={false} onSignOut={vi.fn()} workspace={{ownerId:2,ownerName:"Shared team",manageListings:!manageApplications,manageApplications}}/>);
+ expect(Boolean(container.querySelector('a[href="/employer/interviews"]'))).toBe(manageApplications);
+ expect(Boolean(container.querySelector('a[href="/employer/moderation-appeals"]'))).toBe(!manageApplications);
 });

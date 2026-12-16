@@ -109,3 +109,19 @@ it("refreshes the detail and announces an expiry in Thai when confirmation is al
   expect(screen.queryByRole("button", { name: /ตอบรับข้อเสนอ|ปฏิเสธข้อเสนอ/ })).toBeNull();
   expect(requests.filter(request => request.url === "/api/v1/job-applications/73")).toHaveLength(2);
 });
+
+it("retries a transient failure and rejects invalid application IDs",async()=>{
+ let offline=true;
+ dashboardApi({respond(req,body){
+  if(offline||req.url.endsWith("/0"))throw new Error("offline");
+  return body;
+ }});
+ const view=render(<JobApplicationDetailView viewerRole="employer" applicationId={73}/>);
+ await screen.findByText("The application could not be loaded.");
+ offline=false;
+ fireEvent.click(screen.getByText("Try again"));
+ await waitFor(()=>expect(screen.queryByText("Try again")).toBeNull());
+ view.rerender(<JobApplicationDetailView viewerRole="employer" applicationId={0}/>);
+ expect(await screen.findByText("This application is unavailable.")).toBeTruthy();
+ expect(screen.queryByText("Try again")).toBeNull();
+});

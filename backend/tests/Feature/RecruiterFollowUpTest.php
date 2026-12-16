@@ -41,5 +41,5 @@ it('keeps private tasks in their workspace and delivers once while still due', f
     Sanctum::actingAs($actor);
     $this->patchJson("$path/$id", [], $headers)->assertOk();
     $this->getJson($path.'?completed=1', $headers)->assertJsonCount(1, 'data.items');
-    expect($notice->shouldSend($actor,'database'))->toBeFalse();
+    expect($notice->shouldSend($actor, 'database'))->toBeFalse();
 });
