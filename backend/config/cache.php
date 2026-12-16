@@ -3,6 +3,7 @@
 use Illuminate\Support\Str;
 
 return [
+    'invitation_statistics' => env('INVITATION_STATISTICS', false),
 
     /*
     |--------------------------------------------------------------------------

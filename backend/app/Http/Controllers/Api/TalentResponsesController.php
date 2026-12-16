@@ -38,7 +38,8 @@ final class TalentResponsesController
         $person = $request->is('api/v1/employer/*') ? 'm.candidate_id' : 'm.owner_id';
         $base = $this->filteredInvitations($request, $filters, $person);
         $mysql = DB::getDriverName() === 'mysql';
-        $groups = (new InvitationStatistics)->totals($base);
+        $sharedTotals = $request->is('api/v1/employer/*') && empty($filters['name']) && empty($filters['listing']) && empty($filters['date']);
+        $groups = (new InvitationStatistics)->totals($base, $sharedTotals ? RecruitingWorkspaceAccess::employerId($request) : null);
         $nextRefresh = null;
         foreach ($groups as $group) {
             $expiry = $this->expiry($group->membership_end, $group->status === 'pending' ? $group->first_sent : null, $group->first_deadline);
@@ -48,7 +49,6 @@ final class TalentResponsesController
         // Seek by invitation time only for large result sets. Sparse filters favor membership lookup.
         if ($mysql && ($counts[$filters['status'] ?? ''] ?? array_sum($counts)) >= 5000) {
             $base = $this->filteredInvitations($request, $filters, $person, true)->forceIndex('invitation_page_idx');
-
         }
         $rows = DB::query()->fromSub($base, 'invites');
         if (! empty($filters['status'])) {

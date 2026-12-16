@@ -2202,3 +2202,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Final measurements are recorded in the Batch J report.
 
 **Commit** — Search for J06 in local history.
+
+### 2026-12-16 · J07 · perf(invitations): cache exact workspace totals with MySQL revisions
+
+**Goal** — Avoid recounting unchanged statuses.
+
+**Changes** — Use opt-in Redis for unfiltered employer totals and status filters. Transactional trigger versions and expiry boundaries invalidate counts. Candidate, search, date, nested transaction and non-Redis reads stay live.
+
+**Files** — backend/database/drop-invitation-versions.sql, backend/database/invitation-versions.sql, backend/tests/Benchmarks/InvitationChanges.php, backend/app/Http/Controllers/Api/TalentResponsesController.php, backend/app/Infrastructure/Persistence/Eloquent/InvitationStatistics.php, backend/config/cache.php
+
+**Verification** — Isolated MySQL and Redis passed rollback, decision, time-driven expiry, consent expiry, conversion and closure checks. A single decision needed a 461.97 ms recount.
+
+**Limitations** — Opt-in SQL install requires MySQL trigger privileges and a paused writer window. Existing databases remain unchanged.
+
+**Commit** — Search for J07 in local history.
