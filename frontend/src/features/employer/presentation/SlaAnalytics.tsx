@@ -6,7 +6,7 @@ import { cell } from "./recruitmentReport";
 
 type Envelope = operations["slaTrends"]["responses"][200]["content"]["application/json"];
 type Options = { id: number; name: string }[];
-const headings = ["Period", "Current recruiter", "Stage", "Completed", "Average hours", "Delayed", "No recorded limit", "Compliance (%)"];
+const headings = ["Period", "Current recruiter", "Stage entry recruiter", "Stage", "Completed", "Average hours", "Delayed", "No recorded limit", "Compliance (%)"];
 
 export function SlaAnalytics({ listings, recruiters }: Readonly<{ listings: Options; recruiters: Options }>) {
   const t = useJobBoardText();
@@ -24,8 +24,13 @@ export function SlaAnalytics({ listings, recruiters }: Readonly<{ listings: Opti
       setStatus("ready");
     } catch { setStatus("error"); }
   }
+  function entryName(row: Envelope["data"]["rows"][number]) {
+    if (!row.entryRecorded) return t("Missing history");
+    if (!row.entryRecruiterId) return t("Unassigned");
+    return (row.entryRecruiter ?? t("Former recruiter")) + " #" + row.entryRecruiterId;
+  }
   const sorted = rows && rank ? [...rows].sort((a,b) => b.delayed-a.delayed) : rows;
-  const values = sorted?.map(r => [r.period, r.recruiterId ? r.recruiter + " #" + r.recruiterId : t("Unassigned"), t(r.stage[0].toUpperCase()+r.stage.slice(1)), r.completed, r.hours, r.delayed, r.unknown, r.compliance]);
+  const values = sorted?.map(r => [r.period, r.recruiterId ? r.recruiter + " #" + r.recruiterId : t("Unassigned"), entryName(r), t(r.stage[0].toUpperCase()+r.stage.slice(1)), r.completed, r.hours, r.delayed, r.unknown, r.compliance]);
   function download() {
     const csv = [headings.map(t), ...values!].map(row => row.map(cell).join(",")).join("\r\n");
     const link = document.createElement("a");
@@ -51,7 +56,7 @@ export function SlaAnalytics({ listings, recruiters }: Readonly<{ listings: Opti
     {!!values?.length && <div className="mt-4 overflow-auto">
       <label><input type="checkbox" checked={rank} onChange={event => setRank(event.target.checked)}/> {t("Most delays first")}</label>
       <table className="w-full text-left text-sm"><thead><tr>{headings.map(h => <th className="p-2" key={h}>{t(h)}</th>)}</tr></thead>
-      <tbody>{values.map(row => <tr className="border-t" key={row.slice(0,3).join("/")}>{row.map((v,i) => <td className="p-2" key={headings[i]}>{v ?? "—"}</td>)}</tr>)}</tbody></table>
+      <tbody>{values.map(row => <tr className="border-t" key={row.slice(0,4).join("/")}>{row.map((v,i) => <td className="p-2" key={headings[i]}>{v ?? "—"}</td>)}</tr>)}</tbody></table>
       <button type="button" onClick={download} className="mt-3 underline">{t("Export CSV")}</button>
     </div>}
   </details>;

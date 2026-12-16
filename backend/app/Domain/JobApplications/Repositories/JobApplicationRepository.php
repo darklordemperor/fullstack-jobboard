@@ -36,7 +36,7 @@ interface JobApplicationRepository
 
     public function statusCountsByEmployerJob(int $employerId, int $jobListingId, ?int $assignedRecruiterId = null): JobApplicationStatusCounts;
 
-    public function assignRecruiter(int $applicationId, int $employerId, int $actorId, ?int $recruiterId): bool;
+    public function assignRecruiter(int $applicationId, int $employerId, int $actorId, ?int $recruiterId, string $reason = 'manual'): bool;
 
     public function searchByApplicant(
         int $applicantId,

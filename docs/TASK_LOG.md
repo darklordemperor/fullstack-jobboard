@@ -2064,3 +2064,21 @@ Batch G baseline is fbf5280.
 **Limitations** — Full release checks are tracked in I10.
 
 **Commit** — Search history for I07.
+
+## Batch I · Phase 3
+
+### 2026-12-16 · I08 · feat(recruiting): preserve stage ownership for SLA reports
+
+**Status** — Completed locally
+
+**Goal** — Distinguish responsibility at entry from current assignment.
+
+**Changes** — Recorded assignment changes in the assignment transaction and snapshot active stage owners. Grouped reports and CSV by both identities and marked missing legacy history.
+
+**Files** — [2026_12_16_000003_record_assignment_history.php](../backend/database/migrations/2026_12_16_000003_record_assignment_history.php), [ManageApplicationAssignment.php](../backend/app/Application/JobApplications/UseCases/ManageApplicationAssignment.php), [JobApplicationRepository.php](../backend/app/Domain/JobApplications/Repositories/JobApplicationRepository.php), [AssignmentEscalation.php](../backend/app/Infrastructure/Persistence/Eloquent/AssignmentEscalation.php), [EloquentJobApplicationRepository.php](../backend/app/Infrastructure/Persistence/Eloquent/EloquentJobApplicationRepository.php), [EloquentJobApplicationTimeline.php](../backend/app/Infrastructure/Persistence/Eloquent/EloquentJobApplicationTimeline.php), [ScheduledReassignments.php](../backend/app/Infrastructure/Persistence/Eloquent/ScheduledReassignments.php), [SlaTrends.php](../backend/app/Infrastructure/Persistence/Eloquent/SlaTrends.php), [WorkloadRebalance.php](../backend/app/Infrastructure/Persistence/Eloquent/WorkloadRebalance.php), [openapi.json](../backend/resources/openapi.json), [SlaTrendsTest.php](../backend/tests/Feature/SlaTrendsTest.php), [SlaAnalytics.tsx](../frontend/src/features/employer/presentation/SlaAnalytics.tsx), [openapi.ts](../frontend/src/infrastructure/http/generated/openapi.ts), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts), [slaTrends.test.tsx](../frontend/tests/slaTrends.test.tsx)
+
+**Verification** — 2 Pest tests (22 assertions) and the SLA export Vitest passed.
+
+**Limitations** — Historical IDs use current display names. Existing events have no inferred owners.
+
+**Commit** — Search history for I08.

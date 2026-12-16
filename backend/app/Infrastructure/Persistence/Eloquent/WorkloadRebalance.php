@@ -11,9 +11,9 @@ final readonly class WorkloadRebalance
 {
     public function __construct(private RecruitingTeamRepository $teams, private RecruiterAvailability $availability, private ManageApplicationAssignment $assignment) {}
 
-    public function plan(int $owner, array $excluded, ?string $token, ?string $date = null): array
+    public function plan(int $owner, array $excluded, ?string $token, ?string $date = null, bool $scheduled = false): array
     {
-        return DB::transaction(function () use ($owner, $excluded, $token, $date) {
+        return DB::transaction(function () use ($owner, $excluded, $token, $date, $scheduled) {
             $now = CarbonImmutable::now('UTC');
             $rule = DB::table('assignment_rules')->where('employer_id', $owner)->lockForUpdate()->first();
             $caps = json_decode($rule->capacities ?? '{}', true, flags: JSON_THROW_ON_ERROR);
@@ -78,7 +78,7 @@ final readonly class WorkloadRebalance
                     throw new \DomainException('Preview changed.');
                 }
                 foreach ($moves as $move) {
-                    $this->assignment->assign($move['id'], $owner, $owner, $move['target']);
+                    $this->assignment->assign($move['id'], $owner, $owner, $move['target'], $scheduled ? 'scheduled' : 'rebalance');
                     $this->teams->record($owner, $owner, $names[$owner], 'applications.rebalanced.'.$move['target'], $move['id'], $now);
                 }
             }

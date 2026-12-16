@@ -20,13 +20,13 @@ final readonly class ManageApplicationAssignment
         return $this->teams->applicationAssignees($ownerId);
     }
 
-    public function assign(int $applicationId, int $ownerId, int $actorId, ?int $recruiterId): void
+    public function assign(int $applicationId, int $ownerId, int $actorId, ?int $recruiterId, string $reason = 'manual'): void
     {
         if ($recruiterId !== null && $this->teams->applicationAssignees($ownerId, $recruiterId, lock: true) === []) {
             throw new DomainException('Choose an active recruiter who can manage applications in this workspace.');
         }
 
-        if (! $this->applications->assignRecruiter($applicationId, $ownerId, $actorId, $recruiterId)) {
+        if (! $this->applications->assignRecruiter($applicationId, $ownerId, $actorId, $recruiterId, $reason)) {
             throw new JobApplicationNotFound;
         }
     }

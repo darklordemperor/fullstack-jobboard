@@ -16,12 +16,15 @@ final class EloquentJobApplicationTimeline implements JobApplicationTimeline
     public function record(int $applicationId, string $type, DateTimeImmutable $at, ?DateTimeImmutable $relatedAt = null, ?int $interviewId = null): void
     {
         $utc = new DateTimeZone('UTC');
-        DB::table('job_application_timeline_events')->insert([
+        $event = DB::table('job_application_timeline_events')->insertGetId([
             'job_application_id' => $applicationId,
             'type' => $type, 'interview_id' => $interviewId,
             'occurred_at' => $at->setTimezone($utc)->format('Y-m-d H:i:s.u'),
             'related_at' => $relatedAt?->setTimezone($utc)->format('Y-m-d H:i:s.u'),
         ]);
+        if (in_array($type, ['application_submitted', 'application_reviewing', 'application_shortlisted'], true)) {
+            DB::table('application_stage_owners')->insert(['event_id' => $event, 'recruiter_id' => DB::table('job_applications')->where('id', $applicationId)->value('assigned_recruiter_id')]);
+        }
     }
 
     public function recordInterviewChange(Interview $before, Interview $after): void

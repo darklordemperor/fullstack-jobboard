@@ -97,7 +97,7 @@ final readonly class ScheduledReassignments
 
             return 'skipped';
         }
-        $this->rebalance->plan($owner, $excluded, $current['token'], $plan->forecast_date);
+        $this->rebalance->plan($owner, $excluded, $current['token'], $plan->forecast_date, scheduled: true);
 
         return 'completed';
     }

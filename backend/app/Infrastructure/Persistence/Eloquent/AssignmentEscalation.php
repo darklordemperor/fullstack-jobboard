@@ -72,7 +72,7 @@ final readonly class AssignmentEscalation
                 continue;
             }
             $this->decision($application, $owner, 'Least active workload', $now, $member, $loads[$member] ?? 0);
-            $this->assignment->assign($application, $owner, $owner, $member);
+            $this->assignment->assign($application, $owner, $owner, $member, 'automatic');
             DB::table('assignment_rules')->where('employer_id', $owner)->update(['last_member' => $member]);
             $this->teams->record($owner, $owner, 'Automatic assignment', "applications.auto_assigned.{$member}", $application, $now);
 

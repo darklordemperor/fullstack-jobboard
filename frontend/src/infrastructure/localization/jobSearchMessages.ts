@@ -2,6 +2,8 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Stage entry recruiter": "ผู้สรรหาเมื่อเริ่มขั้นตอน",
+  "Missing history": "ไม่มีประวัติ",
   "My private follow-ups": "งานติดตามส่วนตัว",
   "Follow-up task": "งานที่ต้องติดตาม",
   "Due in Bangkok": "กำหนดเวลาในกรุงเทพฯ",

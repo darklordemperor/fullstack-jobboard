@@ -4973,6 +4973,9 @@ export interface operations {
                                 delayed: number;
                                 unknown: number;
                                 compliance: number | null;
+                                entryRecorded: boolean;
+                                entryRecruiterId: number | null;
+                                entryRecruiter: string | null;
                             }[];
                         };
                     };

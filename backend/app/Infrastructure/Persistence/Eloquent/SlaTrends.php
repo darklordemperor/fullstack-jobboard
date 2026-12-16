@@ -16,12 +16,14 @@ final class SlaTrends
             ->join('job_applications as a', 'a.id', '=', 'event.job_application_id')
             ->join('job_listings as listing', 'listing.id', '=', 'a.job_listing_id')
             ->leftJoin('users as recruiter', 'recruiter.id', '=', 'a.assigned_recruiter_id')
+            ->leftJoin('application_stage_owners as snapshot', 'snapshot.event_id', '=', 'event.id')
+            ->leftJoin('users as historical', 'historical.id', '=', 'snapshot.recruiter_id')
             ->where('listing.employer_id', $owner)
             ->when($filters['listing'] ?? null, fn ($q, $id) => $q->where('listing.id', $id))
             ->when($filters['recruiter'] ?? null, fn ($q, $id) => $q->where('recruiter.id', $id))
             ->whereIn('event.type', array_map(fn ($stage) => 'application_'.$stage, [...self::ACTIVE, 'hired', 'withdrawn', 'rejected']))
             ->orderBy('a.id')->orderBy('event.occurred_at')->orderBy('event.id')
-            ->select('a.id', 'event.type', 'event.occurred_at', 'recruiter.name', 'recruiter.id as recruiter')->cursor();
+            ->select('a.id', 'event.type', 'event.occurred_at', 'recruiter.name', 'recruiter.id as recruiter', 'snapshot.event_id', 'snapshot.recruiter_id', 'historical.name as historical')->cursor();
         $groups = [];
         $previous = null;
         foreach ($events as $event) {
@@ -47,8 +49,8 @@ final class SlaTrends
         $start = CarbonImmutable::parse($entry->occurred_at, 'UTC');
         $local = $start->setTimezone('Asia/Bangkok');
         $bucket = $period === 'week' ? $local->startOfWeek(1)->toDateString() : $local->format('Y-m');
-        $key = $bucket.':'.$entry->recruiter.':'.$stage;
-        $row = $groups[$key] ?? ['period' => $bucket, 'recruiter' => $entry->name, 'recruiterId' => $entry->recruiter, 'stage' => $stage, 'completed' => 0, 'totalSeconds' => 0, 'delayed' => 0, 'unknown' => 0];
+        $key = $bucket.':'.$entry->recruiter.':'.$stage.':'.($entry->event_id === null ? 'missing' : $entry->recruiter_id);
+        $row = $groups[$key] ?? ['entryRecorded' => $entry->event_id !== null, 'entryRecruiterId' => $entry->recruiter_id, 'entryRecruiter' => $entry->historical, 'period' => $bucket, 'recruiter' => $entry->name, 'recruiterId' => $entry->recruiter, 'stage' => $stage, 'completed' => 0, 'totalSeconds' => 0, 'delayed' => 0, 'unknown' => 0];
         $seconds = $start->diffInSeconds(CarbonImmutable::parse($exit->occurred_at, 'UTC'));
         $days = $limits->first(fn ($rule) => $rule[0] <= $start)[1][$stage] ?? null;
         $row['completed']++;

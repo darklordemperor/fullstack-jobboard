@@ -129,21 +129,27 @@ final class EloquentJobApplicationRepository implements JobApplicationRepository
             ->when($assignedRecruiterId !== null, fn (Builder $query) => $query->where('assigned_recruiter_id', $assignedRecruiterId)));
     }
 
-    public function assignRecruiter(int $applicationId, int $employerId, int $actorId, ?int $recruiterId): bool
+    public function assignRecruiter(int $applicationId, int $employerId, int $actorId, ?int $recruiterId, string $reason = 'manual'): bool
     {
-        $application = JobApplicationModel::query()->whereKey($applicationId)
-            ->whereHas('jobListing', fn (Builder $query) => $query->where('employer_id', $employerId))
-            ->lockForUpdate()->first();
-        if ($application === null) {
-            return false;
-        }
+        return DB::transaction(function () use ($applicationId, $employerId, $actorId, $recruiterId, $reason) {
+            $application = JobApplicationModel::query()->whereKey($applicationId)
+                ->whereHas('jobListing', fn (Builder $query) => $query->where('employer_id', $employerId))
+                ->lockForUpdate()->first();
+            if ($application === null) {
+                return false;
+            }
 
-        $application->forceFill([
-            'assigned_recruiter_id' => $recruiterId,
-            'assigned_by_id' => $actorId,
-        ])->save();
+            if ($application->assigned_recruiter_id === $recruiterId) {
+                return true;
+            }
+            DB::table('application_assignments')->insert(['application_id' => $applicationId, 'actor_id' => $actorId, 'from_id' => $application->assigned_recruiter_id, 'to_id' => $recruiterId, 'assigned_at' => now('UTC')->format('Y-m-d H:i:s.u'), 'reason' => $reason]);
+            $application->forceFill([
+                'assigned_recruiter_id' => $recruiterId,
+                'assigned_by_id' => $actorId,
+            ])->save();
 
-        return true;
+            return true;
+        });
     }
 
     public function searchByApplicant(
