@@ -26,7 +26,7 @@ it("paginates, opens the role-specific conversation, and resets the page for unr
   await screen.findByText("Previous");
   get.mockResolvedValueOnce({ data: { data: { items: [], lastPage: 1 } } });
   fireEvent.click(screen.getByLabelText("Unread only"));
-  await screen.findByText("No messages yet.");
+  await screen.findByText("No unread messages.");
   expect(get).toHaveBeenLastCalledWith(path, { params: { page: 1, unread: 1 } });
 });
 
@@ -48,7 +48,7 @@ it.each(["resolve", "reject"])("ignores a stale %s after switching the filter", 
   render(<ConversationInbox role="jobseeker" />);
   expect(screen.getByRole("status").textContent).toContain("Loading");
   fireEvent.click(screen.getByLabelText("Unread only"));
-  await screen.findByText("No messages yet.");
+  await screen.findByText("No unread messages.");
   await act(async () => {
     if (outcome === "resolve") {
       oldRequest.resolve({ data: { data: { items: [thread], lastPage: 1 } } } as Awaited<ReturnType<typeof apiClient.get>>);
@@ -58,5 +58,5 @@ it.each(["resolve", "reject"])("ignores a stale %s after switching the filter", 
   });
   expect(screen.queryByRole("link")).toBeNull();
   expect(screen.queryByText("Retry")).toBeNull();
-  expect(screen.getByText("No messages yet.")).toBeTruthy();
+  expect(screen.getByText("No unread messages.")).toBeTruthy();
 });

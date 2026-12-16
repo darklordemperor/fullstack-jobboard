@@ -162,7 +162,7 @@ export default function EmployerJobsPage() {
   return (
     <main className="min-h-screen bg-slate-100 px-5 py-7 text-slate-950 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-7xl">
-        <header className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <header className="mb-6 flex flex-col justify-between gap-4 xl:flex-row xl:items-end">
           <div>
             <h1 className="mt-1 text-3xl font-bold">{t("Manage job posts")}</h1>
             <p className="mt-2 text-sm text-slate-500">
@@ -186,7 +186,7 @@ export default function EmployerJobsPage() {
           </div>
         </header>
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {([
             ["All listings", counts?.total, undefined],
             ["Published", counts?.published, "published"],
@@ -197,7 +197,7 @@ export default function EmployerJobsPage() {
               key={label}
               type="button"
               onClick={() => changeStatus(filter)}
-              className={`rounded-lg border bg-white p-5 text-left shadow-sm transition ${status === filter ? "border-emerald-500 ring-2 ring-emerald-100" : "border-slate-200 hover:border-emerald-200"}`}
+              className={`rounded-lg border bg-white p-4 text-left shadow-sm transition ${status === filter ? "border-emerald-500 ring-2 ring-emerald-100" : "border-slate-200 hover:border-emerald-200"}`}
             >
               <p className="text-sm font-semibold text-slate-500">{t(label)}</p>
               <p className="mt-3 text-3xl font-bold">{value ?? "—"}</p>

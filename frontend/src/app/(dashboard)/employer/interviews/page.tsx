@@ -154,7 +154,7 @@ export default function EmployerInterviewsPage() {
   return (
     <main className="min-h-screen bg-slate-100 px-5 py-8 text-slate-950 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-6xl">
-        <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <header className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
             <p className="text-sm font-semibold text-emerald-700">{t("Hiring operations")}</p>
             <h1 className="mt-1 text-3xl font-bold">{t("Interview schedule")}</h1>
@@ -162,7 +162,7 @@ export default function EmployerInterviewsPage() {
               {t("Manage candidate meetings, respond to reschedule requests, and download calendar invites.")}
             </p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
             <select
               aria-label={t("Filter interviews by status")}
               value={status ?? ""}
@@ -180,38 +180,41 @@ export default function EmployerInterviewsPage() {
             </select>
             <Link
               href="/employer/jobs"
-              className="rounded-md bg-slate-950 px-5 py-2.5 text-center text-sm font-bold text-white hover:bg-slate-800"
+              className="whitespace-nowrap rounded-md bg-slate-950 px-5 py-2.5 text-center text-sm font-bold text-white hover:bg-slate-800"
             >
               {t("Job listings")}
             </Link>
           </div>
         </header>
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-3 xl:grid-cols-7">
-          {([
-            ["All interviews", counts.total, undefined],
-            ["Pending confirm", counts.scheduled, "scheduled"],
-            ["Confirmed", counts.confirmed, "confirmed"],
-            ["Completed", counts.completed, "completed"],
-            ["Cancelled", counts.cancelled, "cancelled"],
-            ["Declined", counts.declined, "declined"],
-            ["No-show", counts.noShow, "no_show"],
-          ] as const).map(([label, value, statusFilter]) => (
-            <button
-              key={t(label)}
-              type="button"
-              onClick={() => filter(statusFilter)}
-              className={`rounded-xl border bg-white p-4 text-left shadow-sm transition ${
-                status === statusFilter
-                  ? "border-emerald-500 ring-2 ring-emerald-100"
-                  : "border-slate-200 hover:border-emerald-200"
-              }`}
-            >
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{t(label)}</p>
-              <p className="mt-2 text-2xl font-bold">{value}</p>
-            </button>
-          ))}
-        </div>
+        {counts.total > 0 && (
+          <div className="mt-5 flex flex-wrap gap-2">
+            {([
+              ["All interviews", counts.total, undefined],
+              ["Pending confirm", counts.scheduled, "scheduled"],
+              ["Confirmed", counts.confirmed, "confirmed"],
+              ["Completed", counts.completed, "completed"],
+              ["Cancelled", counts.cancelled, "cancelled"],
+              ["Declined", counts.declined, "declined"],
+              ["No-show", counts.noShow, "no_show"],
+            ] as const).map(([label, value, statusFilter]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={status === statusFilter}
+                onClick={() => filter(statusFilter)}
+                className={`inline-flex min-h-10 items-center gap-2 rounded-full border bg-white px-3 py-2 transition ${
+                  status === statusFilter
+                    ? "border-emerald-500 ring-2 ring-emerald-100"
+                    : "border-slate-200 hover:border-emerald-200"
+                }`}
+              >
+                <p className="text-sm font-medium text-slate-700">{t(label)}</p>
+                <p className="text-sm font-bold tabular-nums">{value}</p>
+              </button>
+            ))}
+          </div>
+        )}
 
         {error ? (
           <div

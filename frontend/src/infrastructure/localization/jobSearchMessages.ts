@@ -3,6 +3,8 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Pending confirm": "รอยืนยัน",
+  "No unread messages.": "ไม่มีข้อความที่ยังไม่ได้อ่าน",
   "My job tools": "เครื่องมือของฉัน",
   "Back to results": "กลับไปที่ผลการค้นหา",
   "Suspend Account": "ระงับบัญชี",

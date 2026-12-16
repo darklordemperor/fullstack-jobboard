@@ -2536,3 +2536,17 @@ Batch G baseline is fbf5280.
 **Limitations** — The default result set can include more jobs. Explicit salary filters remain available.
 
 **Commit** — Search for L08 in local history.
+
+### 2026-12-17 · L09 · feat(dashboards): compact status filters and clarify empty inboxes
+
+**Goal** — Improve mobile density and prevent Thai action labels wrapping into narrow columns.
+
+**Changes** — Hide redundant interview counters when empty, retain the selector, add compact pressed-state filters, arrange narrower dashboards in two columns and distinguish unread empty states.
+
+**Files** — frontend/e2e/application-messages.spec.ts, frontend/src/app/(dashboard)/admin/dashboard/page.tsx, frontend/src/app/(dashboard)/employer/interviews/page.tsx, frontend/src/app/(dashboard)/employer/jobs/page.tsx, frontend/src/app/(dashboard)/jobseeker/interviews/page.tsx, frontend/src/features/applications/presentation/components/ConversationInbox.test.tsx, frontend/src/features/applications/presentation/components/ConversationInbox.tsx, frontend/src/infrastructure/localization/jobSearchMessages.ts
+
+**Verification** — 183 tests passed after updating the unread-only message expectations.
+
+**Limitations** — Cross-role browser checks are recorded in L10.
+
+**Commit** — Search for L09 in local history.

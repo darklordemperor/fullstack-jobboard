@@ -34,7 +34,7 @@ test("an employer and candidate exchange messages over the local HTTP stack", as
     await expect(candidate.getByRole("button", { name: "Mark conversation as read", exact: true })).toHaveCount(0);
     await candidate.goto("/jobseeker/messages");
     await candidate.getByLabel("Unread only").check();
-    await expect(candidate.getByText("No messages yet.", {exact:true})).toBeVisible();
+    await expect(candidate.getByText("No unread messages.", {exact:true})).toBeVisible();
     await candidate.goto(`/jobseeker/applications/${applicationId}`);
     const reply = candidate.waitForResponse((response) => response.url().endsWith("/messages") && response.request().method() === "POST");
     await candidate.getByLabel("Write a message", { exact: true }).fill("Friday morning works for me.");

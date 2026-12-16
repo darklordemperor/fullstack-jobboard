@@ -216,7 +216,7 @@ function LoadingDashboard() {
   return (
     <div aria-label={t("Loading admin analytics")} className="mx-auto grid max-w-7xl animate-pulse gap-6" role="status">
       <span className="sr-only">{t("Loading admin analytics…")}</span>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {Array.from({ length: 6 }, (_, index) => <div key={index} className="h-28 rounded-xl bg-slate-200" />)}
       </div>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
@@ -431,7 +431,7 @@ export default function AdminDashboardPage() {
 
         {!loading && !error && dashboard && (
           <div className="mx-auto grid max-w-7xl gap-6">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
               <MetricCard label={t("Total users")} metric={dashboard.stats.totalUsers} />
               <MetricCard label={t("Employers")} metric={dashboard.stats.totalEmployers} />
               <MetricCard label={t("Jobseekers")} metric={dashboard.stats.totalJobseekers} />
