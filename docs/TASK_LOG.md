@@ -2278,3 +2278,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Final measurements are recorded in the Batch K report.
 
 **Commit** — Search for K01 in local history.
+
+### 2026-12-16 · K02 · test(compose): isolate PostgreSQL and MySQL test services
+
+**Goal** — Provide disposable test servers.
+
+**Changes** — Added an internal network, tmpfs databases and dedicated credentials in an opt-in Compose overlay.
+
+**Files** — compose.database-tests.yml
+
+**Verification** — Compose config validated. Both services started without published host ports.
+
+**Limitations** — Final measurements are recorded in the Batch K report.
+
+**Commit** — Search for K02 in local history.
