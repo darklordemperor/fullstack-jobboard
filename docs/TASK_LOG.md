@@ -2244,3 +2244,17 @@ Batch G baseline is fbf5280.
 **Limitations** — 20 seconds on the PHP development server with a 250 ms pause between requests. This is not a saturation test.
 
 **Commit** — Search for J09 in local history.
+
+### 2026-12-16 · J10 · perf(scale): run million-row benchmarks and verify incremental totals
+
+**Goal** — Check 1M invitation reads and exercise the complete workload.
+
+**Changes** — Added guarded 1M fixtures, a disposable Compose runner, cache and partition tests and a deep-page parity check. Skip redundant full rebuild predicates. Avoid a pool anti-join when no inactive accounts exist.
+
+**Files** — backend/tests/Feature/InvitationStatisticsTest.php, scripts/benchmark-invitations.ps1, backend/app/Http/Controllers/Api/TalentPoolController.php, backend/app/Infrastructure/Persistence/Eloquent/InvitationStatistics.php, backend/tests/Benchmarks/HttpToken.php, backend/tests/Benchmarks/InvitationChanges.php, backend/tests/Benchmarks/Scale.php, backend/tests/Benchmarks/inbox.js
+
+**Verification** — MySQL 1M run completed. Page 4001 returned identical data at 13.44 ms by cursor versus 514.71 ms by offset. All 11 targeted backend tests and 968 frontend tests passed. Typecheck, lint, build, API drift and Pint passed.
+
+**Limitations** — The first full recount remains expensive. See the report for repeats, HTTP tests, resource contention and operational prerequisites. The consent fixture uses a single native toggle after an intermittent test failure (64e7a76).
+
+**Commit** — Search for J10 in local history.

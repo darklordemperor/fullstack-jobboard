@@ -17,6 +17,9 @@ function seedWorkspace(string $name, int $size, bool $mixed): void
     $job = JobListing::factory()->published()->create(['employer_id' => $owner->id, 'application_deadline' => now()->addWeek()]);
     $digits = '(select 0 n union all select 1 union all select 2 union all select 3 union all select 4 union all select 5 union all select 6 union all select 7 union all select 8 union all select 9)';
     for ($offset = 0; $offset < $size; $offset += 10000) {
+        if ($offset % 100000 === 0) {
+            echo "$name offset $offset".PHP_EOL;
+        }
         $last = DB::table('users')->max('id');
         $limit = min(10000, $size - $offset);
         DB::transaction(function () use ($last, $owner, $job, $limit, $mixed, $digits) {
@@ -29,14 +32,19 @@ function seedWorkspace(string $name, int $size, bool $mixed): void
     echo "seeded $name $size".PHP_EOL;
 }
 
+$large = (int) (getenv('BENCH_SIZE') ?: 100000);
+verifyBenchmark(in_array($large, [100000, 1000000], true), 'Use 100k or 1M');
 if (getenv('BENCH_SEED') === '1') {
     verifyBenchmark(DB::select('SHOW TABLES') === [], 'Use an empty project');
     verifyBenchmark(Artisan::call('migrate', ['--force' => true]) === 0, Artisan::output());
-    seedWorkspace('large', 100000, false);
+    seedWorkspace('large', $large, false);
     seedWorkspace('mixed', 10000, true);
     seedWorkspace('small', 1000, true);
+    if (getenv('BENCH_SEED_ONLY') === '1') {
+        return;
+    }
 }
-foreach (['large' => 100000, 'mixed' => 10000, 'small' => 1000] as $name => $size) {
+foreach (['large' => $large, 'mixed' => 10000, 'small' => 1000] as $name => $size) {
     $owner = User::whereEmail($name.'@example.test')->firstOrFail();
     $request = Request::create('/api/v1/employer/talent/invitations');
     $request->setUserResolver(fn () => $owner);

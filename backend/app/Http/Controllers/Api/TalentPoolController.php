@@ -60,6 +60,11 @@ final class TalentPoolController
 
     public function index(Request $request): JsonResponse
     {
+        return DB::transaction(fn () => $this->pool($request));
+    }
+
+    private function pool(Request $request): JsonResponse
+    {
         abort_unless($request->user()->role === 'employer', 403);
         $owner = RecruitingWorkspaceAccess::employerId($request);
         $filters = $request->validate(['search' => 'nullable|string|max:100', 'skill' => 'nullable|string|max:80', 'experience' => 'nullable|string|max:100', 'page' => 'integer|min:1']);
@@ -77,7 +82,12 @@ final class TalentPoolController
         $total = null;
         if (empty($filters['search']) && empty($filters['experience']) && empty($filters['skill'])) {
             $inactive = DB::table('users')->select('id')->whereNotNull('suspended_at')->unionAll(DB::table('users')->select('id')->whereNotNull('closed_at'));
-            $total = DB::table('talent_memberships')->forceIndex('pool_page_idx')->where('owner_id', $owner)->where('expires_at', '>', now('UTC'))->whereNotIn('candidate_id', DB::query()->fromSub($inactive, 'inactive')->select('id'))->count();
+            $members = DB::table('talent_memberships')->forceIndex('pool_page_idx')->where('owner_id', $owner)->where('expires_at', '>', now('UTC'));
+            $hidden = DB::query()->fromSub($inactive, 'inactive')->select('id');
+            if ((clone $hidden)->exists()) {
+                $members->whereNotIn('candidate_id', $hidden);
+            }
+            $total = $members->count();
         }
         $results = $query->orderByDesc('m.id')->paginate(20, ['m.id', 'm.tags', 'm.notes', 'u.name', DB::raw('(select career_profile from job_applications where id=m.application_id) as career_profile'), 'm.expires_at'], total: $total);
         $items = $results->getCollection()->map(function ($r) {

@@ -12,7 +12,7 @@ export default function () {
   const filtered = (__VU + __ITER) % 2 === 0;
   const page = filtered ? 2 : 1;
   const response = http.get(
-    "http://board-j-run:8080/api/v1/employer/talent/invitations" +
+    "http://benchmark:8080/api/v1/employer/talent/invitations" +
       (filtered ? "?status=pending&page=2" : ""),
     { headers: { Authorization: "Bearer " + __ENV.BENCH_TOKEN, Accept: "application/json" } },
   );

@@ -16,6 +16,13 @@ final class InvitationStatistics
             return $this->aggregate($base);
         }
         $versions = DB::table('invitation_versions')->whereIn('owner_id', [0, $owner])->orderBy('owner_id')->orderBy('part')->pluck('revision', 'part')->all();
+
+        return $this->versioned($base, $owner, $versions);
+    }
+
+    /** @param array<int,string> $versions Revisions from the same transaction as the page. */
+    public function versioned(Builder $base, int $owner, array $versions): Collection
+    {
         if (! isset($versions[0])) {
             return $this->aggregate($base);
         }
@@ -46,22 +53,24 @@ final class InvitationStatistics
             }
         }
         if ($missing) {
-            $parts += $this->refresh($base, $missing);
+            $parts += $this->refresh($base, $missing, empty($parts));
         }
 
         return $this->combine($parts);
     }
 
     // Match the partition expression in database/invitation-versions.sql.
-    private function refresh(Builder $base, array $missing): array
+    private function refresh(Builder $base, array $missing, bool $all): array
     {
         $source = clone $base;
-        $source->where(function (Builder $query) use ($missing) {
-            foreach (array_keys($missing) as $part) {
-                $query->orWhereBetween('m.id', [($part - 1) * 10000, $part * 10000 - 1]);
-            }
-        });
-        $records = $this->query($source)->selectRaw('1 + (member DIV 10000) as part')->groupBy('part')->get()->groupBy('part');
+        if (! $all) {
+            $source->where(function (Builder $query) use ($missing) {
+                foreach (array_keys($missing) as $part) {
+                    $query->orWhereBetween('m.id', [($part - 1) * 10000, $part * 10000 - 1]);
+                }
+            });
+        }
+        $records = $this->query($source)->selectRaw('1 + FLOOR(member / 10000) as part')->groupBy('part')->get()->groupBy('part');
         $updates = [];
         $parts = [];
         foreach ($missing as $part => $key) {
