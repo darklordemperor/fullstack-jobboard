@@ -35,6 +35,7 @@ try {
     $elapsed = round((hrtime(true) - $start) / 1e6, 2);
     $queries = collect(DB::getQueryLog())->filter(fn ($q) => str_contains($q['query'], 'membership_end'));
     DB::disableQueryLog();
+    verifyBenchmark($queries->count() === 1 && str_contains($queries->first()['query'], 'between') && in_array(9999, $queries->first()['bindings'], true), 'refresh the first membership range only');
     echo "after decision {$elapsed}ms, ".$queries->count().' aggregate queries'.PHP_EOL;
     verifyBenchmark($after['counts']['declined'] === 1 && $after['counts']['pending'] === $total - 1, 'decision');
     $invite->update(['status' => 'pending', 'invited_at' => now()->subDays(14)->addMinute()]);

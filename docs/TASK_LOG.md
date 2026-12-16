@@ -2216,3 +2216,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Opt-in SQL install requires MySQL trigger privileges and a paused writer window. Existing databases remain unchanged.
 
 **Commit** — Search for J07 in local history.
+
+### 2026-12-16 · J08 · perf(invitations): recompute only changed membership ranges
+
+**Goal** — Avoid full recounts after individual decisions.
+
+**Changes** — Read versioned Redis summaries in one batch, aggregate missing 10k ID ranges and combine status, applications and earliest timestamps. Global invalidations still refresh all ranges.
+
+**Files** — backend/app/Infrastructure/Persistence/Eloquent/InvitationStatistics.php, backend/tests/Benchmarks/InvitationChanges.php
+
+**Verification** — An isolated 100k decision took 53.79 ms versus 461.97 ms for a full recount. Verified one range query and all seven change checks.
+
+**Limitations** — Final measurements are recorded in the Batch J report.
+
+**Commit** — Search for J08 in local history.

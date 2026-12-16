@@ -19,25 +19,71 @@ final class InvitationStatistics
         if (! isset($versions[0])) {
             return $this->aggregate($base);
         }
-        $key = 'invite:v2:'.$owner.':'.hash('sha256', json_encode($versions, JSON_THROW_ON_ERROR));
+        $generation = $versions[0];
+        unset($versions[0]);
+        if (! $versions) {
+            return $this->aggregate($base);
+        }
+        $keys = [];
+        foreach ($versions as $part => $revision) {
+            $keys[$part] = "invite:v3:$owner:$generation:$part:$revision";
+        }
         try {
-            $cached = Cache::get($key);
-            if ($cached && $cached['until'] > now('UTC')->timestamp) {
-                return collect($cached['groups'])->map(fn ($row) => (object) $row);
-            }
+            $cached = Cache::many(array_values($keys));
         } catch (\Throwable $error) {
             report($error);
 
             return $this->aggregate($base);
         }
-        $groups = $this->aggregate($base);
+        $now = now('UTC')->timestamp;
+        $missing = [];
+        $parts = [];
+        foreach ($keys as $part => $key) {
+            if (($cached[$key]['until'] ?? 0) > $now) {
+                $parts[$part] = $cached[$key]['groups'];
+            } else {
+                $missing[$part] = $key;
+            }
+        }
+        if ($missing) {
+            $parts += $this->refresh($base, $missing);
+        }
+
+        return $this->combine($parts);
+    }
+
+    // Match the partition expression in database/invitation-versions.sql.
+    private function refresh(Builder $base, array $missing): array
+    {
+        $source = clone $base;
+        $source->where(function (Builder $query) use ($missing) {
+            foreach (array_keys($missing) as $part) {
+                $query->orWhereBetween('m.id', [($part - 1) * 10000, $part * 10000 - 1]);
+            }
+        });
+        $records = $this->query($source)->selectRaw('1 + (member DIV 10000) as part')->groupBy('part')->get()->groupBy('part');
+        $updates = [];
+        $parts = [];
+        foreach ($missing as $part => $key) {
+            $groups = $records->get($part, collect());
+            $parts[$part] = $groups->map(fn ($row) => (array) $row)->all();
+            $updates[$key] = ['groups' => $parts[$part], 'until' => $this->validUntil($groups)];
+        }
         try {
-            Cache::put($key, ['groups' => $groups->map(fn ($row) => (array) $row)->all(), 'until' => $this->validUntil($groups)], 300);
+            Cache::putMany($updates, 300);
         } catch (\Throwable $error) {
             report($error);
         }
 
-        return $groups;
+        return $parts;
+    }
+
+    private function combine(array $parts): Collection
+    {
+        return collect($parts)->collapse()->groupBy('status')->map(fn (Collection $rows, string $status) => (object) [
+            'status' => $status, 'total' => $rows->sum('total'), 'applied' => $rows->sum('applied'),
+            'membership_end' => $rows->min('membership_end'), 'first_sent' => $rows->min('first_sent'), 'first_deadline' => $rows->min('first_deadline'),
+        ])->values();
     }
 
     private function validUntil(Collection $groups): int
@@ -58,6 +104,11 @@ final class InvitationStatistics
 
     private function aggregate(Builder $base): Collection
     {
-        return DB::query()->fromSub($base, 'invites')->selectRaw('status, count(*) as total, count(application) as applied, min(expires_at) as membership_end, min(invited_at) as first_sent, min(application_deadline) as first_deadline')->groupBy('status')->get();
+        return $this->query($base)->get();
+    }
+
+    private function query(Builder $base): Builder
+    {
+        return DB::query()->fromSub($base, 'invites')->selectRaw('status, count(*) as total, count(application) as applied, min(expires_at) as membership_end, min(invited_at) as first_sent, min(application_deadline) as first_deadline')->groupBy('status');
     }
 }
