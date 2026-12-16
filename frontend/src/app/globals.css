@@ -16,8 +16,35 @@
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+  --background: light-dark(#ffffff, #0b1220);
+  --foreground: light-dark(#171717, #f1f5f9);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* Keep inverse brand surfaces and filled buttons independent of the page palette. */
+@layer components {
+  :root {
+    --color-slate-50: light-dark(#f8fafc, #0b1220);
+    --color-slate-100: light-dark(#f1f5f9, #243248);
+    --color-slate-200: light-dark(#e2e8f0, #35465e);
+    --color-slate-300: light-dark(#cbd5e1, #586c86);
+    --color-emerald-50: light-dark(#ecfdf5, #0b312d);
+    --color-emerald-100: light-dark(#d1fae5, #11443b);
+    --color-rose-50: light-dark(#fff1f2, #411b2a);
+    --color-rose-100: light-dark(#ffe4e6, #541f30);
+    --color-amber-50: light-dark(#fffbeb, #35270f);
+    --color-amber-100: light-dark(#fef3c7, #473312);
+    --color-blue-50: light-dark(#eff6ff, #122f50);
+    --color-blue-100: light-dark(#dbeafe, #1e3a5f);
+  }
+  :is(input, textarea, select, option, dialog) {
+    color: var(--foreground);
+    background-color: var(--background);
+  }
+  :is(input[type="checkbox"], input[type="radio"]) { accent-color: #059669; }
 }
 
 @theme inline {
@@ -47,3 +74,28 @@ dialog::backdrop {
   overscroll-behavior: contain;
   background: rgb(15 23 42 / 0.55);
 }
+
+/* Tailwind color pairs used by cards, badges and forms across all three roles. */
+.bg-white { background-color: light-dark(white, #162236); }
+.text-slate-100 { color: #f1f5f9; }
+.text-slate-200 { color: #e2e8f0; }
+.text-slate-300 { color: #cbd5e1; }
+.text-slate-500 { color: light-dark(#475569, #b7c6d9); }
+.text-slate-600 { color: light-dark(#475569, #cbd5e1); }
+.text-slate-700 { color: light-dark(#334155, #dbe5f1); }
+.text-slate-800 { color: light-dark(#1e293b, #e2e8f0); }
+.text-slate-900 { color: light-dark(#0f172a, #f1f5f9); }
+.text-slate-950 { color: light-dark(#020617, #f8fafc); }
+:is(.bg-emerald-500, .bg-emerald-400, .bg-emerald-300).text-slate-950 { color: #020617; }
+:is(.text-emerald-600,.text-emerald-700,.text-emerald-800,.text-emerald-900,.text-emerald-950) {
+  color: light-dark(#046247, #6ee7b7);
+}
+:is(.text-rose-600,.text-rose-700,.text-rose-800,.text-rose-900,.text-red-700,.text-red-800) {
+  color: light-dark(#be123c, #fda4af);
+}
+:is(.text-blue-600,.text-blue-700,.text-blue-800,.text-blue-900) { color: light-dark(#1d4ed8, #93c5fd); }
+:is(.text-amber-600,.text-amber-700,.text-amber-800,.text-amber-900) { color: light-dark(#92400e, #fcd34d); }
+.recruiting-panel { color: var(--foreground); }
+.recruiting-panel :is(input,textarea,select) { background-color: var(--background); }
+.recruiting-panel button { color: light-dark(#065f46, #6ee7b7); }
+.recharts-default-tooltip { color-scheme: light; color: #0f172a; }

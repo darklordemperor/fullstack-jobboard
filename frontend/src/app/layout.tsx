@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { ThemeProvider } from "@/infrastructure/localization/ThemePicker";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { JobSearchLanguageProvider } from "@/infrastructure/localization/JobSearchLanguageProvider";
@@ -25,13 +27,18 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const language = await readJobSearchLanguageCookie();
+  const saved = (await cookies()).get("board-theme")?.value;
+  const theme = saved === "light" || saved === "dark" ? saved : "system";
   return (
     <html
       lang={language}
+      data-theme={theme}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <JobSearchLanguageProvider language={language}>{children}</JobSearchLanguageProvider>
+        <JobSearchLanguageProvider language={language}>
+          <ThemeProvider initial={theme}>{children}</ThemeProvider>
+        </JobSearchLanguageProvider>
       </body>
     </html>
   );

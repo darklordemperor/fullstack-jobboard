@@ -2494,3 +2494,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Dynamic API content and user-written strings can remain in their original language. See L10 for tested scope.
 
 **Commit** — Search for L05 in local history.
+
+### 2026-12-17 · L06 · feat(theme): support light, dark and system palettes
+
+**Goal** — Provide manual and OS-driven themes without resetting forms.
+
+**Changes** — Read the device preference cookie on the server and share theme selection across headers. Pair foregrounds and surfaces for forms, panels and charts.
+
+**Files** — frontend/src/infrastructure/localization/ThemePicker.tsx, frontend/tests/theme.test.tsx, frontend/src/app/globals.css, frontend/src/app/layout.tsx, frontend/src/infrastructure/localization/JobSearchLanguagePicker.tsx
+
+**Verification** — Theme and route tests passed, 11 checks. Browser coverage follows in L10.
+
+**Limitations** — Preference is browser-local. System follows the operating system.
+
+**Commit** — Search for L06 in local history.
