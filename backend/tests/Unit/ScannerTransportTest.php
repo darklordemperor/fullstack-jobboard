@@ -1,6 +1,9 @@
 <?php
 
 use App\Infrastructure\Storage\ClamAvScanner;
+use Tests\TestCase;
+
+uses(TestCase::class);
 
 it('checks framed uploads against a loopback scanner stub', function (string $reply, string $expected) {
     if (! function_exists('pcntl_fork')) {

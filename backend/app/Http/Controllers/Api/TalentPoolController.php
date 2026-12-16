@@ -68,21 +68,21 @@ final class TalentPoolController
         abort_unless($request->user()->role === 'employer', 403);
         $owner = RecruitingWorkspaceAccess::employerId($request);
         $filters = $request->validate(['search' => 'nullable|string|max:100', 'skill' => 'nullable|string|max:80', 'experience' => 'nullable|string|max:100', 'page' => 'integer|min:1']);
-        $query = DB::table('talent_memberships as m')->when(! empty($filters['experience']) || ! empty($filters['skill']), fn ($q) => $q->join('job_applications as a', 'a.id', '=', 'm.application_id'))->when(empty($filters['skill']) && empty($filters['experience']), fn ($q) => $q->forceIndex('pool_page_idx'))->join('users as u', 'u.id', '=', 'm.candidate_id')
+        $query = DB::table('talent_memberships as m')->when(! empty($filters['experience']) || ! empty($filters['skill']), fn ($q) => $q->join('job_applications as a', 'a.id', '=', 'm.application_id'))->when(DB::getDriverName() !== 'pgsql' && empty($filters['skill']) && empty($filters['experience']), fn ($q) => $q->forceIndex('pool_page_idx'))->join('users as u', 'u.id', '=', 'm.candidate_id')
             ->where('m.owner_id', $owner)->where('m.expires_at', '>', now('UTC'))->whereNull('u.suspended_at')->whereNull('u.closed_at');
         if (! empty($filters['search'])) {
             $term = '%'.$filters['search'].'%';
-            $query->where(fn ($q) => $q->where('u.name', 'like', $term)->orWhere('m.tags', 'like', $term));
+            $query->where(fn ($q) => $q->whereLike('u.name', $term)->orWhereLike('m.tags', $term));
         }
         foreach (['skill' => 'skills', 'experience' => 'experience'] as $filter => $key) {
             if (! empty($filters[$filter])) {
-                $query->where('a.career_profile->'.$key, 'like', '%'.$filters[$filter].'%');
+                $query->whereLike('a.career_profile->'.$key, '%'.$filters[$filter].'%');
             }
         }
         $total = null;
         if (empty($filters['search']) && empty($filters['experience']) && empty($filters['skill'])) {
             $inactive = DB::table('users')->select('id')->whereNotNull('suspended_at')->unionAll(DB::table('users')->select('id')->whereNotNull('closed_at'));
-            $members = DB::table('talent_memberships')->forceIndex('pool_page_idx')->where('owner_id', $owner)->where('expires_at', '>', now('UTC'));
+            $members = DB::table('talent_memberships')->when(DB::getDriverName() !== 'pgsql', fn ($q) => $q->forceIndex('pool_page_idx'))->where('owner_id', $owner)->where('expires_at', '>', now('UTC'));
             $hidden = DB::query()->fromSub($inactive, 'inactive')->select('id');
             if ((clone $hidden)->exists()) {
                 $members->whereNotIn('candidate_id', $hidden);

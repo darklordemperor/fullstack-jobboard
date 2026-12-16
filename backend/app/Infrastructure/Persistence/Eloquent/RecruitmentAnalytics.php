@@ -38,7 +38,11 @@ final class RecruitmentAnalytics
         $detailsQuery = clone $rows;
         $interviews = DB::table('interviews')->where('status', 'completed')->groupBy('job_application_id')->selectRaw('job_application_id,min(scheduled_at) as first_interview');
         $offers = DB::table('job_offers')->groupBy('job_application_id')->selectRaw("job_application_id,max(sent_at) as last_offer,max(case when status='accepted' then 1 else 0 end) as accepted");
-        $elapsed = $mysql ? 'timestampdiff(second,a.created_at,a.status_changed_at)' : '(julianday(a.status_changed_at)-julianday(a.created_at))*86400';
+        $elapsed = match (DB::getDriverName()) {
+            'mysql' => 'timestampdiff(second,a.created_at,a.status_changed_at)',
+            'pgsql' => 'extract(epoch from (a.status_changed_at-a.created_at))',
+            default => '(julianday(a.status_changed_at)-julianday(a.created_at))*86400',
+        };
         $groups = $rows->leftJoinSub($interviews, 'i', 'i.job_application_id', '=', 'a.id')->leftJoinSub($offers, 'o', 'o.job_application_id', '=', 'a.id')
             ->selectRaw("$source as origin,$recruiter as recruiter,a.status,count(*) as n,min(coalesce(a.status_changed_at,a.created_at)) as oldest,
 count(i.first_interview) as interviewed,count(o.last_offer) as offered,

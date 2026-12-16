@@ -62,9 +62,9 @@ final class TalentResponsesController
         if (isset($filters['cursor'])) {
             $cursor->seek($seek ? $rows : clone $rows, $filters['cursor'], (int) ($filters['page'] ?? 1));
         }
-        $slice = $rows->orderByDesc('invited_at')->orderByDesc('member')->orderByDesc('listing')->forPage($seek ? 1 : $page, 20);
+        $slice = $rows->when(DB::getDriverName() === 'pgsql', fn ($q) => $q->orderByRaw('invited_at DESC NULLS LAST'), fn ($q) => $q->orderByDesc('invited_at'))->orderByDesc('member')->orderByDesc('listing')->forPage($seek ? 1 : $page, 20);
         $records = DB::query()->fromSub($slice, 'page_rows')->join('users as u', 'u.id', '=', 'page_rows.person')->join('job_listings as j', 'j.id', '=', 'page_rows.listing')
-            ->orderByDesc('page_rows.invited_at')->orderByDesc('page_rows.member')->orderByDesc('page_rows.listing')
+            ->when(DB::getDriverName() === 'pgsql', fn ($q) => $q->orderByRaw('page_rows.invited_at DESC NULLS LAST'), fn ($q) => $q->orderByDesc('page_rows.invited_at'))->orderByDesc('page_rows.member')->orderByDesc('page_rows.listing')
             ->get(['page_rows.*', 'u.name', 'j.title']);
         $items = $records->map(function ($r) {
             $sent = $r->invited_at ? CarbonImmutable::parse($r->invited_at, 'UTC') : null;
@@ -92,7 +92,7 @@ final class TalentResponsesController
             ->selectRaw("CASE WHEN i.status = 'pending' AND (i.invited_at IS NULL OR i.invited_at <= ? OR open_jobs.id IS NULL) THEN 'expired' ELSE i.status END as status", [now('UTC')->subDays(14)]);
         foreach (['name' => 'u.name', 'listing' => 'j.title'] as $field => $column) {
             if (! empty($filters[$field])) {
-                $base->where($column, 'like', '%'.$filters[$field].'%');
+                $base->whereLike($column, '%'.$filters[$field].'%');
             }
         }
         if (! empty($filters['date'])) {

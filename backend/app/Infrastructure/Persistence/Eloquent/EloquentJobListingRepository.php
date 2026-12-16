@@ -67,9 +67,9 @@ final class EloquentJobListingRepository implements JobListingRepository
                 foreach ($this->keywordTerms($criteria->keyword) as $term) {
                     $pattern = LikeQuery::pattern($term);
                     $query->where(function (Builder $query) use ($pattern): void {
-                        $query->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
-                            ->orWhereRaw("category LIKE ? ESCAPE '!'", [$pattern])
-                            ->orWhereIn('employer_id', User::query()->select('id')->whereRaw("name LIKE ? ESCAPE '!'", [$pattern]));
+                        $query->whereRaw("lower(title) LIKE lower(?) ESCAPE '!'", [$pattern])
+                            ->orWhereRaw("lower(category) LIKE lower(?) ESCAPE '!'", [$pattern])
+                            ->orWhereIn('employer_id', User::query()->select('id')->whereRaw("lower(name) LIKE lower(?) ESCAPE '!'", [$pattern]));
                     });
                 }
             })
@@ -125,13 +125,13 @@ final class EloquentJobListingRepository implements JobListingRepository
             $terms = $this->keywordTerms($criteria->keyword);
             $term = LikeQuery::escape(implode(' ', $terms));
             $contains = '%'.$term.'%';
-            $titleTokens = implode(' AND ', array_fill(0, count($terms), "job_listings.title LIKE ? ESCAPE '!'"));
+            $titleTokens = implode(' AND ', array_fill(0, count($terms), "lower(job_listings.title) LIKE lower(?) ESCAPE '!'"));
             $query->orderByRaw(
-                "CASE WHEN job_listings.title LIKE ? ESCAPE '!' THEN 0
-                    WHEN job_listings.title LIKE ? ESCAPE '!' THEN 1
-                    WHEN job_listings.title LIKE ? ESCAPE '!' THEN 2
+                "CASE WHEN lower(job_listings.title) LIKE lower(?) ESCAPE '!' THEN 0
+                    WHEN lower(job_listings.title) LIKE lower(?) ESCAPE '!' THEN 1
+                    WHEN lower(job_listings.title) LIKE lower(?) ESCAPE '!' THEN 2
                     WHEN {$titleTokens} THEN 3
-                    WHEN job_listings.category LIKE ? ESCAPE '!' THEN 4 ELSE 5 END",
+                    WHEN lower(job_listings.category) LIKE lower(?) ESCAPE '!' THEN 4 ELSE 5 END",
                 [$term, $term.'%', $contains, ...array_map(LikeQuery::pattern(...), $terms), $contains],
             );
         }
@@ -166,9 +166,9 @@ final class EloquentJobListingRepository implements JobListingRepository
             ->when($search !== null && $search !== '', function (Builder $query) use ($search): void {
                 $pattern = LikeQuery::pattern($search);
                 $query->where(function (Builder $nested) use ($pattern): void {
-                    $nested->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
-                        ->orWhereRaw("location LIKE ? ESCAPE '!'", [$pattern])
-                        ->orWhereRaw("category LIKE ? ESCAPE '!'", [$pattern]);
+                    $nested->whereRaw("lower(title) LIKE lower(?) ESCAPE '!'", [$pattern])
+                        ->orWhereRaw("lower(location) LIKE lower(?) ESCAPE '!'", [$pattern])
+                        ->orWhereRaw("lower(category) LIKE lower(?) ESCAPE '!'", [$pattern]);
                 });
             })
             ->orderByDesc('updated_at')

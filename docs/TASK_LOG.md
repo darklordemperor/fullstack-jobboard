@@ -2320,3 +2320,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Fresh schema only. No existing data was moved.
 
 **Commit** — Search for K04 in local history.
+
+### 2026-12-16 · K05 · fix(database): preserve search, analytics and cursor behavior across drivers
+
+**Goal** — Resolve portability failures in the full suites.
+
+**Changes** — Use portable aliases, case-insensitive search, driver-aware elapsed time, index hints, null ordering and JSON access. Wrap duplicate writes in savepoints. Compare decoded JSON and isolate the socket fork from database transactions.
+
+**Files** — backend/tests/Unit/ScannerTransportTest.php, backend/app/Http/Controllers/Api/JobListingTemplateController.php, backend/app/Http/Controllers/Api/NotificationController.php, backend/app/Http/Controllers/Api/RecruiterFilterController.php, backend/app/Http/Controllers/Api/TalentPoolController.php, backend/app/Http/Controllers/Api/TalentResponsesController.php, backend/app/Infrastructure/Persistence/Eloquent/EloquentApplicationMessageRepository.php, backend/app/Infrastructure/Persistence/Eloquent/EloquentJobListingRepository.php, backend/app/Infrastructure/Persistence/Eloquent/RecruitmentAnalytics.php, backend/tests/Feature/ReleaseRecoveryTest.php, backend/tests/Feature/ScannerTransportTest.php, backend/tests/Feature/ScreeningQuestionsApiTest.php
+
+**Verification** — Reproduced 17 PostgreSQL and 5 MySQL failures. Rechecked scanner and talent consent on both, 7 passing per engine. Full matrix follows in K08.
+
+**Limitations** — Final measurements are recorded in the Batch K report.
+
+**Commit** — Search for K05 in local history.

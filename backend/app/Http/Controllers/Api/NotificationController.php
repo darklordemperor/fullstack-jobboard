@@ -33,7 +33,7 @@ class NotificationController extends Controller
         $filters = $request->validate(['type' => ['sometimes', 'string', 'max:80', 'alpha_dash:ascii']]);
 
         $paginator = $user->notifications()
-            ->when(isset($filters['type']), fn ($query) => $query->where('data->type', $filters['type']))
+            ->when(isset($filters['type']), fn ($query) => DB::getDriverName() === 'pgsql' ? $query->whereRaw("data::jsonb->>'type' = ?", [$filters['type']]) : $query->where('data->type', $filters['type']))
             ->orderByDesc('id')
             ->paginate($perPage);
 

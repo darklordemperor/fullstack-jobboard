@@ -51,5 +51,5 @@ test('question edits invalidate stale answers and submitted applications keep th
 
     Sanctum::actingAs($employer);
     $this->putJson($owned, $input + ['screeningQuestions' => []])->assertOk()->assertJsonMissingPath('data.screeningQuestions');
-    $this->getJson("/api/v1/job-applications/{$applicationId}")->assertOk()->assertJsonPath('data.application.screeningResponses', $snapshot);
+    $this->getJson("/api/v1/job-applications/{$applicationId}")->assertOk()->assertJson(['data' => ['application' => ['screeningResponses' => $snapshot]]], true)->assertJsonCount(count($snapshot), 'data.application.screeningResponses');
 });

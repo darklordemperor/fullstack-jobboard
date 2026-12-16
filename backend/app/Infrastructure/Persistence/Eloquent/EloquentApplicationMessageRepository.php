@@ -24,15 +24,15 @@ final class EloquentApplicationMessageRepository implements ApplicationMessageRe
             ->where($employer ? 'j.employer_id' : 'a.applicant_id', $workspaceId)
             ->groupBy('a.id', 'j.title', 'participant.name')
             ->select('a.id as applicationId', 'j.title as jobTitle', 'participant.name as participant')
-            ->selectRaw('MAX(m.id) as latestId, SUM(CASE WHEN m.author_role <> ? AND m.id > COALESCE(r.read_through_id, 0) THEN 1 ELSE 0 END) as unreadCount', [$role->value]);
-        $results = DB::query()->fromSub($threads, 'threads')->join('application_messages as latest', 'latest.id', '=', 'threads.latestId')
-            ->when($unreadOnly, fn ($query) => $query->where('unreadCount', '>', 0))
-            ->orderByDesc('threads.latestId')->paginate(20, ['threads.*', 'latest.body'], page: $page);
+            ->selectRaw('MAX(m.id) as latest_id, SUM(CASE WHEN m.author_role <> ? AND m.id > COALESCE(r.read_through_id, 0) THEN 1 ELSE 0 END) as unread_count', [$role->value]);
+        $results = DB::query()->fromSub($threads, 'threads')->join('application_messages as latest', 'latest.id', '=', 'threads.latest_id')
+            ->when($unreadOnly, fn ($query) => $query->where('unread_count', '>', 0))
+            ->orderByDesc('threads.latest_id')->paginate(20, ['threads.*', 'latest.body'], page: $page);
 
         return ['items' => array_map(fn ($row) => [
             'applicationId' => (int) $row->applicationId, 'jobTitle' => $row->jobTitle,
             'participant' => $row->participant, 'preview' => mb_substr($row->body, 0, 160),
-            'unreadCount' => (int) $row->unreadCount,
+            'unreadCount' => (int) $row->unread_count,
         ], $results->items()), 'lastPage' => $results->lastPage()];
     }
 

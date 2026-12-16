@@ -11,6 +11,7 @@ use App\Support\ApiResponse;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 final readonly class JobListingTemplateController
 {
@@ -55,7 +56,7 @@ final readonly class JobListingTemplateController
         $employerId = $this->employer($request);
         $name = $request->validate(['name' => ['required', 'string', 'max:100']])['name'];
         try {
-            $found = $this->templates->rename($employerId, $template, $name);
+            $found = DB::transaction(fn () => $this->templates->rename($employerId, $template, $name));
         } catch (UniqueConstraintViolationException) {
             return ApiResponse::error('A template with this name already exists.', 409);
         }

@@ -23,7 +23,8 @@ it('retains failed retry IDs once and prunes only older digest runs', function (
     $retry = $ops->requestDigestRetry($source, $actor->id, $actor->name, $now)['id'];
     $ops->failDigestRetry($retry, $now);
     $ops->failDigestRetry($retry, $now->addDay());
-    $this->assertDatabaseHas('scheduled_task_runs', ['id' => $retry, 'failed' => 2, 'digest_search_ids' => '[4,7]', 'completed_at' => $now]);
+    $this->assertDatabaseHas('scheduled_task_runs', ['id' => $retry, 'failed' => 2, 'completed_at' => $now]);
+    expect(json_decode(Illuminate\Support\Facades\DB::table('scheduled_task_runs')->where('id', $retry)->value('digest_search_ids'), true))->toBe([4, 7]);
     $ops->pruneBefore($now);
     $this->assertDatabaseMissing('scheduled_task_runs', ['id' => $source]);
     $this->assertDatabaseHas('scheduled_task_runs', ['id' => $retry]);

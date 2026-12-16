@@ -31,7 +31,7 @@ final class RecruiterFilterController
             } else {
                 $name = $request->validate(['name' => 'required|string|max:60'])['name'];
                 try {
-                    $row->update(['name' => $name]);
+                    DB::transaction(fn () => $row->update(['name' => $name]));
                 } catch (UniqueConstraintViolationException) {
                     abort(409);
                 }
