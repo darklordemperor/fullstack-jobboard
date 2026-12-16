@@ -2,6 +2,10 @@
 
 Use this log for work in progress and completed tasks. [Next tasks](NEXT_TASKS.md) lists the proposals. The first two batches are retrospective entries reconstructed from local commits and test results. Dates use Bangkok time.
 
+## Batch K progress
+
+**Batch K · 10 of 10 tasks completed locally · 16 December 2026** — [Database compatibility and benchmarks](BATCH_K_DATABASES.md). MySQL remains the development default. PostgreSQL runs in an isolated test environment.
+
 ## Batch J progress
 
 **Batch J · 10 of 10 tasks completed locally · 16 December 2026** — [Performance and scalability report](BATCH_J_PERFORMANCE.md). MySQL 8.0 remains the development database. The opt-in Redis path met all four median targets. A cold million-invitation recount still took 19–25 seconds.
@@ -2277,7 +2281,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Final measurements are recorded in the Batch K report.
 
-**Commit** — Search for K01 in local history.
+**Commit** — `098d97d`
 
 ### 2026-12-16 · K02 · test(compose): isolate PostgreSQL and MySQL test services
 
@@ -2291,7 +2295,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Final measurements are recorded in the Batch K report.
 
-**Commit** — Search for K02 in local history.
+**Commit** — `77e5226`
 
 ### 2026-12-16 · K03 · feat(database): enable PostgreSQL driver and repeatable snapshot reads
 
@@ -2305,7 +2309,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — MySQL remains the default. Boost documentation lookup failed DNS in the internal network. Checked the installed Laravel connector.
 
-**Commit** — Search for K03 in local history.
+**Commit** — `1ed6a97`
 
 ### 2026-12-16 · K04 · test(database): replay migrations on both SQL engines
 
@@ -2319,7 +2323,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Fresh schema only. No existing data was moved.
 
-**Commit** — Search for K04 in local history.
+**Commit** — `3f4654d`
 
 ### 2026-12-16 · K05 · fix(database): preserve search, analytics and cursor behavior across drivers
 
@@ -2333,7 +2337,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Final measurements are recorded in the Batch K report.
 
-**Commit** — Search for K05 in local history.
+**Commit** — `3d1b843`
 
 ### 2026-12-16 · K06 · perf(postgres): index JSONB skills and nullable invitation ordering
 
@@ -2347,7 +2351,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Requires pg_trgm privileges. Rollback retains the shared extension. JSONB normalizes key order. Plan eligibility alone does not prove speed.
 
-**Commit** — Search for K06 in local history.
+**Commit** — `09c0e2e`
 
 ### 2026-12-16 · K07 · feat(postgres): invalidate invitation aggregates on transactional changes
 
@@ -2361,7 +2365,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Pause writes during installation. Cache remains disabled by default.
 
-**Commit** — Search for K07 in local history.
+**Commit** — `aaf18ac`
 
 ### 2026-12-16 · K08 · test(database): run Pest on disposable MySQL and PostgreSQL schemas
 
@@ -2375,7 +2379,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Two tests replay DDL specifically in SQLite. The optional recommendation stress test is separate. Discarded an earlier overlapping run after detecting inherited PostgreSQL settings and reran with explicit isolation.
 
-**Commit** — Search for K08 in local history.
+**Commit** — `768f04e`
 
 ### 2026-12-16 · K09 · perf(bench): measure invitation workloads on PostgreSQL and MySQL
 
@@ -2389,7 +2393,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — HTTP load uses four local clients and a CLI server. Shared Docker host results are directional.
 
-**Commit** — Search for K09 in local history.
+**Commit** — `94d0e12`
 
 ### 2026-12-16 · K09-fix · fix(postgres): scope repeatable reads to inbox snapshots
 
@@ -2403,4 +2407,18 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Final k6 and gate results are reported in K10. Supersedes the connection-wide setting from K03.
 
-**Commit** — Search for K09-fix in local history.
+**Commit** — `d554e30`
+
+### 2026-12-16 · K10 · docs(database): compare measured performance and operational tradeoffs
+
+**Goal** — Choose a development default from real measurements.
+
+**Changes** — Publish controller, HTTP, cache mutation and resource results, limitations, reproduction commands and a linked file manifest. Update README and the phase index.
+
+**Files** — README.md, docs/BATCH_K_DATABASES.md, docs/NEXT_TASKS.md, docs/TASK_LOG.md
+
+**Verification** — Four final load runs passed all 1087 requests and 2174 checks. Both databases passed mutation checks. Local gate passed at d554e30 with 94.6% coverage and 91.4% new coverage. Verified 32 links in the report.
+
+**Limitations** — Shared Docker Desktop host, synthetic rows and no hosted CI or production rollout. Keep MySQL as default. Investigate PostgreSQL name search at scale.
+
+**Commit** — Search for K10 in local history.

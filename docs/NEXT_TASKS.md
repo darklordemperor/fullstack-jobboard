@@ -2,18 +2,20 @@
 
 ## Batch K
 
+**Batch K · 10 of 10 tasks completed locally · 16 December 2026** — [Database compatibility and benchmarks](BATCH_K_DATABASES.md). MySQL remains the development default. PostgreSQL runs in an isolated test environment.
+
 | Phase | Task | Scope | Status |
 | --- | --- | --- | --- |
-| 1 | K01 | Audit MySQL dependencies | Planned |
-| 1 | K02 | Isolate PostgreSQL 16 in Compose | Planned |
-| 1 | K03 | Enable PDO and configure Laravel | Planned |
-| 2 | K04 | Verify migration compatibility and rollback | Planned |
-| 2 | K05 | Separate driver-specific queries | Planned |
-| 2 | K06 | Optimize PostgreSQL indexes and JSONB | Planned |
-| 3 | K07 | Support PostgreSQL cache invalidation | Planned |
-| 3 | K08 | Run both database test suites | Planned |
-| 4 | K09 | Benchmark 10k, 100k and 1M rows | Planned |
-| 4 | K10 | Compare results, resources and maintenance | Planned |
+| 1 | K01 | Audit MySQL dependencies | Complete · `098d97d` |
+| 1 | K02 | Isolate PostgreSQL 16 in Compose | Complete · `77e5226` |
+| 1 | K03 | Enable PDO and configure Laravel | Complete · `1ed6a97` |
+| 2 | K04 | Verify migration compatibility and rollback | Complete · `3f4654d` |
+| 2 | K05 | Separate driver-specific queries | Complete · `3d1b843` |
+| 2 | K06 | Optimize PostgreSQL indexes and JSONB | Complete · `09c0e2e` |
+| 3 | K07 | Support PostgreSQL cache invalidation | Complete · `aaf18ac` |
+| 3 | K08 | Run both database test suites | Complete · `768f04e` |
+| 4 | K09 | Benchmark 10k, 100k and 1M rows | Complete · `94d0e12` and `d554e30` |
+| 4 | K10 | Compare results, resources and maintenance | Complete · [Report](BATCH_K_DATABASES.md) |
 
 ## Batch J
 

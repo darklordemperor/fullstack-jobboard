@@ -4,9 +4,9 @@ Full-stack job board project with a Laravel API backend and a Next.js frontend i
 
 ## Current work
 
-**Batch J · 10 of 10 tasks completed locally · 16 December 2026** — [Performance and scalability report](docs/BATCH_J_PERFORMANCE.md). MySQL 8.0 remains the development database. The opt-in Redis path met all four median targets. A cold million-invitation recount still took 19–25 seconds.
+**Batch K · 10 of 10 tasks completed locally · 16 December 2026** — [Database compatibility and benchmarks](docs/BATCH_K_DATABASES.md). MySQL remains the development default. PostgreSQL runs in an isolated test environment.
 
-See the [phase plan](docs/NEXT_TASKS.md#batch-j) and [implementation log](docs/TASK_LOG.md#batch-j-progress) for task status, commits and checks.
+See the [phase index](docs/NEXT_TASKS.md#batch-k), [task log](docs/TASK_LOG.md#batch-k-progress) and [Batch J performance baseline](docs/BATCH_J_PERFORMANCE.md).
 
 ## Current capabilities
 
