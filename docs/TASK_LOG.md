@@ -2146,3 +2146,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Final measurements are recorded in the Batch J report.
 
 **Commit** — Search for J02 in local history.
+
+### 2026-12-16 · J03 · perf(bench): report nearest-rank latency percentiles
+
+**Goal** — Expose tail latency.
+
+**Changes** — Use 30 measured reads by default with BENCH_RUNS from 3 to 100. Report first read and P50, P95 and P99 for controller and SQL phases.
+
+**Files** — backend/tests/Benchmarks/Timings.php, backend/tests/Benchmarks/Recruiting.php
+
+**Verification** — Validated percentiles against the sequence 1 to 100.
+
+**Limitations** — Final measurements are recorded in the Batch J report.
+
+**Commit** — Search for J03 in local history.
