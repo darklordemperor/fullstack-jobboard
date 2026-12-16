@@ -2508,3 +2508,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Preference is browser-local. System follows the operating system.
 
 **Commit** — Search for L06 in local history.
+
+### 2026-12-17 · L07 · feat(navigation): compact account controls and mobile workspace tabs
+
+**Goal** — Reduce stacked header rows.
+
+**Changes** — Use a scrollable workspace navigation row, retain active links and accessible names, and compact account controls at narrower widths.
+
+**Files** — frontend/src/app/jobs/layout.tsx, frontend/src/features/auth/presentation/components/DashboardSessionHeader.tsx
+
+**Verification** — 14 header and route tests passed.
+
+**Limitations** — Cross-role browser checks are recorded in L10.
+
+**Commit** — Search for L07 in local history.
