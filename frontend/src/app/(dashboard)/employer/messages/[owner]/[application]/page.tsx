@@ -1,10 +1,12 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { use, useEffect, useState } from "react";
 import { recruitingTeam } from "@/features/employer/infrastructure/http/LaravelRecruitingTeamRepository";
 import { selectRecruitingWorkspace } from "@/infrastructure/http/recruitingWorkspace";
 
 export default function AssignedMessagePage({ params }: { params: Promise<{owner: string; application: string}> }) {
+  const t = useJobBoardText();
   const { owner, application } = use(params);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -19,5 +21,5 @@ export default function AssignedMessagePage({ params }: { params: Promise<{owner
     }).catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
   }, [owner, application]);
-  return <p role="status">{failed ? "This conversation is unavailable in this workspace." : "Opening conversation…"}</p>;
+  return <p role="status">{failed ? t("This conversation is unavailable in this workspace.") : t("Opening conversation…")}</p>;
 }

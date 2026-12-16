@@ -1,5 +1,6 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useState, type FormEvent } from "react";
 import { InterviewRequestError } from "@/features/interviews/application/errors/InterviewRequestError";
 import { proposeInterviewReschedule } from "@/features/interviews/composition/interviewDependencies";
@@ -13,6 +14,7 @@ export function InterviewRescheduleRequestForm({
   onCancel: () => void;
   onSaved: () => void;
 }) {
+  const t = useJobBoardText();
   const [dateTime, setDateTime] = useState("");
   const [reason, setReason] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -47,7 +49,7 @@ export function InterviewRescheduleRequestForm({
     <form onSubmit={submit} className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
       <fieldset disabled={isSaving} className="min-w-0 space-y-3">
         <label className="block font-semibold text-slate-700">
-          Proposed date and time
+          {t("Proposed date and time")}
           <input
             type="datetime-local"
             required
@@ -56,9 +58,9 @@ export function InterviewRescheduleRequestForm({
             className="mt-1 block min-w-0 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
           />
         </label>
-        <p className="text-slate-600">Time zone {timezone}</p>
+        <p className="text-slate-600">{t("Time zone")} {timezone}</p>
         <label className="block font-semibold text-slate-700">
-          Reason (optional)
+          {t("Reason (optional)")}
           <textarea
             value={reason}
             onChange={(event) => setReason(event.target.value)}
@@ -70,10 +72,10 @@ export function InterviewRescheduleRequestForm({
         {error ? <p role="alert" className="font-semibold text-rose-700">{error}</p> : null}
         <div className="flex flex-wrap gap-2">
           <button type="submit" className="rounded-md bg-emerald-700 px-4 py-2 font-bold text-white hover:bg-emerald-800 disabled:opacity-50">
-            {isSaving ? "Sending…" : "Send reschedule request"}
+            {isSaving ? t("Sending…") : t("Send reschedule request")}
           </button>
           <button type="button" onClick={onCancel} className="rounded-md border border-slate-300 px-4 py-2 font-bold text-slate-700 hover:bg-white">
-            Cancel
+            {t("Cancel")}
           </button>
         </div>
       </fieldset>

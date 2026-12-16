@@ -99,7 +99,7 @@ export function NotificationCenterDropdown({ sharedWorkspace = false }: { shared
               <h3 className="text-sm font-semibold text-white">{t("Notifications")}</h3>
               {unreadCount > 0 && (
                 <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-400">
-                  {unreadCount} new
+                  {unreadCount} {t("new")}
                 </span>
               )}
             </div>
@@ -192,7 +192,7 @@ export function NotificationCenterDropdown({ sharedWorkspace = false }: { shared
                             }}
                             className="font-medium text-emerald-400 hover:text-emerald-300 hover:underline"
                           >
-                            {personalWorkspaceUrl ? "View in my workspace →" : t("View details →")}
+                            {personalWorkspaceUrl ? t("View in my workspace →") : t("View details →")}
                           </Link>
                         ) : (
                           <span />

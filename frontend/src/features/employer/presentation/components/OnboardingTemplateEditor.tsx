@@ -1,5 +1,6 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { onboardingTemplate, type OnboardingTemplateTask } from "@/features/employer/infrastructure/http/LaravelOnboardingTemplateRepository";
 
@@ -8,6 +9,7 @@ const fieldClass = "mt-1 w-full rounded-md border border-slate-300 bg-white px-2
 const buttonClass = "rounded-md border border-slate-300 px-3 py-1.5 text-sm font-bold text-emerald-800 disabled:opacity-60";
 
 export function OnboardingTemplateEditor() {
+  const t = useJobBoardText();
   const [rows, setRows] = useState<TaskRow[] | null>(null);
   const [retry, setRetry] = useState(0);
   const [loadError, setLoadError] = useState(false);
@@ -50,40 +52,40 @@ export function OnboardingTemplateEditor() {
 
   return (
     <section aria-labelledby="onboarding-template-title" className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
-      <h2 id="onboarding-template-title" className="text-lg font-bold">Onboarding template</h2>
-      <p className="text-sm text-slate-600">These tasks apply to job offers accepted after you save the template.</p>
-      {!rows && !loadError && <p role="status">Loading onboarding template…</p>}
+      <h2 id="onboarding-template-title" className="text-lg font-bold">{t("Onboarding template")}</h2>
+      <p className="text-sm text-slate-600">{t("These tasks apply to job offers accepted after you save the template.")}</p>
+      {!rows && !loadError && <p role="status">{t("Loading onboarding template…")}</p>}
       {loadError && <div className="space-y-2">
-        <p role="alert">The onboarding template could not be loaded.</p>
-        <button type="button" className={buttonClass} onClick={() => { setLoadError(false); setRetry((value) => value + 1); }}>Try again</button>
+        <p role="alert">{t("The onboarding template could not be loaded.")}</p>
+        <button type="button" className={buttonClass} onClick={() => { setLoadError(false); setRetry((value) => value + 1); }}>{t("Try again")}</button>
       </div>}
       {rows && <form onSubmit={save}>
         <fieldset disabled={saving} className="space-y-3">
-          <legend className="sr-only">Tasks for future hires</legend>
+          <legend className="sr-only">{t("Tasks for future hires")}</legend>
           {rows.map((row, index) => (
             <fieldset key={row.key} className="grid gap-3 rounded-md border border-slate-200 p-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
-              <legend className="px-1 text-sm font-bold">Task {index + 1}</legend>
-              <label className="text-sm">Title
+              <legend className="px-1 text-sm font-bold">{t("Task")} {index + 1}</legend>
+              <label className="text-sm">{t("Title")}
                 <input value={row.title} className={fieldClass} required pattern=".*\S.*" maxLength={255} onChange={(event) => change(row.key, { title: event.target.value })} />
               </label>
-              <label className="text-sm">Assigned to
+              <label className="text-sm">{t("Assigned to")}
                 <select className={fieldClass} value={row.responsible} onChange={(event) => change(row.key, { responsible: event.target.value === "employer" ? "employer" : "jobseeker" })}>
-                  <option value="employer">Employer</option>
-                  <option value="jobseeker">Candidate</option>
+                  <option value="employer">{t("Employer")}</option>
+                  <option value="jobseeker">{t("Candidate")}</option>
                 </select>
               </label>
-              <label className="text-sm">Days after acceptance
+              <label className="text-sm">{t("Days after acceptance")}
                 <input className={fieldClass} type="number" min={0} max={90} required value={Number.isNaN(row.daysAfterAcceptance) ? "" : row.daysAfterAcceptance} onChange={(event) => change(row.key, { daysAfterAcceptance: event.target.valueAsNumber })} />
               </label>
-              <button type="button" className={buttonClass} disabled={rows.length === 1} aria-label={`Remove task ${index + 1}`} onClick={() => { setNotice(""); setRows(rows.filter((task) => task.key !== row.key)); }}>Remove</button>
+              <button type="button" className={buttonClass} disabled={rows.length === 1} aria-label={`Remove task ${index + 1}`} onClick={() => { setNotice(""); setRows(rows.filter((task) => task.key !== row.key)); }}>{t("Remove")}</button>
             </fieldset>
           ))}
           <div className="flex flex-wrap gap-3">
             <button type="button" className={buttonClass} disabled={rows.length === 12} onClick={() => {
               setNotice("");
               setRows([...rows, { key: nextKey.current++, title: "", responsible: "employer", daysAfterAcceptance: 0 }]);
-            }}>Add task</button>
-            <button type="submit" className="rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-60">Save template</button>
+            }}>{t("Add task")}</button>
+            <button type="submit" className="rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-60">{t("Save template")}</button>
           </div>
         </fieldset>
       </form>}

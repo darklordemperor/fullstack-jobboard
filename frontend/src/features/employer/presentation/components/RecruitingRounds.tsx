@@ -1,5 +1,6 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -20,6 +21,7 @@ const metrics = {
 const metricKeys = Object.keys(metrics) as (keyof typeof metrics)[];
 
 export function RecruitingRounds({ id, canStart }: { id: number; canStart: boolean }) {
+  const t = useJobBoardText();
   const router = useRouter();
   const [rounds, setRounds] = useState<RoundList["data"]["items"] | null>(null);
   const [error, setError] = useState("");
@@ -61,15 +63,15 @@ export function RecruitingRounds({ id, canStart }: { id: number; canStart: boole
   }
 
   return (
-    <section aria-label="Recruiting rounds" className="mt-5 space-y-3 rounded-xl border border-slate-200 bg-white p-4">
-      <h2 className="text-lg font-bold">Recruiting rounds</h2>
+    <section aria-label={t("Recruiting rounds")} className="mt-5 space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+      <h2 className="text-lg font-bold">{t("Recruiting rounds")}</h2>
       {error && <p role="alert" className="text-sm text-rose-800">{error}</p>}
-      {!rounds && !error && <p role="status">Loading recruiting rounds…</p>}
+      {!rounds && !error && <p role="status">{t("Loading recruiting rounds…")}</p>}
       <ol className="space-y-2">
         {rounds?.map((round, index) => (
           <li key={round.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span>Round {index + 1} · {round.status} · {round.applications} applications{round.deadline ? ` · Closes ${round.deadline}` : ""}</span>
-            <Link className="font-semibold text-emerald-800 underline" href={`/employer/jobs/${round.id}/applicants`}>Applicants<span className="sr-only"> for round {index + 1}</span></Link>
+            <span>{t("Round")} {index + 1} · {round.status} · {round.applications} {t("applications")}{round.deadline ? ` · Closes ${round.deadline}` : ""}</span>
+            <Link className="font-semibold text-emerald-800 underline" href={`/employer/jobs/${round.id}/applicants`}>{t("Applicants")}<span className="sr-only"> {t("for round")} {index + 1}</span></Link>
           </li>
         ))}
       </ol>
@@ -77,8 +79,8 @@ export function RecruitingRounds({ id, canStart }: { id: number; canStart: boole
         <>
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
-              <caption className="text-left font-bold">Recruiting round comparison</caption>
-              <thead><tr><th scope="col" className="p-2">Round</th>{metricKeys.map((key) => <th key={key} scope="col" className="p-2">{metrics[key]}</th>)}</tr></thead>
+              <caption className="text-left font-bold">{t("Recruiting round comparison")}</caption>
+              <thead><tr><th scope="col" className="p-2">{t("Round")}</th>{metricKeys.map((key) => <th key={key} scope="col" className="p-2">{metrics[key]}</th>)}</tr></thead>
               <tbody>{rounds.map((round, index) => (
                 <tr key={round.id} className="border-t border-slate-200">
                   <th scope="row" className="p-2">{index + 1}</th>
@@ -87,15 +89,15 @@ export function RecruitingRounds({ id, canStart }: { id: number; canStart: boole
               ))}</tbody>
             </table>
           </div>
-          <button type="button" onClick={download} className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-emerald-800">Download round comparison CSV</button>
+          <button type="button" onClick={download} className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-emerald-800">{t("Download round comparison CSV")}</button>
         </>
       )}
       {canStart && rounds?.at(-1)?.id === id && (
         <form onSubmit={(event) => void start(event)} className="flex flex-wrap items-end gap-3">
-          <label className="grid gap-1 text-sm font-semibold">New round application deadline
+          <label className="grid gap-1 text-sm font-semibold">{t("New round application deadline")}
             <input name="applicationDeadline" type="date" required className="min-h-11 rounded-md border border-slate-300 px-3" />
           </label>
-          <button type="submit" disabled={pending} className="min-h-11 rounded-md bg-emerald-700 px-4 text-sm font-bold text-white disabled:opacity-60">Create next round draft</button>
+          <button type="submit" disabled={pending} className="min-h-11 rounded-md bg-emerald-700 px-4 text-sm font-bold text-white disabled:opacity-60">{t("Create next round draft")}</button>
         </form>
       )}
     </section>

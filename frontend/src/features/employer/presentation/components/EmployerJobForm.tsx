@@ -99,29 +99,29 @@ export function EmployerJobForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="sm:col-span-2">
-          <span className="text-sm font-semibold text-slate-800">Job title</span>
-          <input {...register("title")} className={inputClassName} placeholder="Senior Backend Engineer" />
+          <span className="text-sm font-semibold text-slate-800">{t("Job title")}</span>
+          <input {...register("title")} className={inputClassName} placeholder={t("Senior Backend Engineer")} />
           {errors.title ? <span className="mt-1 block text-sm text-rose-600">{errors.title.message}</span> : null}
         </label>
 
         <label>
-          <span className="text-sm font-semibold text-slate-800">Location</span>
-          <input {...register("location")} className={inputClassName} placeholder="Bangkok or Remote" />
+          <span className="text-sm font-semibold text-slate-800">{t("Location")}</span>
+          <input {...register("location")} className={inputClassName} placeholder={t("Bangkok or Remote")} />
           {errors.location ? <span className="mt-1 block text-sm text-rose-600">{errors.location.message}</span> : null}
         </label>
 
         <label>
-          <span className="text-sm font-semibold text-slate-800">Category</span>
-          <input {...register("category")} className={inputClassName} placeholder="IT" />
+          <span className="text-sm font-semibold text-slate-800">{t("Category")}</span>
+          <input {...register("category")} className={inputClassName} placeholder={t("IT")} />
           {errors.category ? <span className="mt-1 block text-sm text-rose-600">{errors.category.message}</span> : null}
         </label>
 
         <label>
-          <span className="text-sm font-semibold text-slate-800">Employment type</span>
+          <span className="text-sm font-semibold text-slate-800">{t("Employment type")}</span>
           <select {...register("employmentType")} className={inputClassName}>
-            <option value="full_time">Full-time</option>
-            <option value="part_time">Part-time</option>
-            <option value="contract">Contract</option>
+            <option value="full_time">{t("Full-time")}</option>
+            <option value="part_time">{t("Part-time")}</option>
+            <option value="contract">{t("Contract")}</option>
             <option value="internship">{t("Internship")}</option>
             <option value="temporary">{t("Temporary")}</option>
             {defaultValues.employmentType === "remote" && <option value="remote">{t("Legacy remote · type unspecified")}</option>}
@@ -140,7 +140,7 @@ export function EmployerJobForm({
 
         <div className="grid grid-cols-2 gap-3">
           <label>
-            <span className="text-sm font-semibold text-slate-800">Minimum salary</span>
+            <span className="text-sm font-semibold text-slate-800">{t("Minimum salary")}</span>
             <input
               {...register("salaryMinimum", { valueAsNumber: true })}
               className={inputClassName}
@@ -151,7 +151,7 @@ export function EmployerJobForm({
             {errors.salaryMinimum ? <span className="mt-1 block text-sm text-rose-600">{errors.salaryMinimum.message}</span> : null}
           </label>
           <label>
-            <span className="text-sm font-semibold text-slate-800">Maximum salary</span>
+            <span className="text-sm font-semibold text-slate-800">{t("Maximum salary")}</span>
             <input
               {...register("salaryMaximum", { valueAsNumber: true })}
               className={inputClassName}
@@ -164,7 +164,7 @@ export function EmployerJobForm({
         </div>
 
         <label className="sm:col-span-2">
-          <span className="text-sm font-semibold text-slate-800">Hiring target</span>
+          <span className="text-sm font-semibold text-slate-800">{t("Hiring target")}</span>
           <input
             {...register("hiringTarget", { setValueAs: (value: string | number | null) => value === "" || value === null ? null : Number(value) })}
             className={inputClassName}
@@ -176,13 +176,13 @@ export function EmployerJobForm({
             aria-invalid={Boolean(errors.hiringTarget)}
           />
           <span id="hiring-target-help" className="mt-1 block text-sm text-slate-500">
-            Leave blank for no limit. The listing closes when enough candidates accept an offer.
+            {t("Leave blank for no limit. The listing closes when enough candidates accept an offer.")}
           </span>
           {errors.hiringTarget ? <span role="alert" className="mt-1 block text-sm text-rose-600">{errors.hiringTarget.message}</span> : null}
         </label>
 
         <div>
-          <label htmlFor={`${descriptionId}-deadline`} className="text-sm font-semibold text-slate-800">Application deadline</label>
+          <label htmlFor={`${descriptionId}-deadline`} className="text-sm font-semibold text-slate-800">{t("Application deadline")}</label>
           <input
             {...register("applicationDeadline", { setValueAs: (value: string) => value || null })}
             id={`${descriptionId}-deadline`}
@@ -192,48 +192,48 @@ export function EmployerJobForm({
             aria-invalid={Boolean(errors.applicationDeadline)}
           />
           <p id={`${descriptionId}-deadline-help`} className="mt-1 text-sm text-slate-600">
-            Optional. Applications close at the end of this day in Thailand.
+            {t("Optional. Applications close at the end of this day in Thailand.")}
           </p>
           {errors.applicationDeadline ? <p role="alert" className="mt-1 text-sm text-rose-600">{errors.applicationDeadline.message}</p> : null}
         </div>
 
         <div className="sm:col-span-2">
-          <label htmlFor={descriptionId} className="text-sm font-semibold text-slate-800">Description</label>
+          <label htmlFor={descriptionId} className="text-sm font-semibold text-slate-800">{t("Description")}</label>
           <textarea
             {...register("description")}
             id={descriptionId}
             aria-describedby={`${descriptionId}-help${errors.description ? ` ${descriptionId}-error` : ""}`}
             aria-invalid={Boolean(errors.description)}
             className={`${inputClassName} min-h-52 resize-y`}
-            placeholder="Describe responsibilities, requirements, and the team."
+            placeholder={t("Describe responsibilities, requirements, and the team.")}
           />
           <div className="mt-1 flex justify-between gap-3 text-sm">
             {errors.description ? <span id={`${descriptionId}-error`} className="text-rose-600">{errors.description.message}</span> : null}
-            <span id={`${descriptionId}-help`} className="ml-auto text-slate-500">Minimum 50 characters</span>
+            <span id={`${descriptionId}-help`} className="ml-auto text-slate-500">{t("Minimum 50 characters")}</span>
           </div>
         </div>
       </div>
 
       <fieldset className="space-y-3 rounded-lg border border-slate-200 p-4">
-        <legend className="px-1 text-sm font-bold text-slate-800">Screening questions</legend>
+        <legend className="px-1 text-sm font-bold text-slate-800">{t("Screening questions")}</legend>
         {questions.fields.map((question, index) => (
           <div key={question.id} className="space-y-2 rounded-md border border-slate-200 p-3">
             <label className="block text-sm font-semibold">
-              Question {index + 1}
+              {t("Question")} {index + 1}
               <input {...register(`screeningQuestions.${index}.prompt`)} maxLength={250} className={inputClassName} />
             </label>
             {errors.screeningQuestions?.[index]?.prompt ? <p role="alert" className="text-sm text-rose-700">{errors.screeningQuestions[index]?.prompt?.message}</p> : null}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" {...register(`screeningQuestions.${index}.required`)} className="accent-emerald-700" />
-                Required
+                {t("Required")}
               </label>
-              <button type="button" onClick={() => questions.remove(index)} className="text-sm font-bold text-rose-800 underline" aria-label={`Remove question ${index + 1}`}>Remove</button>
+              <button type="button" onClick={() => questions.remove(index)} className="text-sm font-bold text-rose-800 underline" aria-label={`Remove question ${index + 1}`}>{t("Remove")}</button>
             </div>
           </div>
         ))}
         {questions.fields.length < 8 ? (
-          <button type="button" onClick={() => questions.append({ prompt: "", required: false })} className="rounded-md border border-slate-300 px-3 py-2 text-sm font-bold text-emerald-800">Add screening question</button>
+          <button type="button" onClick={() => questions.append({ prompt: "", required: false })} className="rounded-md border border-slate-300 px-3 py-2 text-sm font-bold text-emerald-800">{t("Add screening question")}</button>
         ) : null}
       </fieldset>
       <button
@@ -241,7 +241,7 @@ export function EmployerJobForm({
         disabled={isSubmitting}
         className="rounded-md bg-emerald-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isSubmitting ? "Saving…" : submitLabel}
+        {isSubmitting ? t("Saving…") : submitLabel}
       </button>
     </form>
   );

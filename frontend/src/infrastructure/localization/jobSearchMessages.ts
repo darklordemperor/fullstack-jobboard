@@ -1,7 +1,20 @@
+import dashboard from "./dashboard.th.json";
 import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Suspend Account": "ระงับบัญชี",
+  "Reactivate Account": "เปิดใช้งานบัญชีอีกครั้ง",
+  "Confirm Role Change": "ยืนยันการเปลี่ยนบทบาท",
+  "Processing…": "กำลังดำเนินการ…",
+  "Change Role for": "เปลี่ยนบทบาทของ",
+  "Are you sure you want to suspend this user? They will be blocked from logging in and accessing their dashboard.": "ระงับบัญชีผู้ใช้นี้หรือไม่ ผู้ใช้จะเข้าสู่ระบบและแดชบอร์ดไม่ได้",
+  "Are you sure you want to reactivate this user? Their account access will be restored immediately.": "เปิดใช้งานผู้ใช้นี้อีกครั้งหรือไม่ ผู้ใช้จะเข้าบัญชีได้ทันที",
+  "New": "ใหม่",
+  "Just now": "เมื่อสักครู่",
+  "matching": "ตรงกับ",
+  "Unverified": "ยังไม่ยืนยัน",
+  "Active": "ใช้งานอยู่",
   "Save PDFs privately and choose one when you apply for a role.": "เก็บไฟล์ PDF เป็นส่วนตัวและเลือกใช้เมื่อสมัครงาน",
   "Loading your resumes…": "กำลังโหลดเรซูเม่…",
   "Your library could not be loaded.": "โหลดคลังเรซูเม่ไม่ได้",
@@ -157,6 +170,7 @@ const thaiMessages = {
   "days remaining": "วันที่เหลือ",
   "Renew for 90 days": "ต่ออายุ 90 วัน",
   "Remove this membership and all team notes?": "ลบสมาชิกและบันทึกของทีมทั้งหมดใช่ไหม",
+  ...dashboard,
   ...accountSecurity,
   "Listed salary": "เงินเดือนตามประกาศ",
   "Work arrangement": "รูปแบบการทำงาน",

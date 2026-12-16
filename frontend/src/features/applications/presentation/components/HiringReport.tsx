@@ -95,7 +95,7 @@ export function HiringReport({ listingId }: { listingId?: number }) {
     <main className="min-h-screen bg-slate-50 px-5 py-8 text-slate-950 sm:px-8">
       <div className="mx-auto max-w-4xl space-y-6">
         <Link href={aggregate ? "/employer/jobs" : `/employer/jobs/${listingId}/applicants`} className="text-sm font-bold text-emerald-800 hover:underline">
-          {aggregate ? "← Back to job listings" : "← Back to applicants"}
+          {aggregate ? t("← Back to job listings") : t("← Back to applicants")}
         </Link>
         <header>
           <h1 className="text-3xl font-bold">{aggregate ? t("Workspace hiring report") : t("Hiring report")}</h1>
@@ -182,11 +182,11 @@ export function HiringReport({ listingId }: { listingId?: number }) {
             )}
             {Boolean(report.campaignFunnel?.length) && (
               <section aria-labelledby="campaign-funnel" className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 md:col-span-2">
-                <h2 id="campaign-funnel" className="text-lg font-bold">Campaign activity</h2>
-                <p className="text-sm text-slate-600">Views and application starts count once per browser tab, job and campaign. Submissions count saved applications.</p>
+                <h2 id="campaign-funnel" className="text-lg font-bold">{t("Campaign activity")}</h2>
+                <p className="text-sm text-slate-600">{t("Views and application starts count once per browser tab, job and campaign. Submissions count saved applications.")}</p>
                 <div className="overflow-x-auto">
                   <table className="mt-3 w-full text-sm">
-                    <thead><tr><th scope="col" className="text-left">Campaign</th><th scope="col">Opened</th><th scope="col">Started</th><th scope="col">Submitted</th></tr></thead>
+                    <thead><tr><th scope="col" className="text-left">{t("Campaign")}</th><th scope="col">{t("Opened")}</th><th scope="col">{t("Started")}</th><th scope="col">{t("Submitted")}</th></tr></thead>
                     <tbody>{report.campaignFunnel?.map((row) => (
                       <tr key={row.campaign} className="text-center"><th scope="row" className="py-2 text-left [overflow-wrap:anywhere]">{row.campaign}</th><td>{row.opened}</td><td>{row.started}</td><td>{row.submitted}</td></tr>
                     ))}</tbody>

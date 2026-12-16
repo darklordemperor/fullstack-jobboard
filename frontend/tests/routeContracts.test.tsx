@@ -41,7 +41,8 @@ it("exposes password recovery and a route back from missing listings", async () 
 it.each([AuthLayout, JobsLayout])("renders the language selector around page content", async (layout) => {
   const html = renderToStaticMarkup(await layout({ children: "Page content" }));
   expect(html).toContain("Page content");
-  expect(html).toContain("English");
+  expect(html).toContain("Switch to Thai");
+  expect(html.match(/name="language"/g)).toHaveLength(1);
 });
 
 it("places protected page content inside the dashboard role guard", () => {

@@ -164,7 +164,7 @@ export default function EmployerInterviewsPage() {
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <select
-              aria-label="Filter interviews by status"
+              aria-label={t("Filter interviews by status")}
               value={status ?? ""}
               onChange={(event) =>
                 filter((event.target.value || undefined) as InterviewStatus | undefined)
@@ -174,7 +174,7 @@ export default function EmployerInterviewsPage() {
               <option value="">{t("All interviews")}</option>
               {Object.entries(labels).map(([value, label]) => (
                 <option key={value} value={value}>
-                  {label}
+                  {t(label)}
                 </option>
               ))}
             </select>
@@ -198,7 +198,7 @@ export default function EmployerInterviewsPage() {
             ["No-show", counts.noShow, "no_show"],
           ] as const).map(([label, value, statusFilter]) => (
             <button
-              key={label}
+              key={t(label)}
               type="button"
               onClick={() => filter(statusFilter)}
               className={`rounded-xl border bg-white p-4 text-left shadow-sm transition ${
@@ -207,7 +207,7 @@ export default function EmployerInterviewsPage() {
                   : "border-slate-200 hover:border-emerald-200"
               }`}
             >
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{t(label)}</p>
               <p className="mt-2 text-2xl font-bold">{value}</p>
             </button>
           ))}
@@ -218,7 +218,7 @@ export default function EmployerInterviewsPage() {
             role="alert"
             className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700"
           >
-            {error}
+            {t(error)}
           </div>
         ) : null}
 
@@ -232,7 +232,7 @@ export default function EmployerInterviewsPage() {
             <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
               <h2 className="text-xl font-bold">{t("No interviews found")}</h2>
               <p className="mt-2 text-sm text-slate-500">
-                Shortlist a candidate from a job&apos;s applicant pipeline, then schedule the first conversation.
+                {t("Shortlist a candidate from a job's applicant pipeline, then schedule the first conversation.")}
               </p>
             </div>
           ) : null}
@@ -250,7 +250,7 @@ export default function EmployerInterviewsPage() {
                         <span
                           className={`rounded-full px-3 py-1 text-xs font-bold ${badge(interview.status)}`}
                         >
-                          {labels[interview.status]}
+                          {t(labels[interview.status])}
                         </span>
                       </div>
                       <p className="mt-1 text-sm font-semibold text-emerald-700">
@@ -381,7 +381,7 @@ export default function EmployerInterviewsPage() {
 
           {!isLoading && result && result.pagination.lastPage > 1 ? (
             <nav
-              aria-label="Interview pages"
+              aria-label={t("Interview pages")}
               className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4"
             >
               <button
@@ -396,7 +396,7 @@ export default function EmployerInterviewsPage() {
                 {t("Previous")}
               </button>
               <span className="text-sm text-slate-600">
-                Page {result.pagination.currentPage} of {result.pagination.lastPage}
+                {t("Page")} {result.pagination.currentPage} {t("of")} {result.pagination.lastPage}
               </span>
               <button
                 type="button"
@@ -418,7 +418,7 @@ export default function EmployerInterviewsPage() {
         isOpen={pendingAction !== null}
         title={dialog.title}
         description={pendingAction ? `${pendingAction.interview.candidate.name} · ${pendingAction.interview.jobListing.title}. ${dialog.description}` : dialog.description}
-        confirmLabel={dialog.label}
+        confirmLabel={t(dialog.label)}
         tone={dialog.tone}
         onCancel={() => setPendingAction(null)}
         onConfirm={async () => {

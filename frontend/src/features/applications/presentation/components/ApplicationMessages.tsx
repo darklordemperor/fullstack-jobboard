@@ -94,7 +94,7 @@ export function ApplicationMessages({ applicationId, employerRecipient }: { appl
   return (
     <section id="application-messages" className="scroll-mt-16 space-y-4 rounded-lg border border-slate-200 bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold">{t("Messages")} {history && history.unreadCount > 0 && <span className="text-sm text-emerald-800">· {history.unreadCount} unread</span>}</h2>
+        <h2 className="text-lg font-bold">{t("Messages")} {history && history.unreadCount > 0 && <span className="text-sm text-emerald-800">· {history.unreadCount} {t("unread")}</span>}</h2>
         <button type="button" className={button} disabled={working} onClick={() => load(1)}>{t("Refresh messages")}</button>
       </div>
       {error && <p role="alert" className="text-sm text-rose-800">{t(error)}</p>}
@@ -107,7 +107,7 @@ export function ApplicationMessages({ applicationId, employerRecipient }: { appl
       <ul className="divide-y divide-slate-200">
         {history?.items.map((message) => (
           <li key={message.id} className="space-y-1 py-3 text-sm">
-            <p className="font-semibold">{message.authorName} {message.unread && <span className="text-xs text-emerald-800">· New</span>}</p>
+            <p className="font-semibold">{message.authorName} {message.unread && <span className="text-xs text-emerald-800">{t("· New")}</span>}</p>
             <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{message.body}</p>
             {message.attachment && <div className="flex flex-wrap items-center gap-2">
               <span>{message.attachment.originalName}</span>
@@ -121,13 +121,13 @@ export function ApplicationMessages({ applicationId, employerRecipient }: { appl
         ))}
       </ul>
       {history && history.pagination.lastPage > 1 && (
-        <nav aria-label="Message pages" className="flex flex-wrap gap-2">
+        <nav aria-label={t("Message pages")} className="flex flex-wrap gap-2">
           <button type="button" className={button} disabled={working || page === 1} onClick={() => load(page - 1)}>{t("Newer messages")}</button>
           <button type="button" className={button} disabled={working || page >= history.pagination.lastPage} onClick={() => load(page + 1)}>{t("Older messages")}</button>
         </nav>
       )}
       <form onSubmit={(event) => { event.preventDefault(); void send(); }} className="space-y-2">
-        {employerRecipient && <p className="text-sm text-slate-700">Message to <strong>{employerRecipient}</strong></p>}
+        {employerRecipient && <p className="text-sm text-slate-700">{t("Message to")} <strong>{employerRecipient}</strong></p>}
         <label className="grid gap-1 text-sm font-semibold">{t("Write a message")}
           <textarea required rows={3} maxLength={3000} value={body} disabled={working} onChange={(event) => setBody(event.target.value)} className="rounded-md border border-slate-300 px-3 py-2" />
         </label>

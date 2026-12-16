@@ -29,8 +29,8 @@ export function StageDurations({ query }: { query: string }) {
       {data?.stages.slice().sort((a,b) => (b.waitingMedianHours ?? -1) - (a.waitingMedianHours ?? -1)).map((row) => (
         <div key={row.stage}>
           <p className="text-sm text-slate-700">{t("Average hours to change stage")} · {row.averageHours ?? "—"} · {t("On time at current limits")} · {row.compliance==null?"—":row.compliance+"%"} · {t("Overdue")} · {row.overdue??"—"}</p>
-          <strong>{row.stage}</strong> · {row.completed} moved on (median{" "}
-          {row.medianHours ?? "—"} hours) ·{" "}
+          <strong>{row.stage}</strong> · {row.completed} {t("moved on (median")}{" "}
+          {row.medianHours ?? "—"} {t("hours) ·")}{" "}
           <button
             className="underline"
             onClick={() => {
@@ -38,12 +38,12 @@ export function StageDurations({ query }: { query: string }) {
               setPage(1);
             }}
           >
-            {row.waiting} waiting
+            {row.waiting} {t("waiting")}
           </button>{" "}
-          (median {row.waitingMedianHours ?? "—"} hours)
+          {t("(median")} {row.waitingMedianHours ?? "—"} {t("hours)")}
         </div>
       ))}
-      {stage && <h3>Waiting in {stage}</h3>}
+      {stage && <h3>{t("Waiting in")} {stage}</h3>}
       {data?.applications.map((row) => (
         <Link
           className="block underline"
@@ -56,13 +56,13 @@ export function StageDurations({ query }: { query: string }) {
       {data && data.lastPage > 1 && (
         <div>
           <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-            Previous
+            {t("Previous")}
           </button>{" "}
           <button
             disabled={page === data.lastPage}
             onClick={() => setPage(page + 1)}
           >
-            Next
+            {t("Next")}
           </button>
         </div>
       )}

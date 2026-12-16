@@ -1,5 +1,6 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
@@ -9,6 +10,7 @@ const control = "min-h-11 rounded-md border border-slate-300 px-3 text-sm disabl
 type TemplateDraft = Awaited<ReturnType<typeof jobListingTemplates.draft>>;
 
 export default function JobListingTemplatesPage() {
+  const t = useJobBoardText();
   const [items, setItems] = useState<JobListingTemplate[] | null>(null);
   const [selected, setSelected] = useState<JobListingTemplate | null>(null);
   const [draft, setDraft] = useState<TemplateDraft | null>(null);
@@ -63,34 +65,34 @@ export default function JobListingTemplatesPage() {
 
   return (
     <main className="mx-auto max-w-4xl space-y-5 px-5 py-8">
-      <Link href="/employer/jobs/new" className="font-semibold text-emerald-800 underline">Back to create listing</Link>
-      <h1 className="text-2xl font-bold">Manage job listing templates</h1>
+      <Link href="/employer/jobs/new" className="font-semibold text-emerald-800 underline">{t("Back to create listing")}</Link>
+      <h1 className="text-2xl font-bold">{t("Manage job listing templates")}</h1>
       {error && <p role="alert" className="text-sm text-rose-800">{error}</p>}
-      {!items && !error && <p role="status">Loading templates…</p>}
-      {items?.length === 0 && <p>Save a template from an existing listing preview.</p>}
+      {!items && !error && <p role="status">{t("Loading templates…")}</p>}
+      {items?.length === 0 && <p>{t("Save a template from an existing listing preview.")}</p>}
       <ul className="divide-y divide-slate-200">
         {items?.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
             <span className="min-w-0 [overflow-wrap:anywhere]">{item.name}</span>
-            <button type="button" disabled={busy} onClick={() => preview(item)} className={control}>Preview<span className="sr-only"> {item.name}</span></button>
+            <button type="button" disabled={busy} onClick={() => preview(item)} className={control}>{t("Preview")}<span className="sr-only"> {item.name}</span></button>
           </li>
         ))}
       </ul>
       {selected && draft && (
-        <section aria-label="Template preview" className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+        <section aria-label={t("Template preview")} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="text-lg font-bold">{draft.title}</h2>
           <p className="text-sm">{draft.location} · {draft.category} · {draft.employmentType} {draft.workMode}</p>
           <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{draft.description}</p>
           <form onSubmit={rename} className="flex flex-wrap items-end gap-3">
-            <label className="grid gap-1 text-sm font-semibold">Template name
+            <label className="grid gap-1 text-sm font-semibold">{t("Template name")}
               <input className={control} required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />
             </label>
-            <button type="submit" disabled={busy || name.trim() === selected.name} className={control}>Rename template</button>
-            <button type="button" disabled={busy} onClick={() => setDeleting(true)} className={`${control} text-rose-800`}>Delete template</button>
+            <button type="submit" disabled={busy || name.trim() === selected.name} className={control}>{t("Rename template")}</button>
+            <button type="button" disabled={busy} onClick={() => setDeleting(true)} className={`${control} text-rose-800`}>{t("Delete template")}</button>
           </form>
         </section>
       )}
-      <ConfirmActionDialog isOpen={deleting} title="Delete this template?" description="Existing drafts and published jobs keep their details." confirmLabel="Delete template" onCancel={() => setDeleting(false)} onConfirm={remove} />
+      <ConfirmActionDialog isOpen={deleting} title={t("Delete this template?")} description={t("Existing drafts and published jobs keep their details.")} confirmLabel={t("Delete template")} onCancel={() => setDeleting(false)} onConfirm={remove} />
     </main>
   );
 }

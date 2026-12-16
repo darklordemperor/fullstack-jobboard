@@ -1,5 +1,6 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -17,8 +18,9 @@ const moderationLabels = {
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
 function LoadingPanel() {
+  const t = useJobBoardText();
   return (
-    <div aria-label="Loading job listing" className="space-y-4 rounded-xl border border-slate-200 bg-white p-8">
+    <div aria-label={t("Loading job listing")} className="space-y-4 rounded-xl border border-slate-200 bg-white p-8">
       <div className="h-8 w-2/5 animate-pulse rounded bg-slate-100" />
       <div className="h-72 animate-pulse rounded bg-slate-100" />
     </div>
@@ -26,6 +28,7 @@ function LoadingPanel() {
 }
 
 export default function EditEmployerJobPage() {
+  const t = useJobBoardText();
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const [job, setJob] = useState<EmployerJobListingDetails | null>(null);
@@ -71,19 +74,19 @@ export default function EditEmployerJobPage() {
     <main className="min-h-screen bg-slate-100 px-5 py-8 text-slate-950 sm:px-8">
       <div className="mx-auto max-w-4xl">
         <Link href="/employer/jobs" className="text-sm font-bold text-emerald-700 hover:text-emerald-800">
-          ← Back to job listings
+          {t("← Back to job listings")}
         </Link>
 
         <header className="my-5">
-          <p className="text-sm font-semibold text-emerald-700">Employer Portal</p>
-          <h1 className="mt-1 text-3xl font-bold">Edit job listing</h1>
+          <p className="text-sm font-semibold text-emerald-700">{t("Employer Portal")}</p>
+          <h1 className="mt-1 text-3xl font-bold">{t("Edit job listing")}</h1>
           {job ? (
             <Link href={`/employer/jobs/${job.id}/preview`} className="mt-2 inline-block text-sm font-bold text-emerald-800 hover:underline">
-              Preview saved listing
+              {t("Preview saved listing")}
             </Link>
           ) : null}
           {job && job.status !== "closed" ? (
-            <p className="mt-2 text-sm text-slate-500">Already hired {job.hiredCount}{job.hiringTarget === null ? "" : ` of ${job.hiringTarget}`}.</p>
+            <p className="mt-2 text-sm text-slate-500">{t("Already hired")} {job.hiredCount}{job.hiringTarget === null ? "" : ` of ${job.hiringTarget}`}.</p>
           ) : null}
         </header>
 
@@ -91,7 +94,7 @@ export default function EditEmployerJobPage() {
 
         {error ? (
           <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-rose-700">
-            <p className="font-bold">Unable to open this listing</p>
+            <p className="font-bold">{t("Unable to open this listing")}</p>
             <p className="mt-2 text-sm">{error}</p>
           </div>
         ) : null}
@@ -101,20 +104,20 @@ export default function EditEmployerJobPage() {
             <h2 id="listing-moderation" className="text-lg font-bold">{moderationLabels[moderation.status]}</h2>
             {moderation.feedback ? <p className="whitespace-pre-wrap text-sm text-slate-700 [overflow-wrap:anywhere]">{moderation.feedback}</p> : null}
             {canSubmitForReview && job?.status !== "closed" ? (
-              <p className="text-sm text-slate-700">Update the listing and submit it for a new review. It stays hidden until a moderator approves it.</p>
+              <p className="text-sm text-slate-700">{t("Update the listing and submit it for a new review. It stays hidden until a moderator approves it.")}</p>
             ) : null}
             {awaitingReview ? (
               <>
-                <p className="text-sm text-slate-700">A moderator will review this revision before you can edit it again.</p>
+                <p className="text-sm text-slate-700">{t("A moderator will review this revision before you can edit it again.")}</p>
                 <button type="button" disabled={refreshing} onClick={() => void refreshModeration()} className="rounded-md border border-slate-300 px-3 py-2 text-sm font-bold text-emerald-800 hover:bg-emerald-50 disabled:opacity-60">
-                  {refreshing ? "Checking…" : "Check review status"}
+                  {refreshing ? t("Checking…") : t("Check review status")}
                 </button>
-                {refreshError ? <p role="alert" className="text-sm text-rose-800">Review status could not be updated. Please try again.</p> : null}
+                {refreshError ? <p role="alert" className="text-sm text-rose-800">{t("Review status could not be updated. Please try again.")}</p> : null}
               </>
             ) : null}
             {moderation.submittedAt ? (
-              <p className="text-sm text-slate-600">Submitted <time dateTime={moderation.submittedAt}>{dateFormat.format(new Date(moderation.submittedAt))}</time>
-                {moderation.reviewedAt ? <> · Reviewed <time dateTime={moderation.reviewedAt}>{dateFormat.format(new Date(moderation.reviewedAt))}</time></> : null}
+              <p className="text-sm text-slate-600">{t("Submitted")} <time dateTime={moderation.submittedAt}>{dateFormat.format(new Date(moderation.submittedAt))}</time>
+                {moderation.reviewedAt ? <> {t("· Reviewed")} <time dateTime={moderation.reviewedAt}>{dateFormat.format(new Date(moderation.reviewedAt))}</time></> : null}
               </p>
             ) : null}
           </section>
@@ -122,8 +125,8 @@ export default function EditEmployerJobPage() {
 
         {job?.status === "closed" ? (
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-amber-900">
-            <p className="font-bold">This job listing is closed</p>
-            <p className="mt-2 text-sm">Closed listings are retained for history and cannot be edited.</p>
+            <p className="font-bold">{t("This job listing is closed")}</p>
+            <p className="mt-2 text-sm">{t("Closed listings are retained for history and cannot be edited.")}</p>
           </div>
         ) : null}
 

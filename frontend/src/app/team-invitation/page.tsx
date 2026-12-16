@@ -1,5 +1,6 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useState, useSyncExternalStore, type MouseEvent } from "react";
 import { EmailVerificationBanner } from "@/features/auth/presentation/components/EmailVerificationBanner";
@@ -26,6 +27,7 @@ function subscribeToFragment(changed: () => void) {
 }
 
 export default function TeamInvitationPage() {
+  const t = useJobBoardText();
   const token = useSyncExternalStore(subscribeToFragment, readToken, () => "");
   const { user, isLoading, isUnavailable, loadUser, logout } = useAuth({ autoLoad: true });
   const [busy, setBusy] = useState(false);
@@ -61,41 +63,41 @@ export default function TeamInvitationPage() {
       <EmailVerificationBanner />
       <main className="grid min-h-[65vh] place-items-center bg-slate-50 px-5 py-12">
         <section aria-labelledby="invitation-title" className="w-full max-w-lg space-y-4 rounded-xl border border-slate-200 bg-white p-6 text-slate-950 shadow-sm sm:p-8">
-          <h1 id="invitation-title" className="text-2xl font-bold">Recruiting team invitation</h1>
+          <h1 id="invitation-title" className="text-2xl font-bold">{t("Recruiting team invitation")}</h1>
           {error && <p role="alert" className="rounded-md bg-rose-50 p-3 text-sm text-rose-900">{error}</p>}
           {accepted ? (
             <>
-              <p role="status" className="font-semibold text-emerald-800">Invitation accepted.</p>
-              <Link href="/employer/team" className={actionClass}>Open recruiting team</Link>
+              <p role="status" className="font-semibold text-emerald-800">{t("Invitation accepted.")}</p>
+              <Link href="/employer/team" className={actionClass}>{t("Open recruiting team")}</Link>
             </>
           ) : isLoading ? (
-            <p role="status" className="text-slate-700">Checking your session…</p>
+            <p role="status" className="text-slate-700">{t("Checking your session…")}</p>
           ) : !token ? (
-            <p className="text-slate-700">Open the link from your invitation email or ask the workspace owner for a new one.</p>
+            <p className="text-slate-700">{t("Open the link from your invitation email or ask the workspace owner for a new one.")}</p>
           ) : isUnavailable ? (
-            <button type="button" className={actionClass} onClick={() => void loadUser()}>Check session again</button>
+            <button type="button" className={actionClass} onClick={() => void loadUser()}>{t("Check session again")}</button>
           ) : !user ? (
             <>
-              <p className="text-slate-700">Use a verified employer account with the email address that received this invitation.</p>
+              <p className="text-slate-700">{t("Use a verified employer account with the email address that received this invitation.")}</p>
               <div className="flex flex-wrap items-center gap-4">
-                <Link href="/login?next=%2Fteam-invitation" className={actionClass} onClick={preserveInvitation}>Sign in</Link>
-                <Link href="/register?next=%2Fteam-invitation" className={linkClass} onClick={preserveInvitation}>Create an account</Link>
+                <Link href="/login?next=%2Fteam-invitation" className={actionClass} onClick={preserveInvitation}>{t("Sign in")}</Link>
+                <Link href="/register?next=%2Fteam-invitation" className={linkClass} onClick={preserveInvitation}>{t("Create an account")}</Link>
               </div>
             </>
           ) : (
             <>
-              <p className="break-words text-slate-700">Signed in as <strong>{user.email}</strong></p>
-              <p className="text-sm text-slate-600">Accept with the verified employer account that received this email.</p>
+              <p className="break-words text-slate-700">{t("Signed in as")} <strong>{user.email}</strong></p>
+              <p className="text-sm text-slate-600">{t("Accept with the verified employer account that received this email.")}</p>
               <div className="flex flex-wrap items-center gap-4">
                 {user.role === "employer" && user.emailVerified && (
                   <button type="button" className={actionClass} disabled={busy} onClick={() => void acceptInvitation()}>
-                    {busy ? "Accepting…" : "Accept invitation"}
+                    {busy ? t("Accepting…") : t("Accept invitation")}
                   </button>
                 )}
                 <button type="button" className={linkClass} disabled={busy} onClick={() => {
                   setError(null);
                   void logout().catch(() => setError("Could not sign out. Try again."));
-                }}>Use a different account</button>
+                }}>{t("Use a different account")}</button>
               </div>
             </>
           )}

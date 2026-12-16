@@ -1,5 +1,6 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,6 +15,7 @@ const buttonClass = "rounded-md bg-emerald-700 px-4 py-2.5 text-sm font-bold tex
 type LoadState = { status: "loading" | "error" } | { status: "ready"; profile: CompanyProfile | null };
 
 export default function EmployerCompanyProfilePage() {
+  const t = useJobBoardText();
   const needsVerification = useAuthStore((state) => state.user?.emailVerified === false);
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [reload, setReload] = useState(0);
@@ -54,52 +56,52 @@ export default function EmployerCompanyProfilePage() {
     <main className="min-h-screen bg-slate-50 px-5 py-8 text-slate-950 sm:px-8">
       <div className="mx-auto max-w-3xl space-y-5">
         <header>
-          <h1 className="text-3xl font-bold">Company profile</h1>
-          <p className="mt-2 text-slate-700">Publish your company information alongside your open jobs.</p>
+          <h1 className="text-3xl font-bold">{t("Company profile")}</h1>
+          <p className="mt-2 text-slate-700">{t("Publish your company information alongside your open jobs.")}</p>
         </header>
-        {state.status === "loading" ? <p role="status">Loading company profile…</p> : null}
+        {state.status === "loading" ? <p role="status">{t("Loading company profile…")}</p> : null}
         {state.status === "error" ? (
           <div className="space-y-3">
-            <p role="alert">The company profile could not be loaded.</p>
-            <button type="button" className={buttonClass} onClick={() => { setState({ status: "loading" }); setReload((value) => value + 1); }}>Try again</button>
+            <p role="alert">{t("The company profile could not be loaded.")}</p>
+            <button type="button" className={buttonClass} onClick={() => { setState({ status: "loading" }); setReload((value) => value + 1); }}>{t("Try again")}</button>
           </div>
         ) : null}
         {state.status === "ready" ? (
           <form key={savedVersion} onSubmit={save} className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 sm:p-8">
-            {savedVersion > 0 && !error ? <p role="status" className="font-semibold text-emerald-800">Company profile published.</p> : null}
+            {savedVersion > 0 && !error ? <p role="status" className="font-semibold text-emerald-800">{t("Company profile published.")}</p> : null}
             {error ? <p role="alert" className="rounded-md bg-rose-50 p-3 text-rose-900">{error}</p> : null}
-            {needsVerification ? <p className="rounded-md bg-amber-50 p-3 text-amber-950">Verify your account email to publish the profile.</p> : null}
+            {needsVerification ? <p className="rounded-md bg-amber-50 p-3 text-amber-950">{t("Verify your account email to publish the profile.")}</p> : null}
             <label className="block text-sm font-semibold">
-              Company name
+              {t("Company name")}
               <input name="name" required maxLength={150} defaultValue={state.profile?.name} className={fieldClass} />
             </label>
             <label className="block text-sm font-semibold">
-              About the company
+              {t("About the company")}
               <textarea name="description" required maxLength={5000} rows={6} defaultValue={state.profile?.description} className={fieldClass} />
             </label>
             <label className="block text-sm font-semibold">
-              Company website
+              {t("Company website")}
               <input type="url" name="website" maxLength={500} defaultValue={state.profile?.website ?? ""} className={fieldClass} />
             </label>
             <div className="space-y-3">
               {state.profile?.logoUrl ? (
-                <Image src={`${state.profile.logoUrl}?version=${savedVersion}`} alt="Current company logo" width={80} height={80} unoptimized className="size-20 rounded-lg border border-slate-200 object-contain" />
+                <Image src={`${state.profile.logoUrl}?version=${savedVersion}`} alt={t("Current company logo")} width={80} height={80} unoptimized className="size-20 rounded-lg border border-slate-200 object-contain" />
               ) : null}
               <label className="block text-sm font-semibold">
-                {state.profile?.logoUrl ? "Replace company logo" : "Company logo"}
+                {state.profile?.logoUrl ? t("Replace company logo") : t("Company logo")}
                 <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" aria-describedby="company-logo-rules" className={fieldClass} />
               </label>
-              <p id="company-logo-rules" className="text-sm text-slate-600">PNG, JPEG or WebP. Up to 1 MB and 2048 × 2048 pixels.</p>
+              <p id="company-logo-rules" className="text-sm text-slate-600">{t("PNG, JPEG or WebP. Up to 1 MB and 2048 × 2048 pixels.")}</p>
               {state.profile?.logoUrl ? (
                 <label className="flex items-center gap-2 text-sm">
                   <input type="checkbox" name="removeLogo" value="1" className="accent-emerald-700" />
-                  Remove the current logo
+                  {t("Remove the current logo")}
                 </label>
               ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-4">
-              <button type="submit" disabled={saving || needsVerification} className={buttonClass}>{saving ? "Saving…" : "Save and publish"}</button>
-              {state.profile ? <Link href={`/jobs/companies/${state.profile.id}`} className="text-sm font-semibold text-emerald-800 underline">View public profile</Link> : null}
+              <button type="submit" disabled={saving || needsVerification} className={buttonClass}>{saving ? t("Saving…") : t("Save and publish")}</button>
+              {state.profile ? <Link href={`/jobs/companies/${state.profile.id}`} className="text-sm font-semibold text-emerald-800 underline">{t("View public profile")}</Link> : null}
             </div>
           </form>
         ) : null}

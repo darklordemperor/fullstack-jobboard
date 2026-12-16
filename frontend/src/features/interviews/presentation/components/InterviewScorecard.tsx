@@ -135,7 +135,7 @@ export function InterviewScorecard({
           {data.cards.map((c, i) => (
             <div key={i}>
               <strong>
-                {c.author} · Version {c.version}
+                {c.author} {t("· Version")} {c.version}
               </strong>
               {c.revisions?.map(revision=><details key={revision.at}>
                 <summary>{t("Replaced on")} <time dateTime={revision.at}>{new Date(revision.at).toLocaleString()}</time></summary>

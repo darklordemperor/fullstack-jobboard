@@ -73,11 +73,11 @@ export function ApplicantPipeline({ listingId, search, selectedStage, revision, 
 
   return (
     <div className="mt-6 space-y-2">
-      <button type="button" className={buttonClass} disabled={comparing || selected.length < 2} onClick={compare}>Compare candidates ({selected.length}/3)</button>
-      {comparison.length > 0 && <section aria-label="Candidate comparison" className="flex gap-3 overflow-x-auto">{comparison.map(row => <article className="min-w-48 flex-1 rounded border p-3" key={row.id}>
-        <h3 className="font-bold">{row.name}</h3><p>Experience · {row.experience ?? "Not provided"}</p>
+      <button type="button" className={buttonClass} disabled={comparing || selected.length < 2} onClick={compare}>{t("Compare candidates (")}{selected.length}/3)</button>
+      {comparison.length > 0 && <section aria-label={t("Candidate comparison")} className="flex gap-3 overflow-x-auto">{comparison.map(row => <article className="min-w-48 flex-1 rounded border p-3" key={row.id}>
+        <h3 className="font-bold">{row.name}</h3><p>{t("Experience ·")} {row.experience ?? "Not provided"}</p>
         {row.answers.map((item, index) => <p key={index}>{item.prompt} · {item.answer ?? "Unanswered"}</p>)}
-        <p>Interviews · {row.outcomes.join(", ") || "None"}</p>
+        <p>{t("Interviews ·")} {row.outcomes.join(", ") || "None"}</p>
         {row.feedback.map((entry, i) => <p key={i}>{entry.reviewer} · {entry.score}/5 · {entry.reason}</p>)}
       </article>)}</section>}
       <label className="flex items-center gap-2 text-sm font-semibold">
@@ -94,7 +94,7 @@ export function ApplicantPipeline({ listingId, search, selectedStage, revision, 
         </div>
       )}
       <p role="status" className={notice ? "text-sm font-semibold text-emerald-800" : "sr-only"}>{notice}</p>
-      <section aria-label="Hiring pipeline" tabIndex={0} className="grid auto-cols-[minmax(16rem,1fr)] grid-flow-col items-start gap-4 overflow-x-auto rounded-lg pb-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+      <section aria-label={t("Hiring pipeline")} tabIndex={0} className="grid auto-cols-[minmax(16rem,1fr)] grid-flow-col items-start gap-4 overflow-x-auto rounded-lg pb-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
         {stages.map((stage) => (
           <section key={stage} aria-labelledby={stageHeadingId(stage)} className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
             <h2 tabIndex={-1} id={stageHeadingId(stage)} className="text-base font-bold focus-visible:outline-2 focus-visible:outline-emerald-700">
@@ -174,11 +174,11 @@ function StageApplicants({ listingId, search, stage, updatingId, onMove, assigne
 
   return (
     <>
-      <p className="text-xs text-slate-600">{result.items.length} of {result.pagination.total} applicants</p>
+      <p className="text-xs text-slate-600">{result.items.length} {t("of")} {result.pagination.total} {t("applicants")}</p>
       <ul className="space-y-3">
         {result.items.map((application) => (
           <li key={application.id} className="space-y-3 rounded-lg border border-slate-200 bg-white p-3 text-sm">
-            <label><input type="checkbox" checked={selected.includes(application.id)} disabled={comparing || (selected.length >= 3 && !selected.includes(application.id))} onChange={() => toggle(application.id)} /> Compare {application.applicant.name}</label>
+            <label><input type="checkbox" checked={selected.includes(application.id)} disabled={comparing || (selected.length >= 3 && !selected.includes(application.id))} onChange={() => toggle(application.id)} /> {t("Compare")} {application.applicant.name}</label>
             <div>
               <Link href={`/employer/applications/${application.id}`} className="font-bold text-emerald-800 underline underline-offset-2 [overflow-wrap:anywhere]">
                 {application.applicant.name}
@@ -195,7 +195,7 @@ function StageApplicants({ listingId, search, stage, updatingId, onMove, assigne
       {failure === "more" ? <p role="alert" className="text-sm text-rose-800">{t("More applicants could not be loaded. Try again.")}</p> : null}
       {result.pagination.currentPage < result.pagination.lastPage ? (
         <button type="button" disabled={loadingMore} className={buttonClass} onClick={() => void showMore(result.pagination.currentPage + 1)}>
-          {loadingMore ? "Loading…" : "Show more"}
+          {loadingMore ? t("Loading…") : t("Show more")}
         </button>
       ) : null}
     </>

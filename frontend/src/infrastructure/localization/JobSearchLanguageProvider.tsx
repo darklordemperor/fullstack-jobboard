@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useCallback, useContext, type ReactNode } from "react";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 import { jobSearchText } from "./jobSearchMessages";
 
@@ -16,5 +16,5 @@ export function useJobSearchLanguage() {
 
 export function useJobBoardText() {
   const language = useJobSearchLanguage();
-  return (message: string) => jobSearchText(language, message);
+  return useCallback((message: string) => jobSearchText(language, message), [language]);
 }

@@ -30,7 +30,7 @@ export function OfferApprovalPanel({
         <div>
           <strong>{review.status}</strong>
           <p>{review.terms}</p>
-          {review.expiresAt && <p>Deadline · {review.expiresAt} UTC</p>}
+          {review.expiresAt && <p>{t("Deadline ·")} {review.expiresAt} UTC</p>}
           <p>{review.reason}</p>
         </div>
       )}

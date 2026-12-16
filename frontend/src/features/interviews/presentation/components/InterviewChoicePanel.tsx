@@ -51,7 +51,7 @@ export function InterviewChoicePanel({
           </p>
           {times.map((time, i) => (
             <label key={i}>
-              Option {i + 1}{" "}
+              {t("Option")} {i + 1}{" "}
               <input
                 required
                 type="datetime-local"
@@ -93,7 +93,7 @@ export function InterviewChoicePanel({
             dateStyle: "medium",
             timeStyle: "long",
           })}{" "}
-          · {row.minutes} min · {row.location}
+          · {row.minutes} {t("min ·")} {row.location}
           {!employer && (
             <button
               disabled={busy}

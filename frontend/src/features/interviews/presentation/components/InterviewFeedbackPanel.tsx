@@ -90,7 +90,7 @@ export function InterviewFeedbackPanel({ interviewId }: { interviewId: number })
               </li>)}
             </ul>
             {history.pagination.lastPage > 1 && (
-              <nav aria-label="Feedback history pages" className="flex gap-2">
+              <nav aria-label={t("Feedback history pages")} className="flex gap-2">
                 <button type="button" className={button} disabled={loading || saving || history.pagination.currentPage <= 1} onClick={() => void load(history.pagination.currentPage - 1)}>{t("Previous")}</button>
                 <button type="button" className={button} disabled={loading || saving || history.pagination.currentPage >= history.pagination.lastPage} onClick={() => void load(history.pagination.currentPage + 1)}>{t("Next")}</button>
               </nav>

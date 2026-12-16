@@ -1,5 +1,6 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { PrivateFileScanStatus } from "@/features/applications/presentation/components/PrivateFileScanStatus";
 
 import { useEffect, useState } from "react";
@@ -40,6 +41,7 @@ function statusClassName(status: JobApplicationStatus): string {
 }
 
 export default function EmployerApplicantsPage() {
+  const t = useJobBoardText();
   const workspace = useRecruitingWorkspace();
   const params = useParams<{ id: string }>();
   const jobListingId = Number(params.id);
@@ -158,25 +160,25 @@ export default function EmployerApplicantsPage() {
     <main className="min-h-screen bg-slate-100 px-5 py-8 text-slate-950 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-7xl">
         <Link href="/employer/jobs" className="text-sm font-bold text-emerald-700 hover:text-emerald-800">
-          ← Back to job listings
+          {t("← Back to job listings")}
         </Link>
 
         <header className="mt-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-sm font-semibold text-emerald-700">Applicant pipeline</p>
+            <p className="text-sm font-semibold text-emerald-700">{t("Applicant pipeline")}</p>
             <h1 className="mt-1 text-3xl font-bold">{jobTitle}</h1>
-            <p className="mt-2 text-sm text-slate-500">Review cover letters and move candidates through controlled hiring stages.</p>
+            <p className="mt-2 text-sm text-slate-500">{t("Review cover letters and move candidates through controlled hiring stages.")}</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <div>
               <label htmlFor="applicant-search" className="sr-only">
-                Search applicants by name, email, or cover letter
+                {t("Search applicants by name, email, or cover letter")}
               </label>
               <input
                 id="applicant-search"
                 name="search"
                 type="search"
-                placeholder="Search name, email, or cover letter…"
+                placeholder={t("Search name, email, or cover letter…")}
                 autoCorrect="off"
                 autoCapitalize="off"
                 spellCheck={false}
@@ -186,19 +188,19 @@ export default function EmployerApplicantsPage() {
               />
             </div>
             <select
-              aria-label="Filter applications by status"
+              aria-label={t("Filter applications by status")}
               value={status ?? ""}
               onChange={(event) => changeStatusFilter((event.target.value || undefined) as JobApplicationStatus | undefined)}
               className="rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
             >
-              <option value="">All statuses</option>
+              <option value="">{t("All statuses")}</option>
               {Object.entries(statusLabels).map(([value, label]) => (
                 <option key={value} value={value}>{label}</option>
               ))}
             </select>
             <div className="flex flex-wrap gap-2">
-              <Link href={`/employer/jobs/${jobListingId}/hiring-report`} className="rounded-md border border-slate-300 px-4 py-2.5 text-center text-sm font-bold text-emerald-800 hover:bg-emerald-50">Hiring report</Link>
-              <Link href="/employer/interviews" className="rounded-md bg-slate-950 px-4 py-2.5 text-center text-sm font-bold text-white hover:bg-slate-800">Manage interviews</Link>
+              <Link href={`/employer/jobs/${jobListingId}/hiring-report`} className="rounded-md border border-slate-300 px-4 py-2.5 text-center text-sm font-bold text-emerald-800 hover:bg-emerald-50">{t("Hiring report")}</Link>
+              <Link href="/employer/interviews" className="rounded-md bg-slate-950 px-4 py-2.5 text-center text-sm font-bold text-white hover:bg-slate-800">{t("Manage interviews")}</Link>
             </div>
           </div>
         </header>
@@ -206,7 +208,7 @@ export default function EmployerApplicantsPage() {
         {isLoading ? (
           <p role="status" className="mt-6 flex items-center gap-2 text-sm font-semibold text-slate-600">
             <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-700 border-t-transparent motion-reduce:animate-none" />
-            Loading applications…
+            {t("Loading applications…")}
           </p>
         ) : null}
         <div className="mt-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-7">
@@ -229,7 +231,7 @@ export default function EmployerApplicantsPage() {
         {error ? <div role="alert" className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</div> : null}
         {offerError ? <div role="alert" className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{offerError}</div> : null}
 
-        <div role="group" aria-label="Applicant view" className="mt-6 flex flex-wrap gap-2">
+        <div role="group" aria-label={t("Applicant view")} className="mt-6 flex flex-wrap gap-2">
           {(["table", "pipeline"] as const).map((option) => (
             <button
               key={option}
@@ -239,7 +241,7 @@ export default function EmployerApplicantsPage() {
               className={`inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${view === option ? "border-emerald-800 bg-emerald-800 text-white" : "border-slate-300 bg-white text-emerald-800"}`}
             >
               <JobBoardIcon name={option === "table" ? "dashboard" : "pipeline"} />
-              {option === "table" ? "Table view" : "Pipeline view"}
+              {option === "table" ? t("Table view") : t("Pipeline view")}
             </button>
           ))}
         </div>
@@ -263,9 +265,9 @@ export default function EmployerApplicantsPage() {
 
           {!isLoading && result?.items.length === 0 ? (
             <div className="p-12 text-center">
-              <h2 className="text-xl font-bold">No applications found</h2>
+              <h2 className="text-xl font-bold">{t("No applications found")}</h2>
               <p className="mt-2 text-sm text-slate-500">
-                No candidates match the selected status or search term.
+                {t("No candidates match the selected status or search term.")}
               </p>
             </div>
           ) : null}
@@ -280,27 +282,27 @@ export default function EmployerApplicantsPage() {
                       {application.applicant.email}
                     </a>
                     <p className="mt-3 text-xs text-slate-500">
-                      Applied {new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date(application.appliedAt))}
+                      {t("Applied")} {new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date(application.appliedAt))}
                     </p>
                       <Link href={`/employer/applications/${application.id}`} className="mt-3 block text-sm font-bold text-emerald-800 hover:underline">
-                        View application
+                        {t("View application")}
                       </Link>
                     {application.resume.available ? (
                       <a
                         href={getResumeDownloadUrl.execute(application.id)}
                         className="mt-3 inline-flex text-xs font-bold text-emerald-700 hover:underline"
                       >
-                        Download {application.resume.originalName ?? "resume.pdf"}
+                        {t("Download")} {application.resume.originalName ?? "resume.pdf"}
                       </a>
                     ) : application.resume.scanStatus ? (
                       <PrivateFileScanStatus status={application.resume.scanStatus} />
                     ) : (
-                      <p className="mt-3 text-xs text-slate-400">No resume attached</p>
+                      <p className="mt-3 text-xs text-slate-400">{t("No resume attached")}</p>
                     )}
                   </div>
 
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Cover letter</p>
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{t("Cover letter")}</p>
                     <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">{application.coverLetter}</p>
                   </div>
 
@@ -310,7 +312,7 @@ export default function EmployerApplicantsPage() {
                     </span>
                     {nextStatuses[application.status].length > 0 ? (
                       <label className="mt-4 block">
-                        <span className="text-xs font-bold text-slate-500">Move to</span>
+                        <span className="text-xs font-bold text-slate-500">{t("Move to")}</span>
                         <select
                           aria-label={`Update ${application.applicant.name} application status`}
                           value=""
@@ -318,14 +320,14 @@ export default function EmployerApplicantsPage() {
                           onChange={(event) => updateStatus(application.id, event.target.value as EmployerManagedJobApplicationStatus)}
                           className="mt-1 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 disabled:opacity-50"
                         >
-                          <option value="" disabled>Select status</option>
+                          <option value="" disabled>{t("Select status")}</option>
                           {nextStatuses[application.status].map((nextStatus) => (
                             <option key={nextStatus} value={nextStatus}>{statusLabels[nextStatus]}</option>
                           ))}
                         </select>
                       </label>
                     ) : (
-                      <p className="mt-4 text-xs text-slate-500">Final status</p>
+                      <p className="mt-4 text-xs text-slate-500">{t("Final status")}</p>
                     )}
                   </div>
 
@@ -344,7 +346,7 @@ export default function EmployerApplicantsPage() {
                             }}
                             className="mt-4 rounded-md border border-rose-200 bg-white px-4 py-2 text-sm font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
                           >
-                            Withdraw offer
+                            {t("Withdraw offer")}
                           </button>
                         )}
                         sendForm={application.status === "shortlisted" ? (
@@ -365,10 +367,10 @@ export default function EmployerApplicantsPage() {
           ) : null}
 
           {!isLoading && result && result.pagination.lastPage > 1 ? (
-            <nav aria-label="Applicant pages" className="flex items-center justify-between border-t border-slate-200 px-5 py-4">
-              <button type="button" disabled={page <= 1} onClick={() => { setIsLoading(true); setPage((current) => Math.max(1, current - 1)); }} className="rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold disabled:opacity-40">Previous</button>
-              <span className="text-sm text-slate-600">Page {result.pagination.currentPage} of {result.pagination.lastPage}</span>
-              <button type="button" disabled={page >= result.pagination.lastPage} onClick={() => { setIsLoading(true); setPage((current) => current + 1); }} className="rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold disabled:opacity-40">Next</button>
+            <nav aria-label={t("Applicant pages")} className="flex items-center justify-between border-t border-slate-200 px-5 py-4">
+              <button type="button" disabled={page <= 1} onClick={() => { setIsLoading(true); setPage((current) => Math.max(1, current - 1)); }} className="rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold disabled:opacity-40">{t("Previous")}</button>
+              <span className="text-sm text-slate-600">{t("Page")} {result.pagination.currentPage} {t("of")} {result.pagination.lastPage}</span>
+              <button type="button" disabled={page >= result.pagination.lastPage} onClick={() => { setIsLoading(true); setPage((current) => current + 1); }} className="rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold disabled:opacity-40">{t("Next")}</button>
             </nav>
           ) : null}
         </section>
@@ -376,9 +378,9 @@ export default function EmployerApplicantsPage() {
       </div>
       <ConfirmActionDialog
         isOpen={pendingRevoke !== null}
-        title="Withdraw this job offer?"
-        description="The applicant will be notified and the offer will remain in history. The application will stay shortlisted."
-        confirmLabel="Withdraw offer"
+        title={t("Withdraw this job offer?")}
+        description={t("The applicant will be notified and the offer will remain in history. The application will stay shortlisted.")}
+        confirmLabel={t("Withdraw offer")}
         tone="danger"
         onCancel={() => setPendingRevoke(null)}
         onConfirm={async () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
+import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -33,13 +33,13 @@ import type {
 } from "@/features/admin/domain/entities/AdminDashboard";
 
 const numberFormatter = new Intl.NumberFormat("en-US");
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
+const dateFormatter = (locale: string) => new Intl.DateTimeFormat(locale, {
   year: "numeric",
   month: "short",
   day: "numeric",
   timeZone: "UTC",
 });
-const monthFormatter = new Intl.DateTimeFormat("en-US", {
+const monthFormatter = (locale: string) => new Intl.DateTimeFormat(locale, {
   month: "short",
   timeZone: "UTC",
 });
@@ -88,12 +88,19 @@ function formatRole(role: AdminUserRole): string {
   return role === "jobseeker" ? "Jobseeker" : role.charAt(0).toUpperCase() + role.slice(1);
 }
 
-function formatRelativeTime(occurredAt: string, generatedAt: string): string {
+function formatRelativeTime(language: string, occurredAt: string, generatedAt: string): string {
   const elapsedSeconds = Math.max(
     0,
     Math.floor((Date.parse(generatedAt) - Date.parse(occurredAt)) / 1000),
   );
 
+  if (language === "th") {
+    const relative = new Intl.RelativeTimeFormat("th");
+    if (elapsedSeconds < 60) return "เมื่อสักครู่";
+    if (elapsedSeconds < 3600) return relative.format(-Math.floor(elapsedSeconds / 60), "minute");
+    if (elapsedSeconds < 86400) return relative.format(-Math.floor(elapsedSeconds / 3600), "hour");
+    return relative.format(-Math.floor(elapsedSeconds / 86400), "day");
+  }
   if (elapsedSeconds < 60) return "Just now";
   if (elapsedSeconds < 3_600) return `${Math.floor(elapsedSeconds / 60)}m ago`;
   if (elapsedSeconds < 86_400) return `${Math.floor(elapsedSeconds / 3_600)}h ago`;
@@ -126,9 +133,11 @@ function trendPresentation(changePercent: number | null): {
 }
 
 function PlatformGrowthChart({ data }: GrowthChartProps) {
+  const t = useJobBoardText();
+  const month = monthFormatter(useJobSearchLanguage() === "th" ? "th-TH" : "en-US");
   const chartData = data.map((point) => ({
     ...point,
-    month: monthFormatter.format(new Date(`${point.month}-01T00:00:00Z`)),
+    month: month.format(new Date(`${point.month}-01T00:00:00Z`)),
   }));
 
   return (
@@ -155,9 +164,9 @@ function PlatformGrowthChart({ data }: GrowthChartProps) {
           cursor={{ stroke: "#94a3b8", strokeWidth: 1 }}
           contentStyle={{ border: "1px solid #e2e8f0", borderRadius: "8px", boxShadow: "0 10px 25px rgb(15 23 42 / 0.08)" }}
         />
-        <Area type="monotone" dataKey="applications" stroke="#f97316" strokeWidth={3} fill="url(#applicationsGradient)" name="Applications" />
-        <Area type="monotone" dataKey="newUsers" stroke="#10b981" strokeWidth={3} fill="url(#usersGradient)" name="New users" />
-        <Area type="monotone" dataKey="newJobListings" stroke="#2563eb" strokeWidth={3} fill="url(#jobsGradient)" name="New jobs" />
+        <Area type="monotone" dataKey="applications" stroke="#f97316" strokeWidth={3} fill="url(#applicationsGradient)" name={t("Applications")} />
+        <Area type="monotone" dataKey="newUsers" stroke="#10b981" strokeWidth={3} fill="url(#usersGradient)" name={t("New users")} />
+        <Area type="monotone" dataKey="newJobListings" stroke="#2563eb" strokeWidth={3} fill="url(#jobsGradient)" name={t("New jobs")} />
       </AreaChart>
     </ResponsiveContainer>
   );
@@ -183,6 +192,7 @@ const GrowthChart = dynamic<GrowthChartProps>(() => Promise.resolve(PlatformGrow
 const DistributionChart = dynamic<DistributionChartProps>(() => Promise.resolve(UserDistributionChart), { ssr: false });
 
 function MetricCard({ label, metric }: { label: string; metric: AdminMetric }) {
+  const t = useJobBoardText();
   const trend = trendPresentation(metric.changePercent);
 
   return (
@@ -194,7 +204,7 @@ function MetricCard({ label, metric }: { label: string; metric: AdminMetric }) {
           {trend.direction === "up" && <span aria-hidden="true">↗</span>}
           {trend.direction === "down" && <span aria-hidden="true">↘</span>}
           {trend.direction === "flat" && <span aria-hidden="true">→</span>}
-          {trend.label}
+          {t(trend.label)}
         </span>
       </div>
     </article>
@@ -202,9 +212,10 @@ function MetricCard({ label, metric }: { label: string; metric: AdminMetric }) {
 }
 
 function LoadingDashboard() {
+  const t = useJobBoardText();
   return (
-    <div aria-label="Loading admin analytics" className="mx-auto grid max-w-7xl animate-pulse gap-6" role="status">
-      <span className="sr-only">Loading admin analytics…</span>
+    <div aria-label={t("Loading admin analytics")} className="mx-auto grid max-w-7xl animate-pulse gap-6" role="status">
+      <span className="sr-only">{t("Loading admin analytics…")}</span>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {Array.from({ length: 6 }, (_, index) => <div key={index} className="h-28 rounded-xl bg-slate-200" />)}
       </div>
@@ -217,6 +228,8 @@ function LoadingDashboard() {
 }
 
 export default function AdminDashboardPage() {
+  const language = useJobSearchLanguage();
+  const dates = dateFormatter(language === "th" ? "th-TH" : "en-US");
   const t = useJobBoardText();
   const [dashboard, setDashboard] = useState<AdminDashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -324,9 +337,9 @@ export default function AdminDashboardPage() {
   }, [requestVersion, userPageNumber, userRole, userSearch, userStatus]);
 
   const distribution = useMemo<DistributionEntry[]>(() => dashboard ? [
-    { name: "Employers", value: dashboard.userDistribution.employers, color: "#2563eb" },
-    { name: "Jobseekers", value: dashboard.userDistribution.jobseekers, color: "#10b981" },
-  ] : [], [dashboard]);
+    { name: t("Employers"), value: dashboard.userDistribution.employers, color: "#2563eb" },
+    { name: t("Jobseekers"), value: dashboard.userDistribution.jobseekers, color: "#10b981" },
+  ] : [], [dashboard, t]);
   const totalDistributedUsers = distribution.reduce((total, entry) => total + entry.value, 0);
 
   function retry(): void {
@@ -410,8 +423,8 @@ export default function AdminDashboardPage() {
 
         {!loading && error && (
           <div className="mx-auto max-w-2xl rounded-xl border border-red-200 bg-white p-8 text-center shadow-sm" role="alert">
-            <p className="text-lg font-bold text-slate-950">Analytics could not be loaded</p>
-            <p className="mt-2 text-sm text-slate-600">{error}</p>
+            <p className="text-lg font-bold text-slate-950">{t("Analytics could not be loaded")}</p>
+            <p className="mt-2 text-sm text-slate-600">{t(error)}</p>
             <button type="button" onClick={retry} className="mt-5 rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800">{t("Try again")}</button>
           </div>
         )}
@@ -433,11 +446,11 @@ export default function AdminDashboardPage() {
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div>
                       <h2 className="text-lg font-bold">{t("Platform growth")}</h2>
-                      <p className="mt-1 text-sm text-slate-500">Six-month activity in UTC</p>
+                      <p className="mt-1 text-sm text-slate-500">{t("Six-month activity in UTC")}</p>
                     </div>
                     <div className="flex flex-wrap gap-3 text-xs font-bold">
-                      <span className="text-emerald-700">New users</span>
-                      <span className="text-blue-700">New jobs</span>
+                      <span className="text-emerald-700">{t("New users")}</span>
+                      <span className="text-blue-700">{t("New jobs")}</span>
                       <span className="text-orange-600">{t("Applications")}</span>
                     </div>
                   </div>
@@ -451,19 +464,19 @@ export default function AdminDashboardPage() {
                     <div>
                       <h2 className="text-lg font-bold">{t("Platform user directory")}</h2>
                       <p className="mt-1 text-sm text-slate-500">
-                        Search and filter registered accounts across every platform role.
+                        {t("Search and filter registered accounts across every platform role.")}
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2.5">
                       <div>
                         <label htmlFor="admin-user-search" className="sr-only">
-                          Search users by name or email
+                          {t("Search users by name or email")}
                         </label>
                         <input
                           id="admin-user-search"
                           name="search"
                           type="search"
-                          placeholder="Search name or email…"
+                          placeholder={t("Search name or email…")}
                           autoCorrect="off"
                           autoCapitalize="off"
                           spellCheck={false}
@@ -473,11 +486,11 @@ export default function AdminDashboardPage() {
                         />
                       </div>
                       <label className="sr-only" htmlFor="admin-user-role-filter">
-                        Filter users by role
+                        {t("Filter users by role")}
                       </label>
                       <select
                         id="admin-user-role-filter"
-                        aria-label="Filter users by role"
+                        aria-label={t("Filter users by role")}
                         value={userRole}
                         onChange={(event) => {
                           setUserRole(event.target.value as AdminUserRole | "");
@@ -486,17 +499,17 @@ export default function AdminDashboardPage() {
                         }}
                         className="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500"
                       >
-                        <option value="">All roles</option>
+                        <option value="">{t("All roles")}</option>
                         <option value="employer">{t("Employer")}</option>
                         <option value="jobseeker">{t("Jobseeker")}</option>
                         <option value="admin">{t("Admin")}</option>
                       </select>
                       <label className="sr-only" htmlFor="admin-user-status-filter">
-                        Filter users by verification status
+                        {t("Filter users by verification status")}
                       </label>
                       <select
                         id="admin-user-status-filter"
-                        aria-label="Filter users by verification status"
+                        aria-label={t("Filter users by verification status")}
                         value={userStatus}
                         onChange={(event) => {
                           setUserStatus(event.target.value as AdminUserStatus | "");
@@ -506,9 +519,9 @@ export default function AdminDashboardPage() {
                         className="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500"
                       >
                         <option value="">{t("All statuses")}</option>
-                        <option value="verified">Verified</option>
+                        <option value="verified">{t("Verified")}</option>
                         <option value="unverified">{t("Pending")}</option>
-                        <option value="suspended">Suspended</option>
+                        <option value="suspended">{t("Suspended")}</option>
                       </select>
                     </div>
                   </div>
@@ -524,7 +537,7 @@ export default function AdminDashboardPage() {
                     const displayedUsers = userDirectory?.items ?? dashboard.latestUsers;
                     if (userDirectoryLoading && !userDirectory) {
                       return (
-                        <div className="space-y-2 p-5" aria-label="Loading user directory">
+                        <div className="space-y-2 p-5" aria-label={t("Loading user directory")}>
                           {[1, 2, 3].map((row) => (
                             <div key={row} className="h-10 animate-pulse rounded bg-slate-100" />
                           ))}
@@ -534,7 +547,7 @@ export default function AdminDashboardPage() {
                     if (displayedUsers.length === 0) {
                       return (
                         <p className="px-5 py-12 text-center text-sm font-medium text-slate-500">
-                          No users match the selected filters.
+                          {t("No users match the selected filters.")}
                         </p>
                       );
                     }
@@ -548,16 +561,16 @@ export default function AdminDashboardPage() {
                         >
                           <table className="w-full min-w-[760px] text-left text-sm">
                             <caption id="admin-users-table-caption" className="sr-only">
-                              Registered platform users directory
+                              {t("Registered platform users directory")}
                             </caption>
                             <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500">
                               <tr>
                                 <th className="px-5 py-3">{t("Name")}</th>
                                 <th className="px-5 py-3">{t("Email")}</th>
-                                <th className="px-5 py-3">Role</th>
-                                <th className="px-5 py-3">Joined</th>
-                                <th className="px-5 py-3">Status</th>
-                                <th className="px-5 py-3">Actions</th>
+                                <th className="px-5 py-3">{t("Role")}</th>
+                                <th className="px-5 py-3">{t("Joined")}</th>
+                                <th className="px-5 py-3">{t("Status")}</th>
+                                <th className="px-5 py-3">{t("Actions")}</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
@@ -569,15 +582,15 @@ export default function AdminDashboardPage() {
                                   <td className="px-5 py-4 text-slate-600">{user.email}</td>
                                   <td className="px-5 py-4">
                                     <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${roleClassName(user.role)}`}>
-                                      {formatRole(user.role)}
+                                      {t(formatRole(user.role))}
                                     </span>
                                   </td>
                                   <td className="px-5 py-4 text-slate-600">
-                                    {dateFormatter.format(new Date(user.createdAt))}
+                                    {dates.format(new Date(user.createdAt))}
                                   </td>
                                   <td className="px-5 py-4">
                                     <span className={`rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${statusClassName(user.status)}`}>
-                                      {user.status === "suspended" ? "Suspended" : user.status === "verified" ? "Verified" : t("Pending")}
+                                      {user.status === "suspended" ? t("Suspended") : user.status === "verified" ? "Verified" : t("Pending")}
                                     </span>
                                   </td>
                                   <td className="px-5 py-4">
@@ -616,7 +629,7 @@ export default function AdminDashboardPage() {
                                           }
                                           className="rounded border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
                                         >
-                                          Reactivate
+                                          {t("Reactivate")}
                                         </button>
                                       ) : (
                                         <button
@@ -631,7 +644,7 @@ export default function AdminDashboardPage() {
                                           }
                                           className="rounded border border-rose-300 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
                                         >
-                                          Suspend
+                                          {t("Suspend")}
                                         </button>
                                       )}
                                     </div>
@@ -643,7 +656,7 @@ export default function AdminDashboardPage() {
                         </div>
                         {userDirectory && userDirectory.pagination.lastPage > 1 ? (
                           <nav
-                            aria-label="User directory pages"
+                            aria-label={t("User directory pages")}
                             className="flex items-center justify-between border-t border-slate-200 px-5 py-3.5"
                           >
                             <button
@@ -658,7 +671,7 @@ export default function AdminDashboardPage() {
                               {t("Previous")}
                             </button>
                             <span className="text-xs text-slate-600">
-                              Page {userDirectory.pagination.currentPage} of {userDirectory.pagination.lastPage} ({userDirectory.pagination.total} total)
+                              {t("Page")} {userDirectory.pagination.currentPage} {t("of")} {userDirectory.pagination.lastPage} ({userDirectory.pagination.total} {t("total)")}
                             </span>
                             <button
                               type="button"
@@ -683,15 +696,15 @@ export default function AdminDashboardPage() {
               <aside className="grid content-start gap-6">
                 <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                   <h2 className="text-lg font-bold">{t("User distribution")}</h2>
-                  <p className="mt-1 text-sm text-slate-500">Employers vs jobseekers</p>
+                  <p className="mt-1 text-sm text-slate-500">{t("Employers vs jobseekers")}</p>
                   {totalDistributedUsers === 0 ? (
-                    <p className="py-16 text-center text-sm font-medium text-slate-500">No employer or jobseeker accounts yet.</p>
+                    <p className="py-16 text-center text-sm font-medium text-slate-500">{t("No employer or jobseeker accounts yet.")}</p>
                   ) : (
                     <>
                       <div className="relative mt-6 h-64">
                         <DistributionChart data={distribution} />
                         <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center">
-                          <div><p className="text-2xl font-bold">{numberFormatter.format(totalDistributedUsers)}</p><p className="text-sm font-semibold text-slate-500">Users</p></div>
+                          <div><p className="text-2xl font-bold">{numberFormatter.format(totalDistributedUsers)}</p><p className="text-sm font-semibold text-slate-500">{t("Users")}</p></div>
                         </div>
                       </div>
                       <div className="mt-3 grid gap-3">
@@ -709,19 +722,19 @@ export default function AdminDashboardPage() {
                 <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                   <h2 className="text-lg font-bold">{t("Recent activity")}</h2>
                   {dashboard.recentActivity.length === 0 ? (
-                    <p className="py-10 text-center text-sm font-medium text-slate-500">No platform activity yet.</p>
+                    <p className="py-10 text-center text-sm font-medium text-slate-500">{t("No platform activity yet.")}</p>
                   ) : (
                     <div className="mt-5 space-y-5">
                       {dashboard.recentActivity.map((activity, index) => (
                         <div key={`${activity.type}-${activity.occurredAt}-${index}`} className="flex gap-3">
                           <span className={`mt-1 size-2.5 shrink-0 rounded-full ${activityClassName(activity.type)}`} />
-                          <div><p className="text-sm font-semibold text-slate-800">{activity.description}</p><p className="mt-1 text-xs font-medium text-slate-500">{formatRelativeTime(activity.occurredAt, dashboard.generatedAt)}</p></div>
+                          <div><p className="text-sm font-semibold text-slate-800">{activity.description}</p><p className="mt-1 text-xs font-medium text-slate-500">{formatRelativeTime(language, activity.occurredAt, dashboard.generatedAt)}</p></div>
                         </div>
                       ))}
                     </div>
                   )}
                 </section>
-                <p className="px-1 text-xs text-slate-500">Generated {dateFormatter.format(new Date(dashboard.generatedAt))} (UTC)</p>
+                <p className="px-1 text-xs text-slate-500">{t("Generated")} {dates.format(new Date(dashboard.generatedAt))} {t("(UTC)")}</p>
               </aside>
             </div>
           </div>
@@ -734,26 +747,27 @@ export default function AdminDashboardPage() {
           tone={pendingAction.type === "suspend" ? "danger" : "primary"}
           title={
             pendingAction.type === "suspend"
-              ? `Suspend ${pendingAction.userName}`
+              ? `${t("Suspend")} ${pendingAction.userName}`
               : pendingAction.type === "reactivate"
-              ? `Reactivate ${pendingAction.userName}`
-              : `Change Role for ${pendingAction.userName}`
+              ? `${t("Reactivate")} ${pendingAction.userName}`
+              : `${t("Change Role for")} ${pendingAction.userName}`
           }
           description={
             pendingAction.type === "suspend"
-              ? "Are you sure you want to suspend this user? They will be blocked from logging in and accessing their dashboard."
+              ? t("Are you sure you want to suspend this user? They will be blocked from logging in and accessing their dashboard.")
               : pendingAction.type === "reactivate"
-              ? "Are you sure you want to reactivate this user? Their account access will be restored immediately."
+              ? t("Are you sure you want to reactivate this user? Their account access will be restored immediately.")
+              : language === "th" ? `เปลี่ยนบทบาทของผู้ใช้นี้เป็น ${t(formatRole(pendingAction.newRole!))} หรือไม่`
               : `Are you sure you want to change this user's role to ${formatRole(pendingAction.newRole!)}?`
           }
           confirmLabel={
             actionLoading
-              ? "Processing…"
+              ? t("Processing…")
               : pendingAction.type === "suspend"
-              ? "Suspend Account"
+              ? t("Suspend Account")
               : pendingAction.type === "reactivate"
-              ? "Reactivate Account"
-              : "Confirm Role Change"
+              ? t("Reactivate Account")
+              : t("Confirm Role Change")
           }
           onConfirm={handleConfirmAction}
           onCancel={() => {

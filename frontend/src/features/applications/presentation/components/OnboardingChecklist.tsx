@@ -32,8 +32,8 @@ export function OnboardingChecklist({
       <h2 className="font-bold">{t("Onboarding checklist")}</h2>
       {data && (
         <p>
-          {data.filter((task) => task.completedAt).length} of {data.length}{" "}
-          complete
+          {data.filter((task) => task.completedAt).length} {t("of")} {data.length}{" "}
+          {t("complete")}
         </p>
       )}
       {data?.map((task) => (

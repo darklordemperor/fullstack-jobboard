@@ -248,7 +248,7 @@ export default function NotificationHistoryPage() {
                       event.preventDefault();
                       window.location.assign(notice.url);
                     }
-                  }}>View details</Link>
+                  }}>{t("View details")}</Link>
                 )}
                 {!notice.readAt && <button type="button" disabled={marking} className={control} onClick={() => void markRead(notice.id)}>{t("Mark read")}</button>}
               </div>
@@ -256,9 +256,9 @@ export default function NotificationHistoryPage() {
           ))}
         </ul>
         {result && result.pagination.lastPage > 1 && (
-          <nav aria-label="Notification pages" className="flex flex-wrap items-center gap-3">
+          <nav aria-label={t("Notification pages")} className="flex flex-wrap items-center gap-3">
             <button type="button" disabled={page <= 1} className={control} onClick={() => loadPage(page - 1)}>{t("Previous")}</button>
-            <p className="text-sm">Page {page} of {result.pagination.lastPage}</p>
+            <p className="text-sm">{t("Page")} {page} {t("of")} {result.pagination.lastPage}</p>
             <button type="button" disabled={page >= result.pagination.lastPage} className={control} onClick={() => loadPage(page + 1)}>{t("Next")}</button>
           </nav>
         )}

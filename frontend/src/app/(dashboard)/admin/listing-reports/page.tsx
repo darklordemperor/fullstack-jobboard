@@ -71,7 +71,7 @@ export default function ListingReportsPage() {
           </div>
         ) : null}
         {!loading && !error && result ? (
-          <section aria-label="Reports" className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+          <section aria-label={t("Reports")} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
             {result.items.length === 0 ? <p className="text-sm text-slate-600">{t("No reports match this status.")}</p> : (
               <ul className="divide-y divide-slate-200">
                 {result.items.map((report) => (
@@ -79,7 +79,7 @@ export default function ListingReportsPage() {
                     <div className="min-w-0">
                       <Link href={`/admin/listing-reports/${report.id}`} className="font-bold text-emerald-800 hover:underline [overflow-wrap:anywhere]">
                         {report.listingTitle}
-                        <span className="sr-only"> · Report #{report.id}</span>
+                        <span className="sr-only"> {t("· Report #")}{report.id}</span>
                       </Link>
                       <p className="mt-1 text-sm text-slate-600">
                         {report.employerName} · {jobListingReportCategoryLabel(report.category)} · <time dateTime={report.createdAt}>{dateFormat.format(new Date(report.createdAt))}</time>
@@ -87,7 +87,7 @@ export default function ListingReportsPage() {
                     </div>
                     <div className="flex flex-wrap gap-2 text-xs font-semibold">
                       <span className="rounded-full bg-slate-100 px-3 py-1">
-                        {filter === "revision_pending" ? "Revision pending" : report.reviewedAt ? t("Reviewed") : t("Pending")}
+                        {filter === "revision_pending" ? t("Revision pending") : report.reviewedAt ? t("Reviewed") : t("Pending")}
                       </span>
                       {report.moderationHidden ? <span className="rounded-full bg-amber-50 px-3 py-1 text-amber-900">{t("Hidden")}</span> : null}
                     </div>

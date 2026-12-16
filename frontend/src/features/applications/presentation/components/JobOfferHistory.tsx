@@ -1,11 +1,13 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useId, useState } from "react";
 import { listJobOffers } from "@/features/applications/composition/applicationDependencies";
 import type { JobOfferHistoryPage } from "@/features/applications/domain/entities/JobApplication";
 import { JobOfferCard } from "@/features/applications/presentation/components/JobOfferCard";
 
 export function JobOfferHistory({ applicationId }: { applicationId: number }) {
+  const t = useJobBoardText();
   const panelId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [result, setResult] = useState<JobOfferHistoryPage | null>(null);
@@ -38,23 +40,23 @@ export function JobOfferHistory({ applicationId }: { applicationId: number }) {
         }}
         className="text-sm font-bold text-emerald-800 hover:underline"
       >
-        {isOpen ? "Hide offer history" : "View offer history"}
+        {isOpen ? t("Hide offer history") : t("View offer history")}
       </button>
-      <section id={panelId} hidden={!isOpen} aria-label="Offer history" aria-busy={pendingPage !== null} className="mt-3 space-y-3">
-        {pendingPage !== null && !result ? <p role="status" className="text-sm text-slate-600">Loading offer history…</p> : null}
+      <section id={panelId} hidden={!isOpen} aria-label={t("Offer history")} aria-busy={pendingPage !== null} className="mt-3 space-y-3">
+        {pendingPage !== null && !result ? <p role="status" className="text-sm text-slate-600">{t("Loading offer history…")}</p> : null}
         {failedPage !== null ? (
           <div className="text-sm text-rose-700">
-            <p role="alert">Offer history could not be loaded.</p>
-            <button type="button" onClick={() => void load(failedPage)} className="mt-1 font-bold underline">Try again</button>
+            <p role="alert">{t("Offer history could not be loaded.")}</p>
+            <button type="button" onClick={() => void load(failedPage)} className="mt-1 font-bold underline">{t("Try again")}</button>
           </div>
         ) : null}
         {result?.items.map((offer) => <JobOfferCard key={offer.id} offer={offer} />)}
-        {result && !result.items.length ? <p className="text-sm text-slate-600">No job offers on this application.</p> : null}
+        {result && !result.items.length ? <p className="text-sm text-slate-600">{t("No job offers on this application.")}</p> : null}
         {pagination && pagination.lastPage > 1 ? (
-          <nav aria-label="Offer history pages" className="flex flex-wrap items-center gap-3 text-sm">
-            <button type="button" onClick={() => void load(pagination.currentPage - 1)} disabled={pendingPage !== null || pagination.currentPage <= 1} className="rounded-md border border-slate-300 px-3 py-2 font-semibold disabled:opacity-50">Previous</button>
-            <span>Page {pagination.currentPage} of {pagination.lastPage}</span>
-            <button type="button" onClick={() => void load(pagination.currentPage + 1)} disabled={pendingPage !== null || pagination.currentPage >= pagination.lastPage} className="rounded-md border border-slate-300 px-3 py-2 font-semibold disabled:opacity-50">Next</button>
+          <nav aria-label={t("Offer history pages")} className="flex flex-wrap items-center gap-3 text-sm">
+            <button type="button" onClick={() => void load(pagination.currentPage - 1)} disabled={pendingPage !== null || pagination.currentPage <= 1} className="rounded-md border border-slate-300 px-3 py-2 font-semibold disabled:opacity-50">{t("Previous")}</button>
+            <span>{t("Page")} {pagination.currentPage} {t("of")} {pagination.lastPage}</span>
+            <button type="button" onClick={() => void load(pagination.currentPage + 1)} disabled={pendingPage !== null || pagination.currentPage >= pagination.lastPage} className="rounded-md border border-slate-300 px-3 py-2 font-semibold disabled:opacity-50">{t("Next")}</button>
           </nav>
         ) : null}
       </section>

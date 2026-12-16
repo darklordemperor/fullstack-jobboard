@@ -120,7 +120,7 @@ export function AdminAuditLogPanel({ refreshVersion = 0, fullPage = false }: { r
           <input
             id="admin-audit-search"
             type="search"
-            placeholder="Search actor or target…"
+            placeholder={t("Search actor or target…")}
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 sm:w-52"
@@ -184,7 +184,7 @@ export function AdminAuditLogPanel({ refreshVersion = 0, fullPage = false }: { r
           {error}
         </div>
       ) : loading && !page ? (
-        <div className="space-y-2 p-5" aria-label="Loading admin audit history">
+        <div className="space-y-2 p-5" aria-label={t("Loading admin audit history")}>
           {[1, 2, 3].map((row) => (
             <div key={row} className="h-12 animate-pulse rounded bg-slate-100" />
           ))}
@@ -223,7 +223,7 @@ export function AdminAuditLogPanel({ refreshVersion = 0, fullPage = false }: { r
                     <td className="px-5 py-4">
                       <p className="font-bold text-slate-900">{entry.actor.name}</p>
                       <p className="text-xs text-slate-500">{entry.actor.email}</p>
-                      {fullPage && entry.actor.userId && <p className="text-xs text-slate-500">ID {entry.actor.userId}</p>}
+                      {fullPage && entry.actor.userId && <p className="text-xs text-slate-500">{t("ID")} {entry.actor.userId}</p>}
                     </td>
                     <td className="px-5 py-4">
                       <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${actionClassName(entry.action)}`}>
@@ -246,7 +246,7 @@ export function AdminAuditLogPanel({ refreshVersion = 0, fullPage = false }: { r
           </div>
           {page && page.pagination.lastPage > 1 ? (
             <nav
-              aria-label="Admin audit pages"
+              aria-label={t("Admin audit pages")}
               className="flex items-center justify-between border-t border-slate-200 px-5 py-3.5"
             >
               <button
@@ -262,7 +262,7 @@ export function AdminAuditLogPanel({ refreshVersion = 0, fullPage = false }: { r
                 {t("Previous")}
               </button>
               <span className="text-xs text-slate-600">
-                Page {page.pagination.currentPage} of {page.pagination.lastPage} ({page.pagination.total} total)
+                {t("Page")} {page.pagination.currentPage} {t("of")} {page.pagination.lastPage} ({page.pagination.total} {t("total)")}
               </span>
               <button
                 type="button"

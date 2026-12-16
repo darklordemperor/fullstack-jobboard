@@ -1,5 +1,6 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
@@ -36,16 +37,18 @@ function permissions(fields: FormData): RecruitingPermissions {
 }
 
 function PermissionFields({ values }: { values: RecruitingPermissions }) {
+  const t = useJobBoardText();
   return (
     <fieldset className="flex flex-wrap gap-3 text-sm">
-      <legend className="mb-1 font-semibold">Permissions</legend>
-      <label className="flex items-center gap-2"><input type="checkbox" name="manageListings" defaultChecked={values.manageListings} className="accent-emerald-700" /> Manage listings</label>
-      <label className="flex items-center gap-2"><input type="checkbox" name="manageApplications" defaultChecked={values.manageApplications} className="accent-emerald-700" /> Manage applications</label>
+      <legend className="mb-1 font-semibold">{t("Permissions")}</legend>
+      <label className="flex items-center gap-2"><input type="checkbox" name="manageListings" defaultChecked={values.manageListings} className="accent-emerald-700" /> {t("Manage listings")}</label>
+      <label className="flex items-center gap-2"><input type="checkbox" name="manageApplications" defaultChecked={values.manageApplications} className="accent-emerald-700" /> {t("Manage applications")}</label>
     </fieldset>
   );
 }
 
 export default function RecruitingTeamPage() {
+  const t = useJobBoardText();
   const workspace = useRecruitingWorkspace();
   const [team, setTeam] = useState<RecruitingTeam | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -104,72 +107,72 @@ export default function RecruitingTeamPage() {
     <main className="min-h-screen bg-slate-50 px-5 py-8 text-slate-950 sm:px-8">
       <div className="mx-auto max-w-5xl space-y-5">
         <header>
-          <h1 className="text-3xl font-bold">Recruiting team</h1>
-          <p className="mt-2 text-slate-700">Manage access to your workspace or open a team you have joined.</p>
+          <h1 className="text-3xl font-bold">{t("Recruiting team")}</h1>
+          <p className="mt-2 text-slate-700">{t("Manage access to your workspace or open a team you have joined.")}</p>
         </header>
         {notice ? <p role="status" className="rounded-md bg-emerald-50 p-3 font-semibold text-emerald-900">{notice}</p> : null}
         {error ? <p role="alert" className="rounded-md bg-rose-50 p-3 text-rose-900">{error}</p> : null}
         <section aria-labelledby="workspace-options" className={panelClass}>
-          <h2 id="workspace-options" className="text-lg font-bold">Workspaces</h2>
-          {(!workspace || workspace.manageApplications) && <Link href="/employer/workday" className="text-sm font-semibold text-emerald-800 underline">Open recruiter workday</Link>}
-          <p className="text-sm">Current workspace · {workspace?.ownerName ?? "My workspace"}</p>
-          <button type="button" onClick={() => switchWorkspace(null)} className={secondaryButton}>Open my workspace</button>
+          <h2 id="workspace-options" className="text-lg font-bold">{t("Workspaces")}</h2>
+          {(!workspace || workspace.manageApplications) && <Link href="/employer/workday" className="text-sm font-semibold text-emerald-800 underline">{t("Open recruiter workday")}</Link>}
+          <p className="text-sm">{t("Current workspace ·")} {workspace?.ownerName ?? "My workspace"}</p>
+          <button type="button" onClick={() => switchWorkspace(null)} className={secondaryButton}>{t("Open my workspace")}</button>
           {team?.workspaces.map((option) => (
             <div key={option.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
               <div>
                 <p className="font-semibold">{option.ownerName}</p>
                 <p className="text-sm text-slate-600">{[option.manageListings && "Listings", option.manageApplications && "Applications"].filter(Boolean).join(" · ")}</p>
               </div>
-              <button type="button" className={secondaryButton} onClick={() => switchWorkspace(option)}>Open {option.ownerName} workspace</button>
+              <button type="button" className={secondaryButton} onClick={() => switchWorkspace(option)}>{t("Open")} {option.ownerName} {t("workspace")}</button>
             </div>
           ))}
         </section>
         {!workspace && <OnboardingTemplateEditor />}
-        {team === null && !loadFailed ? <p role="status">Loading recruiting team…</p> : null}
+        {team === null && !loadFailed ? <p role="status">{t("Loading recruiting team…")}</p> : null}
         {loadFailed ? (
           <div className={panelClass}>
-            <p role="alert">The recruiting team could not be loaded.</p>
-            <button type="button" className={secondaryButton} onClick={() => { setLoadFailed(false); setReload((value) => value + 1); }}>Try again</button>
+            <p role="alert">{t("The recruiting team could not be loaded.")}</p>
+            <button type="button" className={secondaryButton} onClick={() => { setLoadFailed(false); setReload((value) => value + 1); }}>{t("Try again")}</button>
           </div>
         ) : null}
         {team ? (
           <>
             {team.invitations.length > 0 ? (
               <section aria-labelledby="pending-invitations" className={panelClass}>
-                <h2 id="pending-invitations" className="text-lg font-bold">Invitations for you</h2>
+                <h2 id="pending-invitations" className="text-lg font-bold">{t("Invitations for you")}</h2>
                 {team.invitations.map((invitation) => (
                   <div key={invitation.id} className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p>{invitation.ownerName} invited you to their team.</p>
-                      <p className="text-sm text-slate-600">Expires <time dateTime={invitation.invitationExpiresAt}>{dateFormat.format(new Date(invitation.invitationExpiresAt))}</time></p>
+                      <p>{invitation.ownerName} {t("invited you to their team.")}</p>
+                      <p className="text-sm text-slate-600">{t("Expires")} <time dateTime={invitation.invitationExpiresAt}>{dateFormat.format(new Date(invitation.invitationExpiresAt))}</time></p>
                     </div>
-                    <button type="button" disabled={busy} className={primaryButton} onClick={() => void mutate(() => recruitingTeam.accept(invitation.id), "Invitation accepted.")}>Accept invitation</button>
+                    <button type="button" disabled={busy} className={primaryButton} onClick={() => void mutate(() => recruitingTeam.accept(invitation.id), "Invitation accepted.")}>{t("Accept invitation")}</button>
                   </div>
                 ))}
               </section>
             ) : null}
             <section aria-labelledby="invite-recruiter" className={panelClass}>
-              <h2 id="invite-recruiter" className="text-lg font-bold">Invite to my workspace</h2>
+              <h2 id="invite-recruiter" className="text-lg font-bold">{t("Invite to my workspace")}</h2>
               <form onSubmit={invite} className="space-y-3">
                 <label className="block text-sm font-semibold">
-                  Recruiter email
+                  {t("Recruiter email")}
                   <input type="email" name="email" required maxLength={255} className="mt-1 block w-full max-w-sm rounded-md border border-slate-300 px-3 py-2" />
                 </label>
                 <PermissionFields values={{ manageListings: true, manageApplications: true }} />
                 <button type="submit" disabled={busy} className={`inline-flex items-center gap-2 ${primaryButton}`}>
                   <JobBoardIcon name="mail" />
-                  Invite recruiter
+                  {t("Invite recruiter")}
                 </button>
               </form>
             </section>
             <section aria-labelledby="members" className={panelClass}>
-              <h2 id="members" className="text-lg font-bold">My workspace members</h2>
-              {team.members.length === 0 ? <p className="text-sm text-slate-600">You have no recruiters or invitations yet.</p> : null}
+              <h2 id="members" className="text-lg font-bold">{t("My workspace members")}</h2>
+              {team.members.length === 0 ? <p className="text-sm text-slate-600">{t("You have no recruiters or invitations yet.")}</p> : null}
               {team.members.map((member) => (
                 <article key={`${member.id}-${member.manageListings}-${member.manageApplications}`} className="space-y-2 border-t border-slate-100 pt-3">
-                  <p className="font-semibold [overflow-wrap:anywhere]">{member.email} · <span className="capitalize">{member.invitationExpired ? "expired" : member.status}</span></p>
+                  <p className="font-semibold [overflow-wrap:anywhere]">{member.email} · <span className="capitalize">{member.invitationExpired ? t("expired") : member.status}</span></p>
                   {member.status === "pending" && member.invitationExpiresAt ? (
-                    <p className="text-sm text-slate-600">{member.invitationExpired ? "Expired" : "Expires"} <time dateTime={member.invitationExpiresAt}>{dateFormat.format(new Date(member.invitationExpiresAt))}</time></p>
+                    <p className="text-sm text-slate-600">{member.invitationExpired ? t("Expired") : t("Expires")} <time dateTime={member.invitationExpiresAt}>{dateFormat.format(new Date(member.invitationExpiresAt))}</time></p>
                   ) : null}
                   {member.status !== "revoked" ? (
                     <form onSubmit={(event) => {
@@ -179,11 +182,11 @@ export default function RecruitingTeamPage() {
                     }} className="space-y-2">
                       <PermissionFields values={member} />
                       <div className="flex flex-wrap gap-3">
-                        <button type="submit" disabled={busy} className={secondaryButton}>Save permissions</button>
+                        <button type="submit" disabled={busy} className={secondaryButton}>{t("Save permissions")}</button>
                         {member.status === "pending" ? (
-                          <button type="button" disabled={busy} className={secondaryButton} onClick={() => void mutate(() => recruitingTeam.resend(member.id), "New invitation email queued.")}>Resend invitation</button>
+                          <button type="button" disabled={busy} className={secondaryButton} onClick={() => void mutate(() => recruitingTeam.resend(member.id), "New invitation email queued.")}>{t("Resend invitation")}</button>
                         ) : null}
-                        <button type="button" disabled={busy} onClick={() => setRevocation(member)} className="text-sm font-bold text-rose-800 underline disabled:opacity-60">Revoke access</button>
+                        <button type="button" disabled={busy} onClick={() => setRevocation(member)} className="text-sm font-bold text-rose-800 underline disabled:opacity-60">{t("Revoke access")}</button>
                       </div>
                     </form>
                   ) : null}
@@ -196,9 +199,9 @@ export default function RecruitingTeamPage() {
       </div>
       <ConfirmActionDialog
         isOpen={revocation !== null}
-        title="Revoke recruiter access?"
+        title={t("Revoke recruiter access?")}
         description={revocation ? `${revocation.email} will lose access to your workspace.` : ""}
-        confirmLabel="Revoke access"
+        confirmLabel={t("Revoke access")}
         onConfirm={async () => {
           if (!revocation) return;
           const id = revocation.id;

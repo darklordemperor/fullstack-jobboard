@@ -66,7 +66,7 @@ export function Rebalance({ refresh }: {refresh:()=>void}) {
     {[7,14,30].map(days=><button className="mr-2 rounded border p-2" key={days} onClick={()=>void predict(days)}>{days} {t("Days")}</button>)}
     {forecast && <div className="max-h-80 overflow-auto">
       {forecast.map(row=><div className={row.risk?"border-l-4 border-amber-600 bg-amber-50 p-2":"border-b p-2"} key={row.member+"-"+row.date}>
-        {row.date} · {row.name} ({row.timezone}) · {t("Active applications")} {row.active} / {row.capacity??"∞"} · {t("Interviews")} {row.interviewMinutes} min {row.off && t("Day off")}
+        {row.date} · {row.name} ({row.timezone}) · {t("Active applications")} {row.active} / {row.capacity??"∞"} · {t("Interviews")} {row.interviewMinutes} {t("min")} {row.off && t("Day off")}
         {row.risk && <button className="ml-2 font-semibold underline" onClick={()=>void request([],undefined,row.date)}>{t("Capacity risk · preview moves")}</button>}
       </div>)}
     </div>}
@@ -92,7 +92,7 @@ export function Rebalance({ refresh }: {refresh:()=>void}) {
       <button className="underline" onClick={()=>void review("list")}>{t("Review scheduled moves")}</button>
       {history?.length===0 && <p>{t("No scheduled moves")}</p>}
       {history?.map(item=><article className="mt-2 border-t py-2" key={item.id}>
-        <strong>#{item.id} · {item.date} 09:00 Bangkok · {t(item.status)}</strong>
+        <strong>#{item.id} · {item.date} {t("09:00 Bangkok ·")} {t(item.status)}</strong>
         {item.moves.map(move=><p key={move.id}>#{move.id} {move.title} · {move.from} → {move.to}</p>)}
         {item.conflicts?.map(conflict=><p className="text-amber-900" key={conflict.id}>#{conflict.id} · {t(conflict.reason)}</p>)}
         {["skipped","failed","expired"].includes(item.status)&&<form className="flex flex-wrap gap-3" onSubmit={e=>{

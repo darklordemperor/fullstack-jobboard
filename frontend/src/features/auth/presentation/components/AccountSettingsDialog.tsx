@@ -107,7 +107,7 @@ export function AccountSettingsDialogForm({
             htmlFor="account-profile-name"
             className="block text-xs font-bold uppercase tracking-wide text-slate-700"
           >
-            Full name
+            {t("Full name")}
           </label>
           <input
             id="account-profile-name"
@@ -132,7 +132,7 @@ export function AccountSettingsDialogForm({
             htmlFor="account-profile-email"
             className="block text-xs font-bold uppercase tracking-wide text-slate-700"
           >
-            Email address
+            {t("Email address")}
           </label>
           <input
             id="account-profile-email"
@@ -157,7 +157,7 @@ export function AccountSettingsDialogForm({
 
         <fieldset className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
           <legend className="px-1 text-xs font-bold uppercase tracking-wide text-slate-600">
-            Change password (optional)
+            {t("Change password (optional)")}
           </legend>
 
           <div>
@@ -246,7 +246,7 @@ export function AccountSettingsDialogForm({
             disabled={isSubmitting}
             className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isSubmitting ? "Saving changes…" : "Save changes"}
+            {isSubmitting ? t("Saving changes…") : t("Save changes")}
           </button>
         </div>
       </form>

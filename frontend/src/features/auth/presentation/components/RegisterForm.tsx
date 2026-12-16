@@ -70,7 +70,7 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
       <section className="grid w-full max-w-5xl overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm md:grid-cols-[0.9fr_1.1fr]">
         <div className="hidden bg-brand-surface p-10 text-white md:flex md:flex-col md:justify-between">
           <div>
-            <p className="text-sm font-medium text-emerald-300">Job Board</p>
+            <p className="text-sm font-medium text-emerald-300">{t("Job Board")}</p>
             <h1 className="mt-8 max-w-sm text-4xl font-semibold leading-tight">
               {t("Create a focused workspace for your next hire or career move.")}
             </h1>

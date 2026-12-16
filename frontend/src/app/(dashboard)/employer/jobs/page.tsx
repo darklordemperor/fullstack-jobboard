@@ -44,6 +44,7 @@ function formatSalary(minimum: number, maximum: number, currency: string): strin
 }
 
 function LoadingRows() {
+  const t = useJobBoardText();
   return (
     <div className="space-y-3 p-5">
       <p role="status" className="flex items-center gap-2 text-sm font-semibold text-slate-600">
@@ -51,7 +52,7 @@ function LoadingRows() {
           aria-hidden="true"
           className="size-4 rounded-full border-2 border-slate-300 border-t-emerald-700 motion-safe:animate-spin"
         />
-        Loading job listings…
+        {t("Loading job listings…")}
       </p>
       {[1, 2, 3].map((row) => (
         <div key={row} aria-hidden="true" className="h-16 rounded-md bg-slate-100 motion-safe:animate-pulse" />
@@ -209,7 +210,7 @@ export default function EmployerJobsPage() {
             role="alert"
             className="mt-6 flex flex-col justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 sm:flex-row sm:items-center"
           >
-            <span>{error}</span>
+            <span>{t(error)}</span>
             <button type="button" onClick={reload} className="font-bold underline">
               {t("Try again")}
             </button>
@@ -223,16 +224,16 @@ export default function EmployerJobsPage() {
                 {t("Job listings")}
               </h2>
               <p className="mt-1 text-sm text-slate-500">
-                Showing {status ? statusLabels[status].toLowerCase() : "all"} listings
-                {debouncedSearch ? ` matching "${debouncedSearch}"` : ""}.
+                {t("Showing")} {status ? t(statusLabels[status]).toLowerCase() : t("all")} {t("listings")}
+                {debouncedSearch ? ` ${t("matching")} "${debouncedSearch}"` : ""}.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="relative">
                 <input
                   type="search"
-                  aria-label="Search owned job listings"
-                  placeholder="Search title, location, or category…"
+                  aria-label={t("Search owned job listings")}
+                  placeholder={t("Search title, location, or category…")}
                   value={searchInput}
                   onChange={(event) => changeSearch(event.target.value)}
                   className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 sm:w-72"
@@ -248,7 +249,7 @@ export default function EmployerJobsPage() {
                 ) : null}
               </div>
               <select
-                aria-label="Filter job listings by status"
+                aria-label={t("Filter job listings by status")}
                 value={status ?? ""}
                 onChange={(event) =>
                   changeStatus((event.target.value || undefined) as EmployerJobStatus | undefined)
@@ -257,7 +258,7 @@ export default function EmployerJobsPage() {
               >
                 <option value="">{t("All statuses")}</option>
                 <option value="published">{t("Published")}</option>
-                <option value="draft">Draft</option>
+                <option value="draft">{t("Draft")}</option>
                 <option value="closed">{t("Closed")}</option>
               </select>
             </div>
@@ -269,13 +270,13 @@ export default function EmployerJobsPage() {
             <div className="p-12 text-center">
               <h3 className="text-lg font-bold">{t("No job listings found")}</h3>
               <p className="mt-2 text-sm text-slate-500">
-                {canManageListings ? "Create a listing or adjust your search and status filters." : "Adjust your search and status filters."}
+                {canManageListings ? t("Create a listing or adjust your search and status filters.") : t("Adjust your search and status filters.")}
               </p>
               {canManageListings ? <Link
                 href="/employer/jobs/new"
                 className="mt-5 inline-flex rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white"
               >
-                Create your first listing
+                {t("Create your first listing")}
               </Link> : null}
             </div>
           ) : null}
@@ -291,22 +292,22 @@ export default function EmployerJobsPage() {
                 <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-bold uppercase text-slate-500">
                   <tr>
                     <th scope="col" className="px-5 py-3">
-                      Job
+                      {t("Job")}
                     </th>
                     <th scope="col" className="px-5 py-3">
-                      Salary
+                      {t("Salary")}
                     </th>
                     <th scope="col" className="px-5 py-3">
-                      Status
+                      {t("Status")}
                     </th>
                     <th scope="col" className="px-5 py-3">
-                      Candidates
+                      {t("Candidates")}
                     </th>
                     <th scope="col" className="px-5 py-3">
                       {t("Published")}
                     </th>
                     <th scope="col" className="px-5 py-3">
-                      Actions
+                      {t("Actions")}
                     </th>
                   </tr>
                 </thead>
@@ -333,26 +334,26 @@ export default function EmployerJobsPage() {
                         <span
                           className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ring-1 ${statusClassName(job.status)}`}
                         >
-                          {statusLabels[job.status]}
+                          {t(statusLabels[job.status])}
                         </span>
                         {job.moderationHidden ? (
-                          <p className="mt-1 text-xs font-semibold text-amber-800">Hidden by moderation</p>
+                          <p className="mt-1 text-xs font-semibold text-amber-800">{t("Hidden by moderation")}</p>
                         ) : null}
                       </td>
                       <td className="px-5 py-4">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-semibold text-slate-800">
                             {job.applicationsCount}{" "}
-                            {job.applicationsCount === 1 ? "applicant" : "applicants"}
+                            {job.applicationsCount === 1 ? t("applicant") : t("applicants")}
                           </span>
                           {job.shortlistedCount > 0 ? (
                             <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-bold text-sky-700 ring-1 ring-sky-200">
-                              {job.shortlistedCount} shortlisted
+                              {job.shortlistedCount} {t("shortlisted")}
                             </span>
                           ) : null}
                           {job.hiringTarget !== null || job.hiredCount > 0 ? (
                             <span className="text-xs font-semibold text-slate-600">
-                              {job.hiredCount}{job.hiringTarget === null ? "" : ` / ${job.hiringTarget}`} hired
+                              {job.hiredCount}{job.hiringTarget === null ? "" : ` / ${job.hiringTarget}`} {t("hired")}
                             </span>
                           ) : null}
                         </div>
@@ -364,21 +365,21 @@ export default function EmployerJobsPage() {
                             href={`/employer/jobs/${job.id}/preview`}
                             className="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:text-emerald-700"
                           >
-                            Preview
+                            {t("Preview")}
                           </Link>
                           {canManageListings && job.status !== "closed" ? (
                             <Link
                               href={`/employer/jobs/${job.id}/edit`}
                               className="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:text-emerald-700"
                             >
-                              Edit
+                              {t("Edit")}
                             </Link>
                           ) : null}
                           {canManageApplications ? <Link
                             href={`/employer/jobs/${job.id}/applicants`}
                             className="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:text-emerald-700"
                           >
-                            Applicants ({job.applicationsCount})
+                            {t("Applicants (")}{job.applicationsCount})
                           </Link> : null}
                           {canManageListings && job.status === "draft" ? (
                             <button
@@ -387,7 +388,7 @@ export default function EmployerJobsPage() {
                               onClick={() => void runAction(job.id, "publish")}
                               className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
                             >
-                              {requiresEmailVerification ? "Verify email to publish" : "Publish"}
+                              {requiresEmailVerification ? t("Verify email to publish") : t("Publish")}
                             </button>
                           ) : null}
                           {canManageListings && job.status !== "closed" ? (
@@ -411,7 +412,7 @@ export default function EmployerJobsPage() {
 
           {!isLoading && result && result.pagination.lastPage > 1 ? (
             <nav
-              aria-label="Employer job listing pages"
+              aria-label={t("Employer job listing pages")}
               className="flex items-center justify-between border-t border-slate-200 px-5 py-4"
             >
               <button
@@ -426,7 +427,7 @@ export default function EmployerJobsPage() {
                 {t("Previous")}
               </button>
               <span className="text-sm text-slate-600">
-                Page {result.pagination.currentPage} of {result.pagination.lastPage}
+                {t("Page")} {result.pagination.currentPage} {t("of")} {result.pagination.lastPage}
               </span>
               <button
                 type="button"
@@ -446,13 +447,13 @@ export default function EmployerJobsPage() {
 
       <ConfirmActionDialog
         isOpen={pendingCloseJob !== null}
-        title="Close job listing?"
+        title={t("Close job listing?")}
         description={
           pendingCloseJob
             ? `Close "${pendingCloseJob.title}"? Once closed, it cannot be edited or republished.`
             : "Once closed, this job listing cannot be edited or republished."
         }
-        confirmLabel="Close job listing"
+        confirmLabel={t("Close job listing")}
         onCancel={() => setPendingCloseJob(null)}
         onConfirm={async () => {
           const targetJob = pendingCloseJob;

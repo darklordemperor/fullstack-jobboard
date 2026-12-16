@@ -140,14 +140,14 @@ export default function OperationsPage() {
           <div>
             <h1 className="text-3xl font-bold">{t("Operations")}</h1>
             <p className="mt-2 text-slate-700">{t("Scheduler activity and failed queue jobs. Times are shown in Bangkok time.")}</p>
-            <Link href="/admin/operations/resume-retention" className="mt-3 inline-block text-sm font-semibold text-emerald-800 underline">Review resume retention</Link>
+            <Link href="/admin/operations/resume-retention" className="mt-3 inline-block text-sm font-semibold text-emerald-800 underline">{t("Review resume retention")}</Link>
           </div>
           <button type="button" disabled={busy} onClick={refresh} className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-emerald-800 hover:bg-emerald-50 disabled:opacity-60">
             {t("Refresh status")}
           </button>
         </header>
         {busy ? <p role="status" className="text-sm text-slate-600">{t("Loading operations status…")}</p> : null}
-        {error ? <p role="alert" className="rounded-md bg-rose-50 p-3 text-rose-900">Operations status could not be refreshed. Use Refresh status to try again.</p> : null}
+        {error ? <p role="alert" className="rounded-md bg-rose-50 p-3 text-rose-900">{t("Operations status could not be refreshed. Use Refresh status to try again.")}</p> : null}
         {retryMessage ? <p role="status" className="rounded-md bg-emerald-50 p-3 text-emerald-900">{retryMessage}</p> : null}
         {retryError ? <p role="alert" className="rounded-md bg-rose-50 p-3 text-rose-900">{retryError}</p> : null}
         {data ? (
@@ -167,13 +167,13 @@ export default function OperationsPage() {
                           {runs.map((run, index) => (
                             <li key={run.id} className="space-y-1 py-3 text-sm">
                               <p className={run.status === "failed" ? "font-bold text-rose-800" : "font-bold text-slate-900"}>
-                                {index === 0 ? "Latest run · " : ""}{run.retryOfId !== null && run.status === "started" ? "Retry queued or running" : statusLabels[run.status]}
+                                {index === 0 ? "Latest run · " : ""}{run.retryOfId !== null && run.status === "started" ? t("Retry queued or running") : statusLabels[run.status]}
                               </p>
-                              {run.retryOfId !== null ? <p>Retry #{run.id} for run #{run.retryOfId} · Requested by <strong>{run.requestedBy?.name}</strong></p> : null}
+                              {run.retryOfId !== null ? <p>{t("Retry #")}{run.id} {t("for run #")}{run.retryOfId} {t("· Requested by")} <strong>{run.requestedBy?.name}</strong></p> : null}
                               <p>{t("Started")} <Timestamp value={run.startedAt} /></p>
                               {run.completedAt ? <p>{t("Finished")} <Timestamp value={run.completedAt} /></p> : null}
-                              {run.processed !== null && run.failed !== null ? <p>{run.processed} {task.unit} · {run.failed} failed{run.skipped ? ` · ${run.skipped} skipped` : ""}</p> : null}
-                              {run.retryRunId !== null ? <p className="text-slate-600">Retried in #{run.retryRunId}</p> : null}
+                              {run.processed !== null && run.failed !== null ? <p>{run.processed} {task.unit} · {run.failed} {t("failed")}{run.skipped ? ` · ${run.skipped} skipped` : ""}</p> : null}
+                              {run.retryRunId !== null ? <p className="text-slate-600">{t("Retried in #")}{run.retryRunId}</p> : null}
                               {run.canRetry ? (
                                 <button type="button" disabled={busy || submitting} onClick={() => setSelectedRun(run)} className="min-h-10 rounded-md border border-slate-300 px-3 py-2 font-semibold text-emerald-800 hover:bg-emerald-50 disabled:opacity-60">
                                   {t("Retry failed digests")}
@@ -223,9 +223,9 @@ export default function OperationsPage() {
             )}
             <section aria-labelledby="queue-heading" className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
               <h2 id="queue-heading" className="text-xl font-bold">{t("Failed queue jobs")}</h2>
-              {data.failedQueue === null ? <p>Failed-job storage is unavailable for this queue configuration.</p> : (
+              {data.failedQueue === null ? <p>{t("Failed-job storage is unavailable for this queue configuration.")}</p> : (
                 <>
-                  <p className="text-sm text-slate-700">{data.failedQueue.total} failed jobs recorded.</p>
+                  <p className="text-sm text-slate-700">{data.failedQueue.total} {t("failed jobs recorded.")}</p>
                   {data.failedQueue.items.length > 0 ? (
                     <ul className="divide-y divide-slate-100">
                       {data.failedQueue.items.map((job) => (
@@ -247,9 +247,9 @@ export default function OperationsPage() {
       </div>
       <ConfirmActionDialog
         isOpen={selectedRun !== null}
-        title="Retry failed digests?"
+        title={t("Retry failed digests?")}
         description={`Only failed saved-search deliveries from run #${selectedRun?.id} will be checked again.`}
-        confirmLabel="Retry failed digests"
+        confirmLabel={t("Retry failed digests")}
         tone="primary"
         onConfirm={retryDigest}
         onCancel={() => setSelectedRun(null)}

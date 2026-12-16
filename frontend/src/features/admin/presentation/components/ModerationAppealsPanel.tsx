@@ -31,8 +31,8 @@ export function ModerationAppealsPanel({ admin }: { admin: boolean }) {
       {data?.items.length === 0 && (
         <p>
           {admin
-            ? "No appeals awaiting review."
-            : "No decisions available for appeal."}
+            ? t("No appeals awaiting review.")
+            : t("No decisions available for appeal.")}
         </p>
       )}
       {data?.items.map((d) => (
@@ -41,7 +41,7 @@ export function ModerationAppealsPanel({ admin }: { admin: boolean }) {
             {d.title} · {d.action}
           </h2>
           <p>{d.feedback}</p>
-          {d.statement && <p>Employer statement · {d.statement}</p>}
+          {d.statement && <p>{t("Employer statement ·")} {d.statement}</p>}
           {d.outcome && (
             <p>
               {d.outcome} · {d.resolution}
@@ -75,7 +75,7 @@ export function ModerationAppealsPanel({ admin }: { admin: boolean }) {
             >
               {admin && (
                 <label>
-                  Decision{" "}
+                  {t("Decision")}{" "}
                   <select name="outcome">
                     <option value="uphold">{t("Uphold decision")}</option>
                     <option value="reopen">
@@ -85,7 +85,7 @@ export function ModerationAppealsPanel({ admin }: { admin: boolean }) {
                 </label>
               )}
               <label>
-                {admin ? "Decision reason" : "Statement for review"}{" "}
+                {admin ? t("Decision reason") : t("Statement for review")}{" "}
                 <textarea
                   required
                   maxLength={admin ? 220 : 2000}
@@ -93,7 +93,7 @@ export function ModerationAppealsPanel({ admin }: { admin: boolean }) {
                 />
               </label>
               <button type="submit" disabled={busy}>
-                {admin ? "Resolve appeal" : "Submit appeal"}
+                {admin ? t("Resolve appeal") : t("Submit appeal")}
               </button>
             </form>
           )}
@@ -105,13 +105,13 @@ export function ModerationAppealsPanel({ admin }: { admin: boolean }) {
       {data && (page > 1 || data.lastPage > 1) && (
         <div>
           <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-            Previous
+            {t("Previous")}
           </button>{" "}
           <button
             disabled={page >= data.lastPage}
             onClick={() => setPage(page + 1)}
           >
-            Next
+            {t("Next")}
           </button>
         </div>
       )}
