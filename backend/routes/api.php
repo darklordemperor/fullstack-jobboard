@@ -32,6 +32,7 @@ use App\Http\Controllers\Api\OpenApiController;
 use App\Http\Controllers\Api\PlanningPreferencesController;
 use App\Http\Controllers\Api\RecruiterAvailabilityController;
 use App\Http\Controllers\Api\RecruiterFilterController;
+use App\Http\Controllers\Api\RecruiterFollowUpController;
 use App\Http\Controllers\Api\RecruiterNoteController;
 use App\Http\Controllers\Api\RecruiterWorkdayController;
 use App\Http\Controllers\Api\RecruitingApplicationController;
@@ -394,4 +395,10 @@ Route::middleware('auth:sanctum')->controller(RubricLibraryController::class)->g
 Route::middleware(['auth:sanctum', RecruitingWorkspaceAccess::class.':applications'])->controller(RecruiterFilterController::class)->group(function () {
     Route::match(['get', 'post'], '/employer/workday/filters', 'presets');
     Route::match(['patch', 'delete'], '/employer/workday/filters/{preset}', 'presets')->whereNumber('preset');
+});
+
+Route::middleware(['auth:sanctum', RecruitingWorkspaceAccess::class.':applications'])->controller(RecruiterFollowUpController::class)->group(function () {
+    Route::get('/employer/workday/follow-ups', 'index');
+    Route::post('/employer/workday/follow-ups', 'createFollowUp');
+    Route::patch('/employer/workday/follow-ups/{task}', 'completeFollowUp')->whereNumber('task');
 });

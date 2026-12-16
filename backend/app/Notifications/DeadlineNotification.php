@@ -18,6 +18,7 @@ final class DeadlineNotification extends ApplicationNotification
     {
         return match (explode(':', $this->event, 2)[0]) {
             'invitation' => 'talent_invitation',
+            'followup' => 'recruiter_follow_up',
             'consent' => 'talent_consent',
             'saved' => 'saved_deadline',
             default => 'job_offer',
@@ -32,13 +33,18 @@ final class DeadlineNotification extends ApplicationNotification
 
     public function toArray(object $recipient): array
     {
-        return ['title' => $this->translate($recipient, $this->title), 'message' => $this->message,
+        return ['title' => $this->translate($recipient, $this->title), 'message' => $this->body($recipient),
             'url' => $this->url, 'type' => $this->notificationType()];
+    }
+
+    private function body(object $recipient): string
+    {
+        return $this->notificationType() === 'recruiter_follow_up' ? $this->translate($recipient, $this->message) : $this->message;
     }
 
     public function toMail(object $recipient): MailMessage
     {
-        return (new MailMessage)->subject($this->translate($recipient, $this->title))->line($this->message)
+        return (new MailMessage)->subject($this->translate($recipient, $this->title))->line($this->body($recipient))
             ->action($this->translate($recipient, 'View details'), $this->dashboardUrl($this->url));
     }
 }

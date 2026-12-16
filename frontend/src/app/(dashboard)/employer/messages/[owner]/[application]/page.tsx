@@ -13,8 +13,9 @@ export default function AssignedMessagePage({ params }: { params: Promise<{owner
       if (!active) return;
       const membership = team.workspaces.find(item => item.ownerId === Number(owner) && item.manageApplications);
       if (!membership || !/^\d+$/.test(application) || !selectRecruitingWorkspace(membership)) return setFailed(true);
-      const applicationOnly = new URLSearchParams(window.location.search).get("view") === "application";
-      window.location.replace(`/employer/applications/${application}${applicationOnly ? "" : "#application-messages"}`);
+      const view = new URLSearchParams(window.location.search).get("view");
+      const fragment = view === "follow-ups" ? "#follow-ups" : view === "application" ? "" : "#application-messages";
+      window.location.replace(`/employer/applications/${application}${fragment}`);
     }).catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
   }, [owner, application]);

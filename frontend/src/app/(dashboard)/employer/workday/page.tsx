@@ -1,4 +1,5 @@
 "use client";
+import { FollowUps } from "@/features/employer/presentation/FollowUps";
 import { FilterPresets } from "@/features/employer/presentation/FilterPresets";
 
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
@@ -95,7 +96,7 @@ export default function RecruiterWorkdayPage() {
       {data && <>
         <p className="text-sm text-slate-600"><time dateTime={data.date}>{new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-GB", { dateStyle: "long", timeZone: "Asia/Bangkok" }).format(new Date(data.date))}</time> · {t("Bangkok time")}</p>
         {data.overdueFilters && <SlaAnalytics {...data.overdueFilters}/>}
-        <TalentPool/><Invitations employer/>
+        <FollowUps/><TalentPool/><Invitations employer/>
         {data.canConfigureStageLimits && <Rebalance key={reload} refresh={()=>setReload(v=>v+1)} />}
         {data.canConfigureStageLimits && <form onSubmit={saveAssignment} className="grid gap-3 rounded-lg border bg-white p-4 text-sm">
           <h2 className="font-bold">{t("Assignment rules")}</h2>

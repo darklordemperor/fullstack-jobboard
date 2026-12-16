@@ -72,6 +72,12 @@ final class DeadlineReminders
     public function current(string $event, int $user): bool
     {
         [$kind,$id,$value] = explode(':', $event);
+        if ($kind === 'followup') {
+            $task = DB::table('recruiter_follow_ups')->where('id', $id)->where('recruiter_id', $user)
+                ->where('owner_id', $value)->whereNull('completed_at')->where('due_at', '<=', now('UTC'))->first();
+
+            return $task && ((int) $value === $user || ($this->teams->permissions((int) $value, $user, false)?->allows('applications') ?? false));
+        }
         if ($kind === 'invitation') {
             return self::dueInvitations(CarbonImmutable::now('UTC'))
                 ->where('m.candidate_id', $user)->where('i.membership_id', $id)->where('i.listing_id', $value)->exists();
@@ -120,6 +126,10 @@ final class DeadlineReminders
     public function send(CarbonImmutable $now): int
     {
         $sent = $this->sendInvitationReminders($now);
+        $tasks = DB::table('recruiter_follow_ups')->whereNull('completed_at')->where('due_at', '<=', $now)->select('id', 'recruiter_id', 'owner_id', 'application_id');
+        foreach ($tasks->lazyById(100) as $task) {
+            $sent += $this->deliver($task->recruiter_id, new DeadlineNotification("followup:{$task->id}:{$task->owner_id}", 'Recruiter follow-up due', 'Open your private follow-ups in the recruiting workspace.', $task->owner_id === $task->recruiter_id ? "/employer/applications/{$task->application_id}#follow-ups" : "/employer/messages/{$task->owner_id}/{$task->application_id}?view=follow-ups"));
+        }
         $members = DB::table('talent_memberships as m')->join('users as u', 'u.id', '=', 'm.owner_id')
             ->where('m.expires_at', '>', $now)->where('m.expires_at', '<=', $now->addDays(7))
             ->select('m.id', 'm.candidate_id', 'm.expires_at', 'u.name');

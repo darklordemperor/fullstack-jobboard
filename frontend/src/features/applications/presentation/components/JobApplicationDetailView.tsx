@@ -1,4 +1,5 @@
 "use client";
+import { FollowUps } from "@/features/employer/presentation/FollowUps";
 
 import { PrivateFileScanStatus } from "./PrivateFileScanStatus";
 
@@ -225,6 +226,7 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
                     <ScreeningAnswers responses={application.screeningResponses} />
                   </section>
                 ) : null}
+                {isEmployer&&<FollowUps key={application.id} application={application.id}/>}
                 {isEmployer ? <RecruiterNotes applicationId={application.id} /> : null}
               </div>
             </div>

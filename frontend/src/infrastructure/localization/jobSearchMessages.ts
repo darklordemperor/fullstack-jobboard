@@ -2,6 +2,15 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "My private follow-ups": "งานติดตามส่วนตัว",
+  "Follow-up task": "งานที่ต้องติดตาม",
+  "Due in Bangkok": "กำหนดเวลาในกรุงเทพฯ",
+  "Add follow-up": "เพิ่มงานติดตาม",
+  "Due reminders use your deadline notification settings.": "การแจ้งเตือนใช้การตั้งค่าแจ้งเตือนกำหนดเวลา",
+  "Show completed follow-ups": "แสดงงานติดตามที่เสร็จแล้ว",
+  "Check the due time and try again.": "ตรวจสอบกำหนดเวลาแล้วลองใหม่",
+  "No follow-ups": "ไม่มีงานติดตาม",
+  "Job deadlines, invitations, consent and follow-ups": "กำหนดเวลางาน คำเชิญ ความยินยอม และงานติดตาม",
   "Version": "เวอร์ชัน",
   "Earlier version": "เวอร์ชันก่อนหน้า",
   "Comparison version": "เวอร์ชันเปรียบเทียบ",

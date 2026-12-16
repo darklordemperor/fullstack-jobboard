@@ -2048,3 +2048,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Full release checks are tracked in I10.
 
 **Commit** — Search history for I06.
+
+### 2026-12-16 · I07 · feat(recruiting): manage private follow-ups and due reminders
+
+**Status** — Completed locally
+
+**Goal** — Track private candidate tasks by workspace.
+
+**Changes** — Added priority, Bangkok due dates, completion, private workday and application lists, and scheduled reminders respecting access and notification settings.
+
+**Files** — [RecruiterFollowUpController.php](../backend/app/Http/Controllers/Api/RecruiterFollowUpController.php), [2026_12_16_000002_create_recruiter_follow_ups.php](../backend/database/migrations/2026_12_16_000002_create_recruiter_follow_ups.php), [RecruiterFollowUpTest.php](../backend/tests/Feature/RecruiterFollowUpTest.php), [FollowUps.tsx](../frontend/src/features/employer/presentation/FollowUps.tsx), [followUps.test.tsx](../frontend/tests/followUps.test.tsx), [DeadlineReminders.php](../backend/app/Infrastructure/Persistence/Eloquent/DeadlineReminders.php), [DeadlineNotification.php](../backend/app/Notifications/DeadlineNotification.php), [th.json](../backend/lang/th.json), [openapi.json](../backend/resources/openapi.json), [api.php](../backend/routes/api.php), [page.tsx](../frontend/src/app/%28dashboard%29/dashboard/notifications/page.tsx), [page.tsx](../frontend/src/app/%28dashboard%29/employer/messages/[owner]/[application]/page.tsx), [page.tsx](../frontend/src/app/%28dashboard%29/employer/workday/page.tsx), [JobApplicationDetailView.tsx](../frontend/src/features/applications/presentation/components/JobApplicationDetailView.tsx), [openapi.ts](../frontend/src/infrastructure/http/generated/openapi.ts), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts)
+
+**Verification** — 6 Pest tests (89 assertions), 44 Vitest tests, typecheck and lint passed.
+
+**Limitations** — Full release checks are tracked in I10.
+
+**Commit** — Search history for I07.

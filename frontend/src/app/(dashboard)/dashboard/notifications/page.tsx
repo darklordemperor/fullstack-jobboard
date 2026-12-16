@@ -36,7 +36,7 @@ const preferenceRows = [
   { label: "Application messages", email: "emailApplicationMessages", inApp: "inAppApplicationMessages" },
   { label: "Application updates", email: "emailApplicationUpdates", inApp: "inAppApplicationUpdates" },
   { label: "Interviews", email: "emailInterviews", inApp: "inAppInterviews" },
-  { label: "Saved job, invitation and consent deadlines", email: "emailDeadlines", inApp: "inAppDeadlines" },
+  { label: "Job deadlines, invitations, consent and follow-ups", email: "emailDeadlines", inApp: "inAppDeadlines" },
   { label: "Job offers", email: "emailOffers", inApp: "inAppOffers" },
 ] as const;
 const control = "rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium disabled:opacity-60";
