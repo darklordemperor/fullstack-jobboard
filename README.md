@@ -2,6 +2,12 @@
 
 Full-stack job board project with a Laravel API backend and a Next.js frontend in one repository.
 
+## Current work
+
+**Batch I · 4 of 10 tasks complete locally · 15 December 2026** — Phase 1 is complete. Phase 2 started with 48-hour invitation reminders. Next up is **I05 · Saved recruiter filter presets**.
+
+See the [phase plan](docs/NEXT_TASKS.md#batch-i) and [implementation log](docs/TASK_LOG.md#batch-i-progress) for task status, commits and checks.
+
 ## Current capabilities
 
 | Role | Workflows |
@@ -16,6 +22,12 @@ After offer acceptance, the candidate and employer can track their assigned onbo
 Public job pages include canonical links and share metadata. The live `/sitemap.xml` reflects the listings currently accepting applications.
 
 ## Verification progress
+
+Batch I has passed focused checks through `f5a1f52`. The I04 run passed 39 Pest tests and 15 Vitest tests. Reminder tests used simulated notifications. External email delivery and the full Batch I release checks remain unverified.
+
+The [Batch H release report](docs/BATCH_H_RELEASE.md) is the latest full local verification. At `3ee4c57`, the local SonarQube gate passed with 93.5% coverage, and 153 browser tests passed across three engines. The three staging checks were skipped.
+
+### Historical baseline · 9 December 2026
 
 Local verification recorded on 9 December 2026 for `d06c62b` on `jobboard/indexed-backlog`.
 

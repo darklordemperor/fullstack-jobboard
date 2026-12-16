@@ -1,4 +1,32 @@
-# JobBoard · Batch C
+# JobBoard backlog
+
+## Batch I
+
+Updated 15 December 2026 · **4 of 10 complete locally** · [Task log and verification](TASK_LOG.md#batch-i-progress)
+
+| Phase | Task | Scope | Status |
+| --- | --- | --- | --- |
+| 1 | I01 | Remove individual invitation filters and reset pagination | Complete · `788bbfc` |
+| 1 | I02 | Restore archived scorecard templates with version history intact | Complete · `e65fda1` |
+| 1 | I03 | Refresh invitation status, counts and pagination at expiry | Complete · `121ef20` |
+| 2 | I04 | Remind candidates within 48 hours of invitation expiry | Complete · `f5a1f52` |
+| 2 | I05 | Save, rename, delete and reuse recruiter filter presets across devices with workspace isolation | **Next** |
+| 2 | I06 | Compare scorecard template versions, highlight changed criteria and restore a prior version | Planned |
+| 2 | I07 | Add private candidate follow-ups with priorities, due dates, reminders and completion tracking | Planned |
+| 3 | I08 | Record assignment changes and stage ownership for historical SLA reports and CSV exports. Flag missing history. | Planned |
+| 3 | I09 | Optimize invitation counts and pagination. Benchmark filtered and unfiltered reads and concurrent updates. | Planned |
+| 4 | I10 | Run clean installs, regression tests, migration rollback, API drift, browser suites and the full SonarQube gate. Record hosted CI and staging results when authorized and configured. | Planned |
+
+### Proposed acceptance targets
+
+- **I09** — Compare medians with the [Batch H workload](BATCH_H_RELEASE.md#recruiting-workload). Aim for invitation reads of at most 50 ms at 10,000 records and 400 ms at 100,000, plus pool reads of at most 80 ms at 100,000.
+- **I10** — Compare against the pre-batch commit `022c2ff`. Aim for at least 96.5% PHP statement coverage, 94% frontend line coverage, 90% frontend branch coverage and 94% overall SonarQube coverage. Target at most 1.3% duplication, three A ratings, zero bugs, vulnerabilities or new violations, and a passing gate.
+
+## Batch H
+
+All ten tasks completed locally. See the [release report](BATCH_H_RELEASE.md) for measurements and outstanding external checks.
+
+## Batch C
 
 Proposed on 2026-12-12 after `31c9191`. These ten tasks are ordered by estimated effort. See the [progress log](TASK_LOG.md) for current status. All ten tasks are complete locally.
 

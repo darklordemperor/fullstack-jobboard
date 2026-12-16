@@ -2,6 +2,12 @@
 
 Use this log for work in progress and completed tasks. [Next tasks](NEXT_TASKS.md) lists the proposals. The first two batches are retrospective entries reconstructed from local commits and test results. Dates use Bangkok time.
 
+## Batch I progress
+
+As of 15 December 2026, **4 of 10 tasks are complete locally** on `jobboard/indexed-backlog`. Phase 1 is complete and Phase 2 is underway. [I05 · Saved recruiter filter presets](NEXT_TASKS.md#batch-i) is next.
+
+The latest focused run covered I04 at `f5a1f52`. The [Batch H report](BATCH_H_RELEASE.md) remains the latest full release verification. Test counts below are per run and overlap.
+
 ## How to record a task
 
 Add an entry when work starts. Update it after implementation and verification. Preserve the task ID when moving from the backlog. Keep prerequisites separate and link them to the tasks that need them. Record results for the exact checkout tested. If a check was skipped or failed, explain what remains. Keep secrets and candidate data out of the log.
@@ -1959,7 +1965,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Focused component tests only.
 
-**Commit** — Search history for I01 on jobboard/indexed-backlog.
+**Commit** — `788bbfc`
 
 ### 2026-12-15 · I02 · feat(interviews): browse and restore archived scorecard templates
 
@@ -1975,7 +1981,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Restoring an already active template returns a conflict.
 
-**Commit** — Search history for I02 on jobboard/indexed-backlog.
+**Commit** — `e65fda1`
 
 ### 2026-12-15 · I03 · feat(invitations): refresh the open inbox at the next expiry
 
@@ -1991,7 +1997,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Scheduled expiry only. Manual changes in another session require a reload. No full release scan for this phase.
 
-**Commit** — Search history for I03 on jobboard/indexed-backlog.
+**Commit** — `121ef20`
 
 ## Batch I · Phase 2
 
@@ -2009,4 +2015,4 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Notification tests used fakes. No external mail or full release scan.
 
-**Commit** — Search history for I04 on jobboard/indexed-backlog.
+**Commit** — `f5a1f52`
