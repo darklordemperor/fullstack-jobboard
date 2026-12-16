@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Job Board",
-  description: "Next.js frontend for a Laravel Sanctum job board API",
+  description: "Find jobs, track applications and manage hiring.",
 };
 
 export default async function RootLayout({

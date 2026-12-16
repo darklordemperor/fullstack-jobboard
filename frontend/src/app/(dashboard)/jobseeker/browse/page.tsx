@@ -3,7 +3,6 @@
 import { jobPageNumber, jobResultCount, jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
 import { useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { Suspense, useEffect, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { JobSearchFilters } from "@/features/jobs/application/use-cases/SearchJobs";
 import { searchJobs } from "@/features/jobs/composition/jobDependencies";
@@ -142,7 +141,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
       } catch {
         if (isCurrentRequest) {
           setError(
-            "We could not load job listings. Check that the Laravel API is running and try again.",
+            "We could not load job listings. Please try again.",
           );
         }
       } finally {
@@ -219,30 +218,6 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
   return (
     <main className="min-h-screen bg-slate-50 px-5 py-8 text-slate-950 sm:px-8 lg:px-10">
       <div className="mx-auto flex max-w-7xl flex-col gap-6">
-        <section className="rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
-          <div className="grid gap-3 text-sm font-semibold text-slate-700 sm:grid-cols-4">
-            <div>
-              <span className="text-xl font-bold text-slate-950">
-                {result?.pagination.total ?? "—"}
-              </span>{" "}
-              {jobSearchText(language, "live roles")}
-            </div>
-            <div>
-              <span className="text-xl font-bold text-emerald-600">{jobSearchText(language, "Live")}</span>{" "}
-              {jobSearchText(language, "Laravel API data")}
-            </div>
-            <div>
-              <span className="text-xl font-bold text-slate-950">
-                {result?.facets.locations.length ?? "—"}
-              </span>{" "}
-              {jobSearchText(language, "locations")}
-            </div>
-            <Link href="/jobseeker/applications" className="flex items-center text-emerald-700 hover:underline">
-              {jobSearchText(language, "View my applications →")}
-            </Link>
-          </div>
-        </section>
-
         <RecentViews />
         <BookmarkNotes key={`notes-${accountId}`} accountId={accountId}/>
         {accountId && <CandidateCalendar key={`calendar-${accountId}`} accountId={accountId} />}

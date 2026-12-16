@@ -16,6 +16,7 @@ it.each([false, true])("saves a filtered job search with API rejection=%s", asyn
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   window.history.replaceState(null, "", "/jobseeker/browse?saveSearch=1");
   render(<Browse />);
+  expect(screen.queryByText(/Laravel API data/)).toBeNull();
   await screen.findByText("Senior Backend Engineer");
   fill(/^Search$/, "Engineer"); fill(/^Location/, "locations"); fill(/^Category/, "categories");
   const employment = screen.getByLabelText("Full-time");

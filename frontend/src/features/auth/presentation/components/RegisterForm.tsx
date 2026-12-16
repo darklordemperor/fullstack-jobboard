@@ -85,7 +85,7 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
             <p className="text-sm font-medium text-emerald-700">{t("Get started")}</p>
             <h2 className="mt-2 text-3xl font-semibold">{t("Create account")}</h2>
             <p className="mt-3 text-sm leading-6 text-slate-600">
-              {t("Registration starts a secure Sanctum session immediately.")}
+              {t("You will be signed in after you register.")}
             </p>
           </div>
 

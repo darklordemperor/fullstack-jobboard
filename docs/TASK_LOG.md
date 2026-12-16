@@ -2422,3 +2422,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Shared Docker Desktop host, synthetic rows and no hosted CI or production rollout. Keep MySQL as default. Investigate PostgreSQL name search at scale.
 
 **Commit** — Search for K10 in local history.
+
+## Batch L · Localization, themes and responsive UI
+
+### 2026-12-17 · L01 · fix(ui): remove framework labels and redundant job totals
+
+**Goal** — Prioritize job results over implementation details.
+
+**Changes** — Remove the stats banner, framework references, and duplicate applications link. Keep filters and the matching count.
+
+**Files** — docs/TASK_LOG.md, frontend/src/app/(dashboard)/employer/jobs/page.tsx, frontend/src/app/(dashboard)/jobseeker/browse/page.tsx, frontend/src/app/layout.tsx, frontend/src/features/auth/presentation/components/LoginForm.tsx, frontend/src/features/auth/presentation/components/RegisterForm.tsx, frontend/src/infrastructure/localization/jobSearchMessages.ts, frontend/tests/jobSearchAndListing.test.tsx
+
+**Verification** — Search regression reproduced twice before the change. All four search tests passed after it.
+
+**Limitations** — Cross-role browser checks are recorded in L10.
+
+**Commit** — Search for L01 in local history.

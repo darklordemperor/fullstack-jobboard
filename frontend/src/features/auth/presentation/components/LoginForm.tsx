@@ -82,9 +82,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
             </h1>
           </div>
           <div className="grid gap-4 text-sm text-slate-300">
-            <p>Sanctum session auth</p>
             <p>{t("Employer and jobseeker dashboards")}</p>
-            <p>Laravel REST API ready</p>
           </div>
         </div>
 
