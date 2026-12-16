@@ -2452,3 +2452,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Cross-role browser checks are recorded in L10.
 
 **Commit** — Search for L02 in local history.
+
+### 2026-12-17 · L03 · feat(locale): switch languages with one current-language button
+
+**Goal** — Show one active language and persist the alternate choice.
+
+**Changes** — Use a single EN or TH submitter with a translated action name, pending state and existing server/account persistence. Update cross-session and hiring browser selectors.
+
+**Files** — frontend/e2e/continuous-hire.spec.ts, frontend/e2e/job-search-language.spec.ts, frontend/src/infrastructure/localization/JobSearchLanguagePicker.tsx
+
+**Verification** — Inspected both public and authenticated save paths and the language switching assertions. Browser execution follows in L10.
+
+**Limitations** — Cross-role browser checks are recorded in L10.
+
+**Commit** — Search for L03 in local history.

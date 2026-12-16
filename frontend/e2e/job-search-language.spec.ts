@@ -3,11 +3,12 @@ import { expect, test } from "@playwright/test";
 test("Thai follows a candidate from public search to submission and across browser sessions", async ({ page, browser }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/jobs");
-  const thai = page.getByRole("button", { name: "ไทย", exact: true });
-  const english = page.getByRole("button", { name: "English", exact: true });
+  const thai = page.getByRole("button", { name: "Switch to Thai", exact: true });
+  const english = page.getByRole("button", { name: "เปลี่ยนเป็นภาษาอังกฤษ", exact: true });
   await expect(page.getByRole("heading", { name: "Browse jobs" })).toBeVisible();
+  await expect(thai).toHaveText("EN");
   await thai.click();
-  await expect(thai).toHaveAttribute("aria-pressed", "true");
+  await expect(english).toHaveText("TH");
   await expect(page.getByRole("heading", { name: "ค้นหางาน", exact: true })).toBeVisible();
   await page.getByText("แสดงตัวกรอง", { exact: true }).click();
   await expect(page.getByRole("searchbox", { name: "ค้นหางาน" })).toBeVisible();
@@ -16,14 +17,14 @@ test("Thai follows a candidate from public search to submission and across brows
   await expect(page.getByRole("heading", { name: "เกี่ยวกับตำแหน่งนี้" })).toBeVisible();
   await expect(page.locator("dl div").filter({ hasText: "วันที่ลงประกาศ" }).locator("dd")).toHaveText(/[ก-๙]/);
   await page.reload();
-  await expect(thai).toHaveAttribute("aria-pressed", "true");
+  await expect(english).toHaveText("TH");
   await page.getByRole("link", { name: "สมัครเลย", exact: true }).click();
   await expect(page).toHaveURL(/\/login\?next=/);
   await page.getByLabel("อีเมล", { exact: true }).fill("thai-language@jobboard.test");
   await page.getByLabel("รหัสผ่าน", { exact: true }).fill("password");
   await page.getByRole("button", { name: "เข้าสู่ระบบ", exact: true }).click();
   await expect(page).toHaveURL(/\/jobseeker\/browse\/\d+\?source=search$/);
-  await expect(thai).toHaveAttribute("aria-pressed", "true");
+  await expect(english).toHaveText("TH");
   const letter = page.getByLabel("จดหมายสมัครงาน", { exact: true });
   await letter.fill("สั้นไป");
   await page.getByRole("button", { name: "ตรวจทานใบสมัคร", exact: true }).click();
@@ -46,7 +47,7 @@ test("Thai follows a candidate from public search to submission and across brows
     await fresh.getByLabel("Password", { exact: true }).fill("password");
     await fresh.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(fresh).toHaveURL("/jobseeker/browse");
-    await expect(fresh.getByRole("button", { name: "ไทย", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(fresh.getByRole("button", { name: "เปลี่ยนเป็นภาษาอังกฤษ", exact: true })).toHaveText("TH");
     await expect(fresh.locator("html")).toHaveAttribute("lang", "th");
   } finally {
     await fresh.close();

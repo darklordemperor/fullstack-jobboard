@@ -84,10 +84,10 @@ test("a directly scheduled interview leads to an accepted offer and a hired appl
     await candidate.goto("/jobseeker/applications");
     await pendingActions.getByRole("link", { name: `Respond to offer · ${title}` }).click();
     await expect(candidate.getByRole("region", { name: "Next step" })).toContainText("Review and respond to the offer");
-    await candidate.getByRole("button", { name: "ไทย", exact: true }).click();
+    await candidate.getByRole("button", { name: "Switch to Thai", exact: true }).click();
     await expect(candidate.getByRole("region", { name: "ขั้นตอนถัดไป" })).toContainText("ตรวจสอบและตอบข้อเสนองาน");
     await expect(candidate.getByRole("heading", { name: "ข้อเสนองานกำลังรอคำตอบ" })).toBeVisible();
-    await candidate.getByRole("button", { name: "English", exact: true }).click();
+    await candidate.getByRole("button", { name: "เปลี่ยนเป็นภาษาอังกฤษ", exact: true }).click();
     await candidate.getByRole("button", { name: "Accept offer", exact: true }).press("Enter");
     const confirmation = candidate.getByRole("dialog", { name: "Accept job offer?" });
     await expect(confirmation.getByRole("button", { name: "Cancel" })).toBeFocused();
