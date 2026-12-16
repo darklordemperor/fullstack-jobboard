@@ -68,6 +68,11 @@ foreach ([10000, 100000] as $size) {
         echo "$size $name median=".round($times[1], 2).'ms queries='.count($queries).PHP_EOL;
         foreach ($queries as [$sql,$bindings]) {
             $plan = DB::select('EXPLAIN '.$sql, $bindings);
+            if (getenv('BENCH_ANALYZE') === '1') {
+                foreach (DB::select('EXPLAIN ANALYZE '.$sql, $bindings) as $step) {
+                    echo array_values((array) $step)[0].PHP_EOL;
+                }
+            }
             echo implode(' ', array_map(fn ($p) => $p->table.':'.$p->key.':'.$p->rows, $plan)).PHP_EOL;
         }
     }

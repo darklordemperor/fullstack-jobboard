@@ -2116,3 +2116,19 @@ Batch G baseline is fbf5280.
 **Limitations** — See the [Batch I report](BATCH_I_RELEASE.md) for the full verification and outstanding checks.
 
 **Commit** — `b377c5b`
+
+## Batch J · Performance engineering and scalability
+
+### 2026-12-16 · J01 · perf(bench): capture actual MySQL query plans
+
+**Goal** — Identify work behind each read.
+
+**Changes** — Opt-in BENCH_ANALYZE runs EXPLAIN ANALYZE on captured reads after timing. Added the phase index.
+
+**Files** — backend/tests/Benchmarks/Recruiting.php, docs/NEXT_TASKS.md, docs/TASK_LOG.md
+
+**Verification** — Captured actual times, row counts and loop counts in isolated MySQL at 10k.
+
+**Limitations** — Final measurements are recorded in the Batch J report.
+
+**Commit** — Search for J01 in local history.

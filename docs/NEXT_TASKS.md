@@ -1,5 +1,20 @@
 # JobBoard backlog
 
+## Batch J
+
+| Phase | Task | Scope | Status |
+| --- | --- | --- | --- |
+| 1 | J01 | Inspect actual MySQL plans | Planned |
+| 1 | J02 | Separate aggregate and page timings | Planned |
+| 1 | J03 | Record P50, P95 and P99 over repeated reads | Planned |
+| 2 | J04 | Model multiple employers and mixed traffic | Planned |
+| 2 | J05 | Add invitation cursor pagination | Planned |
+| 2 | J06 | Optimize status aggregation | Planned |
+| 3 | J07 | Cache totals in Redis with transactional invalidation | Planned |
+| 3 | J08 | Refresh invitation statistics incrementally | Planned |
+| 4 | J09 | Exercise concurrent HTTP requests using k6 | Planned |
+| 4 | J10 | Benchmark one million invitations | Planned |
+
 ## Batch I
 
 Updated 16 December 2026 · **10 of 10 complete locally** · [Task log](TASK_LOG.md#batch-i-progress) · [Release report](BATCH_I_RELEASE.md)
