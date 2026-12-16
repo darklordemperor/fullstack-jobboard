@@ -2160,3 +2160,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Final measurements are recorded in the Batch J report.
 
 **Commit** — Search for J03 in local history.
+
+### 2026-12-16 · J04 · perf(bench): add mixed multi-employer invitation workloads
+
+**Goal** — Measure tenant size and status selectivity.
+
+**Changes** — Seed 100k, 10k and 1k separate workspaces, varied ages, decisions, conversions and a name search. Share the database and Redis isolation guard.
+
+**Files** — backend/tests/Benchmarks/BenchmarkBoot.php, backend/tests/Benchmarks/Scale.php, backend/tests/Benchmarks/Recruiting.php, backend/tests/Benchmarks/Timings.php
+
+**Verification** — Verified 111,000 records. At 100k the first 30-read median was 486.86 ms, with 481.89 ms for aggregation and 2.64 ms for page SQL.
+
+**Limitations** — Final measurements are recorded in the Batch J report.
+
+**Commit** — Search for J04 in local history.

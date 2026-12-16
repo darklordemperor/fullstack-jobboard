@@ -7,25 +7,12 @@ use App\Infrastructure\Persistence\Eloquent\EloquentInterviewScorecards;
 use App\Models\JobListing;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
-require __DIR__.'/../../vendor/autoload.php';
-$app = require __DIR__.'/../../bootstrap/app.php';
-$app->make(Kernel::class)->bootstrap();
-function verifyBenchmark(bool $condition, string $message): void
-{
-    if (! $condition) {
-        throw new RuntimeException($message);
-    }
-}
-verifyBenchmark($app->environment('testing') && config('database.default') === 'mysql'
-&& DB::connection()->getConfig('host') === 'bench-mysql' && DB::connection()->getDatabaseName() === 'ranking_bench'
-&& config('database.redis.default.host') === 'bench-redis' && config('database.redis.cache.host') === 'bench-redis'
-&& config('queue.default') === 'redis' && config('cache.default') === 'redis', 'Use compose.benchmark.yml');
+require __DIR__.'/BenchmarkBoot.php';
 verifyBenchmark(DB::select('SHOW TABLES') === [], 'Use a fresh project');
 verifyBenchmark(Artisan::call('migrate', ['--force' => true]) === 0, Artisan::output());
 

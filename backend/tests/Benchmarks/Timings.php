@@ -25,7 +25,7 @@ function measureReads(int $size, string $name, Closure $read): void
         $parts = ['totals' => 0, 'page' => 0, 'other' => 0];
         foreach ($queries as [$sql, , $ms]) {
             $kind = match (true) {
-                str_contains($sql, 'membership_end'),str_contains($sql, 'count(*) as aggregate') => 'totals',
+                str_contains($sql, 'membership_end'),str_contains($sql, 'count(*)') => 'totals',
                 str_contains($sql, 'page_rows'),str_contains($sql, 'as career_profile') => 'page',
                 default => 'other',
             };
