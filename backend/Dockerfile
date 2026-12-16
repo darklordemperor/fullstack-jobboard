@@ -9,12 +9,14 @@ RUN apt-get update \
     unzip \
     libicu-dev \
     libsqlite3-dev \
+    libpq-dev \
     libzip-dev \
     && docker-php-ext-install \
     bcmath \
     intl \
     pcntl \
     pdo_mysql \
+    pdo_pgsql \
     pdo_sqlite \
     zip \
     && pecl install redis \

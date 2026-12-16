@@ -2292,3 +2292,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Final measurements are recorded in the Batch K report.
 
 **Commit** — Search for K02 in local history.
+
+### 2026-12-16 · K03 · feat(database): enable PostgreSQL driver and repeatable snapshot reads
+
+**Goal** — Support the existing pgsql connection.
+
+**Changes** — Build PDO PostgreSQL alongside MySQL and SQLite. Set PostgreSQL repeatable read for multi-query cache fills.
+
+**Files** — backend/Dockerfile, backend/config/database.php
+
+**Verification** — Verified all three PDO modules in the isolated PHP runner and Laravel migrations on both servers.
+
+**Limitations** — MySQL remains the default. Boost documentation lookup failed DNS in the internal network. Checked the installed Laravel connector.
+
+**Commit** — Search for K03 in local history.
