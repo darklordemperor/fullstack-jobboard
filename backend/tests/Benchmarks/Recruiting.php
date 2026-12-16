@@ -39,7 +39,7 @@ $request->setUserResolver(fn () => $owner);
 $filtered = $request->duplicate(['status' => 'pending', 'page' => 2]);
 $queries = [];
 DB::listen(function ($query) use (&$queries) {
-    $queries[] = [$query->sql, $query->bindings];
+    $queries[] = [$query->sql, $query->bindings, $query->time];
 });
 $digits = '(select 0 n union all select 1 union all select 2 union all select 3 union all select 4 union all select 5 union all select 6 union all select 7 union all select 8 union all select 9)';
 foreach ([10000, 100000] as $size) {
@@ -58,14 +58,26 @@ foreach ([10000, 100000] as $size) {
     $interview = DB::table('interviews')->min('id');
     foreach (['pool' => fn () => app(TalentPoolController::class)->index($request)->getData(true)['data']['items'], 'inbox' => fn () => app(TalentResponsesController::class)->index($request)->getData(true)['data']['items'], 'filtered' => fn () => app(TalentResponsesController::class)->index($filtered)->getData(true)['data']['items'], 'cards' => fn () => $cards->detail($listing, $interview)['cards']] as $name => $read) {
         $times = [];
+        $phases = [];
         for ($run = 0; $run < 3; $run++) {
             $queries = [];
             $begin = hrtime(true);
             verifyBenchmark(count($read()) === ($name === 'cards' ? 1 : 20), $name);
             $times[] = (hrtime(true) - $begin) / 1e6;
+            $parts = ['totals'=>0, 'page'=>0, 'other'=>0];
+            foreach ($queries as [$sql, , $ms]) {
+                $kind = match (true) {
+                    str_contains($sql,'membership_end'),str_contains($sql,'count(*) as aggregate') => 'totals',
+                    str_contains($sql,'page_rows'),str_contains($sql,'as career_profile')=>'page',
+                    default=>'other',
+                };
+                $parts[$kind]+=$ms;
+            }
+            foreach($parts as $kind=>$ms){$phases[$kind][]=$ms;}
         }
         sort($times);
         echo "$size $name median=".round($times[1], 2).'ms queries='.count($queries).PHP_EOL;
+        foreach ($phases as $kind=>$samples){sort($samples); echo "$kind SQL median=".$samples[1]."ms".PHP_EOL;}
         foreach ($queries as [$sql,$bindings]) {
             $plan = DB::select('EXPLAIN '.$sql, $bindings);
             if (getenv('BENCH_ANALYZE') === '1') {

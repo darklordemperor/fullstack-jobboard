@@ -2132,3 +2132,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Final measurements are recorded in the Batch J report.
 
 **Commit** — Search for J01 in local history.
+
+### 2026-12-16 · J02 · perf(bench): measure totals and page SQL separately
+
+**Goal** — Attribute controller time to specific SQL.
+
+**Changes** — Collected QueryExecuted timings per iteration and separated totals, pages and other statements.
+
+**Files** — backend/tests/Benchmarks/Recruiting.php
+
+**Verification** — PHP syntax passed. The full timed comparison follows in J03 and J04.
+
+**Limitations** — Final measurements are recorded in the Batch J report.
+
+**Commit** — Search for J02 in local history.
