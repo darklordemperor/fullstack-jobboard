@@ -7,6 +7,7 @@ use App\Http\Middleware\RecruitingWorkspaceAccess;
 use App\Models\JobListing;
 use App\Support\ApiResponse;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,32 +26,28 @@ final class TalentResponsesController
 
     public function index(Request $request): JsonResponse
     {
+        return DB::transaction(fn () => $this->inbox($request));
+    }
+
+    private function inbox(Request $request): JsonResponse
+    {
         $filters = $request->validate(['name' => 'nullable|string|max:100', 'listing' => 'nullable|string|max:100', 'date' => 'nullable|date_format:Y-m-d', 'status' => 'nullable|in:pending,accepted,cancelled,declined,expired', 'page' => 'integer|min:1']);
         $person = $request->is('api/v1/employer/*') ? 'm.candidate_id' : 'm.owner_id';
-        $base = $this->scope($request)
-            ->when(! empty($filters['listing']), fn ($q) => $q->join('job_listings as j', 'j.id', '=', 'i.listing_id'))
-            ->when(! empty($filters['name']), fn ($q) => $q->join('users as u', 'u.id', '=', $person))
-            ->leftJoinSub(JobListing::query()->acceptingApplications()->select('id', 'application_deadline'), 'open_jobs', 'open_jobs.id', '=', 'i.listing_id')
-            ->leftJoin('job_applications as a', fn ($q) => $q->on('a.job_listing_id', '=', 'i.listing_id')->on('a.applicant_id', '=', 'm.candidate_id')->on('a.created_at', '>=', 'i.invited_at'))
-            ->select(['i.membership_id as member', 'i.listing_id as listing', 'i.invited_at', 'm.expires_at', 'open_jobs.application_deadline', $person.' as person', 'a.id as application'])
-            ->selectRaw("CASE WHEN i.status = 'pending' AND (i.invited_at IS NULL OR i.invited_at <= ? OR open_jobs.id IS NULL) THEN 'expired' ELSE i.status END as status", [now('UTC')->subDays(14)]);
-        foreach (['name' => 'u.name', 'listing' => 'j.title'] as $field => $column) {
-            if (! empty($filters[$field])) {
-                $base->where($column, 'like', '%'.$filters[$field].'%');
-            }
-        }
-        if (! empty($filters['date'])) {
-            $start = CarbonImmutable::parse($filters['date'], 'Asia/Bangkok')->utc();
-            $base->where('i.invited_at', '>=', $start)->where('i.invited_at', '<', $start->addDay());
-        }
-        $rows = DB::query()->fromSub($base, 'invites');
-        $groups = (clone $rows)->selectRaw('status, count(*) as total, count(application) as applied, min(expires_at) as membership_end, min(invited_at) as first_sent, min(application_deadline) as first_deadline')->groupBy('status')->get();
+        $base = $this->filteredInvitations($request, $filters, $person);
+        $mysql = DB::getDriverName() === 'mysql';
+        $groups = DB::query()->fromSub($base, 'invites')->selectRaw('status, count(*) as total, count(application) as applied, min(expires_at) as membership_end, min(invited_at) as first_sent, min(application_deadline) as first_deadline')->groupBy('status')->get();
         $nextRefresh = null;
         foreach ($groups as $group) {
             $expiry = $this->expiry($group->membership_end, $group->status === 'pending' ? $group->first_sent : null, $group->first_deadline);
             $nextRefresh = $nextRefresh?->min($expiry) ?? $expiry;
         }
         $counts = array_replace(array_fill_keys(['pending', 'accepted', 'declined', 'cancelled', 'expired'], 0), $groups->pluck('total', 'status')->all());
+        // Seek by invitation time only for large result sets. Sparse filters favor membership lookup.
+        if ($mysql && ($counts[$filters['status'] ?? ''] ?? array_sum($counts)) >= 5000) {
+            $base->forceIndex('invitation_page_idx');
+            $base->columns[0] = DB::raw('STRAIGHT_JOIN i.membership_id as member');
+        }
+        $rows = DB::query()->fromSub($base, 'invites');
         if (! empty($filters['status'])) {
             $rows->where('status', $filters['status']);
         }
@@ -68,6 +65,33 @@ final class TalentResponsesController
             });
 
         return ApiResponse::success(['nextRefreshAt' => $nextRefresh?->toISOString(), 'items' => $items, 'counts' => $counts, 'applied' => $groups->sum('applied'), 'page' => $page, 'lastPage' => $last])->header('Cache-Control', 'private, no-store');
+    }
+
+    private function filteredInvitations(Request $request, array $filters, string $person): Builder
+    {
+        $mysql = DB::getDriverName() === 'mysql';
+        $jobs = JobListing::query()->acceptingApplications()->select('id', 'application_deadline');
+        if ($request->is('api/v1/employer/*')) {
+            $jobs->where('employer_id', RecruitingWorkspaceAccess::employerId($request))->distinct();
+        }
+        $base = $this->scope($request)
+            ->when(! empty($filters['listing']), fn ($q) => $q->join('job_listings as j', 'j.id', '=', 'i.listing_id'))
+            ->when(! empty($filters['name']), fn ($q) => $q->join('users as u', 'u.id', '=', $person))
+            ->leftJoinSub($jobs, 'open_jobs', 'open_jobs.id', '=', 'i.listing_id')
+            ->leftJoin($mysql ? DB::raw('job_applications as a FORCE INDEX (invitation_conversion_idx)') : 'job_applications as a', fn ($q) => $q->on('a.job_listing_id', '=', 'i.listing_id')->on('a.applicant_id', '=', 'm.candidate_id')->on('a.created_at', '>=', 'i.invited_at'))
+            ->select(['i.membership_id as member', 'i.listing_id as listing', 'i.invited_at', 'm.expires_at', 'open_jobs.application_deadline', $person.' as person', 'a.id as application'])
+            ->selectRaw("CASE WHEN i.status = 'pending' AND (i.invited_at IS NULL OR i.invited_at <= ? OR open_jobs.id IS NULL) THEN 'expired' ELSE i.status END as status", [now('UTC')->subDays(14)]);
+        foreach (['name' => 'u.name', 'listing' => 'j.title'] as $field => $column) {
+            if (! empty($filters[$field])) {
+                $base->where($column, 'like', '%'.$filters[$field].'%');
+            }
+        }
+        if (! empty($filters['date'])) {
+            $start = CarbonImmutable::parse($filters['date'], 'Asia/Bangkok')->utc();
+            $base->where('i.invited_at', '>=', $start)->where('i.invited_at', '<', $start->addDay());
+        }
+
+        return $base;
     }
 
     private function expiry(string $membershipEnd, ?string $sent, ?string $deadline): CarbonImmutable

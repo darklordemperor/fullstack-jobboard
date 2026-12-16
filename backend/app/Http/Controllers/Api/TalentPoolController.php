@@ -74,7 +74,12 @@ final class TalentPoolController
                 $query->where('a.career_profile->'.$key, 'like', '%'.$filters[$filter].'%');
             }
         }
-        $results = $query->orderByDesc('m.id')->paginate(20, ['m.id', 'm.tags', 'm.notes', 'u.name', DB::raw('(select career_profile from job_applications where id=m.application_id) as career_profile'), 'm.expires_at']);
+        $total = null;
+        if (empty($filters['search']) && empty($filters['experience']) && empty($filters['skill'])) {
+            $inactive = DB::table('users')->select('id')->whereNotNull('suspended_at')->unionAll(DB::table('users')->select('id')->whereNotNull('closed_at'));
+            $total = DB::table('talent_memberships')->forceIndex('pool_page_idx')->where('owner_id', $owner)->where('expires_at', '>', now('UTC'))->whereNotIn('candidate_id', DB::query()->fromSub($inactive, 'inactive')->select('id'))->count();
+        }
+        $results = $query->orderByDesc('m.id')->paginate(20, ['m.id', 'm.tags', 'm.notes', 'u.name', DB::raw('(select career_profile from job_applications where id=m.application_id) as career_profile'), 'm.expires_at'], total: $total);
         $items = $results->getCollection()->map(function ($r) {
             $profile = json_decode($r->career_profile ?? '{}', true);
 

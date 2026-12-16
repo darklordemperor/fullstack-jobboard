@@ -2082,3 +2082,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Historical IDs use current display names. Existing events have no inferred owners.
 
 **Commit** — Search history for I08.
+
+### 2026-12-16 · I09 · perf(recruiting): index inbox pages and active pool counts
+
+**Status** — Completed locally
+
+**Goal** — Reduce large inbox latency and verify concurrent outcomes.
+
+**Changes** — Used a covering conversion index, workspace-scoped open listings and time-ordered pages for large MySQL result sets. Counts and pages share a transaction. Indexed inactive users for pool totals. Added filtered timing and post-race checks.
+
+**Files** — [2026_12_16_000004_invitation_read_indexes.php](../backend/database/migrations/2026_12_16_000004_invitation_read_indexes.php), [TalentPoolController.php](../backend/app/Http/Controllers/Api/TalentPoolController.php), [TalentResponsesController.php](../backend/app/Http/Controllers/Api/TalentResponsesController.php), [Recruiting.php](../backend/tests/Benchmarks/Recruiting.php), [TalentConsentTest.php](../backend/tests/Feature/TalentConsentTest.php)
+
+**Verification** — 14 Pest tests (146 assertions). MySQL medians at 10k/100k were 36.90/478.35 ms inbox, 42.96/506.88 ms pending page two and 6.02/29.51 ms pool. Concurrent decisions, revision history and Redis deduplication passed.
+
+**Limitations** — The 100k inbox exceeded 400 ms. Full aggregate counts still scan matching invitations.
+
+**Commit** — Search history for I09.

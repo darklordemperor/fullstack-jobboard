@@ -66,3 +66,21 @@ test('searchable talent pool entries disappear immediately on withdrawal', funct
     Sanctum::actingAs($a->jobListing->employer);
     $this->getJson($url)->assertJsonCount(0, 'data.items');
 });
+
+it('keeps the pool page count aligned with visibility and search', function () {
+    $first = JobApplication::factory()->create();
+    $owner = User::findOrFail($first->jobListing->employer_id);
+    foreach (JobApplication::factory()->count(21)->create(['job_listing_id' => $first->job_listing_id]) as $index => $a) {
+        DB::table('talent_memberships')->insert(['owner_id' => $owner->id, 'candidate_id' => $a->applicant_id, 'application_id' => $a->id, 'expires_at' => now()->addDay(), 'tags' => 'sample']);
+        if ($index === 0) {
+            $a->applicant->forceFill(['suspended_at' => now()])->save();
+        }
+        if ($index === 1) {
+            $a->applicant->forceFill(['closed_at' => now()])->save();
+        }
+    }
+    Sanctum::actingAs($owner);
+    foreach (['', '?search=sample'] as $filter) {
+        $this->getJson('/api/v1/employer/talent'.$filter)->assertOk()->assertJsonPath('data.lastPage', 1)->assertJsonCount(19, 'data.items');
+    }
+});

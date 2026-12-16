@@ -36,6 +36,7 @@ $cards->publish($listing, ['PHP']);
 $version = DB::table('interview_rubrics')->value('id');
 $request = Request::create('/api/v1/employer/talent');
 $request->setUserResolver(fn () => $owner);
+$filtered = $request->duplicate(['status' => 'pending', 'page' => 2]);
 $queries = [];
 DB::listen(function ($query) use (&$queries) {
     $queries[] = [$query->sql, $query->bindings];
@@ -55,7 +56,7 @@ foreach ([10000, 100000] as $size) {
         verifyBenchmark(DB::table($table)->count() === $size, $table);
     }
     $interview = DB::table('interviews')->min('id');
-    foreach (['pool' => fn () => app(TalentPoolController::class)->index($request)->getData(true)['data']['items'], 'inbox' => fn () => app(TalentResponsesController::class)->index($request)->getData(true)['data']['items'], 'cards' => fn () => $cards->detail($listing, $interview)['cards']] as $name => $read) {
+    foreach (['pool' => fn () => app(TalentPoolController::class)->index($request)->getData(true)['data']['items'], 'inbox' => fn () => app(TalentResponsesController::class)->index($request)->getData(true)['data']['items'], 'filtered' => fn () => app(TalentResponsesController::class)->index($filtered)->getData(true)['data']['items'], 'cards' => fn () => $cards->detail($listing, $interview)['cards']] as $name => $read) {
         $times = [];
         for ($run = 0; $run < 3; $run++) {
             $queries = [];
@@ -108,6 +109,10 @@ foreach ($children as $pid) {
 }
 sort($outcomes);
 verifyBenchmark($outcomes === [0, 2], 'one decision wins '.json_encode($outcomes));
+$winner = DB::table('talent_invitations')->where('membership_id', $member->id)->value('status');
+$choice = $request->duplicate(['status' => $winner]);
+$inbox = app(TalentResponsesController::class)->index($choice)->getData(true)['data'];
+verifyBenchmark($inbox['counts']['pending'] === 99999 && $inbox['counts'][$winner] === 1 && array_column($inbox['items'], 'member') === [$member->id], 'post-race counts and page');
 $detail = $cards->detail($listing, $interview)['cards'];
 $scores = array_column(array_map(fn ($r) => $r['answers'][0], [...$detail[0]['revisions'], $detail[0]]), 'score');
 sort($scores);
