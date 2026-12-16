@@ -2334,3 +2334,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Final measurements are recorded in the Batch K report.
 
 **Commit** — Search for K05 in local history.
+
+### 2026-12-16 · K06 · perf(postgres): index JSONB skills and nullable invitation ordering
+
+**Goal** — Support substring skill searches and sorted page reads.
+
+**Changes** — Convert application career snapshots to JSONB. Add a trigram GIN and covering B-tree with explicit null ordering.
+
+**Files** — backend/database/migrations/2026_12_16_000005_postgres_search_indexes.php
+
+**Verification** — Both engines replayed all 94 migrations. PostgreSQL EXPLAIN with sequential scans disabled confirmed both index paths.
+
+**Limitations** — Requires pg_trgm privileges. Rollback retains the shared extension. JSONB normalizes key order. Plan eligibility alone does not prove speed.
+
+**Commit** — Search for K06 in local history.
