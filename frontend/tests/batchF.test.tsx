@@ -109,7 +109,8 @@ it("joins and withdraws from a talent pool", async () => {
   vi.spyOn(apiClient, "get").mockResolvedValue(response({ expires: null }));
   vi.spyOn(apiClient, "post").mockResolvedValue(response({ expires: "2027-01-01" }));
   const remove = vi.spyOn(apiClient, "delete").mockResolvedValue(response({ expires: null }));
-  openPanel(<PoolConsent id={9} />);
+  render(<PoolConsent id={9} />);
+  fireEvent.click(screen.getByText("Future opportunities"));
   fireEvent.click(await screen.findByText("Join talent pool"));
   fireEvent.click(await screen.findByText("Withdraw consent"));
   await screen.findByText("Join talent pool");
