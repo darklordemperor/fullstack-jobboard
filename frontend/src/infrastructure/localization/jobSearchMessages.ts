@@ -2,6 +2,12 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Filter name": "ชื่อตัวกรอง",
+  "Saved filters": "ตัวกรองที่บันทึกไว้",
+  "Save applied filters": "บันทึกตัวกรองที่ใช้",
+  "Rename": "เปลี่ยนชื่อ",
+  "Delete saved filter?": "ลบตัวกรองที่บันทึกไว้หรือไม่",
+  "Could not load or update filters. Check the name and try again.": "โหลดหรือแก้ไขตัวกรองไม่ได้ ตรวจสอบชื่อแล้วลองอีกครั้ง",
   "Saved job, invitation and consent deadlines": "กำหนดเวลาของงานที่บันทึกไว้ คำเชิญ และความยินยอม",
   "Archived templates": "แม่แบบที่เก็บถาวร",
   "No archived templates found": "ไม่พบแม่แบบที่เก็บถาวร",

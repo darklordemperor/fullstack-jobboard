@@ -2016,3 +2016,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Notification tests used fakes. No external mail or full release scan.
 
 **Commit** — `f5a1f52`
+
+### 2026-12-16 · I05 · feat(workday): save recruiter filters within each workspace
+
+**Status** — Completed locally
+
+**Goal** — Reuse applied filters across devices.
+
+**Changes** — Private presets for talent, invitations and overdue applications support naming, recall, renaming and deletion. Pagination resets on recall.
+
+**Files** — [RecruiterFilterController.php](../backend/app/Http/Controllers/Api/RecruiterFilterController.php), [2026_12_16_000001_create_recruiter_filter_presets.php](../backend/database/migrations/2026_12_16_000001_create_recruiter_filter_presets.php), [RecruiterFiltersTest.php](../backend/tests/Feature/RecruiterFiltersTest.php), [FilterPresets.tsx](../frontend/src/features/employer/presentation/FilterPresets.tsx), [filterPresets.test.tsx](../frontend/tests/filterPresets.test.tsx), [openapi.json](../backend/resources/openapi.json), [api.php](../backend/routes/api.php), [page.tsx](../frontend/src/app/%28dashboard%29/employer/workday/page.tsx), [Invitations.tsx](../frontend/src/features/applications/presentation/components/Invitations.tsx), [TalentPool.tsx](../frontend/src/features/applications/presentation/components/TalentPool.tsx), [openapi.ts](../frontend/src/infrastructure/http/generated/openapi.ts), [jobSearchMessages.ts](../frontend/src/infrastructure/localization/jobSearchMessages.ts)
+
+**Verification** — Pest passed 12 assertions including workspace isolation and duplicate names. 46 Vitest tests passed. Pint and OpenAPI generation ran.
+
+**Limitations** — Full release checks are tracked in I10.
+
+**Commit** — Search history for I05.

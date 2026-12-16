@@ -1,4 +1,5 @@
 "use client";
+import { FilterPresets } from "@/features/employer/presentation/FilterPresets";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { apiClient } from "@/infrastructure/http/apiClient";
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
@@ -103,6 +104,7 @@ export function Invitations({employer=false}:{employer?:boolean}){
     <button type="submit" disabled={busy}>{t("Filter invitations")}</button>
     <button type="button" disabled={busy} onClick={event=>{event.currentTarget.form?.reset();navigate({});}}>{t("Clear filters")}</button>
   </form>
+  {employer&&<FilterPresets area="invitations" filters={filters} apply={navigate}/>}
   {active.length>0&&<ul aria-label={t("Active filters")} className="flex flex-wrap gap-2 py-2">
    {active.map(key=>{
     const value=key==="status"?t(filters[key]):filters[key];

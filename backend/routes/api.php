@@ -31,6 +31,7 @@ use App\Http\Controllers\Api\OnboardingTemplateController;
 use App\Http\Controllers\Api\OpenApiController;
 use App\Http\Controllers\Api\PlanningPreferencesController;
 use App\Http\Controllers\Api\RecruiterAvailabilityController;
+use App\Http\Controllers\Api\RecruiterFilterController;
 use App\Http\Controllers\Api\RecruiterNoteController;
 use App\Http\Controllers\Api\RecruiterWorkdayController;
 use App\Http\Controllers\Api\RecruitingApplicationController;
@@ -388,4 +389,9 @@ Route::middleware('auth:sanctum')->controller(PlanningPreferencesController::cla
 Route::middleware('auth:sanctum')->controller(RubricLibraryController::class)->group(function () {
     Route::match(['get', 'post'], '/employer/interviews/rubric-library', 'library')->middleware(RecruitingWorkspaceAccess::class.':applications');
     Route::post('/employer/interviews/rubric-library/{template}/restore', 'restore')->whereNumber('template')->middleware(RecruitingWorkspaceAccess::class.':applications');
+});
+
+Route::middleware(['auth:sanctum', RecruitingWorkspaceAccess::class.':applications'])->controller(RecruiterFilterController::class)->group(function () {
+    Route::match(['get', 'post'], '/employer/workday/filters', 'presets');
+    Route::match(['patch', 'delete'], '/employer/workday/filters/{preset}', 'presets')->whereNumber('preset');
 });

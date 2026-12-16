@@ -1,4 +1,5 @@
 "use client";
+import { FilterPresets } from "@/features/employer/presentation/FilterPresets";
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useState } from "react";
 import { apiClient } from "@/infrastructure/http/apiClient";
@@ -97,7 +98,7 @@ export function TalentPool() {
     >
       <summary className="cursor-pointer font-bold">{t("Talent pool")}</summary>
       <fieldset disabled={busy}>
-        <form
+        <form key={JSON.stringify(filters)}
           className="my-3 flex flex-wrap gap-2"
           onSubmit={(e) => {
             e.preventDefault();
@@ -112,20 +113,21 @@ export function TalentPool() {
           <input
             className={field}
             aria-label={t("Name or tag")}
-            name="search"
+            name="search" defaultValue={filters.search}
             placeholder={t("Name or tag")}
             maxLength={100}
           />
-          <input className={field} aria-label={t("Skill")} name="skill" placeholder={t("Skill")} maxLength={80} />
+          <input className={field} aria-label={t("Skill")} name="skill" defaultValue={filters.skill} placeholder={t("Skill")} maxLength={80} />
           <input
             className={field}
             aria-label={t("Experience")}
-            name="experience"
+            name="experience" defaultValue={filters.experience}
             placeholder={t("Experience")}
             maxLength={100}
           />
           <button type="submit" className={button}>{t("Search pool")}</button>
         </form>
+        <FilterPresets area="pool" filters={filters} apply={values=>void load(1,values)}/>
         <p role="status">{busy ? t("Loading…") : status}</p>
         {result?.items.length === 0 && <p>{t("No matching members")}</p>}
         {result?.items.map((m) => (

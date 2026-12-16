@@ -1,4 +1,5 @@
 "use client";
+import { FilterPresets } from "@/features/employer/presentation/FilterPresets";
 
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 
@@ -133,21 +134,22 @@ export default function RecruiterWorkdayPage() {
             <button type="submit" disabled={saving} className="rounded-md bg-emerald-700 px-3 py-2 text-sm font-bold text-white">{t("Save stage limits")}</button>
           </form>}
           {saveError && <p role="alert" className="text-rose-800">{t("Stage limits could not be saved.")}</p>}
-          {data.stageLimits && data.overdueFilters && <form onSubmit={applyFilters} className="flex flex-wrap items-end gap-3">
-            <label className="grid gap-1 text-sm">{t("Job listing")}<select name="listing" className="rounded-md border p-2">
+          {data.stageLimits && data.overdueFilters && <form key={JSON.stringify(filters)} onSubmit={applyFilters} className="flex flex-wrap items-end gap-3">
+            <label className="grid gap-1 text-sm">{t("Job listing")}<select name="listing" defaultValue={filters.listing} className="rounded-md border p-2">
               <option value="">{t("All")}</option>
               {data.overdueFilters.listings.map((listing) => <option key={listing.id} value={listing.id}>{listing.name}</option>)}
             </select></label>
-            <label className="grid gap-1 text-sm">{t("Application stage")}<select name="stage" className="rounded-md border p-2">
+            <label className="grid gap-1 text-sm">{t("Application stage")}<select name="stage" defaultValue={filters.stage} className="rounded-md border p-2">
               <option value="">{t("All")}</option>
               {Object.entries(stages).map(([stage, label]) => <option key={stage} value={stage}>{t(label)}</option>)}
             </select></label>
-            <label className="grid gap-1 text-sm">{t("Recruiter")}<select name="recruiter" className="rounded-md border p-2">
+            <label className="grid gap-1 text-sm">{t("Recruiter")}<select name="recruiter" defaultValue={filters.recruiter} className="rounded-md border p-2">
               <option value="">{t("All")}</option><option value="0">{t("Unassigned")}</option>
               {data.overdueFilters.recruiters.map((recruiter) => <option key={recruiter.id} value={recruiter.id}>{recruiter.name}</option>)}
             </select></label>
             <button type="submit" className="rounded-md border px-3 py-2 text-sm font-semibold">{t("Apply filters")}</button>
           </form>}
+          {data.stageLimits&&data.overdueFilters&&<FilterPresets area="overdue" filters={filters} apply={values=>{setFilters(values);setOverduePage(1);}}/>}
           {data.overduePagination && <p role="status" className="text-sm text-slate-700">{t("Total overdue applications")} {data.overduePagination.total}</p>}
           {data.stageLimits && !data.overdue?.length && <p className="text-sm text-slate-600">{t("No overdue applications.")}</p>}
           <ul className="divide-y divide-slate-100">{data.overdue?.map((item) => <li key={item.applicationId} className="py-2 text-sm">
