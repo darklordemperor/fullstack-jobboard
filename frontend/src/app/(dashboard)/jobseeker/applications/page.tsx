@@ -192,8 +192,8 @@ function ApplicationHistory() {
             <div className="flex items-center gap-2">
               <input
                 type="search"
-                aria-label="Search application history"
-                placeholder="Search job title or cover letter…"
+                aria-label={t("Search application history")}
+                placeholder={t("Search job title or cover letter…")}
                 value={searchInput}
                 maxLength={100}
                 onChange={(event) => changeSearch(event.target.value)}
@@ -210,7 +210,7 @@ function ApplicationHistory() {
               ) : null}
             </div>
             <select
-              aria-label="Filter application history by status"
+              aria-label={t("Filter application history by status")}
               value={status ?? ""}
               onChange={(event) =>
                 changeStatus((event.target.value || undefined) as JobApplicationStatus | undefined)
@@ -274,7 +274,7 @@ function ApplicationHistory() {
 
         {loadFailed ? (
           <div className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-            <p role="alert">Your application history could not be loaded.</p>
+            <p role="alert">{t("Your application history could not be loaded.")}</p>
             <button
               type="button"
               onClick={() => setReloadToken((token) => token + 1)}
@@ -404,7 +404,7 @@ function ApplicationHistory() {
 
           {!isLoading && result && result.pagination.lastPage > 1 ? (
             <nav
-              aria-label="Application history pages"
+              aria-label={t("Application history pages")}
               className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4"
             >
               <button
@@ -416,7 +416,7 @@ function ApplicationHistory() {
                 {t("Previous")}
               </button>
               <span className="text-sm text-slate-600">
-                Page {result.pagination.currentPage} of {result.pagination.lastPage}
+                {t("Page")} {result.pagination.currentPage} {t("of")} {result.pagination.lastPage}
               </span>
               <button
                 type="button"
@@ -433,13 +433,13 @@ function ApplicationHistory() {
 
       <ConfirmActionDialog
         isOpen={pendingWithdrawApplication !== null}
-        title="Withdraw application?"
+        title={t("Withdraw application?")}
         description={
           pendingWithdrawApplication
             ? `Withdraw your application for "${pendingWithdrawApplication.jobListing.title}"? The employer will be notified and this cannot be undone.`
             : "The employer will be notified and this cannot be undone."
         }
-        confirmLabel="Withdraw application"
+        confirmLabel={t("Withdraw application")}
         onCancel={() => setPendingWithdrawApplication(null)}
         onConfirm={async () => {
           const target = pendingWithdrawApplication;

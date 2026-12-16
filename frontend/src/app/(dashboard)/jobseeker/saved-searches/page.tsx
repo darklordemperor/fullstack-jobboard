@@ -224,9 +224,9 @@ export default function SavedSearchesPage() {
       </div>
       <ConfirmActionDialog
         isOpen={toRemove !== null}
-        title="Remove saved search?"
+        title={t("Remove saved search?")}
         description={toRemove ? `Remove “${toRemove.name}” and stop its future digests.` : ""}
-        confirmLabel="Remove search"
+        confirmLabel={t("Remove search")}
         onCancel={() => setToRemove(null)}
         onConfirm={remove}
       />

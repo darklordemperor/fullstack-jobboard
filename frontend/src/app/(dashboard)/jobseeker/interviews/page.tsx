@@ -1,6 +1,6 @@
 "use client";
 
-import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
+import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -26,8 +26,8 @@ const labels: Record<InterviewStatus, string> = {
   no_show: "No-show",
 };
 
-function time(interview: Interview, date = interview.scheduledAt): string {
-  return new Intl.DateTimeFormat("en-GB", {
+function time(language: string, interview: Interview, date = interview.scheduledAt): string {
+  return new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-GB", {
     dateStyle: "full",
     timeStyle: "short",
     timeZone: interview.timezone,
@@ -40,6 +40,7 @@ export default function CandidateInterviewsPage() {
 
 function CandidateInterviews() {
   const t = useJobBoardText();
+  const language = useJobSearchLanguage();
   const params = useSearchParams();
   const [status, setStatus] = useState<InterviewStatus | undefined>(params.get("status") === "scheduled" ? "scheduled" : undefined);
   const [page, setPage] = useState(() => {
@@ -139,7 +140,7 @@ function CandidateInterviews() {
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <select
-              aria-label="Filter interviews by status"
+              aria-label={t("Filter interviews by status")}
               value={status ?? ""}
               onChange={(event) =>
                 filter((event.target.value || undefined) as InterviewStatus | undefined)
@@ -149,7 +150,7 @@ function CandidateInterviews() {
               <option value="">{t("All interviews")}</option>
               {Object.entries(labels).map(([value, label]) => (
                 <option key={value} value={value}>
-                  {label}
+                  {t(label)}
                 </option>
               ))}
             </select>
@@ -173,7 +174,7 @@ function CandidateInterviews() {
             ["No-show", counts.noShow, "no_show"],
           ] as const).map(([label, value, statusFilter]) => (
             <button
-              key={label}
+              key={t(label)}
               type="button"
               onClick={() => filter(statusFilter)}
               className={`rounded-xl border bg-white p-4 text-left shadow-sm transition ${
@@ -182,7 +183,7 @@ function CandidateInterviews() {
                   : "border-slate-200 hover:border-emerald-200"
               }`}
             >
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{t(label)}</p>
               <p className="mt-2 text-2xl font-bold">{value}</p>
             </button>
           ))}
@@ -193,7 +194,7 @@ function CandidateInterviews() {
             role="alert"
             className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700"
           >
-            {error}
+            {t(error)}
           </div>
         ) : null}
 
@@ -236,23 +237,23 @@ function CandidateInterviews() {
                           }`}
                         >
                           {interview.status === "scheduled" && !interview.canCandidateRespond
-                            ? "Time passed"
+                            ? t("Time passed")
                             : interview.status === "scheduled" && interview.rescheduleProposal?.status === "pending"
-                              ? "Awaiting employer response"
-                              : labels[interview.status]}
+                              ? t("Awaiting employer response")
+                              : t(labels[interview.status])}
                         </span>
                       </div>
-                      <p className="mt-2 text-sm text-slate-500">with {interview.employer.name}</p>
+                      <p className="mt-2 text-sm text-slate-500">{t("with")} {interview.employer.name}</p>
                       {interview.noShowAt ? (
                         <p className="mt-2 text-sm text-slate-600">
-                          {t("Outcome recorded")} <time dateTime={interview.noShowAt}>{time(interview, interview.noShowAt)}</time>
+                          {t("Outcome recorded")} <time dateTime={interview.noShowAt}>{time(language, interview, interview.noShowAt)}</time>
                         </p>
                       ) : null}
                       <div className="mt-6 rounded-lg bg-slate-950 p-5 text-white">
                         <p className="text-xs font-bold uppercase tracking-wide text-emerald-300">
                           {t("Local schedule")}
                         </p>
-                        <p className="mt-2 text-lg font-bold">{time(interview)}</p>
+                        <p className="mt-2 text-lg font-bold">{time(language, interview)}</p>
                         <p className="mt-1 text-xs text-slate-300">
                           {interview.timezone} · {interview.durationMinutes} {t("minutes")}
                         </p>
@@ -338,7 +339,7 @@ function CandidateInterviews() {
 
           {!isLoading && result && result.pagination.lastPage > 1 ? (
             <nav
-              aria-label="Interview pages"
+              aria-label={t("Interview pages")}
               className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4"
             >
               <button
@@ -353,7 +354,7 @@ function CandidateInterviews() {
                 {t("Previous")}
               </button>
               <span className="text-sm text-slate-600">
-                Page {result.pagination.currentPage} of {result.pagination.lastPage}
+                {t("Page")} {result.pagination.currentPage} {t("of")} {result.pagination.lastPage}
               </span>
               <button
                 type="button"
@@ -372,9 +373,9 @@ function CandidateInterviews() {
       </div>
       <ConfirmActionDialog
         isOpen={pendingDecline !== null}
-        title="Decline interview?"
-        description="The employer will be notified. Your job application will stay active."
-        confirmLabel="Decline interview"
+        title={t("Decline interview?")}
+        description={t("The employer will be notified. Your job application will stay active.")}
+        confirmLabel={t("Decline interview")}
         tone="danger"
         onCancel={() => setPendingDecline(null)}
         onConfirm={async () => {

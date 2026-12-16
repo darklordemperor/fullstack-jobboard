@@ -1,5 +1,8 @@
 "use client";
 
+import { jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
+import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
+
 import { PrivateFileScanStatus } from "@/features/applications/presentation/components/PrivateFileScanStatus";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -8,9 +11,11 @@ import { manageSavedResumes } from "@/features/applications/composition/applicat
 import type { SavedResume } from "@/features/applications/domain/entities/SavedResume";
 import { toResumeUpload, validateResumeFile } from "@/features/applications/presentation/resumeUpload";
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
 
 export default function ResumeLibraryPage() {
+  const t = useJobBoardText();
+  const language = useJobSearchLanguage();
+  const [filename, setFilename] = useState("");
   const [items, setItems] = useState<SavedResume[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [reload, setReload] = useState(0);
@@ -48,6 +53,7 @@ export default function ResumeLibraryPage() {
       const resume = await manageSavedResumes.upload(await toResumeUpload(file));
       setItems((current) => [resume, ...(current ?? [])]);
       form.reset();
+      setFilename("");
       setNotice("Resume saved.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The resume could not be saved.");
@@ -78,45 +84,49 @@ export default function ResumeLibraryPage() {
     <main className="min-h-screen bg-slate-50 px-5 py-8 text-slate-950 sm:px-8">
       <div className="mx-auto max-w-3xl space-y-5">
         <header>
-          <h1 className="text-3xl font-bold">Resume library</h1>
-          <p className="mt-2 text-slate-700">Save PDFs privately and choose one when you apply for a role.</p>
+          <h1 className="text-3xl font-bold">{t("Resume library")}</h1>
+          <p className="mt-2 text-slate-700">{t("Save PDFs privately and choose one when you apply for a role.")}</p>
         </header>
-        {notice ? <p role="status" className="rounded-lg bg-emerald-50 p-3 font-semibold text-emerald-900">{notice}</p> : null}
-        {error ? <p role="alert" className="rounded-lg bg-rose-50 p-3 text-rose-900">{error}</p> : null}
-        {items === null && !loadFailed ? <p role="status">Loading your resumes…</p> : null}
+        {notice ? <p role="status" className="rounded-lg bg-emerald-50 p-3 font-semibold text-emerald-900">{t(notice)}</p> : null}
+        {error ? <p role="alert" className="rounded-lg bg-rose-50 p-3 text-rose-900">{jobSearchText(language, error, "The resume could not be saved.")}</p> : null}
+        {items === null && !loadFailed ? <p role="status">{t("Loading your resumes…")}</p> : null}
         {loadFailed ? (
           <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <p role="alert">Your library could not be loaded.</p>
+            <p role="alert">{t("Your library could not be loaded.")}</p>
             <button type="button" className="mt-2 font-bold text-emerald-800 underline" onClick={() => {
               setLoadFailed(false);
               setReload((value) => value + 1);
-            }}>Try again</button>
+            }}>{t("Try again")}</button>
           </div>
         ) : null}
         {items !== null ? (
           <>
             <form onSubmit={upload} className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
-              <label htmlFor="library-resume" className="block font-bold">Resume PDF</label>
-              <input id="library-resume" name="resume" type="file" accept=".pdf,application/pdf" required disabled={pending} aria-describedby="library-resume-help" className="block w-full rounded-md border border-slate-300 px-3 py-2 file:mr-3" />
-              <p id="library-resume-help" className="text-sm text-slate-600">Maximum 5 MB.</p>
+              <label htmlFor="library-resume" className="block font-bold">{t("Resume PDF")}</label>
+              <div className="relative flex items-center gap-3 rounded-md border border-slate-300 p-2 focus-within:ring-2 focus-within:ring-emerald-700">
+                <input id="library-resume" name="resume" type="file" accept=".pdf,application/pdf" required disabled={pending} aria-describedby="library-resume-help" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" onChange={event => setFilename(event.target.files?.[0]?.name ?? "")} />
+                <span aria-hidden="true" className="shrink-0 rounded bg-slate-100 px-3 py-2">{t("Choose file")}</span>
+                <span className="truncate">{filename || t("No file chosen")}</span>
+              </div>
+              <p id="library-resume-help" className="text-sm text-slate-600">{t("Maximum 5 MB.")}</p>
               <button type="submit" disabled={pending} className="rounded-md bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60">
-                Save to library
+                {t("Save to library")}
               </button>
             </form>
             <section aria-labelledby="saved-resumes" className="rounded-xl border border-slate-200 bg-white p-5">
-              <h2 id="saved-resumes" className="text-lg font-bold">Saved resumes</h2>
-              {items.length === 0 ? <p className="mt-2 text-sm text-slate-600">You have no saved resumes yet.</p> : (
+              <h2 id="saved-resumes" className="text-lg font-bold">{t("Saved resumes")}</h2>
+              {items.length === 0 ? <p className="mt-2 text-sm text-slate-600">{t("You have no saved resumes yet.")}</p> : (
                 <ul className="mt-2 divide-y divide-slate-200">
                   {items.map((resume) => (
                     <li key={resume.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                       <div className="min-w-0">
                         <p className="font-semibold [overflow-wrap:anywhere]">{resume.originalName}</p>
-                        <p className="text-sm text-slate-600">{Math.max(1, Math.round(resume.size / 1024))} KB · <time dateTime={resume.createdAt}>{dateFormat.format(new Date(resume.createdAt))}</time></p>
+                        <p className="text-sm text-slate-600">{Math.max(1, Math.round(resume.size / 1024))} KB · <time dateTime={resume.createdAt}>{new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-GB", { dateStyle: "medium" }).format(new Date(resume.createdAt))}</time></p>
                       </div>
                       <div className="flex gap-4 text-sm font-bold">
                         <PrivateFileScanStatus status={resume.scanStatus} />
-                        {(!resume.scanStatus || ["clean", "legacy"].includes(resume.scanStatus)) && <a href={manageSavedResumes.downloadUrl(resume.id)} className="text-emerald-800 underline">Download</a>}
-                        <button type="button" disabled={pending} onClick={() => setRemoveTarget(resume)} className="text-rose-800 underline disabled:opacity-60">Remove</button>
+                        {(!resume.scanStatus || ["clean", "legacy"].includes(resume.scanStatus)) && <a href={manageSavedResumes.downloadUrl(resume.id)} className="text-emerald-800 underline">{t("Download")}</a>}
+                        <button type="button" disabled={pending} onClick={() => setRemoveTarget(resume)} className="text-rose-800 underline disabled:opacity-60">{t("Remove")}</button>
                       </div>
                     </li>
                   ))}
@@ -128,9 +138,9 @@ export default function ResumeLibraryPage() {
       </div>
       <ConfirmActionDialog
         isOpen={removeTarget !== null}
-        title="Remove saved resume?"
-        description="Submitted applications and saved drafts keep their own copy."
-        confirmLabel="Remove resume"
+        title={t("Remove saved resume?")}
+        description={t("Submitted applications and saved drafts keep their own copy.")}
+        confirmLabel={t("Remove resume")}
         onConfirm={remove}
         onCancel={() => setRemoveTarget(null)}
       />

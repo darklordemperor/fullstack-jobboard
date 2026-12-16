@@ -2466,3 +2466,17 @@ Batch G baseline is fbf5280.
 **Limitations** — Cross-role browser checks are recorded in L10.
 
 **Commit** — Search for L03 in local history.
+
+### 2026-12-17 · L04 · fix(jobseeker): localize profile, resume and interview controls
+
+**Goal** — Honor the saved locale across candidate pages.
+
+**Changes** — Translate forms, confirmations, status cards, errors and accessible labels. Localize dates and overlay the native file control with a translated filename display.
+
+**Files** — frontend/tests/localePages.test.tsx, frontend/src/app/(dashboard)/jobseeker/applications/page.tsx, frontend/src/app/(dashboard)/jobseeker/career-profile/page.tsx, frontend/src/app/(dashboard)/jobseeker/interviews/page.tsx, frontend/src/app/(dashboard)/jobseeker/resumes/page.tsx, frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx, frontend/src/infrastructure/localization/jobSearchMessages.ts
+
+**Verification** — Both new Thai tests failed before the change. 161 targeted tests and typecheck passed.
+
+**Limitations** — Names, filenames and employer-entered text remain as supplied.
+
+**Commit** — Search for L04 in local history.
