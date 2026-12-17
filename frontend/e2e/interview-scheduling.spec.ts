@@ -167,7 +167,8 @@ test("candidate and employer manage the interview lifecycle across both roles", 
   await workspaceNav.getByRole("link", { name: "My interviews", exact: true }).click();
   await expect(page).toHaveURL(/\/jobseeker\/interviews$/);
   expect((await candidateInterviewsResponse).ok()).toBe(true);
-  await expect(page.locator("span").filter({ hasText: /^Action required$/ })).toBeVisible();
+  const candidateInterview = page.getByRole("article").filter({ hasText: "Local schedule" });
+  await expect(candidateInterview.getByText("Action required", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Add to calendar (.ics)" }).first()).toBeVisible();
   const confirmationResponse = page.waitForResponse(
     (response) =>
@@ -177,18 +178,17 @@ test("candidate and employer manage the interview lifecycle across both roles", 
   );
   await page.getByRole("button", { name: "Confirm attendance" }).click();
   expect((await confirmationResponse).ok()).toBe(true);
-  await expect(page.locator("span").filter({ hasText: /^Confirmed$/ })).toBeVisible();
+  await expect(candidateInterview.getByText("Confirmed", { exact: true })).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
   await expect(page.getByRole("heading", { name: "My interviews" })).toBeVisible();
-  await expect(page.locator("span").filter({ hasText: /^Confirmed$/ })).toBeVisible();
+  await expect(candidateInterview.getByText("Confirmed", { exact: true })).toBeVisible();
   const horizontalOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(horizontalOverflow).toBeLessThanOrEqual(1);
 
-  const candidateInterview = page.getByRole("article").filter({ hasText: "Local schedule" });
   const candidateTime = candidateInterview.locator("p").filter({ hasText: /\d{1,2}:\d{2}/ }).first();
   const originalTime = await candidateTime.innerText();
   const originalCalendar = await saveCalendar(candidateInterview.getByRole("button", { name: "Add to calendar (.ics)" }), "interview-original.ics");

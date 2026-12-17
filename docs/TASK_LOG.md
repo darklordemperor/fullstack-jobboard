@@ -2600,3 +2600,15 @@ Batch G baseline is fbf5280.
 **Verification** — See [Batch L results](BATCH_L_UI.md) for checks and limitations.
 
 **Commit** — Search for L05a in local history.
+
+### 2026-12-17 · L10a · test(interviews): verify attendance on the scheduled interview card
+
+**Goal** — Avoid ambiguity between the status filter and the actual interview badge.
+
+**Changes** — Use the same interview article before and after confirmation and mobile reload. The corrected lifecycle and no-show tests passed on isolated fixtures.
+
+**Files** — frontend/e2e/interview-scheduling.spec.ts
+
+**Verification** — See [Batch L results](BATCH_L_UI.md) for checks and limitations.
+
+**Commit** — Search for L10a in local history.
