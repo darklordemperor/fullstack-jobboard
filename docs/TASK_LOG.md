@@ -2588,3 +2588,15 @@ Batch G baseline is fbf5280.
 **Verification** — See [Batch L results](BATCH_L_UI.md) for checks and limitations.
 
 **Commit** — Search for L09a in local history.
+
+### 2026-12-17 · L05a · fix(locale): translate application status, dates and decisions
+
+**Goal** — Keep application history and employer applicant controls in the chosen language.
+
+**Changes** — Translate dynamic labels, stage actions, and confirmations. Share a locale-aware date formatter. A new Thai option test failed before the fix and passed afterwards along with six related checks.
+
+**Files** — frontend/src/app/(dashboard)/jobseeker/applications/page.tsx, frontend/src/app/(dashboard)/employer/jobs/[id]/applicants/page.tsx, frontend/src/features/applications/presentation/components/ApplicantPipeline.tsx, frontend/src/infrastructure/localization/dashboard.th.json, frontend/tests/applicationHistory.test.tsx, frontend/src/infrastructure/localization/JobSearchLanguageProvider.tsx
+
+**Verification** — See [Batch L results](BATCH_L_UI.md) for checks and limitations.
+
+**Commit** — Search for L05a in local history.

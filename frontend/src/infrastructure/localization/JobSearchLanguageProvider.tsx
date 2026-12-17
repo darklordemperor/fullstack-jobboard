@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 import { jobSearchText } from "./jobSearchMessages";
 
@@ -17,4 +17,12 @@ export function useJobSearchLanguage() {
 export function useJobBoardText() {
   const language = useJobSearchLanguage();
   return useCallback((message: string) => jobSearchText(language, message), [language]);
+}
+
+export function useJobBoardDateFormat() {
+  const language = useJobSearchLanguage();
+  return useMemo(
+    () => new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-GB", { dateStyle: "medium" }),
+    [language],
+  );
 }

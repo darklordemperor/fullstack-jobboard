@@ -1,6 +1,6 @@
 "use client";
 
-import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
+import { useJobBoardText, useJobBoardDateFormat } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { apiClient } from "@/infrastructure/http/apiClient";
 import { useEffect, useState, type FormEvent } from "react";
@@ -11,7 +11,6 @@ import { employerApplicationTransitions } from "@/features/applications/presenta
 
 const pipelineStages: JobApplicationStatus[] = ["submitted", "reviewing", "shortlisted", "hired", "rejected", "withdrawn"];
 const buttonClass = "rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-emerald-800 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:opacity-50";
-const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
 type Assignee = { id: number; name: string };
 
 interface ApplicantPipelineProps {
@@ -59,14 +58,14 @@ export function ApplicantPipeline({ listingId, search, selectedStage, revision, 
   }, [listingId, assigneeAttempt]);
 
   function assigned(application: JobApplication, id: number | null) {
-    setNotice(id ? `Assignment saved for ${application.applicant.name}.` : `Assignment cleared for ${application.applicant.name}.`);
+    setNotice(id ? t("Assignment saved for {name}.").replace("{name}", () => application.applicant.name) : t("Assignment cleared for {name}.").replace("{name}", () => application.applicant.name));
     if (assignedToMe) setAssignmentRevision((value) => value + 1);
   }
 
   async function move(application: JobApplication, nextStage: EmployerManagedJobApplicationStatus) {
     setNotice("");
     if (await onMove(application.id, nextStage)) {
-      setNotice(`${application.applicant.name} moved to ${applicationStatusLabels[nextStage]}.`);
+      setNotice(t("{name} moved to {stage}.").replace("{stage}", t(applicationStatusLabels[nextStage])).replace("{name}", () => application.applicant.name));
       requestAnimationFrame(() => document.getElementById(stageHeadingId(selectedStage ?? nextStage))?.focus());
     }
   }
@@ -93,12 +92,12 @@ export function ApplicantPipeline({ listingId, search, selectedStage, revision, 
           }}>{t("Try again")}</button>
         </div>
       )}
-      <p role="status" className={notice ? "text-sm font-semibold text-emerald-800" : "sr-only"}>{notice}</p>
+      <p role="status" className={notice ? "text-sm font-semibold text-emerald-800" : "sr-only"}>{t(notice)}</p>
       <section aria-label={t("Hiring pipeline")} tabIndex={0} className="grid auto-cols-[minmax(16rem,1fr)] grid-flow-col items-start gap-4 overflow-x-auto rounded-lg pb-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
         {stages.map((stage) => (
           <section key={stage} aria-labelledby={stageHeadingId(stage)} className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
             <h2 tabIndex={-1} id={stageHeadingId(stage)} className="text-base font-bold focus-visible:outline-2 focus-visible:outline-emerald-700">
-              {applicationStatusLabels[stage]}
+              {t(applicationStatusLabels[stage])}
             </h2>
             <StageApplicants
               key={`${listingId}:${search}:${revision}:${assignedToMe}:${assignmentRevision}`}
@@ -131,6 +130,7 @@ interface StageApplicantsProps {
 }
 
 function StageApplicants({ listingId, search, stage, updatingId, onMove, assignedToMe, assignees, onAssigned, selected, comparing, toggle }: StageApplicantsProps) {
+  const dateFormat = useJobBoardDateFormat();
   const t = useJobBoardText();
   const [result, setResult] = useState<JobApplicationPage | null>(null);
   const [failure, setFailure] = useState<"initial" | "more" | null>(null);
@@ -233,7 +233,7 @@ function AssignRecruiter({ application, assignees, onAssigned }: {
   return (
     <form onSubmit={submit} className="space-y-2">
       <label className="grid gap-1 text-xs font-semibold">
-        { `Recruiter for ${application.applicant.name}` }
+        { t("Recruiter for {name}").replace("{name}", () => application.applicant.name) }
         <select className={buttonClass} value={selection} disabled={saving} onChange={(event) => setSelection(event.target.value)}>
           <option value="">{t("Unassigned")}</option>
           {selection && !active && <option value={selection} disabled>{t("Unavailable recruiter")}</option>}
@@ -265,12 +265,12 @@ function MoveApplicant({ application, disabled, onMove }: {
       <select
         value={destination}
         disabled={disabled}
-        aria-label={`Move ${application.applicant.name} to stage`}
+        aria-label={t("Move {name} to stage").replace("{name}", () => application.applicant.name)}
         onChange={(event) => setDestination(event.target.value as EmployerManagedJobApplicationStatus | "")}
         className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 focus-visible:outline-2 focus-visible:outline-emerald-700"
       >
         <option value="">{t("Select stage")}</option>
-        {employerApplicationTransitions[application.status].map((stage) => <option key={stage} value={stage}>{applicationStatusLabels[stage]}</option>)}
+        {employerApplicationTransitions[application.status].map((stage) => <option key={stage} value={stage}>{t(applicationStatusLabels[stage])}</option>)}
       </select>
       <button type="submit" disabled={!destination || disabled} className={buttonClass}>{t("Move")}</button>
     </form>

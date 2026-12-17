@@ -1,6 +1,6 @@
 "use client";
 
-import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
+import { useJobBoardText, useJobBoardDateFormat } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { PrivateFileScanStatus } from "@/features/applications/presentation/components/PrivateFileScanStatus";
 
 import { useEffect, useState } from "react";
@@ -41,6 +41,7 @@ function statusClassName(status: JobApplicationStatus): string {
 }
 
 export default function EmployerApplicantsPage() {
+  const dateFormat = useJobBoardDateFormat();
   const t = useJobBoardText();
   const workspace = useRecruitingWorkspace();
   const params = useParams<{ id: string }>();
@@ -195,7 +196,7 @@ export default function EmployerApplicantsPage() {
             >
               <option value="">{t("All statuses")}</option>
               {Object.entries(statusLabels).map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
+                <option key={value} value={value}>{t(label)}</option>
               ))}
             </select>
             <div className="flex flex-wrap gap-2">
@@ -222,14 +223,14 @@ export default function EmployerApplicantsPage() {
             ["Withdrawn", counts?.withdrawn],
           ] as const).map(([label, value]) => (
             <div key={label} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-bold uppercase text-slate-500">{label}</p>
+              <p className="text-xs font-bold uppercase text-slate-500">{t(label)}</p>
               <p className="mt-2 text-2xl font-bold">{value ?? "—"}</p>
             </div>
           ))}
         </div>
 
-        {error ? <div role="alert" className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</div> : null}
-        {offerError ? <div role="alert" className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{offerError}</div> : null}
+        {error ? <div role="alert" className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{t(error)}</div> : null}
+        {offerError ? <div role="alert" className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{t(offerError)}</div> : null}
 
         <div role="group" aria-label={t("Applicant view")} className="mt-6 flex flex-wrap gap-2">
           {(["table", "pipeline"] as const).map((option) => (
@@ -282,7 +283,7 @@ export default function EmployerApplicantsPage() {
                       {application.applicant.email}
                     </a>
                     <p className="mt-3 text-xs text-slate-500">
-                      {t("Applied")} {new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date(application.appliedAt))}
+                      {t("Applied")} {dateFormat.format(new Date(application.appliedAt))}
                     </p>
                       <Link href={`/employer/applications/${application.id}`} className="mt-3 block text-sm font-bold text-emerald-800 hover:underline">
                         {t("View application")}
@@ -308,7 +309,7 @@ export default function EmployerApplicantsPage() {
 
                   <div>
                     <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${statusClassName(application.status)}`}>
-                      {statusLabels[application.status]}
+                      {t(statusLabels[application.status])}
                     </span>
                     {nextStatuses[application.status].length > 0 ? (
                       <label className="mt-4 block">
@@ -322,7 +323,7 @@ export default function EmployerApplicantsPage() {
                         >
                           <option value="" disabled>{t("Select status")}</option>
                           {nextStatuses[application.status].map((nextStatus) => (
-                            <option key={nextStatus} value={nextStatus}>{statusLabels[nextStatus]}</option>
+                            <option key={nextStatus} value={nextStatus}>{t(statusLabels[nextStatus])}</option>
                           ))}
                         </select>
                       </label>

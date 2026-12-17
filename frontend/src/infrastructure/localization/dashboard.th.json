@@ -400,5 +400,14 @@
   "Job listing template saved.": "บันทึกแม่แบบประกาศงานแล้ว",
   "The job listing template could not be saved.": "บันทึกแม่แบบประกาศงานไม่ได้",
   "This conversation is unavailable in this workspace.": "การสนทนานี้ไม่พร้อมใช้งานในพื้นที่ทำงานนี้",
-  "Opening conversation…": "กำลังเปิดการสนทนา…"
+  "Opening conversation…": "กำลังเปิดการสนทนา…",
+  "Total": "ทั้งหมด",
+  "Application withdrawn.": "ถอนใบสมัครแล้ว",
+  "Your change could not be saved. Refresh and try again.": "บันทึกการเปลี่ยนแปลงไม่ได้ โปรดรีเฟรชแล้วลองอีกครั้ง",
+  "Withdraw your application for \"{title}\"? The employer will be notified and this cannot be undone.": "ต้องการถอนใบสมัครตำแหน่ง “{title}” หรือไม่ ระบบจะแจ้งนายจ้างและคุณจะไม่สามารถยกเลิกการถอนใบสมัครได้",
+  "Assignment saved for {name}.": "บันทึกการมอบหมายสำหรับ {name} แล้ว",
+  "Assignment cleared for {name}.": "ล้างการมอบหมายสำหรับ {name} แล้ว",
+  "{name} moved to {stage}.": "ย้าย {name} ไปยังขั้น {stage} แล้ว",
+  "Recruiter for {name}": "ผู้สรรหาสำหรับ {name}",
+  "Move {name} to stage": "ย้าย {name} ไปยังขั้น"
 }

@@ -2,7 +2,7 @@
 
 import { PrivateFileScanStatus } from "@/features/applications/presentation/components/PrivateFileScanStatus";
 
-import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
+import { useJobBoardText, useJobBoardDateFormat } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -66,6 +66,7 @@ export default function JobseekerApplicationsPage() {
 }
 
 function ApplicationHistory() {
+  const dateFormat = useJobBoardDateFormat();
   const t = useJobBoardText();
   const filters = readApplicationHistoryFilters(useSearchParams());
   const { search, status, page } = filters;
@@ -220,7 +221,7 @@ function ApplicationHistory() {
               <option value="">{t("All statuses")}</option>
               {Object.entries(applicationStatusLabels).map(([value, label]) => (
                 <option key={value} value={value}>
-                  {label}
+                  {t(label)}
                 </option>
               ))}
             </select>
@@ -249,7 +250,7 @@ function ApplicationHistory() {
             ["Closed", counts ? counts.rejected + counts.withdrawn : undefined],
           ] as const).map(([label, value]) => (
             <div key={label} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-bold uppercase text-slate-500">{label}</p>
+              <p className="text-xs font-bold uppercase text-slate-500">{t(label)}</p>
               <p className="mt-2 text-2xl font-bold">{value ?? "—"}</p>
             </div>
           ))}
@@ -260,12 +261,12 @@ function ApplicationHistory() {
             role="alert"
             className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
           >
-            {actionError}
+            {t(actionError)}
           </div>
         ) : null}
         {success ? (
           <div role="status" className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
-            <p ref={successRef} tabIndex={-1}>{success}</p>
+            <p ref={successRef} tabIndex={-1}>{t(success)}</p>
           </div>
         ) : null}
 
@@ -323,7 +324,7 @@ function ApplicationHistory() {
                       </Link>
                       <p className="mt-2 text-sm text-slate-500">
                         {t("Applied")}{" "}
-                        {new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(
+                        {dateFormat.format(
                           new Date(application.appliedAt),
                         )}
                       </p>
@@ -331,7 +332,7 @@ function ApplicationHistory() {
                     <span
                       className={`inline-flex w-fit rounded-full px-3 py-1 text-xs font-bold ${statusClassName(application.status)}`}
                     >
-                      {applicationStatusLabels[application.status]}
+                      {t(applicationStatusLabels[application.status])}
                     </span>
                   </div>
 
@@ -436,8 +437,8 @@ function ApplicationHistory() {
         title={t("Withdraw application?")}
         description={
           pendingWithdrawApplication
-            ? `Withdraw your application for "${pendingWithdrawApplication.jobListing.title}"? The employer will be notified and this cannot be undone.`
-            : "The employer will be notified and this cannot be undone."
+            ? t("Withdraw your application for \"{title}\"? The employer will be notified and this cannot be undone.").replace("{title}", () => pendingWithdrawApplication.jobListing.title)
+            : t("The employer will be notified and this cannot be undone.")
         }
         confirmLabel={t("Withdraw application")}
         onCancel={() => setPendingWithdrawApplication(null)}
@@ -451,10 +452,10 @@ function ApplicationHistory() {
       />
       <ConfirmActionDialog
         isOpen={pendingOfferDecision !== null}
-        title={pendingOfferDecision?.decision === "accept" ? "Accept job offer?" : "Decline job offer?"}
+        title={pendingOfferDecision?.decision === "accept" ? t("Accept job offer?") : t("Decline job offer?")}
         description={pendingOfferDecision?.decision === "accept"
-          ? "The employer will be notified and any open interviews for this application will be cancelled."
-          : "The employer will be notified. Your application will remain shortlisted."}
+          ? t("The employer will be notified and any open interviews for this application will be cancelled.")
+          : t("The employer will be notified. Your application will remain shortlisted.")}
         confirmLabel={pendingOfferDecision?.decision === "accept" ? t("Accept offer") : t("Decline offer")}
         tone={pendingOfferDecision?.decision === "accept" ? "primary" : "danger"}
         onCancel={() => setPendingOfferDecision(null)}
