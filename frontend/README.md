@@ -2,6 +2,14 @@
 
 Next.js frontend for a Job Board application backed by a Laravel 13 REST API. The app uses Laravel Sanctum SPA authentication with cookie-based sessions, not JWT tokens.
 
+## Language and appearance
+
+The EN or TH button shows the active language. Press it to switch between English and Thai. Signed-in users keep their language preference across sessions. The adjacent monitor, sun or moon opens the theme selector. System follows the device setting. The browser stores the selection for one year in the `board-theme` cookie.
+
+On small screens, scroll the workspace tabs horizontally. The current tab scrolls into view. Search results show the matching count above the list, with job tools below it. Job descriptions, names and other user-entered content keep their original wording.
+
+See [Batch L](../docs/BATCH_L_UI.md) for the browser checks and rollout limits.
+
 ## Tech Stack
 
 - Next.js App Router with TypeScript

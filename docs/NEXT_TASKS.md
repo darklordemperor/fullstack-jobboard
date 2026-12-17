@@ -1,5 +1,22 @@
 # JobBoard backlog
 
+## Batch L
+
+**Batch L · 10 of 10 tasks completed locally · 17 December 2026** — [Language, themes and responsive layouts](BATCH_L_UI.md).
+
+| Phase | Task | Scope | Status |
+| --- | --- | --- | --- |
+| 1 | L01 | Remove technical labels and redundant totals | Complete · `cb87787` |
+| 1 | L02 | Restore message contrast | Complete · `2022f6a` |
+| 1 | L03 | Show only the active language on the toggle | Complete · `b319b4e` |
+| 2 | L04 | Translate jobseeker profile, résumé and interview controls | Complete · `39aabc3` |
+| 2 | L05 | Translate recruiter and admin interfaces | Complete · `7c5aff6` |
+| 2 | L06 | Add System, Light and Dark preferences | Complete · `831f236` |
+| 3 | L07 | Compact the account header and mobile tabs | Complete · `cea84e4` |
+| 3 | L08 | Put search filters and matching jobs first | Complete · `b805849` |
+| 3 | L09 | Compact status controls and clarify empty states | Complete · `cba0c08` |
+| 4 | L10 | Check layouts, language changes and visual baselines | Complete · `1790f4b` |
+
 ## Batch K
 
 **Batch K · 10 of 10 tasks completed locally · 16 December 2026** — [Database compatibility and benchmarks](BATCH_K_DATABASES.md). MySQL remains the development default. PostgreSQL runs in an isolated test environment.

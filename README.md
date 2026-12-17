@@ -4,9 +4,9 @@ Full-stack job board project with a Laravel API backend and a Next.js frontend i
 
 ## Current work
 
-**Batch K · 10 of 10 tasks completed locally · 16 December 2026** — [Database compatibility and benchmarks](docs/BATCH_K_DATABASES.md). MySQL remains the development default. PostgreSQL runs in an isolated test environment.
+**Batch L · 10 of 10 tasks completed locally · 17 December 2026** — [Language, themes and responsive layouts](docs/BATCH_L_UI.md).
 
-See the [phase index](docs/NEXT_TASKS.md#batch-k), [task log](docs/TASK_LOG.md#batch-k-progress) and [Batch J performance baseline](docs/BATCH_J_PERFORMANCE.md).
+See the [phase index](docs/NEXT_TASKS.md#batch-l), [task log](docs/TASK_LOG.md#batch-l-progress) and [database comparison](docs/BATCH_K_DATABASES.md). MySQL remains the development default.
 
 ## Current capabilities
 

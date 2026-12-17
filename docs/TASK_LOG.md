@@ -2,6 +2,10 @@
 
 Use this log for work in progress and completed tasks. [Next tasks](NEXT_TASKS.md) lists the proposals. The first two batches are retrospective entries reconstructed from local commits and test results. Dates use Bangkok time.
 
+## Batch L progress
+
+**Batch L · 10 of 10 tasks completed locally · 17 December 2026** — [Language, themes and responsive layouts](BATCH_L_UI.md).
+
 ## Batch K progress
 
 **Batch K · 10 of 10 tasks completed locally · 16 December 2026** — [Database compatibility and benchmarks](BATCH_K_DATABASES.md). MySQL remains the development default. PostgreSQL runs in an isolated test environment.
@@ -2437,7 +2441,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Cross-role browser checks are recorded in L10.
 
-**Commit** — Search for L01 in local history.
+**Commit** — `cb87787`
 
 ### 2026-12-17 · L02 · fix(ui): pair inbox text and surface colors
 
@@ -2451,7 +2455,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Cross-role browser checks are recorded in L10.
 
-**Commit** — Search for L02 in local history.
+**Commit** — `2022f6a`
 
 ### 2026-12-17 · L03 · feat(locale): switch languages with one current-language button
 
@@ -2465,7 +2469,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Cross-role browser checks are recorded in L10.
 
-**Commit** — Search for L03 in local history.
+**Commit** — `b319b4e`
 
 ### 2026-12-17 · L04 · fix(jobseeker): localize profile, resume and interview controls
 
@@ -2479,7 +2483,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Names, filenames and employer-entered text remain as supplied.
 
-**Commit** — Search for L04 in local history.
+**Commit** — `39aabc3`
 
 ### 2026-12-17 · L05 · feat(locale): translate recruiting and administration interfaces
 
@@ -2493,7 +2497,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Dynamic API content and user-written strings can remain in their original language. See L10 for tested scope.
 
-**Commit** — Search for L05 in local history.
+**Commit** — `7c5aff6`
 
 ### 2026-12-17 · L06 · feat(theme): support light, dark and system palettes
 
@@ -2507,7 +2511,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Preference is browser-local. System follows the operating system.
 
-**Commit** — Search for L06 in local history.
+**Commit** — `831f236`
 
 ### 2026-12-17 · L07 · feat(navigation): compact account controls and mobile workspace tabs
 
@@ -2521,7 +2525,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Cross-role browser checks are recorded in L10.
 
-**Commit** — Search for L07 in local history.
+**Commit** — `cea84e4`
 
 ### 2026-12-17 · L08 · feat(search): prioritize filters and matching jobs
 
@@ -2535,7 +2539,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — The default result set can include more jobs. Explicit salary filters remain available.
 
-**Commit** — Search for L08 in local history.
+**Commit** — `b805849`
 
 ### 2026-12-17 · L09 · feat(dashboards): compact status filters and clarify empty inboxes
 
@@ -2549,7 +2553,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — Cross-role browser checks are recorded in L10.
 
-**Commit** — Search for L09 in local history.
+**Commit** — `cba0c08`
 
 ### 2026-12-17 · L10 · test(ui): cover role, theme, language and viewport combinations
 
@@ -2563,7 +2567,7 @@ Batch G baseline is fbf5280.
 
 **Limitations** — These are sampled desktop, tablet and mobile Chromium checks. Full run and gate results are recorded in the report.
 
-**Commit** — Search for L10 in local history.
+**Commit** — `1790f4b`
 
 ### 2026-12-17 · L08a · fix(search): use singular saved job count and verify filter state
 
@@ -2575,7 +2579,7 @@ Batch G baseline is fbf5280.
 
 **Verification** — See [Batch L results](BATCH_L_UI.md) for checks and limitations.
 
-**Commit** — Search for L08a in local history.
+**Commit** — `594d87e`
 
 ### 2026-12-17 · L09a · refactor(interviews): share localized status filters
 
@@ -2587,7 +2591,7 @@ Batch G baseline is fbf5280.
 
 **Verification** — See [Batch L results](BATCH_L_UI.md) for checks and limitations.
 
-**Commit** — Search for L09a in local history.
+**Commit** — `f813f18`
 
 ### 2026-12-17 · L05a · fix(locale): translate application status, dates and decisions
 
@@ -2599,7 +2603,7 @@ Batch G baseline is fbf5280.
 
 **Verification** — See [Batch L results](BATCH_L_UI.md) for checks and limitations.
 
-**Commit** — Search for L05a in local history.
+**Commit** — `07b0959`
 
 ### 2026-12-17 · L10a · test(interviews): verify attendance on the scheduled interview card
 
@@ -2611,4 +2615,16 @@ Batch G baseline is fbf5280.
 
 **Verification** — See [Batch L results](BATCH_L_UI.md) for checks and limitations.
 
-**Commit** — Search for L10a in local history.
+**Commit** — `78487d7`
+
+### 2026-12-17 · L10-report · docs(ui): record Batch L checks and rollout limits
+
+**Goal** — Record completed phases, evidence, and verification boundaries.
+
+**Changes** — Link the ten task commits and four follow-ups, list affected files and document language and theme settings.
+
+**Files** — README.md, docs/BATCH_L_UI.md, docs/NEXT_TASKS.md, frontend/README.md
+
+**Verification** — See [Batch L results](BATCH_L_UI.md) for checks and limitations.
+
+**Commit** — Search for L10-report in local history.
