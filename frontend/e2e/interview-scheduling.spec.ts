@@ -133,8 +133,8 @@ test("candidate and employer manage the interview lifecycle across both roles", 
     "true",
   );
   await page.getByRole("button", { name: /Saved only/ }).click();
-  await expect(page.getByText("Saved jobs view")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "1 saved jobs" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Saved only/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "1 saved job", exact: true })).toBeVisible();
 
   await page.goto(`/jobseeker/browse/${jobId}`);
   await expect(page.getByRole("status")).toContainText("Application on file");

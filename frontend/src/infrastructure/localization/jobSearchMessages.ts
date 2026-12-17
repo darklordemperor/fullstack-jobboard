@@ -1154,7 +1154,8 @@ export function jobSearchText(language: JobSearchLanguage, text: string, fallbac
 export function jobResultCount(language: JobSearchLanguage, count: number, saved = false): string {
   const formatted = new Intl.NumberFormat(language).format(count);
   if (language === "th") return saved ? `บันทึกไว้ ${formatted} ตำแหน่ง` : `พบ ${formatted} ตำแหน่ง`;
-  return saved ? `${formatted} saved jobs` : `${formatted} matching ${count === 1 ? "job" : "jobs"}`;
+  const noun = count === 1 ? "job" : "jobs";
+  return `${formatted} ${saved ? "saved" : "matching"} ${noun}`;
 }
 
 export function jobPageNumber(language: JobSearchLanguage, page: number, lastPage: number): string {

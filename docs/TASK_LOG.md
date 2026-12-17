@@ -2564,3 +2564,15 @@ Batch G baseline is fbf5280.
 **Limitations** — These are sampled desktop, tablet and mobile Chromium checks. Full run and gate results are recorded in the report.
 
 **Commit** — Search for L10 in local history.
+
+### 2026-12-17 · L08a · fix(search): use singular saved job count and verify filter state
+
+**Goal** — Fix the stale heading assertion found in the full Chromium run.
+
+**Changes** — Check the pressed filter and the visible count. Use the singular noun for one saved job.
+
+**Files** — frontend/e2e/interview-scheduling.spec.ts, frontend/src/infrastructure/localization/jobSearchMessages.ts
+
+**Verification** — See [Batch L results](BATCH_L_UI.md) for checks and limitations.
+
+**Commit** — Search for L08a in local history.
