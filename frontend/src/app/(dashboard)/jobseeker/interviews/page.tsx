@@ -12,6 +12,7 @@ import {
   listCandidateInterviews,
 } from "@/features/interviews/composition/interviewDependencies";
 import type { Interview, InterviewPage, InterviewStatus } from "@/features/interviews/domain/entities/Interview";
+import { InterviewStatusFilters } from "@/features/interviews/presentation/components/InterviewStatusFilters";
 import { InterviewCalendarButton } from "@/features/interviews/presentation/components/InterviewCalendarButton";
 import { InterviewScheduleChange } from "@/features/interviews/presentation/components/InterviewScheduleChange";
 import { InterviewRescheduleProposalPanel } from "@/features/interviews/presentation/components/InterviewRescheduleProposalPanel";
@@ -163,34 +164,12 @@ function CandidateInterviews() {
           </div>
         </header>
 
-        {counts.total > 0 && (
-          <div className="mt-5 flex flex-wrap gap-2">
-            {([
-              ["All interviews", counts.total, undefined],
-              ["Awaiting confirmation", counts.scheduled, "scheduled"],
-              ["Confirmed", counts.confirmed, "confirmed"],
-              ["Completed", counts.completed, "completed"],
-              ["Cancelled", counts.cancelled, "cancelled"],
-              ["Declined", counts.declined, "declined"],
-              ["No-show", counts.noShow, "no_show"],
-            ] as const).map(([label, value, statusFilter]) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={status === statusFilter}
-                onClick={() => filter(statusFilter)}
-                className={`inline-flex min-h-10 items-center gap-2 rounded-full border bg-white px-3 py-2 transition ${
-                  status === statusFilter
-                    ? "border-emerald-500 ring-2 ring-emerald-100"
-                    : "border-slate-200 hover:border-emerald-200"
-                }`}
-              >
-                <p className="text-sm font-medium text-slate-700">{t(label)}</p>
-                <p className="text-sm font-bold tabular-nums">{value}</p>
-              </button>
-            ))}
-          </div>
-        )}
+        <InterviewStatusFilters
+          counts={counts}
+          status={status}
+          scheduledLabel="Awaiting confirmation"
+          filter={filter}
+        />
 
         {error ? (
           <div

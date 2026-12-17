@@ -2576,3 +2576,15 @@ Batch G baseline is fbf5280.
 **Verification** — See [Batch L results](BATCH_L_UI.md) for checks and limitations.
 
 **Commit** — Search for L08a in local history.
+
+### 2026-12-17 · L09a · refactor(interviews): share localized status filters
+
+**Goal** — Resolve the duplicated status controls identified by SonarQube.
+
+**Changes** — Share the filter buttons while retaining separate scheduled labels.
+
+**Files** — frontend/src/app/(dashboard)/employer/interviews/page.tsx, frontend/src/app/(dashboard)/jobseeker/interviews/page.tsx, frontend/src/features/interviews/presentation/components/InterviewStatusFilters.tsx
+
+**Verification** — See [Batch L results](BATCH_L_UI.md) for checks and limitations.
+
+**Commit** — Search for L09a in local history.
