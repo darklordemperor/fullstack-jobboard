@@ -2856,3 +2856,15 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Files** — AdminRouteAccessTest
 
 **Verification** — Every hosted check passed on `704ed8c`. The review covered secrets, destructive migrations, SQL built from user input, unescaped HTML, public routes and workflow permissions. It did not read all 920 files line by line.
+
+### 2026-12-23 · N03 · Dependency updates
+
+**Status** — Completed, starts once merged
+
+**Goal** — Hear about updates early, and stop builds from changing without a commit.
+
+**Changes** — Dependabot checks PHP and npm packages, Docker images and GitHub Actions every Monday. Small updates arrive together and major versions separately. Mailpit is pinned to 1.35.0 instead of `latest`.
+
+**Files** — .github/dependabot.yml, the main, staging rehearsal and staging release Compose files
+
+**Follow-up** — GitHub only reads this file from `main`, so errors in it would show up after the merge. The Playwright image must match the npm package version, so update both together.
