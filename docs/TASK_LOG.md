@@ -2642,3 +2642,19 @@ Batch G baseline is fbf5280.
 **Limitations** — Sample PDFs repeat. The demo uses local Docker images and the same backend source and dependencies as the isolated test setup. Browser checks sampled visible states and API responses. No production data or outgoing email.
 
 **Commit** — Pending.
+
+### 2026-12-23 · Workspace deadlock retry
+
+**Status** — Completed locally
+
+**Goal** — Employer writes that lose a database deadlock should be retried instead of returning a 500 response.
+
+**Changes** — `RecruitingWorkspaceAccess` wraps employer writes in a transaction with three attempts, but the router rendered a deadlock into a response before the transaction could see it. The middleware now rethrows deadlocks and lock timeouts so the whole request is rolled back and retried. Other errors are unchanged. No API or schema change.
+
+**Files** — backend/app/Http/Middleware/RecruitingWorkspaceAccess.php, backend/tests/Unit/RecruitingWorkspaceRetryTest.php, backend/tests/Integration/JobWorkflowConcurrencyTest.php
+
+**Verification** — Before the fix, a real MySQL 8.0 deadlock returned 500 and the request ran once. Afterwards the isolated SQLite suite passed 259 tests with one optional benchmark skipped, run as six parallel shards. All seven MySQL concurrency tests passed on an in-memory database. An earlier MySQL run on a busy disk had one failure in the last hiring slot test, which reached its ten-second startup limit. It passed alone and in the full rerun. Pint passed. Sonar analysis was not run.
+
+**Follow-up** — A lock wait timeout is also retried, so a blocked request can wait up to three times the MySQL timeout. Account closure and interview changes still take their locks in opposite orders.
+
+**Commit** — Search for "retry deadlocked employer writes" in local history.

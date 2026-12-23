@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Domain\JobListings\Repositories\RecruitingTeamRepository;
 use App\Support\ApiResponse;
 use Closure;
+use Illuminate\Database\DetectsConcurrencyErrors;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Psr\Clock\ClockInterface;
@@ -12,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 final readonly class RecruitingWorkspaceAccess
 {
+    use DetectsConcurrencyErrors;
+
     public const string HEADER = 'X-Recruiting-Workspace';
 
     public function __construct(private RecruitingTeamRepository $teams, private ClockInterface $clock) {}
@@ -50,6 +53,11 @@ final readonly class RecruitingWorkspaceAccess
             }
             $request->attributes->set('recruitingEmployerId', $ownerId);
             $response = $next($request);
+
+            // The router renders exceptions into responses, so rethrow deadlocks for the transaction to retry.
+            if ($write && isset($response->exception) && $this->causedByConcurrencyError($response->exception)) {
+                throw $response->exception;
+            }
 
             if ($write && $response->isSuccessful()) {
                 $id = $route?->parameter('jobApplication') ?? $route?->parameter('interview') ?? $route?->parameter('jobListing');

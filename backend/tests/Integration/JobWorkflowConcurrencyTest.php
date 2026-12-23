@@ -183,6 +183,66 @@ test('an overlapping interview can only be booked once when a participant is sha
         ->and($interviews->first()->status)->toBe(InterviewStatus::Scheduled);
 })->with(['same employer' => 'employer', 'same candidate' => 'candidate']);
 
+test('an employer write chosen as the deadlock victim is retried and completes', function () {
+    $application = JobApplication::factory()->status(JobApplicationStatus::Shortlisted)->create();
+    $interview = Interview::factory()->for($application)->create();
+    $worker = new Process(
+        [PHP_BINARY, base_path('tests/Support/run-api-request.php')],
+        base_path(),
+        input: json_encode([
+            'uri' => "/api/v1/employer/applications/{$application->id}/status",
+            'method' => 'PATCH',
+            'token' => $application->jobListing->employer->createToken('reject')->plainTextToken,
+            'payload' => ['status' => 'rejected'],
+        ], JSON_THROW_ON_ERROR),
+        timeout: 25,
+    );
+
+    try {
+        DB::beginTransaction();
+
+        try {
+            // InnoDB rolls back the transaction with fewer changes, so these rows make the request the victim.
+            DB::table('cache')->insert(array_map(
+                fn (int $row): array => ['key' => "deadlock-weight-{$row}", 'value' => '', 'expiration' => 0],
+                range(1, 200),
+            ));
+            DB::table('interviews')->lockForUpdate()->find($interview->id, ['id']);
+            $worker->start();
+
+            $deadline = hrtime(true) + 10_000_000_000;
+            do {
+                $waiting = (int) DB::selectOne('
+                    SELECT COUNT(*) AS waiting FROM performance_schema.data_lock_waits
+                    WHERE BLOCKING_THREAD_ID = PS_CURRENT_THREAD_ID()
+                ')->waiting;
+                if ($waiting === 0) {
+                    expect($worker->isRunning())->toBeTrue($worker->getOutput().$worker->getErrorOutput());
+                    usleep(25_000);
+                }
+            } while ($waiting === 0 && hrtime(true) < $deadline);
+            expect($waiting)->toBeGreaterThan(0, 'The request must hold the application lock and wait for the interview.');
+
+            // The request holds this row, so acquiring it here proves the request lost the deadlock.
+            expect(DB::table('job_applications')->lockForUpdate()->find($application->id, ['id']))->not->toBeNull();
+        } finally {
+            DB::rollBack();
+        }
+
+        expect($worker->wait())->toBe(0, $worker->getErrorOutput());
+        $response = json_decode($worker->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+    } finally {
+        if ($worker->isRunning()) {
+            $worker->stop(1);
+        }
+    }
+
+    expect($response['status'])->toBe(200)
+        ->and($application->refresh()->status)->toBe(JobApplicationStatus::Rejected)
+        ->and($interview->refresh()->status)->toBe(InterviewStatus::Cancelled);
+    $this->assertDatabaseCount('recruiting_team_activity', 1);
+});
+
 test('only one applicant can claim the last hiring slot and the listing closes', function () {
     $listing = JobListing::factory()->published()->create(['hiring_target' => 1]);
     $applications = JobApplication::factory()->for($listing)->status(JobApplicationStatus::Shortlisted)->count(2)->create();
