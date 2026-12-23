@@ -15,6 +15,23 @@ final class RecruiterAvailability
         return $rules === null ? null : json_decode($rules, true, flags: JSON_THROW_ON_ERROR);
     }
 
+    /**
+     * @param  list<int>  $employers
+     * @return array<int, array<string, mixed>|null>
+     */
+    public function rulesFor(array $employers, bool $lock = false): array
+    {
+        $rows = DB::table('recruiter_availability')->whereIn('user_id', $employers)->orderBy('user_id')
+            ->when($lock, fn ($query) => $query->lockForUpdate())->pluck('rules', 'user_id');
+        $rules = [];
+        foreach ($employers as $employer) {
+            $raw = $rows->get($employer);
+            $rules[$employer] = $raw === null ? null : json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
+        }
+
+        return $rules;
+    }
+
     public function save(int $employer, array $rules): void
     {
         DB::table('recruiter_availability')->upsert([
@@ -24,9 +41,50 @@ final class RecruiterAvailability
 
     public function allows(int $employer, string $time, int $minutes, ?array $rules, ?int $ignoreInterview = null, bool $lock = false): bool
     {
-        if ($rules === null) {
-            return true;
+        return $this->allowsMembers($employer, $time, $minutes, [$rules], $ignoreInterview, $lock)[0];
+    }
+
+    /**
+     * Check several recruiters' rules against the workspace interviews with one query.
+     *
+     * @param  array<int, array<string, mixed>|null>  $rules
+     * @return array<int, bool>
+     */
+    public function allowsMembers(int $employer, string $time, int $minutes, array $rules, ?int $ignoreInterview = null, bool $lock = false): array
+    {
+        $allowed = $windows = [];
+        foreach ($rules as $member => $rule) {
+            $window = $rule === null ? null : $this->bufferedWindow($time, $minutes, $rule);
+            $allowed[$member] = $rule === null || $window !== null;
+            if ($window !== null) {
+                $windows[$member] = $window;
+            }
         }
+        if ($windows === []) {
+            return $allowed;
+        }
+
+        $interviews = DB::table('interviews')->where('employer_id', $employer)
+            ->whereIn('status', ['scheduled', 'confirmed'])
+            ->when($ignoreInterview !== null, fn ($query) => $query->where('id', '!=', $ignoreInterview))
+            ->where('scheduled_at', '<', max(array_column($windows, 1)))
+            ->where('scheduled_at', '>', min(array_column($windows, 0))->subHours(8))
+            ->when($lock, fn ($query) => $query->lockForUpdate())
+            ->get(['scheduled_at', 'duration_minutes'])->map(function ($interview): array {
+                $start = CarbonImmutable::parse($interview->scheduled_at, 'UTC');
+
+                return [$start, $start->addMinutes($interview->duration_minutes)];
+            });
+        foreach ($windows as $member => [$lower, $upper]) {
+            $allowed[$member] = $interviews->doesntContain(fn (array $busy): bool => $busy[0]->isBefore($upper) && $busy[1]->isAfter($lower));
+        }
+
+        return $allowed;
+    }
+
+    /** @return array{CarbonImmutable, CarbonImmutable}|null */
+    private function bufferedWindow(string $time, int $minutes, array $rules): ?array
+    {
         $start = CarbonImmutable::parse($time, 'UTC')->setTimezone($rules['timezone']);
         $end = $start->addMinutes($minutes);
         if (! in_array($start->dayOfWeekIso, $rules['weekdays'], true)
@@ -34,20 +92,10 @@ final class RecruiterAvailability
             || ! $start->isSameDay($end)
             || $start->format('H:i') < $rules['opensAt']
             || $end->format('H:i:s') > $rules['closesAt'].':00') {
-            return false;
+            return null;
         }
 
-        $lower = $start->utc()->subMinutes($rules['bufferMinutes']);
-        $upper = $end->utc()->addMinutes($rules['bufferMinutes']);
-
-        return DB::table('interviews')->where('employer_id', $employer)
-            ->whereIn('status', ['scheduled', 'confirmed'])
-            ->when($ignoreInterview !== null, fn ($query) => $query->where('id', '!=', $ignoreInterview))
-            ->where('scheduled_at', '<', $upper)->where('scheduled_at', '>', $lower->subHours(8))
-            ->when($lock, fn ($query) => $query->lockForUpdate())
-            ->get(['scheduled_at', 'duration_minutes'])->doesntContain(
-                fn ($interview) => CarbonImmutable::parse($interview->scheduled_at, 'UTC')->addMinutes($interview->duration_minutes)->isAfter($lower),
-            );
+        return [$start->utc()->subMinutes($rules['bufferMinutes']), $end->utc()->addMinutes($rules['bufferMinutes'])];
     }
 
     public function ensureForApplication(int $application, int $employer, \DateTimeImmutable $time, int $minutes, ?int $ignoreInterview = null): void

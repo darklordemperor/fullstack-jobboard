@@ -64,6 +64,7 @@ final readonly class AssignmentEscalation
         }
         $loads = self::loads($owner);
         usort($members, fn ($a, $b) => ($loads[$a] ?? 0) <=> ($loads[$b] ?? 0));
+        $available = $this->availability->allowsMembers($owner, $now->toIso8601String(), 1, $this->availability->rulesFor($members));
         $full = 0;
         foreach ($members as $member) {
             if (isset($caps[$member]) && ($loads[$member] ?? 0) >= $caps[$member]) {
@@ -71,7 +72,7 @@ final readonly class AssignmentEscalation
 
                 continue;
             }
-            if (! $this->availability->allows($owner, $now->toIso8601String(), 1, $this->availability->rules($member))) {
+            if (! $available[$member]) {
                 continue;
             }
             $this->decision($application, $owner, 'Least active workload', $now, $member, $loads[$member] ?? 0);

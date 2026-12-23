@@ -27,13 +27,8 @@ final readonly class WorkloadRebalance
                 throw new \DomainException('Workspace unavailable.');
             }
             $loads = array_replace(array_fill_keys(array_keys($names), 0), array_count_values($rows->pluck('assigned_recruiter_id')->all()));
-            $available = $rules = [];
-            foreach ($names as $member => $name) {
-
-                $raw = DB::table('recruiter_availability')->where('user_id', $member)->lockForUpdate()->value('rules');
-                $rules[$member] = $raw ? json_decode($raw, true, flags: JSON_THROW_ON_ERROR) : null;
-                $available[$member] = $this->availability->allows($owner, $now->toIso8601String(), 1, $rules[$member], lock: true);
-            }
+            $rules = $this->availability->rulesFor(array_keys($names), lock: true);
+            $available = $this->availability->allowsMembers($owner, $now->toIso8601String(), 1, $rules, lock: true);
             if ($date) {
                 $forecast = (new RecruiterForecast)->days($owner, $this->teams->applicationAssignees($owner), 30);
                 if (! in_array($date, array_column($forecast, 'date'), true)) {

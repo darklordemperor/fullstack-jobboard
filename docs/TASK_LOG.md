@@ -2658,3 +2658,63 @@ Batch G baseline is fbf5280.
 **Follow-up** — A lock wait timeout is also retried, so a blocked request can wait up to three times the MySQL timeout. Account closure and interview changes still take their locks in opposite orders.
 
 **Commit** — Search for "retry deadlocked employer writes" in local history.
+
+## 2026-12-23 · Batch M · Reliability, structure and release readiness
+
+Backend checks ran in throwaway containers: SQLite in memory for the main suite and MySQL 8.0 on tmpfs for the race tests. No development database was used. Sonar analysis was not run.
+
+### 2026-12-23 · M01 · Hosted CI
+
+**Status** — In progress
+
+**Goal** — Back up the local commits and get every hosted check passing.
+
+**Changes** — Pushed the branch after scanning the unpushed commits for secrets. The first run failed on newly published dependency advisories. Updated the indirect `es-toolkit` (1.46.1 to 1.54.0) and `vite` (6.4.5 to 6.4.6) inside their allowed ranges, and the test-only `jsdom` from 26.1.0 to 27.0.1, the first version with a patched `parse5`. The newer `jsdom` reports hidden spans as inline, which made Testing Library join their text to the visible label, so three components now keep the space outside the hidden text. The visible text is unchanged.
+
+**Files** — frontend/package.json, frontend/package-lock.json, templates/page.tsx, resume-retention/page.tsx, RecruitingRounds.tsx
+
+**Verification** — Both `npm audit` commands from CI pass. All 974 frontend tests, lint, type checking and the production build pass.
+
+**Follow-up** — Hosted results are recorded when the batch is pushed.
+
+### 2026-12-23 · M02 · One lock order
+
+**Status** — Completed locally
+
+**Goal** — Prevent deadlocks between account closure, interviews, assignment and submissions instead of relying on retries.
+
+**Changes** — Writes now take locks in this order: reassignment plan, assignment rule, team membership, application, listing, then accounts by ID. Account closure locks applications before the candidate. Workspace permission checks lock only the membership, not the owner's account. Assignment locks the membership and application before the recruiter. Submissions lock both accounts by ID. Scheduled reassignments recheck the owner after the applications are locked. No API or schema change.
+
+**Files** — EloquentCandidateAccountClosure, EloquentJobApplicationRepository, EloquentRecruitingTeamRepository, WorkloadRebalance, AssignmentEscalation, ScheduledReassignments, ManageApplicationAssignment, backend/tests/Integration/LockOrderTest.php, backend/tests/Support/run-api-request.php, backend/phpunit.mysql.xml
+
+**Verification** — Six new MySQL tests hold one row and require the later row to stay free. Five failed before the change and all pass after it. The full race suite and the main suite pass.
+
+**Follow-up** — Two simultaneous schedules in one workspace with no pending plan can still deadlock on a gap lock. The transaction retries it. The order was checked on MySQL only.
+
+### 2026-12-23 · M03 · Duplicate recruiter notes
+
+**Status** — Completed locally
+
+**Goal** — A double click or a retry after a lost response should not save the same note twice.
+
+**Changes** — Notes accept an optional `clientKey`, unique per application and author. Repeating a key returns the saved note, and reusing it for different text returns 422. The form keeps its key until the save succeeds or the text changes. Added a nullable column and unique index.
+
+**Files** — ManageRecruiterNotes, EloquentRecruiterNoteRepository, RecruiterNoteController, CreateRecruiterNoteRequest, the 2026_12_23_000001 migration, openapi.json, RecruiterNotes.tsx, LaravelRecruiterNoteRepository.ts and their tests
+
+**Verification** — An API test covers retries, conflicts and requests without a key. A MySQL test sends the same note twice in parallel and finds one row. A frontend test checks that a retry reuses the key.
+
+**Follow-up** — Requests without a key still create a note each time, so tabs opened before deployment keep working. A repeated request is still listed in the team activity log. Run the migration before deploying the frontend.
+
+### 2026-12-23 · M04 · Query growth checks
+
+**Status** — Completed locally
+
+**Goal** — Catch N+1 queries automatically and remove the ones in workload planning.
+
+**Changes** — Lazy loading now throws outside production. Workload previews and automatic assignment read all recruiters' availability with one query and the workspace interviews with one more, instead of up to two queries per recruiter. The assignment rules and results are unchanged.
+
+**Files** — AppServiceProvider, RecruiterAvailability, WorkloadRebalance, AssignmentEscalation, backend/tests/Feature/QueryCountTest.php
+
+**Verification** — Twelve lists are measured with a few rows and again with more, and must use the same number of queries. Against the old workload code the preview test fails with 24 queries instead of 12. The main suite found no lazy loading.
+
+**Follow-up** — The tests cover the main lists, not every endpoint. Applying a workload plan still writes one application at a time.

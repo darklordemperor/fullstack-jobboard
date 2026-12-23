@@ -86,6 +86,7 @@ use App\Models\JobListing;
 use App\Models\User;
 use App\Support\SystemClock;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Channels\DatabaseChannel;
 use Illuminate\Queue\Events\JobFailed;
@@ -151,6 +152,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Model::preventLazyLoading(! $this->app->isProduction());
+
         $invalidate = JobRecommendations::invalidate(...);
         JobListing::saved($invalidate);
         JobListing::deleted($invalidate);
