@@ -2932,3 +2932,15 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Verification** — A server error and a failed job each arrive without private details. Warnings stay out. With a revoked address or a hanging Slack, the visitor still gets the normal error page in under five seconds.
 
 **Follow-up** — Not tested against the real Slack, which needs the owner's webhook address.
+
+### 2026-12-23 · N08 · Faster workload plans
+
+**Status** — Completed
+
+**Goal** — Apply a workload plan without separate database work for each application.
+
+**Changes** — The plan already locks and checks everything it changes, so assignments, history and activity are now written in batches. The records stay the same.
+
+**Files** — WorkloadRebalance, both repositories and their interfaces, QueryCountTest
+
+**Verification** — Applying a plan takes the same number of queries for 2 and 20 applications. The previous code went from 25 to 169. Full backend suite: 292 passed, 1 skipped. MySQL 8.4 race tests: 14 passed.

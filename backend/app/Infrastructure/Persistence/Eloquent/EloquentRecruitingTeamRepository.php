@@ -183,6 +183,16 @@ final class EloquentRecruitingTeamRepository implements RecruitingTeamRepository
         ]);
     }
 
+    public function recordMany(int $ownerId, int $actorId, string $actorName, array $actions, DateTimeImmutable $at): void
+    {
+        foreach (array_chunk($actions, 500, true) as $chunk) {
+            DB::table('recruiting_team_activity')->insert(array_map(fn (int $subjectId, string $action): array => [
+                'owner_id' => $ownerId, 'actor_id' => $actorId, 'actor_name' => $actorName,
+                'action' => $action, 'subject_id' => $subjectId, 'created_at' => $at,
+            ], array_keys($chunk), $chunk));
+        }
+    }
+
     private function sharedWorkspaces(): Builder
     {
         return DB::table('recruiting_team_members as members')->join('users as owners', 'owners.id', '=', 'members.owner_id')

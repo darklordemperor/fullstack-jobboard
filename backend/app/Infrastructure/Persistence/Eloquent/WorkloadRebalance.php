@@ -2,14 +2,15 @@
 
 namespace App\Infrastructure\Persistence\Eloquent;
 
-use App\Application\JobApplications\UseCases\ManageApplicationAssignment;
+use App\Application\JobApplications\Exceptions\JobApplicationNotFound;
+use App\Domain\JobApplications\Repositories\JobApplicationRepository;
 use App\Domain\JobListings\Repositories\RecruitingTeamRepository;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 final readonly class WorkloadRebalance
 {
-    public function __construct(private RecruitingTeamRepository $teams, private RecruiterAvailability $availability, private ManageApplicationAssignment $assignment) {}
+    public function __construct(private RecruitingTeamRepository $teams, private RecruiterAvailability $availability, private JobApplicationRepository $applications) {}
 
     public function plan(int $owner, array $excluded, ?string $token, ?string $date = null, bool $scheduled = false): array
     {
@@ -72,10 +73,11 @@ final readonly class WorkloadRebalance
                 if (! hash_equals($version, $token)) {
                     throw new \DomainException('Preview changed.');
                 }
-                foreach ($moves as $move) {
-                    $this->assignment->assign($move['id'], $owner, $owner, $move['target'], $scheduled ? 'scheduled' : 'rebalance');
-                    $this->teams->record($owner, $owner, $names[$owner], 'applications.rebalanced.'.$move['target'], $move['id'], $now);
+                // Members, applications and accounts are locked above, and every target is an active recruiter.
+                if (! $this->applications->assignRecruiters(array_column($moves, 'target', 'id'), $owner, $owner, $scheduled ? 'scheduled' : 'rebalance')) {
+                    throw new JobApplicationNotFound;
                 }
+                $this->teams->recordMany($owner, $owner, $names[$owner], array_map(fn (array $move): string => 'applications.rebalanced.'.$move['target'], array_column($moves, null, 'id')), $now);
             }
 
             $totals = [];

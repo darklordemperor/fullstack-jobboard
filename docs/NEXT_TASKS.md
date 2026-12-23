@@ -13,7 +13,7 @@ Started 23 December 2026 · Release safety, current runtimes and interface polis
 | 5 | N05 | Send test coverage to SonarCloud | Ready · owner setup needed |
 | 6 | N06 | Move from Node 20 and MySQL 8.0 to supported versions | Complete |
 | 7 | N07 | Prove error alerts are delivered, using a local stand-in for Slack | Complete |
-| 8 | N08 | Apply workload plans in batches instead of one application at a time | Planned |
+| 8 | N08 | Apply workload plans in batches instead of one application at a time | Complete |
 | 9 | N09 | One shared set of loading skeletons, used on every page that loads data | Planned |
 | 10 | N10 | Split the largest pages and controllers | Planned |
 | 11 | N11 | Practise the full release on a PC and in CI, including automatic rollback | Planned |

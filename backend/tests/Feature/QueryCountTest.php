@@ -75,3 +75,30 @@ test('the query count of a list does not grow with its rows', function (string $
     'recruiter workday' => ['employer', 'GET', 'employer/workday', fn ($user, $listing, $n) => addRecruiters($user, $n)],
     'workload preview' => ['employer', 'POST', 'employer/workday/rebalance', fn ($user, $listing, $n) => addRecruiters($user, $n)],
 ]);
+
+test('applying a workload plan takes the same queries for few and many applications', function () {
+    $this->travelTo(now('UTC')->setTime(12, 0));
+    $listing = JobListing::factory()->published()->create();
+    $owner = $listing->employer;
+    addRecruiters($owner, 2);
+    $this->actingAs($owner)->putJson('/api/v1/employer/workday/assignment', ['hours' => 1, 'automatic' => false, 'enabled' => true, 'capacities' => [$owner->id => 0]])->assertOk();
+    $apply = function (int $count) use ($listing, $owner): int {
+        $ids = JobApplication::factory()->for($listing)->count($count)->create()
+            ->each(fn ($application) => $application->forceFill(['assigned_recruiter_id' => $owner->id, 'updated_at' => now()->subDay()])->save())->modelKeys();
+        $plan = $this->postJson('/api/v1/employer/workday/rebalance', ['excluded' => []])->assertJsonCount($count, 'data.moves')->json('data');
+        [$queries] = countQueries(fn () => $this->postJson('/api/v1/employer/workday/rebalance', ['excluded' => [], 'token' => $plan['token']])->assertOk());
+
+        foreach ($plan['moves'] as $move) {
+            $this->assertDatabaseHas('job_applications', ['id' => $move['id'], 'assigned_recruiter_id' => $move['target'], 'assigned_by_id' => $owner->id, 'updated_at' => now()]);
+            $this->assertDatabaseHas('application_assignments', ['application_id' => $move['id'], 'actor_id' => $owner->id, 'from_id' => $owner->id, 'to_id' => $move['target'], 'reason' => 'rebalance']);
+            $this->assertDatabaseHas('recruiting_team_activity', ['subject_id' => $move['id'], 'action' => 'applications.rebalanced.'.$move['target']]);
+        }
+        expect(DB::table('application_assignments')->whereIn('application_id', $ids)->count())->toBe($count);
+
+        return $queries;
+    };
+
+    $few = $apply(2);
+
+    expect($apply(20))->toBe($few);
+});
