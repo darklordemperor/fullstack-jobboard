@@ -62,7 +62,7 @@ export default function ResumeRetentionPage() {
           <ul className="divide-y divide-slate-200">
             {data.items.map((item) => <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
               <span>{t("Application #")}{item.id} {t("· Listing #")}{item.listingId} · {item.status} · <time dateTime={item.closedAt}>{new Date(item.closedAt).toLocaleDateString()}</time></span>
-              <button disabled={busy} onClick={() => setConfirmedId(item.id)} className="min-h-10 rounded-md border border-slate-300 px-3 font-semibold text-rose-800">{t("Remove resume")}<span className="sr-only"> {t("for application #")}{item.id}</span></button>
+              <button disabled={busy} onClick={() => setConfirmedId(item.id)} className="min-h-10 rounded-md border border-slate-300 px-3 font-semibold text-rose-800">{t("Remove resume")} <span className="sr-only">{t("for application #")}{item.id}</span></button>
             </li>)}
           </ul>
         </section>

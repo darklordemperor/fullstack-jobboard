@@ -71,7 +71,7 @@ export function RecruitingRounds({ id, canStart }: { id: number; canStart: boole
         {rounds?.map((round, index) => (
           <li key={round.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <span>{t("Round")} {index + 1} · {round.status} · {round.applications} {t("applications")}{round.deadline ? ` · Closes ${round.deadline}` : ""}</span>
-            <Link className="font-semibold text-emerald-800 underline" href={`/employer/jobs/${round.id}/applicants`}>{t("Applicants")}<span className="sr-only"> {t("for round")} {index + 1}</span></Link>
+            <Link className="font-semibold text-emerald-800 underline" href={`/employer/jobs/${round.id}/applicants`}>{t("Applicants")} <span className="sr-only">{t("for round")} {index + 1}</span></Link>
           </li>
         ))}
       </ol>

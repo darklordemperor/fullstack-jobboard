@@ -74,7 +74,7 @@ export default function JobListingTemplatesPage() {
         {items?.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
             <span className="min-w-0 [overflow-wrap:anywhere]">{item.name}</span>
-            <button type="button" disabled={busy} onClick={() => preview(item)} className={control}>{t("Preview")}<span className="sr-only"> {item.name}</span></button>
+            <button type="button" disabled={busy} onClick={() => preview(item)} className={control}>{t("Preview")} <span className="sr-only">{item.name}</span></button>
           </li>
         ))}
       </ul>

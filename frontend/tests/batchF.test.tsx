@@ -11,9 +11,8 @@ afterEach(() => {
   sessionStorage.clear();
 });
 function openPanel(element: React.ReactElement) {
-  const box = render(element).container.querySelector("details")!;
-  box.open = true;
-  fireEvent(box, new Event("toggle"));
+  // Opening the element fires its own toggle event. A second one would reload the panel mid-test.
+  render(element).container.querySelector("details")!.open = true;
 }
 it("keeps calendar choices separate on a shared browser", async () => {
   vi.spyOn(apiClient, "get").mockResolvedValue({
