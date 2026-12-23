@@ -277,3 +277,17 @@ test('only one applicant can claim the last hiring slot and the listing closes',
         ->and($listing->refresh()->status)->toBe(JobListingStatus::Closed);
     $this->getJson("/api/v1/job-listings/{$listing->id}")->assertNotFound();
 });
+
+test('parallel submissions of the same recruiter note save it once', function () {
+    $application = JobApplication::factory()->create();
+    $request = [
+        'uri' => "/api/v1/employer/applications/{$application->id}/notes", 'method' => 'POST',
+        'token' => $application->jobListing->employer->createToken('note')->plainTextToken,
+        'payload' => ['clientKey' => '0b9f6a34-6d0c-4a1e-9d65-2f1f3f0f7c11', 'body' => 'Call the candidate on Friday.'],
+    ];
+
+    $results = competingApiRequests('job_applications', $application->id, [$request, $request]);
+
+    expect(array_column($results, 'status'))->toBe([201, 201]);
+    $this->assertDatabaseCount('recruiter_notes', 1);
+});

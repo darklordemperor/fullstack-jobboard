@@ -15,8 +15,8 @@ export class LaravelRecruiterNoteRepository {
     return response.data.data;
   }
 
-  async add(applicationId: number, body: string): Promise<void> {
+  async add(applicationId: number, note: { clientKey: string; body: string }): Promise<void> {
     await apiClient.get("/sanctum/csrf-cookie");
-    await apiClient.post(endpoint(applicationId), { body });
+    await apiClient.post(endpoint(applicationId), note);
   }
 }

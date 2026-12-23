@@ -11,6 +11,7 @@ use App\Http\Middleware\RecruitingWorkspaceAccess;
 use App\Http\Requests\Api\JobApplications\CreateRecruiterNoteRequest;
 use App\Support\ApiResponse;
 use Closure;
+use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -38,6 +39,7 @@ final class RecruiterNoteController extends Controller
             (int) $request->user()->getAuthIdentifier(),
             $request->user()->name,
             $request->validated('body'),
+            $request->validated('clientKey'),
         ), 201);
     }
 
@@ -49,6 +51,8 @@ final class RecruiterNoteController extends Controller
             throw new NotFoundHttpException($exception->getMessage(), $exception);
         } catch (JobApplicationAccessDenied $exception) {
             throw new AccessDeniedHttpException($exception->getMessage(), $exception);
+        } catch (DomainException $exception) {
+            return ApiResponse::error($exception->getMessage(), 422);
         }
     }
 }

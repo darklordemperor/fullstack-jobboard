@@ -106,7 +106,12 @@ it("paginates private notes and surfaces validation and transport errors",async(
   fireEvent.change(screen.getByRole("textbox"),{target:{value:"Follow up"}});
   fireEvent.submit(form); await screen.findByText(/note could not be saved/);
   fireEvent.submit(form); await screen.findByText("Archived");
-  expect(recruiterNotes.add).toHaveBeenCalledTimes(2);
+  fireEvent.change(screen.getByRole("textbox"),{target:{value:"Follow up again"}});
+  fireEvent.submit(form); await waitFor(()=>expect(recruiterNotes.add).toHaveBeenCalledTimes(3));
+  const [first,retry,edited]=vi.mocked(recruiterNotes.add).mock.calls.map(([,note])=>note);
+  expect(retry).toEqual(first);
+  expect(edited.body).toBe("Follow up again");
+  expect(edited.clientKey).not.toBe(first.clientKey);
 });
 it("shows assignment causes and distinguishes unlimited from paused capacity",async()=>{
   const data={date:"2026-12-01",assigned:[],unassigned:[],waitingForReply:[],interviews:[],pendingOffers:[],

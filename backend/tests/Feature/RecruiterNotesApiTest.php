@@ -3,6 +3,7 @@
 use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\User;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 
 test('notes are private to the owner and team members with current application permissions', function () {
@@ -51,4 +52,23 @@ test('notes are private to the owner and team members with current application p
     $this->deleteJson("{$team}/members/{$membership}")->assertOk();
     Sanctum::actingAs($recruiter);
     $this->getJson($notes, $scope)->assertForbidden();
+});
+
+test('repeating a submission key returns the saved note instead of adding another', function () {
+    $owner = User::factory()->create(['role' => 'employer']);
+    $application = JobApplication::factory()->for(JobListing::factory()->for($owner, 'employer')->published(), 'jobListing')->create();
+    $notes = "/api/v1/employer/applications/{$application->id}/notes";
+    $note = ['clientKey' => (string) Str::uuid(), 'body' => 'Call the candidate on Friday.'];
+
+    Sanctum::actingAs($owner);
+    $this->postJson($notes, ['clientKey' => 'not-a-uuid'] + $note)->assertJsonValidationErrors('clientKey');
+    $id = $this->postJson($notes, $note)->assertCreated()->json('data.id');
+    $this->postJson($notes, $note)->assertCreated()->assertJsonPath('data.id', $id);
+    $this->postJson($notes, ['body' => 'Different text.'] + $note)->assertUnprocessable();
+    $this->assertDatabaseCount('recruiter_notes', 1);
+
+    $this->postJson($notes, ['clientKey' => (string) Str::uuid()] + $note)->assertCreated();
+    $this->postJson($notes, ['body' => $note['body']])->assertCreated();
+    $this->postJson($notes, ['body' => $note['body']])->assertCreated();
+    $this->assertDatabaseCount('recruiter_notes', 4);
 });

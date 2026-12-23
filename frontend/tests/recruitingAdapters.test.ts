@@ -19,10 +19,10 @@ it("loads a notes page and obtains CSRF protection before posting to that applic
   const signal = new AbortController().signal;
   expect(await notes.list(8, 2, signal)).toEqual(result);
   expect(get).toHaveBeenCalledWith("/api/v1/employer/applications/8/notes", { params: { page: 2 }, signal });
-  await notes.add(8, "Available Friday");
+  await notes.add(8, { clientKey: "key-1", body: "Available Friday" });
   expect(get).toHaveBeenLastCalledWith("/sanctum/csrf-cookie");
   expect(get.mock.invocationCallOrder[1]).toBeLessThan(post.mock.invocationCallOrder[0]);
-  expect(post).toHaveBeenCalledWith("/api/v1/employer/applications/8/notes", { body: "Available Friday" });
+  expect(post).toHaveBeenCalledWith("/api/v1/employer/applications/8/notes", { clientKey: "key-1", body: "Available Friday" });
 });
 
 it("translates failed notification requests into a typed error", async () => {

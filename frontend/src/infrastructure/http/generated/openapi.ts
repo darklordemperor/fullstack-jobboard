@@ -11050,6 +11050,11 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Unique key for this submission. Repeating it with the same body returns the saved note.
+                     */
+                    clientKey?: string;
                     body: string;
                 };
             };

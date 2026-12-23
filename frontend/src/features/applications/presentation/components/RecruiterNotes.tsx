@@ -2,9 +2,10 @@
 
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import axios from "axios";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { recruiterNotes } from "@/features/applications/composition/applicationDependencies";
 import type { RecruiterNotePage } from "@/features/applications/domain/entities/RecruiterNote";
+import { createBrowserUuid } from "@/infrastructure/http/createBrowserUuid";
 
 const timestampFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
 const textButton = "text-sm font-bold text-emerald-800 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2";
@@ -18,6 +19,7 @@ export function RecruiterNotes({ applicationId }: { applicationId: number }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const previousSubmission = useRef<{ clientKey: string; body: string } | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -46,10 +48,14 @@ export function RecruiterNotes({ applicationId }: { applicationId: number }) {
       return;
     }
 
+    // Reuse the key when the same text is retried, so a lost response cannot save it twice.
+    const submission = previousSubmission.current?.body === body ? previousSubmission.current : { clientKey: createBrowserUuid(), body };
+    previousSubmission.current = submission;
     setError(null);
     setSaving(true);
     try {
-      await recruiterNotes.add(applicationId, body);
+      await recruiterNotes.add(applicationId, submission);
+      previousSubmission.current = null;
       form.reset();
       setSaved(true);
       openPage(1);

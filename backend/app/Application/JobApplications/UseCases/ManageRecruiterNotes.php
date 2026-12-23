@@ -2,6 +2,7 @@
 
 namespace App\Application\JobApplications\UseCases;
 
+use App\Application\JobApplications\Contracts\JobApplicationTransaction;
 use App\Application\JobApplications\Exceptions\JobApplicationAccessDenied;
 use App\Application\JobApplications\Exceptions\JobApplicationNotFound;
 use App\Domain\JobApplications\Repositories\JobApplicationRepository;
@@ -13,6 +14,7 @@ final readonly class ManageRecruiterNotes
     public function __construct(
         private JobApplicationRepository $applications,
         private RecruiterNoteRepository $notes,
+        private JobApplicationTransaction $transaction,
         private ClockInterface $clock,
     ) {}
 
@@ -23,11 +25,13 @@ final readonly class ManageRecruiterNotes
         return $this->notes->page($applicationId, $page);
     }
 
-    public function add(int $applicationId, int $ownerId, int $actorId, string $actorName, string $body): array
+    public function add(int $applicationId, int $ownerId, int $actorId, string $actorName, string $body, ?string $clientKey = null): array
     {
-        $this->authorize($applicationId, $ownerId);
+        return $this->transaction->run($applicationId, function () use ($applicationId, $ownerId, $actorId, $actorName, $body, $clientKey): array {
+            $this->authorize($applicationId, $ownerId);
 
-        return $this->notes->add($applicationId, $actorId, $actorName, $body, $this->clock->now());
+            return $this->notes->add($applicationId, $actorId, $actorName, $body, $this->clock->now(), $clientKey);
+        });
     }
 
     private function authorize(int $applicationId, int $ownerId): void
