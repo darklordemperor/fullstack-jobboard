@@ -2718,3 +2718,17 @@ Backend checks ran in throwaway containers: SQLite in memory for the main suite 
 **Verification** — Twelve lists are measured with a few rows and again with more, and must use the same number of queries. Against the old workload code the preview test fails with 24 queries instead of 12. The main suite found no lazy loading.
 
 **Follow-up** — The tests cover the main lists, not every endpoint. Applying a workload plan still writes one application at a time.
+
+### 2026-12-23 · M06 · Production monitoring
+
+**Status** — Completed locally
+
+**Goal** — Make server errors, failed jobs, slow queries and deadlock retries visible in production.
+
+**Changes** — Added a `monitoring` log channel with five events, listed in the [backend guide](../backend/README.md#production-monitoring). Database connections now report each deadlock or lock timeout, which Laravel otherwise retries silently. The existing `notification.delivery_failed` event keeps its name and fields and now goes to this channel. Events leave out request data, query values and exception messages. No dependency was added.
+
+**Files** — backend/app/Infrastructure/Monitoring, AppServiceProvider, config/logging.php, config/database.php, .env.example, backend/README.md, ProductionMonitorTest, RecruitingWorkspaceRetryTest, ApplicationNotificationDeliveryTest
+
+**Verification** — Tests cover each event, the slow query threshold and the omitted values. The main suite and the MySQL race suite pass on the new connections.
+
+**Follow-up** — Alerts need `MONITORING_STACK` and a webhook on the server. Sending to Slack was not tested. A hosted error tracker would need a new dependency and approval.

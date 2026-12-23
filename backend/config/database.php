@@ -19,6 +19,9 @@ return [
 
     'default' => env('DB_CONNECTION', 'sqlite'),
 
+    // Queries at or above this duration are logged to the monitoring channel. Zero turns this off.
+    'slow_query_ms' => (int) env('DB_SLOW_QUERY_MS', 1000),
+
     /*
     |--------------------------------------------------------------------------
     | Database Connections

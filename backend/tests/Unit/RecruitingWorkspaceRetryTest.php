@@ -31,12 +31,16 @@ function failingWorkspaceWrite(int $failures, string $message, int &$runs): void
 }
 
 test('a workspace write is retried after a deadlock and keeps only the successful attempt', function () {
+    $monitoring = captureMonitoring();
     $runs = 0;
     failingWorkspaceWrite(1, 'SQLSTATE[40001]: Serialization failure: 1213 Deadlock found when trying to get lock', $runs);
 
     $this->actingAs(User::factory()->create(['role' => 'employer']))
         ->postJson('/api/v1/workspace-retry')->assertOk();
 
+    expect($monitoring())->toBe([['warning', 'database.transaction_conflict', [
+        'connection' => DB::connection()->getName(), 'attempt' => 1, 'max_attempts' => 3, 'retrying' => true,
+    ]]]);
     expect($runs)->toBe(2)
         ->and(DB::table('cache')->pluck('key')->all())->toBe(['run-2'])
         ->and(DB::table('recruiting_team_activity')->count())->toBe(1);

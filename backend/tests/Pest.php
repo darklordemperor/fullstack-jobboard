@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
+use Monolog\Handler\TestHandler;
 use Tests\TestCase;
 
 /*
@@ -47,4 +49,20 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * Keep monitoring events in memory and return a reader for them.
+ *
+ * @return Closure(): list<array{string, string, array<string, mixed>}>
+ */
+function captureMonitoring(): Closure
+{
+    config(['logging.channels.monitoring' => ['driver' => 'monolog', 'handler' => TestHandler::class]]);
+    Log::forgetChannel('monitoring');
+
+    return fn (): array => array_map(
+        fn ($record): array => [$record->level->toPsrLogLevel(), $record->message, $record->context],
+        Log::channel('monitoring')->getLogger()->getHandlers()[0]->getRecords(),
+    );
 }

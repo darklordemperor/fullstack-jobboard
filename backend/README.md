@@ -657,6 +657,22 @@ Suggested frontend page locations:
 ..\frontend\src\app\(dashboard)\jobseeker\browse\page.tsx
 ```
 
+## Production Monitoring
+
+The API writes these events to the `monitoring` log channel:
+
+| Event | Level | When |
+| --- | --- | --- |
+| `http.server_error` | error | A response has status 500 or higher |
+| `queue.job_failed` | error | A queued job has used its last attempt |
+| `notification.delivery_failed` | warning | A queued notification has used its last attempt |
+| `database.slow_query` | warning | A query takes `DB_SLOW_QUERY_MS` or longer (1000 by default, 0 turns it off) |
+| `database.transaction_conflict` | warning | A transaction hits a deadlock or lock timeout. `retrying` shows whether it runs again |
+
+Events leave out request data, query values and exception messages. Laravel's normal exception log still contains full messages, so keep that log private.
+
+Events go to `LOG_CHANNEL` unless `MONITORING_STACK` is set. For Slack alerts on errors, set `MONITORING_STACK=stderr,slack`, `LOG_SLACK_WEBHOOK_URL` and `LOG_SLACK_LEVEL=error`.
+
 ## Current Limitations
 
 This backend currently implements authentication, account profile and password updates, admin dashboard analytics, paginated admin user directory search and management (role changes and account suspension), immutable admin audit history, in-app notifications, the job-listing lifecycle, jobseeker saved jobs, candidate application history with keyword search, optional private PDF resumes, controlled withdrawals, employer listing and applicant review with keyword search, interview scheduling with status summaries, and queued lifecycle notifications. Destructive account deletion and external OAuth providers are not implemented yet.

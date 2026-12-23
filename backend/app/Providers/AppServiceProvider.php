@@ -43,6 +43,7 @@ use App\Domain\JobListings\Repositories\SavedJobSearchRepository;
 use App\Domain\JobListings\Services\RecruitingInvitationMailer;
 use App\Infrastructure\Auth\LaravelAuthSession;
 use App\Infrastructure\Mail\LaravelRecruitingInvitationMailer;
+use App\Infrastructure\Monitoring\ProductionMonitor;
 use App\Infrastructure\Notifications\IdempotentDatabaseChannel;
 use App\Infrastructure\Notifications\LaravelInterviewNotifier;
 use App\Infrastructure\Notifications\LaravelJobApplicationNotifier;
@@ -89,9 +90,6 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Channels\DatabaseChannel;
-use Illuminate\Queue\Events\JobFailed;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -104,6 +102,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        ProductionMonitor::useMonitoredConnections();
+
         $this->app->bind(ApplicationMessageRepository::class, EloquentApplicationMessageRepository::class);
         $this->app->bind(ModerationAppeals::class, EloquentModerationAppeals::class);
         $this->app->bind(StageDurationReport::class, EloquentStageDurationReport::class);
@@ -162,20 +162,7 @@ class AppServiceProvider extends ServiceProvider
                 $invalidate();
             }
         });
-        Queue::failing(function (JobFailed $event): void {
-            $name = $event->job->resolveName();
-            if (! str_starts_with($name, 'App\\Notifications\\')) {
-                return;
-            }
-
-            Log::warning('notification.delivery_failed', [
-                'uuid' => $event->job->uuid(),
-                'notification' => $name,
-                'connection' => $event->connectionName,
-                'queue' => $event->job->getQueue(),
-                'exception' => $event->exception::class,
-            ]);
-        });
+        $this->app->make(ProductionMonitor::class)->listen();
 
         RateLimiter::for('login', function (Request $request) {
             $email = (string) $request->input('email');

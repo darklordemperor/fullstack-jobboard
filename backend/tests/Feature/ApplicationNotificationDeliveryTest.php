@@ -11,7 +11,6 @@ use App\Notifications\JobOfferNotification;
 use App\Notifications\NewJobApplicationNotification;
 use Illuminate\Notifications\Channels\MailChannel;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Symfony\Component\Mailer\Exception\TransportException;
@@ -60,7 +59,7 @@ test('replaying an in-app delivery preserves the persisted notification and read
 
 test('failed mail can be inspected and retried by queue UUID without repeating the in-app channel', function () {
     config(['queue.default' => 'database', 'queue.failed.driver' => 'database-uuids']);
-    Log::spy();
+    $monitoring = captureMonitoring();
     $candidate = User::factory()->create(['role' => 'jobseeker', 'email_offers' => true]);
     $mail = $this->mock(MailChannel::class);
     $mail->shouldReceive('send')->once()->ordered()->andThrow(new TransportException('Test mail delivery failure'));
@@ -73,13 +72,13 @@ test('failed mail can be inspected and retried by queue UUID without repeating t
     $workerOptions = ['connection' => 'database', '--stop-when-empty' => true, '--tries' => 1, '--force' => true];
     $this->artisan('queue:work', $workerOptions)->assertExitCode(0);
     $failed = DB::table('failed_jobs')->sole();
-    Log::shouldHaveReceived('warning')->once()->with('notification.delivery_failed', [
+    expect($monitoring())->toBe([['warning', 'notification.delivery_failed', [
         'uuid' => $failed->uuid,
         'notification' => JobOfferNotification::class,
         'connection' => 'database',
         'queue' => 'default',
         'exception' => TransportException::class,
-    ]);
+    ]]]);
     $this->artisan('queue:failed')->expectsOutputToContain($failed->uuid)->assertExitCode(0);
     $saved = $candidate->notifications()->sole();
     $saved->markAsRead();
