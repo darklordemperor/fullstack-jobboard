@@ -544,7 +544,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
             <a href="#job-results" className="text-sm font-semibold text-emerald-800 underline">{jobSearchText(language, "Back to results")} ↑</a>
           </div>
           <RecentViews />
-          <BookmarkNotes key={`notes-${accountId}`} accountId={accountId}/>
+          {accountId && <BookmarkNotes key={`notes-${accountId}`} accountId={accountId} />}
           {accountId && <CandidateCalendar key={`calendar-${accountId}`} accountId={accountId} />}
           {!showSavedOnly && <Recommendations saved={savedJobIds} pending={pendingJobIds} toggle={toggleSavedJob} />}
         </section>

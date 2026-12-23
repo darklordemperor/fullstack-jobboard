@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { useAuthStore } from "@/features/auth/presentation/store/authStore";
 import Browse from "@/app/(dashboard)/jobseeker/browse/page";
 import { EmployerJobForm } from "@/features/employer/presentation/components/EmployerJobForm";
 import { EmployerJobRequestError } from "@/features/employer/application/errors/EmployerJobRequestError";
@@ -36,6 +37,18 @@ it.each([false, true])("saves a filtered job search with API rejection=%s", asyn
   expect(requests.find(r => r.method === "post" && r.url.endsWith("/saved-searches"))?.body).toMatchObject({
     name: "Engineering roles", filters: { keyword: "Engineer", location: "locations", category: "categories", employmentTypes: ["full_time"] },
   });
+});
+
+it("offers private notes only once the account is known, so an open section never closes itself", async () => {
+  dashboardApi();
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  useAuthStore.setState({ user: null });
+  render(<Browse />);
+  await screen.findByText("Senior Backend Engineer");
+  expect(screen.queryByText("Private bookmark notes")).toBeNull();
+  act(() => useAuthStore.setState({ user: { id: 1, email: "a@example.test", name: "A", role: "jobseeker", emailVerified: true, createdAt: "2026-01-01" } }));
+  expect(screen.getByText("Private bookmark notes")).toBeTruthy();
+  act(() => useAuthStore.setState(useAuthStore.getInitialState()));
 });
 
 it("validates a new listing, edits screening questions and exposes server field errors", async () => {
