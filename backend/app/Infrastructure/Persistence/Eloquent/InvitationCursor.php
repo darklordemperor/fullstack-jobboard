@@ -1,11 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Infrastructure\Persistence\Eloquent;
 
-use App\Http\Middleware\RecruitingWorkspaceAccess;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Validation\ValidationException;
 
@@ -13,11 +11,12 @@ final readonly class InvitationCursor
 {
     private string $scope;
 
-    public function __construct(Request $request, array $filters)
+    /** @param array{string, int, int} $account Request path, signed-in user and workspace owner. */
+    public function __construct(array $account, array $filters)
     {
         unset($filters['page'],$filters['cursor']);
         ksort($filters);
-        $this->scope = hash('sha256', json_encode([$request->path(), $request->user()->id, RecruitingWorkspaceAccess::employerId($request), $filters], JSON_THROW_ON_ERROR));
+        $this->scope = hash('sha256', json_encode([...$account, $filters], JSON_THROW_ON_ERROR));
     }
 
     public function encode(object $row, int $page): string

@@ -83,3 +83,11 @@ test('modules import only the modules listed here', function () {
 
     expect($violations)->toBe([]);
 });
+
+test('the HTTP layer leaves queries and transactions to persistence classes', function () {
+    foreach (phpFilesIn(dirname(__DIR__, 3).'/app/Http') as $file) {
+        expect(file_get_contents($file))
+            ->not->toContain('Illuminate\\Support\\Facades\\DB', $file)
+            ->not->toContain('Illuminate\\Database\\Query\\', $file);
+    }
+});

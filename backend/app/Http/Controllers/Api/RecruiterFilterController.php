@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Middleware\RecruitingWorkspaceAccess;
+use App\Infrastructure\Persistence\Eloquent\RecruiterTools;
 use App\Support\ApiResponse;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 final class RecruiterFilterController
 {
@@ -17,36 +16,33 @@ final class RecruiterFilterController
         'overdue' => ['stage' => 'in:submitted,reviewing,shortlisted', 'listing' => 'integer|min:1', 'recruiter' => 'integer|min:0'],
     ];
 
-    public function presets(Request $request, ?int $preset = null): JsonResponse
+    public function presets(Request $request, RecruiterTools $tools, ?int $preset = null): JsonResponse
     {
         abort_unless($request->user()->role === 'employer', 403);
         $area = $request->validate(['area' => 'required|string|in:'.implode(',', array_keys(self::FIELDS))])['area'];
-        $scope = ['owner_id' => RecruitingWorkspaceAccess::employerId($request), 'recruiter_id' => $request->user()->id, 'area' => $area];
-        $query = DB::table('recruiter_filter_presets')->where($scope);
-        if ($preset !== null) {
-            $row = (clone $query)->where('id', $preset);
-            abort_unless((clone $row)->lockForUpdate()->first(), 404);
-            if ($request->isMethod('delete')) {
-                $row->delete();
-            } else {
-                $name = $request->validate(['name' => 'required|string|max:60'])['name'];
-                try {
-                    DB::transaction(fn () => $row->update(['name' => $name]));
-                } catch (UniqueConstraintViolationException) {
-                    abort(409);
-                }
-            }
+        $scope = [RecruitingWorkspaceAccess::employerId($request), (int) $request->user()->id, $area];
+        if ($preset !== null && $request->isMethod('delete')) {
+            abort_unless($tools->deletePreset(...$scope, preset: $preset), 404);
+        } elseif ($preset !== null) {
+            $renamed = $tools->renamePreset(...$scope, preset: $preset, name: $request->validate(['name' => 'required|string|max:60'])['name']);
+            abort_if($renamed === null, 404);
+            abort_unless($renamed, 409);
         } elseif ($request->isMethod('post')) {
-            $fields = self::FIELDS[$area];
-            $rules = ['name' => 'required|string|max:60', 'filters' => 'required|array:'.implode(',', array_keys($fields))];
-            foreach ($fields as $key => $rule) {
-                $rules['filters.'.$key] = 'sometimes|required|string|'.$rule;
-            }
-            $data = $request->validate($rules);
-            abort_unless(DB::table('recruiter_filter_presets')->insertOrIgnore($scope + ['name' => $data['name'], 'filters' => json_encode($data['filters'], JSON_THROW_ON_ERROR)]), 409);
+            $data = $request->validate($this->rules($area));
+            abort_unless($tools->createPreset(...$scope, name: $data['name'], filters: $data['filters']), 409);
         }
-        $items = $query->orderBy('name')->get(['id', 'name', 'filters'])->map(fn ($r) => ['id' => $r->id, 'name' => $r->name, 'filters' => json_decode($r->filters, true)]);
 
-        return ApiResponse::success(['items' => $items])->header('Cache-Control', 'private, no-store');
+        return ApiResponse::success(['items' => $tools->presets(...$scope)])->header('Cache-Control', 'private, no-store');
+    }
+
+    private function rules(string $area): array
+    {
+        $fields = self::FIELDS[$area];
+        $rules = ['name' => 'required|string|max:60', 'filters' => 'required|array:'.implode(',', array_keys($fields))];
+        foreach ($fields as $key => $rule) {
+            $rules['filters.'.$key] = 'sometimes|required|string|'.$rule;
+        }
+
+        return $rules;
     }
 }

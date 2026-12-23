@@ -32,7 +32,8 @@ final class EloquentJobListingTemplates implements JobListingTemplates
     {
         $template = $this->owned($employerId, $templateId);
 
-        return $template->update(['name' => $name]) > 0 || $template->exists();
+        // A nested transaction keeps an outer one usable after a duplicate name.
+        return DB::transaction(fn (): bool => $template->update(['name' => $name]) > 0 || $template->exists());
     }
 
     public function delete(int $employerId, int $templateId): bool

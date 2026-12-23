@@ -2746,3 +2746,17 @@ Backend checks ran in throwaway containers: SQLite in memory for the main suite 
 **Verification** — The new test fails when the old use cases are restored. The main suite and all 14 MySQL race tests pass.
 
 **Follow-up** — The rule covers the Domain and Application layers. Infrastructure and HTTP code is not split by module.
+
+### 2026-12-23 · M08 · Database code out of controllers
+
+**Status** — Completed locally
+
+**Goal** — Keep queries and transactions out of the HTTP layer so controllers only handle access, validation and responses.
+
+**Changes** — All 16 controllers that used the `DB` facade now call persistence classes. An architecture test rejects the `DB` facade and query builder anywhere in `app/Http`. Routes, response shapes and invitation cursors are unchanged.
+
+**Behavior** — Some requests now validate their input before looking up the record. A request that is both invalid and aimed at a missing or closed record returns 422 where it previously returned 404 or 409. The invitation endpoints check the account role before validation.
+
+**Files** — The 16 controllers, RecruiterWorkday, TalentPool, TalentInvitations, TalentConsents, InvitationCursor, ResumeRetention, OfferExtensions, CandidatePlans, ModerationTriage, NotificationHistory, RecruiterTools, RecruitingWorkspaceRecords, RubricLibrary, EloquentJobListingTemplates, CleanArchitectureTest
+
+**Verification** — Main suite 279 passed with 1 optional benchmark skipped. All 14 MySQL race tests and Pint pass.

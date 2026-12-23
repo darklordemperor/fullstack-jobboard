@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use App\Domain\JobListings\Repositories\JobListingRepository;
+use App\Infrastructure\Persistence\Eloquent\RecruitingWorkspaceRecords;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 final class RecruitingCampaignEventController
 {
-    public function __invoke(Request $request, int $jobListing, JobListingRepository $listings): JsonResponse
+    public function __invoke(Request $request, int $jobListing, JobListingRepository $listings, RecruitingWorkspaceRecords $records): JsonResponse
     {
         abort_if($listings->findPublishedById($jobListing) === null, 404);
         $data = $request->validate([
@@ -18,10 +18,7 @@ final class RecruitingCampaignEventController
             'visitKey' => ['required', 'uuid'],
             'event' => ['required', 'in:opened,started'],
         ]);
-        DB::table('recruiting_campaign_events')->insertOrIgnore([
-            'job_listing_id' => $jobListing, 'campaign' => $data['campaign'], 'visit_key' => $data['visitKey'],
-            'event' => $data['event'], 'occurred_at' => now(),
-        ]);
+        $records->recordCampaignEvent($jobListing, $data['campaign'], $data['visitKey'], $data['event']);
 
         return ApiResponse::success();
     }
