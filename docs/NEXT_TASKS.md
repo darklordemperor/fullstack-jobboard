@@ -16,7 +16,7 @@ Started 23 December 2026 · Release safety, current runtimes and interface polis
 | 8 | N08 | Apply workload plans in batches instead of one application at a time | Complete |
 | 9 | N09 | One shared set of loading skeletons, used on every page that loads data | Complete |
 | 10 | N10 | Split the largest pages and controllers | Complete |
-| 11 | N11 | Practise the full release on a PC and in CI, including automatic rollback | Planned |
+| 11 | N11 | Practise the full release on a PC and in CI, including automatic rollback | Complete |
 | 12 | N12 | Two-factor sign-in for admins and employers | Planned |
 
 **On hold** — Deploy to a real server. This needs a server, a domain and email settings. N11 prepares everything else.

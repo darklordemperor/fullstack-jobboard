@@ -2980,3 +2980,22 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Verification** — A comparison of all 197 routes before and after showed no difference. Full backend and frontend unit suites passed. All 68 browser tests that apply here passed, including six screenshot comparisons.
 
 **Follow-up** — The application form is still long because its autosave steps depend on each other.
+
+### 2026-12-24 · N11 · Release practice
+
+**Status** — Completed
+
+**Goal** — Prove that a release and its rollback work before there is a server.
+
+**Changes** — `bash scripts/practise-release.sh` builds the real release images, keeps them in an image store on the PC and runs the real deployment script: a first release on an empty server, an update, a broken update and a manual rollback. CI runs the same command, and a real release waits for it.
+
+- The first release could never pass, because the final check signs in and a new database has no accounts. The script now creates that test account first.
+- A mistyped image name stopped the running application. It is now refused before anything changes.
+- A second script creates the server settings with new random secrets and refuses to write where Git could commit them.
+- The [server checklist](SERVER_CHECKLIST.md) lists what a real server needs.
+
+**Files** — practise-release.sh, create-staging-settings.sh, deploy-jobboard-staging.sh, console.php, StagingCandidateTest, ci.yml, README.md, SERVER_CHECKLIST.md
+
+**Verification** — The whole practice passed on Windows with Docker Desktop, in about 12 minutes on a busy PC. Each release passed the API, worker, scheduler and browser sign-in checks. The broken version was refused and the previous one came back by itself. The images that really ran were compared with the expected ones after every step. The first database setup took 90 seconds there, so the health check now allows three minutes; that setting was changed after the practice.
+
+**Follow-up** — CI has not run this job yet. HTTPS and real email can only be tested on a server.

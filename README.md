@@ -266,13 +266,25 @@ See [Batch F release verification](docs/TASK_LOG.md#batch-f-release-verification
 
 The CI staging gate runs the hiring journey and a scanned PDF attachment exchange on Chromium, Firefox, and WebKit. Each browser gets a fresh MySQL database and its own artifact. The gate also checks the migration status, public API response, scheduled commands, and offer notification processing on the Redis worker. Set `PLAYWRIGHT_PRIVATE_FILE_SCAN=1` to include the attachment exchange during a local rehearsal.
 
+### Practise a release
+
+One command practises a whole release on your computer. It needs Docker, Node, OpenSSL and the frontend packages with Playwright's Chromium.
+
+```bash
+bash scripts/practise-release.sh
+```
+
+It builds the real release images, stores them in a small image store on your computer and runs the real deployment script four times: a first release on an empty server, an update, a deliberately broken update that must roll back by itself, and a manual rollback. Everything is removed afterwards. Add `--keep` to leave the application running at `http://localhost:3101`, and `--remove` to delete it later. CI runs the same command on every push, and a real release waits for it.
+
+For a real server, follow [the server checklist](docs/SERVER_CHECKLIST.md).
+
 ### Staging release
 
 Configure a GitHub Environment named `staging` and a dedicated Linux runner with the `jobboard-staging` label, Docker access, and Chromium system dependencies. Set repository variable `JOBBOARD_STAGING_ENABLED` to `true`. In the Environment, set `STAGING_URL`, `STAGING_SETTINGS_FILE`, and `STAGING_STATE_DIR`. The settings file and release state directory live on that runner. Protect the settings file and keep its contents outside Git.
 
-The settings file supplies `APP_KEY`, `APP_URL`, `FRONTEND_URL`, MySQL and Laravel database credentials, `SANCTUM_STATEFUL_DOMAINS`, `CORS_ALLOWED_ORIGINS`, and the secure session cookie setting. Route HTTPS traffic to the loopback Next.js port in [the release Compose file](docker-compose.staging-release.yml). Laravel, MySQL, Redis, ClamAV, and Mailpit use the internal network. Set the Environment secrets `STAGING_CANDIDATE_EMAIL` and `STAGING_CANDIDATE_PASSWORD` for a dedicated synthetic candidate on that staging database.
+Create the settings file with `bash scripts/create-staging-settings.sh <file> <https URL>`, which generates its secrets. The settings file supplies `APP_KEY`, `APP_URL`, `FRONTEND_URL`, MySQL and Laravel database credentials, `SANCTUM_STATEFUL_DOMAINS`, `CORS_ALLOWED_ORIGINS`, and the secure session cookie setting. Route HTTPS traffic to the loopback Next.js port in [the release Compose file](docker-compose.staging-release.yml). Laravel, MySQL, Redis, ClamAV, and Mailpit use the internal network. Set the Environment secrets `STAGING_CANDIDATE_EMAIL` and `STAGING_CANDIDATE_PASSWORD` for a dedicated synthetic candidate. The first release creates that account; the password needs at least 12 characters.
 
-Dispatch CI from the default branch with `release_staging` enabled. The workflow waits for the browser rehearsal and the recovery drill before publishing images to GHCR. The runner deploys the images by digest, then checks the public API, live Redis worker, scheduler, and candidate sign-in and application history. If a check fails, it restores the last successful image pair and verifies it again. For a manual reversal, run `bash scripts/deploy-jobboard-staging.sh --rollback` on the staging runner with the same settings. Keep migrations compatible with the previous release so an image rollback can reuse the database.
+Dispatch CI from the default branch with `release_staging` enabled. The workflow waits for the browser rehearsal, the recovery drill and the release practice before publishing images to GHCR. The runner deploys the images by digest, then checks the public API, live Redis worker, scheduler, and candidate sign-in and application history. If a check fails, it restores the last successful image pair and verifies it again. For a manual reversal, run `bash scripts/deploy-jobboard-staging.sh --rollback` on the staging runner with the same settings. Keep migrations compatible with the previous release so an image rollback can reuse the database.
 
 To rehearse switching releases, stop the frontend, API, worker, and scheduler, point `REHEARSAL_SOURCE_ROOT` at an extracted release checkout with its backend dependencies installed, and rebuild and start those services under the same Compose project. This preserves the rehearsal database and private file volume. Verify the public catalog and hiring workflow after switching, and switch back before applying migrations from the newer checkout. [Database and private file recovery](backend/README.md#back-up-and-restore-applications-and-resumes) uses a separate destination project.
 

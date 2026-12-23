@@ -16,6 +16,7 @@ use App\Infrastructure\Persistence\Eloquent\TalentInvitations;
 use App\Infrastructure\Queue\StagingQueueProbe;
 use App\Infrastructure\Storage\ClamAvScanner;
 use App\Infrastructure\Storage\PrivateFileScans;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -114,6 +115,34 @@ Artisan::command('jobs:deadline-reminders', function (DeadlineReminders $reminde
     ]);
 });
 Schedule::command('jobs:deadline-reminders')->everyFiveMinutes()->withoutOverlapping(15);
+
+// A new staging database has no accounts, so the release check could not sign in.
+Artisan::command('staging:ensure-candidate', function (): int {
+    if (! app()->environment('staging')) {
+        $this->error('This command requires the staging environment.');
+
+        return 1;
+    }
+    $email = (string) getenv('STAGING_CANDIDATE_EMAIL');
+    $password = (string) getenv('STAGING_CANDIDATE_PASSWORD');
+    if (! filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 12) {
+        $this->error('Set STAGING_CANDIDATE_EMAIL, and STAGING_CANDIDATE_PASSWORD with at least 12 characters.');
+
+        return 1;
+    }
+    $candidate = User::query()->firstWhere('email', $email);
+    if ($candidate === null) {
+        $candidate = new User(['name' => 'Release check', 'email' => $email, 'password' => $password, 'role' => 'jobseeker']);
+        $candidate->forceFill(['email_verified_at' => now()])->save();
+        $this->info('Created the staging candidate.');
+    } elseif ($candidate->role !== 'jobseeker') {
+        $this->error('The staging candidate email belongs to another type of account.');
+
+        return 1;
+    }
+
+    return 0;
+})->purpose('Create the account that release checks sign in with, when it is missing');
 
 Artisan::command('staging:verify-background', function (): int {
     if (! app()->environment('staging')) {
