@@ -2892,3 +2892,15 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Files** — ci.yml, sonar-project.properties, README.md
 
 **Verification** — The backend report lists 410 files with the paths SonarCloud expects. The upload itself has not run.
+
+### 2026-12-23 · N02 · English and Thai fonts
+
+**Status** — Completed
+
+**Goal** — Use one deliberate font per language. Geist was loaded but Arial overrode it, and Thai text used whatever font the device had.
+
+**Changes** — English uses Geist. Geist has no Thai characters, so Thai text falls through to Noto Sans Thai. Both fonts are served by the site itself.
+
+**Files** — layout.tsx, globals.css, 01-locale-theme.visual.spec.ts, six role entry baselines
+
+**Verification** — `tsc` and ESLint passed. The production build passed the role entry and language tests in Chromium for all three roles, and the language test now checks which font loaded. English and Thai job lists were checked by eye, with Thai also at phone width: no vowels or tone marks were cut off. The six baselines were regenerated because the font changed.

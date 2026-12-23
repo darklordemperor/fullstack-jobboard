@@ -7,7 +7,7 @@ Started 23 December 2026 · Release safety, current runtimes and interface polis
 | Order | Task | Scope | Status |
 | --- | --- | --- | --- |
 | 1 | N01 | Review and merge pull request 1 | Complete · `f96b54a` |
-| 2 | N02 | Show Geist for English and Noto Sans Thai for Thai on every page | Planned |
+| 2 | N02 | Show Geist for English and Noto Sans Thai for Thai on every page | Complete |
 | 3 | N03 | Automate dependency updates and pin Docker images that use `latest` | Complete |
 | 4 | N04 | Run the backend suite on PostgreSQL in CI | Complete |
 | 5 | N05 | Send test coverage to SonarCloud | Ready · owner setup needed |
