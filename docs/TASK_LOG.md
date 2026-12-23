@@ -2811,7 +2811,7 @@ Then fixed what SonarCloud reported on the pull request: a CSV header that passe
 
 ### 2026-12-23 · Containers without root
 
-**Status** — Completed locally, hosted CI pending
+**Status** — Completed, hosted CI pending
 
 **Goal** — Limit what an attacker could do after breaking into the app, and clear the two SonarCloud findings about root.
 
@@ -2825,4 +2825,18 @@ Then fixed what SonarCloud reported on the pull request: a CSV header that passe
 
 **Local limits** — MySQL took two minutes to start on this machine's busy disk, longer than its health check allows, so the test databases ran in memory. The race tests time out when the code is read through the Windows folder mount.
 
-**Follow-up** — The Playwright test image still runs as root. It is never deployed. The intermittent test points to an older bug in `savedJobsStore`: when two saves overlap and the replies arrive out of order, the older reply replaces the list and a saved job looks unsaved. A throwaway unit test reproduced it. It is not fixed here.
+**Git** — `633702c`
+
+**Follow-up** — The Playwright test image still runs as root. It is never deployed. The intermittent test is fixed in the next entry.
+
+### 2026-12-23 · Lost bookmarks and unreliable browser tests
+
+**Status** — Completed, hosted CI pending
+
+**Goal** — Fix two tests that each failed one of the two hosted runs on `d753cc0`.
+
+**Changes** — Saving several jobs quickly could make a saved job look unsaved, because each reply replaced the whole list and an older reply could arrive last. A save made while the list was loading could be lost the same way. Each reply now updates only its own job, a failed save undoes only itself, and a save waits for a list that is still loading. The admin layout test now waits for charts to redraw after a resize before it checks for sideways scrolling. Frontend images skip package install scripts, which SonarCloud reported.
+
+**Files** — savedJobsStore.ts, savedJobsStore.test.ts, 01-locale-theme.visual.spec.ts, frontend/Dockerfile, dev-start.sh
+
+**Verification** — Three new unit tests fail without the fix. All 978 frontend unit tests, type checking and lint on the changed files pass. Both browser specs passed six times in a row on fresh data. Both frontend images build and start.

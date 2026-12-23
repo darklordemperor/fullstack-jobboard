@@ -12,7 +12,7 @@ fi
 
 if [ "$installed_hash" != "$lock_hash" ]; then
   echo "package-lock.json changed; refreshing container dependencies..."
-  npm ci
+  npm ci --ignore-scripts
   printf '%s\n' "$lock_hash" > "$marker_path"
 fi
 

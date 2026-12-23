@@ -8,7 +8,8 @@ const roles = [
 
 async function checkLayout(page: Page, name: string) {
   await page.evaluate(() => document.fonts.ready);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  // Charts redraw shortly after a resize, so wait for the width to settle.
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   await expect(page.getByText(/Laravel API|Live Laravel|Sanctum session/)).toHaveCount(0);
   await test.info().attach(name, { body: await page.screenshot({ animations: "disabled", style: "nextjs-portal {display:none}" }), contentType: "image/png" });
 }

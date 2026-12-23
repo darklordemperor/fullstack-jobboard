@@ -10,7 +10,7 @@ EXPOSE 3000
 FROM base AS release
 ENV NEXT_INTERNAL_API_URL=http://laravel-api:80
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 COPY . .
 RUN npm run build \
     && chown -R node:node .next
@@ -24,6 +24,6 @@ ENV npm_config_cache=/tmp/.npm
 RUN install -d -o node -g node -m 0775 /app /app/.next
 USER node
 COPY package*.json ./
-RUN umask 002 && npm ci && rm -rf /tmp/.npm
+RUN umask 002 && npm ci --ignore-scripts && rm -rf /tmp/.npm
 COPY . .
 CMD ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]

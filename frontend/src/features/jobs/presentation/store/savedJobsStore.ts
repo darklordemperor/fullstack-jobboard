@@ -27,6 +27,14 @@ export interface SavedJobsStoreState {
   resetSavedJobs: () => void;
 }
 
+function withSavedState(jobIds: number[], jobListingId: number, saved: boolean): number[] {
+  if (saved) {
+    return jobIds.includes(jobListingId) ? jobIds : [jobListingId, ...jobIds];
+  }
+
+  return jobIds.filter((id) => id !== jobListingId);
+}
+
 export function createSavedJobsStore(useCases: SavedJobsUseCasePort) {
   let inflightLoadPromise: Promise<number[]> | null = null;
 
@@ -73,18 +81,20 @@ export function createSavedJobsStore(useCases: SavedJobsUseCasePort) {
     },
 
     toggleSavedJob: async (jobListingId: number) => {
+      // A list that is still loading would overwrite this change when it arrives.
+      if (inflightLoadPromise) {
+        await inflightLoadPromise;
+      }
+
       const { savedJobIds, pendingJobIds } = get();
       if (pendingJobIds.includes(jobListingId)) {
         return;
       }
 
       const currentlySaved = savedJobIds.includes(jobListingId);
-      const optimisticIds = currentlySaved
-        ? savedJobIds.filter((id) => id !== jobListingId)
-        : [jobListingId, ...savedJobIds];
 
       set({
-        savedJobIds: optimisticIds,
+        savedJobIds: withSavedState(savedJobIds, jobListingId, !currentlySaved),
         pendingJobIds: [...pendingJobIds, jobListingId],
         error: null,
       });
@@ -94,14 +104,19 @@ export function createSavedJobsStore(useCases: SavedJobsUseCasePort) {
           jobListingId,
           currentlySaved,
         );
+        // Replies can arrive out of order, so each one updates only its own job.
         set((state) => ({
-          savedJobIds: authoritativeIds,
+          savedJobIds: withSavedState(
+            state.savedJobIds,
+            jobListingId,
+            authoritativeIds.includes(jobListingId),
+          ),
           status: "ready",
           pendingJobIds: state.pendingJobIds.filter((id) => id !== jobListingId),
         }));
       } catch {
         set((state) => ({
-          savedJobIds,
+          savedJobIds: withSavedState(state.savedJobIds, jobListingId, currentlySaved),
           pendingJobIds: state.pendingJobIds.filter((id) => id !== jobListingId),
           error: "Could not update saved job state.",
         }));
