@@ -12,6 +12,7 @@ use App\Infrastructure\Persistence\Eloquent\DeadlineReminders;
 use App\Infrastructure\Persistence\Eloquent\MaintenanceOperations;
 use App\Infrastructure\Persistence\Eloquent\RecruitingSlaReminders;
 use App\Infrastructure\Persistence\Eloquent\ScheduledReassignments;
+use App\Infrastructure\Persistence\Eloquent\TalentInvitations;
 use App\Infrastructure\Queue\StagingQueueProbe;
 use App\Infrastructure\Storage\ClamAvScanner;
 use App\Infrastructure\Storage\PrivateFileScans;
@@ -148,6 +149,12 @@ Artisan::command('applications:run-reassignments', function (ScheduledReassignme
 });
 
 Schedule::command('applications:run-reassignments')->everyMinute()->withoutOverlapping(10);
+
+Artisan::command('invitations:warm-totals', function (TalentInvitations $invitations): void {
+    $this->info(sprintf('Refreshed invitation totals for %d large workspaces.', $invitations->warmTotals()));
+})->purpose('Refresh cached invitation totals for large workspaces');
+
+Schedule::command('invitations:warm-totals')->everyFiveMinutes()->withoutOverlapping(15);
 
 Schedule::call(fn () => app(CandidateProgress::class)->summaries())->name('weekly-goals')->weeklyOn(1, '09:00')->timezone('Asia/Bangkok')->withoutOverlapping();
 Schedule::call(fn () => DB::table('talent_memberships')->where('expires_at', '<=', now('UTC'))->delete())->name('expire-talent')->hourly()->withoutOverlapping();

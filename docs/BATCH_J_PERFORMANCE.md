@@ -4,12 +4,33 @@
 
 The local Docker configuration and the benchmark use **MySQL 8.0**. Isolated feature tests use SQLite. This run did not change the development database, the PostgreSQL container or any hosted service.
 
+**Updated 23 December 2026 (M09)** — Large workspaces are now rebuilt in batches and refreshed in the background. See [Rebuilding large workspaces](#rebuilding-large-workspaces). The measurements below that section are the original Batch J results.
+
 ## What changed
 
 1. The original 100k plan aggregated all 100,000 matching rows. Over 30 reads, the inbox P50 was 486.86 ms. The aggregate SQL P50 was 481.89 ms and page SQL P50 was 2.64 ms. Component medians do not add exactly.
 2. Scope aggregates to indexed memberships before joining invitations. Keep time-ordered retrieval for large pages. The optional encrypted forward cursor binds to the actor, workspace, route, filters and destination page. The URL and back button retain numbered pages. Page 4,001 returned identical items by offset and cursor in an isolated spot check (514.71 ms and 13.44 ms respectively).
-3. For opt-in employer totals, MySQL triggers change version keys in the same transaction as the source write. Redis holds aggregate counts and earliest timestamps per 10,000 membership IDs for at most five minutes. Each read checks that membership, invitation and listing deadlines still permit reuse. A decision in a single range took 53.79 ms to refresh in one 100k check, compared with 461.97 ms before partitioning. Conversions, eligibility changes and parent deletions can invalidate the whole generation.
+3. For opt-in employer totals, MySQL triggers change version keys in the same transaction as the source write. Redis holds aggregate counts and earliest timestamps per 10,000 membership IDs for at most one hour (five minutes in Batch J). Each read checks that membership, invitation and listing deadlines still permit reuse. A decision in a single range took 53.79 ms to refresh in one 100k check, compared with 461.97 ms before partitioning. Conversions, eligibility changes and parent deletions can invalidate the whole generation.
 4. Candidate requests, name, listing and date filters, nested transactions and unsupported stores use direct SQL. Status filters reuse the same employer totals. Redis failures during cache reads or writes are reported and totals come from SQL. Authorization and page rows remain live. The pool count skips the anti-join when no suspended or closed accounts exist.
+
+## Rebuilding large workspaces
+
+Closing a listing or suspending an employer resets the cached totals of every workspace. Before M09 the next visitor to a one-million-invitation inbox recounted everything in one query, and simultaneous visitors each repeated it.
+
+- A workspace that is missing more than 10 ranges is rebuilt 10 ranges at a time. Each batch is saved as it finishes, so an interrupted rebuild continues where it stopped.
+- One request rebuilds while others wait up to 20 seconds and reuse its result. After that they count the remaining ranges themselves.
+- `invitations:warm-totals` runs every five minutes and rebuilds missing totals for workspaces with more than 10 ranges. It does nothing while the cache is turned off.
+
+| One million invitations, MySQL 8.0 | Time |
+| --- | ---: |
+| Single recount query before the change | 21.5 s |
+| Cold inbox read, three runs | 11.2, 14.2 and 17.8 s |
+| Background refresh, three runs | 11.6, 11.6 and 29.9 s |
+| Inbox read after a background refresh | 0.09 s |
+
+The 29.9 second refresh ran straight after the benchmark had changed and restored its test rows. It did not repeat and the cause was not confirmed. The 21.5 second baseline overlapped other local work, so treat the difference as approximate. On PostgreSQL 16 with 100,000 invitations the cold read took 163 ms and the read after a refresh 6 ms.
+
+**Remaining limit** — A visitor who arrives after a reset and before the next refresh still waits for the rebuild. Avoiding that would mean showing slightly old totals or resetting only the affected workspace.
 
 ## Measurements
 
@@ -54,7 +75,7 @@ Local runs used a Compose override with archived current backend sources and the
 
 ## Opt-in and rollback
 
-The optimization is **off by default** outside these benchmarks. Keep the flag off during deployment. Use MySQL 8 with InnoDB, repeatable-read transactions, row-based replication, a stable trigger definer and a dedicated Redis cache namespace. A database administrator should review and run [the installation SQL](../backend/database/invitation-versions.sql) once with writers paused, after migrations. It installs 14 triggers and seeds range versions. Confirm the trigger count and version rows before setting `CACHE_STORE=redis` and `INVITATION_STATISTICS=true` and reloading configuration on every worker. Run a scoped comparison with live SQL and monitor cold latency, write contention and Redis errors. Table truncation and bulk restores bypass normal invalidation. Disable caching and rebuild versions before resuming such workloads.
+The optimization is **off by default** outside these benchmarks. Keep the flag off during deployment. Use MySQL 8 with InnoDB, repeatable-read transactions, row-based replication, a stable trigger definer and a dedicated Redis cache namespace. A database administrator should review and run [the installation SQL](../backend/database/invitation-versions.sql) once with writers paused, after migrations. It installs 14 triggers and seeds range versions. Confirm the trigger count and version rows before setting `CACHE_STORE=redis` and `INVITATION_STATISTICS=true` and reloading configuration on every worker. Run a scoped comparison with live SQL and monitor cold latency, write contention and Redis errors. Table truncation and bulk restores bypass normal invalidation, and totals could stay wrong for up to an hour. Disable caching and rebuild versions before resuming such workloads.
 
 For rollback, disable the flag and reload all workers first. With writers paused, apply [the removal SQL](../backend/database/drop-invitation-versions.sql). Other application tables remain intact. The isolated rollback and reinstall were exercised locally.
 
@@ -72,7 +93,7 @@ The local SonarQube gate passed at `15376c8` against `a30c626`. Overall coverage
 Edited 26 files across Batch J.
 
 - [README.md](../README.md)
-- [backend/app/Http/Controllers/Api/InvitationCursor.php](../backend/app/Http/Controllers/Api/InvitationCursor.php)
+- [InvitationCursor.php](../backend/app/Infrastructure/Persistence/Eloquent/InvitationCursor.php), moved in M08
 - [backend/app/Http/Controllers/Api/TalentPoolController.php](../backend/app/Http/Controllers/Api/TalentPoolController.php)
 - [backend/app/Http/Controllers/Api/TalentResponsesController.php](../backend/app/Http/Controllers/Api/TalentResponsesController.php)
 - [backend/app/Infrastructure/Persistence/Eloquent/InvitationStatistics.php](../backend/app/Infrastructure/Persistence/Eloquent/InvitationStatistics.php)

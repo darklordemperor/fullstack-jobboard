@@ -2760,3 +2760,17 @@ Backend checks ran in throwaway containers: SQLite in memory for the main suite 
 **Files** — The 16 controllers, RecruiterWorkday, TalentPool, TalentInvitations, TalentConsents, InvitationCursor, ResumeRetention, OfferExtensions, CandidatePlans, ModerationTriage, NotificationHistory, RecruiterTools, RecruitingWorkspaceRecords, RubricLibrary, EloquentJobListingTemplates, CleanArchitectureTest
 
 **Verification** — Main suite 279 passed with 1 optional benchmark skipped. All 14 MySQL race tests and Pint pass.
+
+### 2026-12-23 · M09 · Cold invitation totals
+
+**Status** — Completed locally
+
+**Goal** — Stop visitors to a one-million-invitation inbox from waiting for a full recount.
+
+**Changes** — Large workspaces are rebuilt in saved batches by one request at a time. A scheduled command, `invitations:warm-totals`, refreshes them every five minutes. Unused totals are kept for an hour instead of five minutes. The cache is still off by default.
+
+**Files** — InvitationStatistics, TalentInvitations, routes/console.php, InvitationStatisticsTest, InvitationChanges benchmark, docs/BATCH_J_PERFORMANCE.md
+
+**Verification** — A cold read of one million invitations took 11–18 seconds, down from about 21.5, and 0.09 seconds after a background refresh. The change checks pass on MySQL with one million rows and on PostgreSQL 16 with 100,000. Five new tests cover batches, an interrupted rebuild, waiting, a stuck lock and the disabled cache. Main suite 284 passed with 1 optional benchmark skipped. All 14 MySQL race tests and Pint pass.
+
+**Follow-up** — A visitor who arrives between a reset and the next refresh still waits. See the [performance report](BATCH_J_PERFORMANCE.md#rebuilding-large-workspaces).

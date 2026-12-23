@@ -5,8 +5,10 @@ namespace App\Infrastructure\Persistence\Eloquent;
 use App\Domain\JobListings\ValueObjects\JobListingDeadline;
 use App\Models\JobListing;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 final readonly class TalentInvitations
 {
@@ -15,14 +17,23 @@ final readonly class TalentInvitations
     /** @param int $account The workspace owner for employers, otherwise the candidate. */
     public function page(bool $employer, int $account, array $filters, InvitationCursor $cursor): array
     {
-        return DB::transaction(function () use ($employer, $account, $filters, $cursor): array {
-            // Keep cache revisions, aggregates and page rows on one snapshot.
-            if (DB::getDriverName() === 'pgsql' && DB::transactionLevel() === 1) {
-                DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
-            }
+        return $this->snapshot(fn (): array => $this->inbox($employer, $account, $filters, $cursor));
+    }
 
-            return $this->inbox($employer, $account, $filters, $cursor);
-        });
+    /** Rebuild missing totals for large workspaces so their next visitor does not wait. Returns how many succeeded. */
+    public function warmTotals(): int
+    {
+        $warmed = 0;
+        foreach ($this->statistics->enabled() ? $this->statistics->largeWorkspaces() : [] as $workspace) {
+            try {
+                $this->snapshot(fn () => $this->statistics->totals($this->filteredInvitations(true, $workspace, []), $workspace));
+                $warmed++;
+            } catch (Throwable $error) {
+                report($error);
+            }
+        }
+
+        return $warmed;
     }
 
     /** Returns null for an unknown invitation and false when it can no longer be answered. */
@@ -40,6 +51,18 @@ final readonly class TalentInvitations
 
             return true;
         }, 3);
+    }
+
+    /** Keep cache revisions, aggregates and page rows on one snapshot. */
+    private function snapshot(Closure $read): mixed
+    {
+        return DB::transaction(function () use ($read): mixed {
+            if (DB::getDriverName() === 'pgsql' && DB::transactionLevel() === 1) {
+                DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+            }
+
+            return $read();
+        });
     }
 
     private function scope(bool $employer, int $account, bool $ordered = true): Builder

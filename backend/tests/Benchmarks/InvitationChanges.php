@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\Api\TalentResponsesController;
+use App\Infrastructure\Persistence\Eloquent\TalentInvitations;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 require __DIR__.'/BenchmarkBoot.php';
 verifyBenchmark(config('cache.invitation_statistics'), 'Enable INVITATION_STATISTICS and install the version triggers');
@@ -72,3 +74,19 @@ try {
 }
 verifyBenchmark($read()['counts'] === $before['counts'], 'restored counts');
 echo 'Version and expiry checks passed'.PHP_EOL;
+
+// A fresh generation empties every range, as a listing change would.
+$reset = fn () => DB::table('invitation_versions')->where(['owner_id' => 0, 'part' => 0])->update(['revision' => Str::uuid()->toString()]);
+$time = function (Closure $work): float {
+    $start = hrtime(true);
+    $work();
+
+    return round((hrtime(true) - $start) / 1e6, 2);
+};
+$large = DB::table('invitation_versions')->where('owner_id', $owner->id)->count() > 10 ? 1 : 0;
+$reset();
+$cold = $time($read);
+$reset();
+$warm = $time(fn () => verifyBenchmark(app(TalentInvitations::class)->warmTotals() === $large, 'large workspaces'));
+$next = $time(fn () => verifyBenchmark($read()['counts'] === $before['counts'], 'warmed counts'));
+echo "cold {$cold}ms, background refresh {$warm}ms, next read {$next}ms".PHP_EOL;
