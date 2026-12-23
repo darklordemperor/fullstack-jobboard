@@ -68,7 +68,7 @@ export function JobListingCard({ language = "en", job, href, actions }: JobListi
             </div>
             <Link
               href={href}
-              className="rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-100"
+              className="rounded-md bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-100"
             >
               {jobSearchText(language, "View role")}
             </Link>

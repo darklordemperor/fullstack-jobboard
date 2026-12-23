@@ -2669,13 +2669,17 @@ Backend checks ran in throwaway containers: SQLite in memory for the main suite 
 
 **Goal** — Back up the local commits and get every hosted check passing.
 
-**Changes** — Pushed the branch after scanning the unpushed commits for secrets. The first run failed on newly published dependency advisories. Updated the indirect `es-toolkit` (1.46.1 to 1.54.0) and `vite` (6.4.5 to 6.4.6) inside their allowed ranges, and the test-only `jsdom` from 26.1.0 to 27.0.1, the first version with a patched `parse5`. The newer `jsdom` reports hidden spans as inline, which made Testing Library join their text to the visible label, so three components now keep the space outside the hidden text. The visible text is unchanged.
+**Changes** — Pushed the branch after scanning the unpushed commits for secrets. The first run failed on newly published dependency advisories. Updated the indirect `es-toolkit` (1.46.1 to 1.54.0) and `vite` (6.4.5 to 6.4.6) inside their allowed ranges, and the test-only `jsdom` from 26.1.0 to 27.0.1, the first version with a patched `parse5`. The newer `jsdom` reports hidden spans as inline, which made Testing Library join their text to the visible label, so three components now keep the space outside the hidden text. The visible text is unchanged. One consent test was also adjusted for the new version.
+
+Then fixed what SonarCloud reported on the pull request: a CSV header that passed the column index to the translation function, dependency install scripts and unpinned `npx` calls in CI and the staging script, shell tests, and three tests without a direct assertion.
 
 **Files** — frontend/package.json, frontend/package-lock.json, templates/page.tsx, resume-retention/page.tsx, RecruitingRounds.tsx
 
 **Verification** — Both `npm audit` commands from CI pass. All 974 frontend tests, lint, type checking and the production build pass.
 
-**Follow-up** — Hosted results are recorded when the batch is pushed.
+**Hosted CI** — Every job passed for `7cd37ae`, including the browser suite and the staging rehearsal in Chromium, Firefox and WebKit. The two jobs that publish and deploy to a real staging server were skipped because no server is configured.
+
+**Follow-up** — SonarCloud also reports that both Docker images run as root. This is open. Changing the user would lock existing local volumes that root owns, so it needs a planned change. Two reports about focusable scroll areas are intentional, because keyboard users need them to scroll.
 
 ### 2026-12-23 · M02 · One lock order
 
@@ -2788,3 +2792,13 @@ Backend checks ran in throwaway containers: SQLite in memory for the main suite 
 **Verification** — File counts, use cases, contracts, state changes and error responses were checked against the source on 23 December 2026. A test rolls every migration back and forward on SQLite.
 
 **Git** — `6471a03` for the rollback
+
+### 2026-12-23 · M05 · Browsers, staging rehearsal and accessibility
+
+**Status** — In progress
+
+**Goal** — Finish the checks Batch L left open: Firefox, WebKit, a staging rehearsal and a full accessibility audit.
+
+**Changes** — A new browser test scans every page with axe-core for WCAG 2.2 A and AA, in light and dark, with collapsed sections, the notification center and account settings open. It found three contrast problems, now fixed: white text on light green buttons (3.65:1), pale gray notes such as "No resume attached" (2.63:1), and the selected analytics tab in dark mode (2.09:1). WCAG needs 4.5:1. The test uses the axe-core copy that the lint setup already installs, so no dependency was added.
+
+**Files** — frontend/e2e/wcag-accessibility.spec.ts and 11 page and component files with color changes

@@ -273,7 +273,7 @@ function CandidateInterviews() {
                           type="button"
                           disabled={respondingId !== null}
                           onClick={() => respond(interview.id, "confirm")}
-                          className="w-full rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                          className="w-full rounded-md bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
                         >
                           {t("Confirm attendance")}
                         </button>

@@ -87,14 +87,14 @@ export function InterviewScheduleForm({ applicationId, interview, onSaved, onCan
       </div>
 
       <label className="mt-3 block text-xs font-bold text-slate-600">
-        {t("Candidate notes")} <span className="font-normal text-slate-400">{t("(optional)")}</span>
+        {t("Candidate notes")} <span className="font-normal text-slate-600">{t("(optional)")}</span>
         <textarea maxLength={2000} rows={2} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={t("Preparation guidance or agenda")} className="mt-1 w-full resize-y rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-normal outline-none focus:border-emerald-500" />
       </label>
 
       {error ? <p role="alert" className="mt-3 text-sm font-semibold text-rose-700">{error}</p> : null}
       {success ? <p role="status" className="mt-3 text-sm font-semibold text-emerald-700">{success}</p> : null}
 
-      <button disabled={isSaving} type="submit" className="mt-4 rounded-md bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50">
+      <button disabled={isSaving} type="submit" className="mt-4 rounded-md bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50">
         {isSaving ? t("Saving…") : interview ? "Save new schedule" : "Send interview invitation"}
       </button>
     </form>

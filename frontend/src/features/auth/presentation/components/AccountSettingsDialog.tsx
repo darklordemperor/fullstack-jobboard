@@ -244,7 +244,7 @@ export function AccountSettingsDialogForm({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? t("Saving changes…") : t("Save changes")}
           </button>

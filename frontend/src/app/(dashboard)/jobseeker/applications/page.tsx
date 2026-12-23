@@ -301,7 +301,7 @@ function ApplicationHistory() {
               </p>
               <Link
                 href="/jobseeker/browse"
-                className="mt-5 inline-flex rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white"
+                className="mt-5 inline-flex rounded-md bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white"
               >
                 {t("Browse roles")}
               </Link>
@@ -385,7 +385,7 @@ function ApplicationHistory() {
                       ) : application.resume.scanStatus ? (
                         <PrivateFileScanStatus status={application.resume.scanStatus} />
                       ) : (
-                        <span className="text-slate-400">{t("No resume attached")}</span>
+                        <span className="text-slate-600">{t("No resume attached")}</span>
                       )}
                     </div>
                     {withdrawableStatuses.has(application.status) ? (

@@ -274,7 +274,7 @@ export default function EmployerJobsPage() {
               </p>
               {canManageListings ? <Link
                 href="/employer/jobs/new"
-                className="mt-5 inline-flex rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white"
+                className="mt-5 inline-flex rounded-md bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white"
               >
                 {t("Create your first listing")}
               </Link> : null}
@@ -386,7 +386,7 @@ export default function EmployerJobsPage() {
                               type="button"
                               disabled={actionJobId === job.id || requiresEmailVerification}
                               onClick={() => void runAction(job.id, "publish")}
-                              className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                              className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
                             >
                               {requiresEmailVerification ? t("Verify email to publish") : t("Publish")}
                             </button>

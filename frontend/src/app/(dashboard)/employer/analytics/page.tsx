@@ -189,7 +189,7 @@ function Dashboard() {
             <div className="flex gap-4">
               {(["sources", "recruiters"] as const).map((g) => (
                 <button type="button"
-                  className="py-2 font-bold aria-pressed:text-emerald-800 aria-pressed:underline"
+                  className="py-2 font-bold aria-pressed:text-[light-dark(#046247,#6ee7b7)] aria-pressed:underline"
                   key={g}
                   aria-pressed={g === group}
                   onClick={() => split(g)}

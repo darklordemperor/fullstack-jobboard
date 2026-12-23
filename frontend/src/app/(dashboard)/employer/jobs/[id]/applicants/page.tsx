@@ -298,7 +298,7 @@ export default function EmployerApplicantsPage() {
                     ) : application.resume.scanStatus ? (
                       <PrivateFileScanStatus status={application.resume.scanStatus} />
                     ) : (
-                      <p className="mt-3 text-xs text-slate-400">{t("No resume attached")}</p>
+                      <p className="mt-3 text-xs text-slate-600">{t("No resume attached")}</p>
                     )}
                   </div>
 
