@@ -276,7 +276,7 @@ it("shows pending offer and goal failures and permits retry", async () => {
   cleanup();
   get.mockResolvedValue(response({ status: null }));
   openPanel(<ExtensionRequest offer="key" employer refresh={vi.fn()} />);
-  await screen.findByText("No request yet");
+  expect(await screen.findByText("No request yet")).toBeTruthy();
 });
 it("declines an extension and exposes the outcome", async () => {
   vi.spyOn(apiClient, "get").mockResolvedValue(response({ status: "requested", until: null }));
@@ -445,7 +445,7 @@ it("surfaces stale invitation errors for an expired membership", async () => {
   vi.spyOn(apiClient, "put").mockRejectedValue(new Error());
   openPanel(<TalentPool />);
   fireEvent.click(await screen.findByText("Save notes"));
-  await screen.findByText(/Unable to save/);
+  expect(await screen.findByText(/Unable to save/)).toBeTruthy();
 });
 it("handles missing offer fields and a rejected request without changing the page", async () => {
   const get = vi

@@ -32,7 +32,7 @@ export function SlaAnalytics({ listings, recruiters }: Readonly<{ listings: Opti
   const sorted = rows && rank ? [...rows].sort((a,b) => b.delayed-a.delayed) : rows;
   const values = sorted?.map(r => [r.period, r.recruiterId ? r.recruiter + " #" + r.recruiterId : t("Unassigned"), entryName(r), t(r.stage[0].toUpperCase()+r.stage.slice(1)), r.completed, r.hours, r.delayed, r.unknown, r.compliance]);
   function download() {
-    const csv = [headings.map(t), ...values!].map(row => row.map(cell).join(",")).join("\r\n");
+    const csv = [headings.map((heading) => t(heading)), ...values!].map(row => row.map(cell).join(",")).join("\r\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
     link.download = "sla.csv";

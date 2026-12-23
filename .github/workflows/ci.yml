@@ -214,9 +214,9 @@ jobs:
       - name: Run the candidate-to-hire journey
         working-directory: frontend
         run: |
-          npm ci
-          npx playwright install --with-deps "$STAGING_BROWSER"
-          npx playwright test continuous-hire.spec.ts --project="$STAGING_BROWSER"
+          npm ci --ignore-scripts
+          node_modules/.bin/playwright install --with-deps "$STAGING_BROWSER"
+          node_modules/.bin/playwright test continuous-hire.spec.ts --project="$STAGING_BROWSER"
 
       - name: Verify background processing
         run: |
@@ -328,8 +328,8 @@ jobs:
       - name: Install candidate smoke test dependencies
         working-directory: frontend
         run: |
-          npm ci
-          npx playwright install chromium
+          npm ci --ignore-scripts
+          node_modules/.bin/playwright install chromium
       - name: Deploy the verified release
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}

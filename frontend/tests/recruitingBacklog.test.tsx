@@ -533,7 +533,7 @@ it("returns an empty activity state and a failed request message", async () => {
   render(<RecruitingActivity labels={{}} />);
   await screen.findByText("No activity recorded yet for these filters.");
   fireEvent.click(screen.getByRole("button", { name: "Filter activity" }));
-  await screen.findByRole("alert");
+  expect(await screen.findByRole("alert")).toBeTruthy();
 });
 
 it.each([true, false])("requires confirmation and refreshes or reports a retention error (failed=%s)", async (failed) => {

@@ -7,8 +7,8 @@ cd "$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 : "${STAGING_URL:?Set the staging frontend URL.}"
 : "${STAGING_CANDIDATE_EMAIL:?Set the synthetic staging candidate.}"
 : "${STAGING_CANDIDATE_PASSWORD:?Set the synthetic staging candidate password.}"
-test -r "$STAGING_SETTINGS_FILE"
-test -d "$STAGING_STATE_DIR"
+[[ -r "$STAGING_SETTINGS_FILE" ]]
+[[ -d "$STAGING_STATE_DIR" ]]
 umask 077
 current="$STAGING_STATE_DIR/current"
 previous="$STAGING_STATE_DIR/previous"
@@ -31,13 +31,13 @@ verify() {
   curl -fsS "$STAGING_URL/api/v1/job-listings?perPage=1" |
     node -e 'const response = JSON.parse(require("node:fs").readFileSync(0, "utf8")); if (response.success !== true || !Array.isArray(response.data?.items)) process.exit(1)' &&
     compose exec -T laravel-api php artisan staging:verify-background --no-interaction &&
-    (cd frontend && PLAYWRIGHT_STAGING_RELEASE=1 PLAYWRIGHT_BASE_URL="$STAGING_URL" npx playwright test staging-release.spec.ts --project=chromium)
+    (cd frontend && PLAYWRIGHT_STAGING_RELEASE=1 PLAYWRIGHT_BASE_URL="$STAGING_URL" node_modules/.bin/playwright test staging-release.spec.ts --project=chromium)
 }
 
 next_backend="${1:-}"
 next_frontend="${2:-}"
 if [[ "$next_backend" == "--rollback" ]]; then
-  test -r "$previous"
+  [[ -r "$previous" ]]
   read -r next_backend next_frontend < "$previous"
 fi
 immutable "$next_backend" && immutable "$next_frontend"

@@ -56,7 +56,7 @@ target_stack up -d --wait --wait-timeout 180 laravel-api
 endpoint="http://127.0.0.1:$target_port/api/v1/job-applications/$application/resume"
 curl --silent --show-error --fail -H "Authorization: Bearer $employer_token" "$endpoint" > "$work/download.pdf"
 read -r actual _ < <(sha256sum "$work/download.pdf")
-test "$actual" = "$checksum"
+[[ "$actual" == "$checksum" ]]
 response="$(curl --silent --show-error -w '%{http_code}' -H 'Accept: application/json' -H "Authorization: Bearer $outsider_token" "$endpoint")"
-test "${response: -3}" = 403
+[[ "${response: -3}" == 403 ]]
 echo "Recovery verified: restored PDF matches its checksum, and an unrelated account receives HTTP 403."
