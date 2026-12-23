@@ -2,6 +2,20 @@
 
 Laravel backend API for a job board application. This directory contains the API, authentication, database migrations, seeders, Docker setup, and tests. The Next.js frontend now lives in the project-level `frontend/` directory.
 
+## Bilingual local demo
+
+From the repository root with backend Composer dependencies installed, run the dedicated project below. Use Docker Compose with support for `!override` and `!reset`.
+
+```sh
+docker compose -p jobboard-demo -f docker-compose.yml -f docker-compose.demo.yml --profile e2e up -d --build --wait frontend-e2e
+```
+
+Visit [the demo](http://127.0.0.1:3002/login) using the numeric address to keep cookies separate from localhost. The local password is `password` for all fictional accounts. Use `seeker.th@jobboard.com` or `employer.th@jobboard.com` for Thai, `seeker@jobboard.com` or `employer@jobboard.com` for English, and `admin@jobboard.com` for administration. Language changes affect the interface. Submitted content keeps its original language.
+
+DemoSeeder populates an empty local/testing SQLite database once. Its 27,400 core records include 1,000 users, 100 companies, 500 listings, 5,000 applications, 1,000 interviews, 2,000 bookmarks, 500 searches, 800 profiles, 1,200 saved PDFs, 10,000 messages, 300 offers and 5,000 notifications. Supporting records bring the starting total to 42,793 excluding framework metadata and sessions. The two reusable sample PDFs are fictional. Of 500 listings, 350 are published, 100 drafts and 50 closed. Dates are relative to the first seed.
+
+The demo keeps SQLite and private files in project volumes across restarts. The API and Mailpit stay inside the Compose network. Keep this local-only setup separate from development MySQL and the browser-test project. Use the same command with `stop` in place of `up -d --build --wait frontend-e2e` to stop it without deleting the data.
+
 ## Current Scope
 
 This checkout is the Laravel backend project. It currently includes:

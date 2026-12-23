@@ -1,0 +1,35 @@
+# Use with docker-compose.yml under a dedicated Compose project.
+name: jobboard-demo
+services:
+  backend-e2e:
+    ports: !reset []
+    volumes:
+      - demo-db:/e2e
+      - demo-files:/var/www/html/storage/app/private
+    environment:
+      APP_NAME: JobBoard Demo
+      APP_DEBUG: "false"
+      APP_URL: http://127.0.0.1:3002
+      FRONTEND_URL: http://127.0.0.1:3002
+      DB_DATABASE: /e2e/demo.sqlite
+      SANCTUM_STATEFUL_DOMAINS: 127.0.0.1:3002,frontend-e2e:3000
+      CORS_ALLOWED_ORIGINS: http://127.0.0.1:3002,http://frontend-e2e:3000
+    command:
+      - sh
+      - -ec
+      - |
+        mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+        touch /e2e/demo.sqlite
+        php artisan migrate --force --no-interaction
+        if [ ! -f /e2e/demo.ready ]; then
+          php artisan db:seed --class=DemoSeeder --force --no-interaction
+          touch /e2e/demo.ready
+        fi
+        chown -R www-data:www-data /e2e storage/app/private storage/framework storage/logs bootstrap/cache
+        php-fpm -D
+        exec nginx -g 'daemon off;'
+  frontend-e2e:
+    ports: !override ["127.0.0.1:3002:3000"]
+volumes:
+  demo-db:
+  demo-files:

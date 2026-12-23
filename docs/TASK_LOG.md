@@ -2628,3 +2628,17 @@ Batch G baseline is fbf5280.
 **Verification** — See [Batch L results](BATCH_L_UI.md) for checks and limitations.
 
 **Commit** — Search for L10-report in local history.
+
+### 2026-12-17 · Bilingual demo database
+
+**Goal** — Provide realistic Thai and English data for hands-on UI checks without modifying development or browser test fixtures.
+
+**Changes** — Added a dedicated Compose preview on 127.0.0.1 port 3002 with persistent SQLite, private sample PDFs and isolated mail. Created 27,400 core rows and 15,393 supporting rows. See [demo instructions](../backend/README.md#bilingual-local-demo).
+
+**Files** — docker-compose.demo.yml, backend/database/seeders/DemoSeeder.php, backend/database/seeders/samples/{en,th}.pdf, backend/tests/Feature/DemoSeederTest.php, backend/README.md and docs/TASK_LOG.md.
+
+**Verification** — Fixed a saved-search timestamp mismatch, date-only application deadlines and missing availability fields. Pint passed after formatting. The isolated Pest suite passed 257 tests with 5,276 assertions including the optional recommendation benchmark. Chrome visited 21 pages across three roles. The Thai in-app preview displayed 350 published jobs.
+
+**Limitations** — Sample PDFs repeat. The demo uses local Docker images and the same backend source and dependencies as the isolated test setup. Browser checks sampled visible states and API responses. No production data or outgoing email.
+
+**Commit** — Pending.
