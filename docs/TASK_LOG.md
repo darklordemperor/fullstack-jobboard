@@ -2868,3 +2868,27 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Files** — .github/dependabot.yml, the main, staging rehearsal and staging release Compose files
 
 **Follow-up** — GitHub only reads this file from `main`, so errors in it would show up after the merge. The Playwright image must match the npm package version, so update both together.
+
+### 2026-12-23 · N04 · PostgreSQL in CI
+
+**Status** — Completed, first hosted run pending
+
+**Goal** — Notice when a change works on SQLite and MySQL but not on PostgreSQL.
+
+**Changes** — A new job rolls every migration back and forward on PostgreSQL 16, then runs the backend suite. The staging gate waits for it.
+
+**Files** — ci.yml, RecruitingWorkspaceRetryTest
+
+**Verification** — The first local run failed one test. The test left committed rows behind, which the in-memory SQLite database hides. It now cleans up. PostgreSQL: 284 passed, 4 skipped. SQLite: 287 passed, 1 skipped.
+
+### 2026-12-23 · N05 · Coverage in SonarCloud
+
+**Status** — Ready, waiting for the owner to turn it on
+
+**Goal** — Show real coverage instead of 0%.
+
+**Changes** — A CI job measures backend coverage, reuses the frontend report and sends both to SonarCloud. It is off until the token and settings in the [README](../README.md#test-coverage-in-sonarcloud) are in place, because only the account owner can create them.
+
+**Files** — ci.yml, sonar-project.properties, README.md
+
+**Verification** — The backend report lists 410 files with the paths SonarCloud expects. The upload itself has not run.

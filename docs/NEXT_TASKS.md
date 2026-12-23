@@ -9,8 +9,8 @@ Started 23 December 2026 · Release safety, current runtimes and interface polis
 | 1 | N01 | Review and merge pull request 1 | Complete · `f96b54a` |
 | 2 | N02 | Show Geist for English and Noto Sans Thai for Thai on every page | Planned |
 | 3 | N03 | Automate dependency updates and pin Docker images that use `latest` | Complete |
-| 4 | N04 | Run the backend suite on PostgreSQL in CI | Planned |
-| 5 | N05 | Send test coverage to SonarCloud | Planned |
+| 4 | N04 | Run the backend suite on PostgreSQL in CI | Complete |
+| 5 | N05 | Send test coverage to SonarCloud | Ready · owner setup needed |
 | 6 | N06 | Move from Node 20 and MySQL 8.0 to supported versions | Planned |
 | 7 | N07 | Prove error alerts are delivered, using a local stand-in for Slack | Planned |
 | 8 | N08 | Apply workload plans in batches instead of one application at a time | Planned |

@@ -294,6 +294,7 @@ Two PHP processes use the Laravel API routes simultaneously. MySQL confirms both
 - Laravel formatting, clean-architecture boundaries, and the complete Pest suite;
 - generated OpenAPI type drift, frontend dependency audit, lint, typecheck, Vitest with minimums of 90% line and 85% branch coverage, and production build;
 - a separate MySQL 8.0 job for concurrent writes in the hiring flow.
+- a PostgreSQL job that rolls every migration back and forward, then runs the backend suite.
 - the isolated Docker/Playwright suite after its prerequisite jobs pass.
 
 Failed browser runs retain their Playwright report, trace, screenshot, and video artifacts for seven days. The same commands can be exercised locally with the backend test profile, the frontend npm scripts, and `bash scripts/test-e2e.sh`.
@@ -319,6 +320,15 @@ From a clean checkout, set `SONAR_HOST_URL` to a SonarQube URL reachable from Do
 The command generates fresh PHP Clover and frontend LCOV reports for the same Git revision, imports them, and waits for the configured quality gate. It records the revision, coverage reports, and scan log under `output/sonar/`. The database used for PHP coverage is isolated in memory.
 
 The draft PR also receives a SonarQube Cloud check. Check its results on the PR, since it compares the PR with its target branch. The cloud scan excludes the generated OpenAPI TypeScript file. The frontend CI job still regenerates the file and checks it for drift.
+
+### Test coverage in SonarCloud
+
+SonarCloud's automatic analysis cannot read coverage, so it shows 0%. A CI job can send it instead. It stays off until the repository owner does these steps:
+
+1. In SonarCloud, open **My Account → Security** and create a token.
+2. In GitHub, open **Settings → Secrets and variables → Actions** and save the token as the secret `SONAR_TOKEN`.
+3. In the SonarCloud project, open **Administration → Analysis Method** and turn off **Automatic Analysis**. The two methods cannot run together.
+4. In GitHub, add the repository variable `SONAR_CI_ENABLED` with the value `true`.
 
 ## Backend
 
