@@ -1,51 +1,75 @@
 # Backend Architecture Reference
 
-A detailed walkthrough of the `Domain` and `Application` layers: what lives where, which
-rules are enforced at which altitude, and the conventions that hold across all five
-bounded contexts.
+How the code inside `app/` is organized: the modules, the layers, the rules each layer
+enforces, and the conventions that keep them consistent. `README.md` covers the API,
+endpoints and setup.
 
-`README.md` covers the API surface, endpoints, and setup. This document covers the inside
-of `app/`. File totals and line counts were measured on 2026-11-08.
+The backend is a **modular monolith**: one Laravel application and one database, split into
+five modules. File and line counts were measured on 2026-12-23 and will drift. The rules
+under [Boundary enforcement](#boundary-enforcement) are checked by tests.
 
 ## Contents
 
+- [Modules](#modules)
 - [Layer map](#layer-map)
 - [Domain layer](#domain-layer)
 - [Application layer](#application-layer)
+- [Infrastructure layer](#infrastructure-layer)
+- [HTTP layer](#http-layer)
+- [Locks and transactions](#locks-and-transactions)
 - [Conventions](#conventions)
 - [Boundary enforcement](#boundary-enforcement)
 - [Testing map](#testing-map)
 - [Known rough edges](#known-rough-edges)
 
+## Modules
+
+| Module | Owns | May import |
+| --- | --- | --- |
+| Auth | Accounts, sign-in, passwords | nothing |
+| JobListings | Listings, companies, saved searches, recruiting teams, screening questions | nothing |
+| JobApplications | Applications, drafts, resumes, offers, messages, notes, onboarding | Auth, JobListings |
+| Interviews | Scheduling, rescheduling, outcomes, feedback, reminders | JobApplications |
+| Admin | Dashboard, audit log, moderation, operations | Auth, JobListings |
+
+The table covers `Domain` and `Application`. Imports only point upward, so there are no
+cycles.
+
+JobApplications sometimes needs something from Interviews, for example to cancel interviews
+when an application is withdrawn. It declares the `ApplicationInterviews` contract and
+Interviews implements it in `CoordinateApplicationInterviews`. Use the same approach when a
+module needs one that already depends on it.
+
+`Infrastructure` and `Http` are shared by all modules and are not split.
+
 ## Layer map
 
 ```text
 app/
-├── Domain/          41 files, ~989 lines     no framework imports at all
-│   └── <Context>/{Entities,Enums,ValueObjects,Repositories}
-├── Application/     73 files, ~1,383 lines   no HTTP, Eloquent, or Laravel imports
-│   └── <Context>/{UseCases,DTOs,Contracts,Exceptions}
-├── Infrastructure/  adapters: Eloquent repositories, auth, hashing, storage, notifiers
-├── Http/            controllers, FormRequests, Resources, middleware
-├── Models/          Eloquent models (only ever touched by Infrastructure)
-└── Providers/       AppServiceProvider — the composition root
+├── Domain/          87 files, ~2,350 lines    plain PHP, no framework imports
+│   └── <Module>/{Entities,Enums,ValueObjects,Repositories}
+├── Application/     108 files, ~3,400 lines   use cases, no HTTP, Eloquent or Laravel imports
+│   └── <Module>/{UseCases,DTOs,Contracts,Exceptions}
+├── Infrastructure/  82 files, ~7,800 lines    Eloquent and SQL, auth, mail, storage, queue, monitoring
+├── Http/            102 files, ~5,350 lines   controllers, form requests, resources, middleware
+├── Models/          7 Eloquent models
+└── Providers/       AppServiceProvider binds contracts to implementations
 ```
 
-Five bounded contexts throughout: **Auth**, **JobListings**, **JobApplications**,
-**Interviews**, **Admin**.
+JobListings also has a `Services` and an `Exceptions` folder under `Domain`.
 
 ## Domain layer
 
-Every class is `final readonly` with named-argument constructors. No setters, no Eloquent,
-no `Illuminate\`.
+Entities and value objects are `final readonly`, apart from the static helper
+`JobListingDeadline`. They have no setters and import nothing from Laravel.
 
-| Context | Entity | Enums | Value objects | Repository contracts |
-| --- | --- | --- | --- | --- |
-| Auth | `User` (43) | `UserRole` | `Email`, `UserName`, `PasswordHash` | `UserRepository` |
-| JobListings | `JobListing` (117) | `JobListingStatus`, `EmploymentType` | `SalaryRange`, `JobListingSearchCriteria`, `JobListingPage`, `JobListingFacets`, `JobListingStatusCounts` | `JobListingRepository`, `SavedJobListingRepository` |
-| JobApplications | `JobApplication` (111) | `JobApplicationStatus` | `ResumeAttachment`, `JobApplicationPage`, `JobApplicationStatusCounts` | `JobApplicationRepository` |
-| Interviews | `Interview` (151) | `InterviewStatus` | `InterviewPage`, `InterviewStatusCounts` | `InterviewRepository` |
-| Admin | `AdminDashboard`, `AdminAuditEntry` | `AdminUserStatus`, `AdminActivityType`, `AdminAuditAction` | `AdminDashboardStats`, `AdminMetric`, `AdminGrowthPoint`, `AdminActivity`, `AdminUserSummary`, `AdminUserPage`, `AdminAuditEntryPage` | `AdminDashboardRepository`, `AdminAuditLogRepository` |
+| Module | Entities | Enums | Repository contracts |
+| --- | --- | --- | ---: |
+| Auth | `User` | `UserRole` | 1 |
+| JobListings | `JobListing`, `CompanyProfile`, `SavedJobSearch` | `JobListingStatus`, `EmploymentType`, `JobListingReviewAction` | 8 |
+| JobApplications | `JobApplication`, `JobApplicationDraft`, `SavedResume` | `JobApplicationStatus`, `JobApplicationNextAction`, `JobOfferStatus` | 15 |
+| Interviews | `Interview` | `InterviewStatus`, `RescheduleProposalStatus` | 2 |
+| Admin | `AdminDashboard`, `AdminAuditEntry` | `AdminUserStatus`, `AdminActivityType`, `AdminAuditAction`, `MonitoredScheduledTask` | 3 |
 
 ### Job application lifecycle
 
@@ -71,33 +95,28 @@ The application timeline stores stage changes and interview events inside the ex
 
 ### Interview lifecycle
 
-`Interview` guards the scheduling and outcome transitions:
+`Interview` guards the scheduling and outcome transitions. An interview is active while it is
+`Scheduled` or `Confirmed`.
 
 | Method | Precondition |
 | --- | --- |
-| `confirm()` | status is `Scheduled` |
-| `reschedule()` | `status->isActive()`; resets to `Scheduled` and clears `confirmedAt` |
-| `cancel()` | `status->isActive()` |
-| `complete()` | status is `Confirmed` **and** `$completedAt >= $this->endsAt()` |
-| `markNoShow()` | status is `Confirmed` **and** the call is at or after `endsAt()` |
+| `confirm()` | `Scheduled`, not started, and no reschedule request waiting for the employer |
+| `decline()` | active and upcoming |
+| `requestReschedule()` | active and upcoming, no pending request, and a different future time |
+| `resolveReschedule()` | active, and the request ID matches the pending request |
+| `reschedule()` | active. Resets to `Scheduled` so the candidate confirms again |
+| `cancel()` | active |
+| `complete()` and `markNoShow()` | `Confirmed`, at or after `endsAt()` |
 
-Rescheduling deliberately forces re-confirmation by the candidate. `endsAt()` is derived
-from `scheduledAt + durationMinutes` and never stored.
-
-The scheduling use cases share `Interview::validateSchedule()`. Interview mutations and job-offer expiry use the same PSR clock, which the container binds to the UTC application clock. Outcome writes sample it while holding the interview transaction locks. Recording either outcome preserves the application's current stage.
-
-The entity has a private `copy()` helper using `string|false|null` and
-`DateTimeImmutable|false|null` sentinels, where `false` means "keep the current value" and
-`null` means "clear it explicitly". That distinction is what lets `reschedule()` null out
-`confirmedAt`, which a plain `??` default could not express.
+`endsAt()` is derived from `scheduledAt + durationMinutes` and never stored. The use cases
+that schedule interviews share `Interview::validateSchedule()`. They read a PSR clock, which
+the container binds to the UTC application clock. Recording an outcome keeps the
+application's current stage.
 
 ### Job listing lifecycle
 
-`Closed` is a one-way door: `updateDetails()` and `publish()` both throw on a closed
-listing. `publish()` preserves the original timestamp via
-`publishedAt: $this->publishedAt ?? $publishedAt`, so re-publishing never rewrites
-history. `applicationsCount` and `shortlistedCount` ride along as projection fields
-defaulting to `0`.
+`Closed` is final: `updateDetails()` and `publish()` both throw on a closed listing.
+Publishing again keeps the original publication time.
 
 ### Value objects validate in their constructors
 
@@ -115,77 +134,63 @@ status grouping on the enum instead of scattering `in_array` checks through cont
 
 ### Repository contracts
 
-The interfaces live *in* `Domain/<Context>/Repositories` and are typed entirely in domain
-terms — `findByEmail(Email $email): ?User`,
-`searchPublished(JobListingSearchCriteria $criteria): JobListingPage`.
-
-The one notable push-down is `InterviewRepository::hasActiveConflict()`. Double-booking
-detection needs a query, so the domain declares the question and
-`EloquentInterviewRepository` answers it. Its `$ignoreInterviewId` parameter exists so a
-reschedule does not collide with the interview's own current slot.
+The interfaces live in `Domain/<Module>/Repositories` and use domain types. Reads that
+change under concurrency take a closure, so the implementation can lock the row, run the
+change and save in one transaction. `InterviewRepository::update(int $id, Closure $change)`
+is an example.
 
 ## Application layer
 
-Every class is `final readonly`, dependencies arrive through the constructor as
-interfaces, and every use case exposes exactly one public method — `execute()`. A
-`grep -L "function execute"` over all 32 use cases returns nothing.
+Use cases, DTOs and contracts are free of framework code. Dependencies arrive through the
+constructor as interfaces.
 
-| Context | Use cases | DTOs | Ports | Exceptions |
-| --- | --- | --- | --- | --- |
+| Module | Use cases | DTOs | Contracts | Exceptions |
+| --- | ---: | ---: | --- | ---: |
 | Auth | 5 | 3 | `AuthSession`, `PasswordHasher` | 4 |
-| JobListings | 11 | 5 | — | 2 |
-| JobApplications | 6 | 7 | `ResumeStorage`, `JobApplicationNotifier` | 3 |
-| Interviews | 7 | 3 | `InterviewNotifier` | 3 |
-| Admin | 5 | 3 | `AdminActionTransaction` | raw `DomainException` |
+| JobListings | 18 | 5 | `SavedJobSearchDigestNotifier` | 3 |
+| JobApplications | 17 | 7 | `ApplicationInterviews`, `CandidateAccountClosure`, `JobApplicationNotifier`, `JobApplicationTransaction`, `ResumeStorage` | 5 |
+| Interviews | 14 | 3 | `InterviewNotifier` | 3 |
+| Admin | 8 | 3 | `AdminActionTransaction` | 0 |
+
+Most of the 62 use cases expose one public `execute()`. The nine named `Manage...`, such as
+`ManageRecruiterNotes`, and `CoordinateApplicationInterviews` group a few closely related
+operations instead.
 
 ### The shape of a use case
 
-Load, authorize, orchestrate, notify:
+Load, authorize, change, notify. `ScheduleInterview` shows the pattern:
 
 ```php
-$application = $this->applications->findById($id) ?? throw new JobApplicationNotFound;    // load
-if (! $application->belongsToEmployer($employerId)) {                                     // authorize
-    throw new JobApplicationAccessDenied;
-}
-$updated = $this->applications->save(                                                     // orchestrate
-    $application->transitionTo($status, new DateTimeImmutable),
-);
-$this->notifier->notifyApplicantOfStatusChange($updated);                                 // notify
+$interview = $this->transaction->run($data->jobApplicationId, function () use ($data): Interview {
+    $application = $this->applications->findById($data->jobApplicationId)
+        ?? throw new JobApplicationNotFound;                                   // load
+    if (! $application->belongsToEmployer($data->employerId)) {                // authorize
+        throw new InterviewAccessDenied;
+    }
+    // check the stage and the schedule, then create the interview               change
+});
+$this->notifier->notifyCandidateOfSchedule($interview);                        // notify
 ```
 
-The `?? throw` expression-throw idiom is used throughout. Authorization always delegates
-to an entity predicate (`belongsTo`, `belongsToEmployer`, `belongsToApplicant`,
-`belongsToCandidate`): the use case decides *who may*, the entity answers *whose is it*.
-State transitions are never computed in a use case — always `$entity->transition(...)`
-followed by `save()`.
+Entities answer who a record belongs to and which transitions are valid. Use cases combine
+those answers. **Notifications are sent after the transaction**, so a rollback or a retry
+cannot send one for work that was not saved.
 
-### Ports
+### Contracts
 
-`Contracts/` holds only what the application layer needs from the outside world. These
-live under `Application/` rather than `Domain/` because they are orchestration concerns,
-not domain vocabulary.
+`Contracts/` holds what the application layer needs from outside: sessions, password
+hashing, resume files, transactions, notifications, account closure and the interview
+operations described under [Modules](#modules). Notifier methods are named for what
+happened, for example `notifyEmployerOfWithdrawal`.
 
-| Port | Surface | Keeps out |
-| --- | --- | --- |
-| `AuthSession` | `login(int)`, `currentUserId(): ?int`, `logout()` | Laravel guards, request objects |
-| `PasswordHasher` | `hash(): PasswordHash`, `verify(string, PasswordHash): bool` | the `Hash` facade; returning a value object prevents confusing a hash with a plaintext password |
-| `ResumeStorage` | `store`, `read`, `delete` over `ResumeUploadData` / `ResumeFileData` | `UploadedFile`, the `Storage` facade |
-| `JobApplicationNotifier` | `notifyEmployerOfNewApplication`, `notifyEmployerOfWithdrawal`, `notifyApplicantOfStatusChange` | queues, mail and database channels |
-| `InterviewNotifier` | `notifyCandidateOfSchedule`, `notifyEmployerOfConfirmation`, `notifyCandidateOfCancellation`, `notifyCandidateOfCompletion` | as above |
-| `AdminActionTransaction` | `run(Closure)` | Laravel's `DB` facade and transaction mechanism |
-
-Notifier methods are named for intent, not for mechanism — there is no `send(Notification)`
-anywhere in the layer.
-
-`AppServiceProvider` binds all thirteen ports (7 repositories, `AuthSession`,
-`PasswordHasher`, `ResumeStorage`, 2 notifiers, and the admin transaction port) in a single block.
+`AppServiceProvider` makes all 42 bindings in one block: 30 domain contracts, 10 application
+contracts, the clock and the database notification channel.
 
 ### Notable use cases
 
-**`SubmitJobApplication`** — the only use case with compensation logic. The resume is
-written to storage before the database row, so `create()` is wrapped in try/catch; on any
-`Throwable` the orphaned file is deleted before the exception is rethrown. Storage is not
-transactional, so this stands in for a transaction.
+**`SubmitJobApplication`** — A new resume is stored before the database row. If anything
+fails afterwards the file is deleted, because storage cannot take part in a database
+transaction. The listing is locked while the application is created.
 
 **`UpdateAdminUser`** — three safety rules, none expressible on a single entity, which is
 why they live here:
@@ -196,8 +201,8 @@ why they live here:
    `countActiveAdmins() <= 1`, queried only when the target is in fact an admin being
    changed.
 
-The update plus its one-or-more `AdminAuditEntry` records run through
-`AdminActionTransaction`, so a failed audit write rolls back the user mutation. Actor and
+The checks, the update and its `AdminAuditEntry` records run through
+one `AdminActionTransaction`, so a failed audit write rolls back the user mutation. Actor and
 target identity snapshots are stored alongside nullable user IDs, keeping the append-only
 history readable even if either account is later deleted. `ListAdminAuditEntries` owns
 search normalization and delegates pagination/filtering through `AdminAuditLogRepository`.
@@ -211,110 +216,116 @@ current password to verify; a missing, empty, or wrong one all collapse to
 wrong password yields `InvalidCredentials`, a correct password on a suspended account
 yields `AccountSuspended`. No session starts in either case.
 
-**`ScheduleInterview` / `RescheduleInterview`** — authorization, cross-aggregate state
-(the application must be `Shortlisted`), future-dating, the 15–480 minute duration bound,
-and conflict detection all sit in the use case; only the status machine is in the entity.
-`RescheduleInterview` passes `$interview->id` as `$ignoreInterviewId`.
-
-**Read-side use cases** are intentionally thin. `ListEmployerInterviews` is a four-line
-pass-through. The ones that do more either combine two reads into a result DTO
-(`SearchJobListings` returns page + facets; `ListEmployerJobApplications` returns page +
-status counts) or re-authorize first — `ListEmployerJobApplications` loads the job listing
-and checks `belongsTo()` before listing applicants, so an employer cannot read another's
-pipeline by guessing an ID.
+**`ScheduleInterview`** — Checks ownership, that the application is `Shortlisted`, and the
+schedule. The repository detects overlapping interviews while it holds the locks and throws
+`InterviewConflict`.
 
 ### DTOs
 
-Nineteen, all `final readonly` with promoted public properties, no methods, no validation.
-Two shapes:
-
-- **Input** (`SubmitJobApplicationData`, `ScheduleInterviewData`, `UpdateAdminUserData`, …)
-  — flat primitives plus domain enums. Controllers build these from
-  `$request->validated(...)`. Format validation already happened in the FormRequest; domain
-  invariants happen when the use case wraps values in `new Email(...)` or
-  `new SalaryRange(...)`.
-- **Output** (`SearchJobListingsResult`, `ListEmployerJobApplicationsResult`,
-  `ListJobseekerApplicationsResult`, `ListEmployerJobListingsResult`) — exist because one
-  endpoint needs two repository reads returned together. They compose domain value objects
-  rather than flattening them.
-
-`ResumeUploadData` and `ResumeFileData` are structurally identical but deliberately
-separate: one is what comes in, the other what goes out, and merging them would couple the
-two directions.
+All 21 are `final readonly` with public properties, no methods and no validation. Input DTOs
+are built from validated requests. Output DTOs exist where one endpoint returns two reads
+together, such as a page and its status counts.
 
 ### Exceptions
 
-Twelve classes, each with a no-argument constructor that hardcodes its own user-facing
-message, so the HTTP layer never writes error copy. Controllers translate them:
+There are 15 application exceptions and one in the domain, `ScreeningQuestionsChanged`. Most
+carry their own user-facing message. Controllers translate them:
 
-| Exception | Base | Translated to |
-| --- | --- | --- |
-| `InvalidCredentials` | `DomainException` | `ValidationException` keyed to `email` (or `currentPassword` on a profile update) |
-| `EmailAlreadyRegistered` | `DomainException` | `ValidationException` keyed to `email` |
-| `AccountSuspended` | `DomainException` | `ApiResponse::error(..., 403)` |
-| `UnauthenticatedUser` | `DomainException` | not caught; routes sit behind `auth:sanctum`, which answers first |
-| `JobListingNotFound`, `JobApplicationNotFound`, `JobApplicationResumeNotFound`, `InterviewNotFound` | `RuntimeException` | `NotFoundHttpException` → 404 |
-| `JobListingAccessDenied`, `JobApplicationAccessDenied`, `InterviewAccessDenied` | `RuntimeException` | `AccessDeniedHttpException` → 403 |
-| `InterviewConflict` | `RuntimeException` | 422 with the message keyed to `scheduledAt` |
+| Exception | Response |
+| --- | --- |
+| `...NotFound` for listings, reports, applications, interviews and resumes | 404, except `SavedResumeNotFound` during submission, which is a 422 on `savedResumeId` |
+| `...AccessDenied` | 403 |
+| `AccountSuspended` | 403 |
+| `InvalidCredentials`, `EmailAlreadyRegistered` | 422 on the matching field |
+| `InterviewConflict` | 422 on `scheduledAt` or `status` |
+| `DomainException` | 422 with the message on the field that caused it |
 
-`bootstrap/app.php` registers a global `respond` hook that rewrites every `api/*` error
-into the standard `{ success, data, message, errors }` envelope, so these translations all
-surface in one consistent shape.
+`bootstrap/app.php` rewrites every `api/*` error into the standard
+`{ success, data, message, errors }` envelope.
+
+## Infrastructure layer
+
+`Persistence/Eloquent` holds two kinds of class:
+
+- `Eloquent...` classes implement a contract from `Domain` or `Application`.
+- Classes such as `RecruiterWorkday`, `TalentPool` and `TalentInvitations` have no contract.
+  They serve features that are mostly SQL, and controllers call them directly.
+
+Use a contract and a use case when a feature has business rules worth testing without a
+database. Use a persistence class when it is mainly a query.
+
+`Monitoring` reports server errors, failed jobs, slow queries, deadlocks and lock timeouts to
+the `monitoring` log channel. See [Production Monitoring](../README.md#production-monitoring).
+
+`InvitationStatistics` can cache invitation totals in Redis. It is off by default. See the
+[performance report](../../docs/BATCH_J_PERFORMANCE.md).
+
+## HTTP layer
+
+Controllers check access, validate input, call a use case or a persistence class, and shape
+the response. **They contain no queries or transactions.** Domain enums, entities and
+repository contracts may be used here. `CandidateDataExportController` is the only class that
+imports an Eloquent model.
+
+## Locks and transactions
+
+Writes that lock several rows take them in this order. Skipping a step is fine, going back
+is not:
+
+1. Reassignment plan
+2. Assignment rule
+3. Team membership
+4. Application
+5. Listing
+6. Accounts, by ascending ID
+
+`tests/Integration/LockOrderTest.php` checks the order on MySQL. Contended writes are retried
+when the database reports a deadlock, and each deadlock is logged. Requests that create something and may
+be repeated, such as recruiter notes, accept a client key so a retry returns the saved
+record.
 
 ## Conventions
 
-- `final readonly` classes everywhere in both layers; named arguments at call sites.
-- One public `execute()` per use case.
+- `final readonly` classes, with named arguments at call sites.
 - `?? throw new SomethingNotFound` for the load step.
-- Authorization via entity predicates, never via inline ID comparison in a use case.
-- Entities return new instances; nothing mutates in place.
-- Entities receive timestamps as parameters, which is what makes the domain tests
-  deterministic.
+- Ownership checks go through entity predicates such as `belongsToEmployer()`.
+- Entities return new instances and receive timestamps as parameters.
+- New modules go into the table in `CleanArchitectureTest` as well as this document.
 
 ## Boundary enforcement
 
-`tests/Unit/Architecture/CleanArchitectureTest.php` recursively reads every PHP file in a
-layer and asserts the forbidden namespaces never appear as text:
+`tests/Unit/Architecture/CleanArchitectureTest.php` reads the source files and runs as its
+own CI step. It fails when:
 
-- `app/Domain` may not reference `App\Application\`, `App\Http\`, `App\Infrastructure\`,
-  `App\Models\`, `Illuminate\`, or `Laravel\`.
-- `app/Application` may not reference `App\Http\`, `App\Infrastructure\`, `App\Models\`,
-  `Illuminate\`, or `Laravel\`.
+- `app/Domain` mentions Application, Http, Infrastructure, Models, `Illuminate\` or `Laravel\`.
+- `app/Application` mentions Http, Infrastructure, Models, `Illuminate\` or `Laravel\`.
+- A module imports one that is not listed for it under [Modules](#modules), or the list
+  would allow a cycle.
+- `app/Http` uses the `DB` facade or the query builder.
 
-It is a crude textual check, but it runs as its own CI step ahead of the main suite.
-
-In practice the HTTP layer references `App\Domain\` in 24 files, almost exclusively
-**enums** — for `Rule::enum()` in FormRequests and `tryFrom()` on query parameters. Only
-two files import an entity or value object (`EmployerJobListingController` → `JobListing`,
-`InterviewController` → `InterviewPage`), both merely for return-type hints. Entities are
-constructed in exactly one place: the Eloquent repositories, which alias the entity on
-import so it does not collide with the model name.
+These are text checks. They do not catch, for example, an Eloquent query built from a model
+inside a controller.
 
 ## Testing map
 
-| Level | Files | Style |
+| Level | Where | Style |
 | --- | --- | --- |
-| Domain | `InterviewDomainTest`, `JobApplicationDomainTest` | pure; no database, no container |
-| Application | `AuthUseCasesTest`, `JobListingUseCasesTest`, `AdminDashboardUseCaseTest` | hand-written fakes in `tests/Fakes/` |
-| Architecture | `Architecture/CleanArchitectureTest` | namespace greps |
-| Feature | 11 files including `OpenApiContractTest` | full HTTP, `RefreshDatabase` |
+| Domain and use cases | `tests/Unit` | mostly without a database, hand-written fakes in `tests/Fakes` |
+| Architecture | `tests/Unit/Architecture` | text checks on the source |
+| API | `tests/Feature`, 51 files | full HTTP requests on SQLite |
+| Query growth | `tests/Feature/QueryCountTest.php` | the same list with few and many rows must use the same number of queries |
+| Concurrency | `tests/Integration` | parallel requests against MySQL 8.0 |
 
-The application-layer tests assert orchestration specifically: that registration hashes
-*and* starts a session, that a rejected login starts *no* session, that publishing by a
-different employer is refused.
+Lazy loading throws outside production, so any test that triggers an N+1 through a
+relationship fails.
 
 ## Known rough edges
 
-Recorded as observations, not as defects to fix blindly.
-
-1. **Some rules throw bare `DomainException`** with inline strings rather than a named
-   class — "You have already applied to this job listing.", "Only shortlisted applications
-   can be scheduled for an interview.", and all three `UpdateAdminUser` guards. They land
-   as 422s so behaviour is correct, but they cannot be caught by type the way the named
-   exceptions can.
-2. **Uneven use-case test coverage.** Interviews and JobApplications have no
-   application-layer unit tests; their rules are covered through entity tests and the
-   Feature API tests instead.
-3. **`GetJobApplicationResume` takes a role as a raw string** — it compares
-   `$requesterRole === 'jobseeker'` rather than accepting a `UserRole` enum, unlike every
-   other use case in the layer.
+1. **Some rules throw a plain `DomainException`** with an inline message, for example "You
+   have already applied to this job listing." They return 422 as intended but cannot be
+   caught by type.
+2. **Few use cases have unit tests.** Interview and application use cases are covered through
+   entity tests and the API tests.
+3. **`GetJobApplicationResume` takes the role as a string** instead of `UserRole`.
+4. **Infrastructure is not split by module**, so a persistence class can still query another
+   module's tables.

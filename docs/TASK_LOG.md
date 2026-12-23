@@ -2774,3 +2774,17 @@ Backend checks ran in throwaway containers: SQLite in memory for the main suite 
 **Verification** — A cold read of one million invitations took 11–18 seconds, down from about 21.5, and 0.09 seconds after a background refresh. The change checks pass on MySQL with one million rows and on PostgreSQL 16 with 100,000. Five new tests cover batches, an interrupted rebuild, waiting, a stuck lock and the disabled cache. Main suite 284 passed with 1 optional benchmark skipped. All 14 MySQL race tests and Pint pass.
 
 **Follow-up** — A visitor who arrives between a reset and the next refresh still waits. See the [performance report](BATCH_J_PERFORMANCE.md#rebuilding-large-workspaces).
+
+### 2026-12-23 · M10 · Architecture reference and SQLite rollback
+
+**Status** — Completed locally
+
+**Goal** — Make the architecture document match the code, and let every migration roll back on SQLite.
+
+**Changes** — Rewrote the reference from the current code. It now covers the module map, the infrastructure and HTTP layers, the lock order and query growth checks. The recruiting rounds migration can now be rolled back on SQLite.
+
+**Files** — backend/docs/ARCHITECTURE.md, backend/README.md, the recruiting rounds migration, MigrationRollbackTest
+
+**Verification** — File counts, use cases, contracts, state changes and error responses were checked against the source on 23 December 2026. A test rolls every migration back and forward on SQLite.
+
+**Git** — `6471a03` for the rollback

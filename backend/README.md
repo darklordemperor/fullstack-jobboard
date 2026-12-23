@@ -192,7 +192,7 @@ SearchJobListingsRequest
 
 `AppServiceProvider` is the backend composition root. Replace an infrastructure implementation there without changing a use case or domain entity.
 
-See `docs/ARCHITECTURE.md` for a file-level reference: the entity lifecycles and their guards, the five application ports, the DTO and exception conventions, and the boundary checks that enforce all of it.
+See `docs/ARCHITECTURE.md` for the module map, entity lifecycles, lock order, DTO and exception conventions, and the boundary checks that enforce them.
 
 ## API Base URL
 
