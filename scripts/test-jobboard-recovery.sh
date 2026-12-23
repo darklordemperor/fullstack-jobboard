@@ -3,6 +3,10 @@ set -euo pipefail
 
 cd "$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 export MSYS_NO_PATHCONV=1
+# Linux keeps real file ownership on mounted folders.
+if [[ "$(uname -s)" == Linux ]]; then
+  export APP_UID="${APP_UID:-$(id -u)}"
+fi
 export REHEARSAL_APP_KEY="base64:$(openssl rand -base64 32)"
 work="$(mktemp -d)"
 chmod 700 "$work"
@@ -50,7 +54,8 @@ source_stack run --rm --no-deps -T laravel-api tar -cf - -C /var/www/html/storag
 target_stack up -d --build --wait --wait-timeout 180 laravel-api
 target_stack stop laravel-api
 target_stack exec -T mysql sh -ec 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u "$MYSQL_USER" "$MYSQL_DATABASE"' < "$work/database.sql"
-target_stack run --rm --no-deps -T laravel-api sh -ec 'mkdir -p storage/app && tar -xf - -C storage/app' < "$work/private.tar"
+# Root restores the original owner and mode of every file.
+target_stack run --rm --no-deps --user root -T laravel-api sh -ec 'mkdir -p storage/app && tar -xf - -C storage/app' < "$work/private.tar"
 target_stack up -d --wait --wait-timeout 180 laravel-api
 
 endpoint="http://127.0.0.1:$target_port/api/v1/job-applications/$application/resume"

@@ -200,6 +200,46 @@ Services:
 | Redis | `localhost:6379` |
 | Mailpit UI | `http://localhost:8025` |
 
+### Container users
+
+The backend image runs as `www-data` (user ID 33) and the frontend image as `node` (user ID 1000). Neither runs as root.
+
+- **Windows and macOS:** Docker Desktop makes the mounted source folders writable, so there is no user ID to set.
+- **Linux:** containers need the user ID that owns the checkout. Set it once in a `.env` file at the project root:
+
+  ```bash
+  echo "APP_UID=$(id -u)" >> .env
+  ```
+
+If you used this project before the switch, files created by the older root containers can still belong to root. The API then stops at startup and names the file. Fix the ownership once. File contents do not change.
+
+On Windows and macOS:
+
+```bash
+docker compose build laravel-api
+docker compose run --rm --no-deps --user root laravel-api chown -R www-data:www-data storage bootstrap/cache
+```
+
+On Linux:
+
+```bash
+sudo chown -R "$(id -u):$(id -g)" backend frontend
+```
+
+If the frontend reports `EACCES` for `node_modules` or `.next`, recreate its two disposable volumes. Database volumes are not affected.
+
+```bash
+docker compose up -d --build --renew-anon-volumes nextjs-app
+```
+
+A staging server that already ran a root image needs one ownership fix before its next release. Run it with the same settings as the deployment:
+
+```bash
+docker compose -f docker-compose.staging-release.yml -p jobboard-staging run --rm --no-deps --user root laravel-api chown -R www-data:www-data storage
+```
+
+Laravel still listens on port 80 inside its container. Docker 20.10 and later allow that without root.
+
 Run backend tests without exposing the development MySQL database to `RefreshDatabase`:
 
 ```bash

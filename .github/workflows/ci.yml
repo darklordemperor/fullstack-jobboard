@@ -39,6 +39,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Run containers as the checkout owner
+        run: echo "APP_UID=$(id -u)" >> "$GITHUB_ENV"
+
       - name: Build backend test image
         run: docker compose --profile test build backend-test
 
@@ -66,6 +69,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run containers as the checkout owner
+        run: echo "APP_UID=$(id -u)" >> "$GITHUB_ENV"
 
       - name: Build test image and install backend dependencies
         run: docker compose --profile test run --rm --build --no-deps backend-test composer install --no-interaction --prefer-dist --no-progress
@@ -140,6 +146,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Run containers as the checkout owner
+        run: echo "APP_UID=$(id -u)" >> "$GITHUB_ENV"
+
       - name: Install backend dependencies
         run: docker compose --profile test run --rm --no-deps backend-test composer install --no-interaction --prefer-dist --no-progress
 
@@ -184,6 +193,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run containers as the checkout owner
+        run: echo "APP_UID=$(id -u)" >> "$GITHUB_ENV"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 20.20.2

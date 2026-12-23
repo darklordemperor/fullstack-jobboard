@@ -573,7 +573,7 @@ docker compose -p "$source" run --rm --no-deps -T laravel-api tar -czf - -C stor
 
 docker compose -p "$target" up -d --wait mysql
 docker compose -p "$target" exec -T mysql sh -ec 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -u root "$MYSQL_DATABASE"' < database.sql
-docker compose -p "$target" run --rm --no-deps -T laravel-api sh -ec 'mkdir -p storage/app/private && tar -xzf - -C storage/app/private' < private-files.tar.gz
+docker compose -p "$target" run --rm --no-deps --user root -T laravel-api sh -ec 'mkdir -p storage/app/private && tar -xzf - -C storage/app/private' < private-files.tar.gz
 docker compose -p "$target" up -d --wait laravel-api
 ```
 

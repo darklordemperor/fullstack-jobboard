@@ -6,3 +6,4 @@ playwright-report
 test-results
 .env*
 coverage
+next-env.d.ts

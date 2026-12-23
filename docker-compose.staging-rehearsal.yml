@@ -1,5 +1,7 @@
 x-backend: &backend
   build: ${REHEARSAL_SOURCE_ROOT:-.}/backend
+  # On Linux, set APP_UID to the user ID that owns the mounted checkout.
+  user: "${APP_UID:-33}:33"
   environment:
     APP_ENV: staging
     APP_KEY: ${REHEARSAL_APP_KEY:?Set a rehearsal-only Laravel key}

@@ -25,7 +25,6 @@ services:
           php artisan db:seed --class=DemoSeeder --force --no-interaction
           touch /e2e/demo.ready
         fi
-        chown -R www-data:www-data /e2e storage/app/private storage/framework storage/logs bootstrap/cache
         php-fpm -D
         exec nginx -g 'daemon off;'
   frontend-e2e:

@@ -2679,7 +2679,7 @@ Then fixed what SonarCloud reported on the pull request: a CSV header that passe
 
 **Hosted CI** — Every job passed for `7cd37ae`, including the browser suite and the staging rehearsal in Chromium, Firefox and WebKit. The two jobs that publish and deploy to a real staging server were skipped because no server is configured.
 
-**Follow-up** — SonarCloud dropped from 22 findings to 4 but its gate still fails. It reports that both Docker images run as root. This is open. Changing the user would lock existing local volumes that root owns, so it needs a planned change. Two reports about focusable scroll areas are intentional, because keyboard users need them to scroll.
+**Follow-up** — SonarCloud dropped from 22 findings to 4 but its gate still fails. It reported that both Docker images run as root. See [containers without root](#2026-12-23--containers-without-root). Two reports about focusable scroll areas are intentional, because keyboard users need them to scroll.
 
 ### 2026-12-23 · M02 · One lock order
 
@@ -2808,3 +2808,21 @@ Then fixed what SonarCloud reported on the pull request: a CSV header that passe
 **Verification** — Full browser suites on a production build: Chromium 62 passed, WebKit 53 passed, Firefox 52 passed with that one failure. After the fix, the affected journey passed in all three engines. Each run skipped the test that needs a real staging server. The accessibility scan passes in all three engines with no violations. All 975 frontend unit tests pass with the fix. The staging rehearsal passed in hosted CI in all three engines for `7cd37ae`.
 
 **Follow-up** — An automated scan cannot judge everything. A screen reader and keyboard review by a person is still worthwhile. Deploying to a real staging server needs a runner and settings from the owner.
+
+### 2026-12-23 · Containers without root
+
+**Status** — Completed locally, hosted CI pending
+
+**Goal** — Limit what an attacker could do after breaking into the app, and clear the two SonarCloud findings about root.
+
+**Changes** — The backend image now runs as `www-data` and the frontend image as `node`, in both the development and release versions. In the release images, application code is read-only to the running app. Only storage, caches and the Next.js build folder can be written. The API no longer changes file ownership at startup. It stops and names the first file it cannot write. On Linux, `APP_UID` runs the containers as the owner of the checkout, and CI sets it. Laravel still listens on port 80 in its container.
+
+**Files** — backend/Dockerfile, frontend/Dockerfile, frontend/.dockerignore, start-container.sh, php-fpm-e2e.conf (new), the main, demo and staging rehearsal Compose files, ci.yml, test-e2e.sh, test-jobboard-recovery.sh, README.md, backend/README.md
+
+**Found while testing** — Old test folders left by root containers made 17 backend tests fail. One ownership fix cleared them, and the README explains it. The recovery drill could not restore a folder's mode as a regular user, so the restore step alone runs as root.
+
+**Verification** — Backend 284 passed with 1 optional benchmark skipped. All 14 MySQL race tests and the recovery drill passed as user 1001, with the code in a Docker volume to match Linux. The staging release stack passed its API, worker and scheduler checks on both release images, and the API could read and delete a file the worker made. The development stack started without permission errors on Windows, and the frontend development server also ran as user 1001. Chromium browser tests ran on the frontend release image in parts, because the full run passed the local time limit: 61 of 62 passed, two of them only after a rerun on fresh data. The saved-jobs comparison test is intermittent. It passed one of two isolated runs as the new user and both runs as root. See the follow-up.
+
+**Local limits** — MySQL took two minutes to start on this machine's busy disk, longer than its health check allows, so the test databases ran in memory. The race tests time out when the code is read through the Windows folder mount.
+
+**Follow-up** — The Playwright test image still runs as root. It is never deployed. The intermittent test points to an older bug in `savedJobsStore`: when two saves overlap and the replies arrive out of order, the older reply replaces the list and a saved job looks unsaved. A throwaway unit test reproduced it. It is not fixed here.

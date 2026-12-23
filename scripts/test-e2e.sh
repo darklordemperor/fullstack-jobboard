@@ -3,6 +3,10 @@ set -euo pipefail
 
 repo_root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 cd "$repo_root"
+# Linux keeps real file ownership on mounted folders.
+if [[ "$(uname -s)" == Linux ]]; then
+  export APP_UID="${APP_UID:-$(id -u)}"
+fi
 
 cleanup() {
   docker compose rm -sf frontend-e2e backend-e2e mailpit-e2e >/dev/null 2>&1 || true
