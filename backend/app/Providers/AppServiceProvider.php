@@ -6,6 +6,8 @@ use App\Application\Admin\Contracts\AdminActionTransaction;
 use App\Application\Auth\Contracts\AuthSession;
 use App\Application\Auth\Contracts\PasswordHasher;
 use App\Application\Interviews\Contracts\InterviewNotifier;
+use App\Application\Interviews\UseCases\CoordinateApplicationInterviews;
+use App\Application\JobApplications\Contracts\ApplicationInterviews;
 use App\Application\JobApplications\Contracts\CandidateAccountClosure;
 use App\Application\JobApplications\Contracts\JobApplicationNotifier;
 use App\Application\JobApplications\Contracts\JobApplicationTransaction;
@@ -143,6 +145,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ResumeStorage::class, LaravelResumeStorage::class);
         $this->app->bind(JobApplicationNotifier::class, LaravelJobApplicationNotifier::class);
         $this->app->bind(InterviewNotifier::class, LaravelInterviewNotifier::class);
+        $this->app->bind(ApplicationInterviews::class, CoordinateApplicationInterviews::class);
         $this->app->bind(DatabaseChannel::class, IdempotentDatabaseChannel::class);
         $this->app->scoped(AuthSession::class, LaravelAuthSession::class);
     }

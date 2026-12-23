@@ -2732,3 +2732,17 @@ Backend checks ran in throwaway containers: SQLite in memory for the main suite 
 **Verification** — Tests cover each event, the slow query threshold and the omitted values. The main suite and the MySQL race suite pass on the new connections.
 
 **Follow-up** — Alerts need `MONITORING_STACK` and a webhook on the server. Sending to Slack was not tested. A hosted error tracker would need a new dependency and approval.
+
+### 2026-12-23 · M07 · Module boundaries
+
+**Status** — Completed locally
+
+**Goal** — Stop modules from depending on each other in both directions and block new unplanned imports.
+
+**Changes** — JobApplications no longer imports Interviews. It declares an `ApplicationInterviews` contract for cancelling active interviews and finding the next action, and Interviews implements it. Notifications are still sent after the transaction commits. An architecture test lists the modules each module may import and rejects cycles.
+
+**Files** — ApplicationInterviews, CoordinateApplicationInterviews, GetJobApplicationDetail, RespondToJobOffer, UpdateJobApplicationStatus, WithdrawJobApplication, AppServiceProvider, CleanArchitectureTest
+
+**Verification** — The new test fails when the old use cases are restored. The main suite and all 14 MySQL race tests pass.
+
+**Follow-up** — The rule covers the Domain and Application layers. Infrastructure and HTTP code is not split by module.

@@ -2,12 +2,10 @@
 
 namespace App\Application\JobApplications\UseCases;
 
+use App\Application\JobApplications\Contracts\ApplicationInterviews;
 use App\Application\JobApplications\Exceptions\JobApplicationAccessDenied;
 use App\Application\JobApplications\Exceptions\JobApplicationNotFound;
 use App\Domain\Auth\Enums\UserRole;
-use App\Domain\Interviews\Enums\InterviewStatus;
-use App\Domain\Interviews\Enums\RescheduleProposalStatus;
-use App\Domain\Interviews\Repositories\InterviewRepository;
 use App\Domain\JobApplications\Entities\JobApplication;
 use App\Domain\JobApplications\Enums\JobApplicationNextAction;
 use App\Domain\JobApplications\Enums\JobApplicationStatus;
@@ -22,7 +20,7 @@ final readonly class GetJobApplicationDetail
 {
     public function __construct(
         private JobApplicationRepository $applications,
-        private InterviewRepository $interviews,
+        private ApplicationInterviews $interviews,
         private JobApplicationTimeline $timeline,
         private ClockInterface $clock,
     ) {}
@@ -59,26 +57,7 @@ final readonly class GetJobApplicationDetail
             return [JobApplicationNextAction::RespondToOffer, $application->offer->expiresAt];
         }
 
-        $active = $this->interviews->activeForApplication($application->id);
-        $ended = null;
-        $upcoming = null;
-        $unconfirmed = null;
-        foreach ($active as $interview) {
-            if ($interview->rescheduleProposal?->status === RescheduleProposalStatus::Pending) {
-                return [JobApplicationNextAction::ReviewReschedule, $interview->rescheduleProposal->scheduledAt];
-            }
-            if ($interview->canRecordOutcome($now)) {
-                $ended ??= [JobApplicationNextAction::RecordInterviewOutcome, $interview->endsAt()];
-            } elseif ($interview->status === InterviewStatus::Confirmed) {
-                $upcoming ??= [JobApplicationNextAction::AttendInterview, $interview->scheduledAt];
-            } elseif ($interview->canCandidateRespond($now)) {
-                $upcoming ??= [JobApplicationNextAction::ConfirmInterview, $interview->scheduledAt];
-            } else {
-                $unconfirmed ??= [JobApplicationNextAction::ReviewUnconfirmedInterview, $interview->scheduledAt];
-            }
-        }
-
-        return $ended ?? $upcoming ?? $unconfirmed ?? [
+        return $this->interviews->nextAction($application->id, $now) ?? [
             $application->hiringTargetReached ? JobApplicationNextAction::None : JobApplicationNextAction::DecideNextStep,
             null,
         ];

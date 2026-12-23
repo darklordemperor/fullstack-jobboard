@@ -2,12 +2,11 @@
 
 namespace App\Application\JobApplications\UseCases;
 
-use App\Application\Interviews\Contracts\InterviewNotifier;
+use App\Application\JobApplications\Contracts\ApplicationInterviews;
 use App\Application\JobApplications\Contracts\JobApplicationNotifier;
 use App\Application\JobApplications\Contracts\JobApplicationTransaction;
 use App\Application\JobApplications\Exceptions\JobApplicationAccessDenied;
 use App\Application\JobApplications\Exceptions\JobApplicationNotFound;
-use App\Domain\Interviews\Repositories\InterviewRepository;
 use App\Domain\JobApplications\Entities\JobApplication;
 use App\Domain\JobApplications\Enums\JobApplicationStatus;
 use App\Domain\JobApplications\Repositories\JobApplicationRepository;
@@ -19,8 +18,7 @@ final readonly class UpdateJobApplicationStatus
         private JobApplicationRepository $applications,
         private JobApplicationNotifier $notifier,
         private JobApplicationTransaction $transaction,
-        private InterviewRepository $interviews,
-        private InterviewNotifier $interviewNotifier,
+        private ApplicationInterviews $interviews,
         private ClockInterface $clock,
     ) {}
 
@@ -29,7 +27,7 @@ final readonly class UpdateJobApplicationStatus
         int $employerId,
         JobApplicationStatus $status,
     ): JobApplication {
-        [$updated, $changed, $cancelled] = $this->transaction->run($applicationId, function () use ($applicationId, $employerId, $status): array {
+        [$updated, $changed, $notifyCancelled] = $this->transaction->run($applicationId, function () use ($applicationId, $employerId, $status): array {
             $application = $this->applications->findById($applicationId) ?? throw new JobApplicationNotFound;
 
             if (! $application->belongsToEmployer($employerId)) {
@@ -37,20 +35,20 @@ final readonly class UpdateJobApplicationStatus
             }
 
             if ($application->status === $status) {
-                return [$application, false, []];
+                return [$application, false, null];
             }
 
             $now = $this->clock->now();
             $updated = $this->applications->save($application->transitionTo($status, $now));
-            $cancelled = $status === JobApplicationStatus::Rejected
-                ? $this->interviews->cancelActiveForApplication($applicationId, $now)
-                : [];
+            $notifyCancelled = $status === JobApplicationStatus::Rejected
+                ? $this->interviews->cancelActive($applicationId, $updated->status, $now)
+                : null;
 
-            return [$updated, true, $cancelled];
+            return [$updated, true, $notifyCancelled];
         });
 
-        foreach ($cancelled as $interview) {
-            $this->interviewNotifier->notifyBothOfApplicationCancellation($interview, $updated->status);
+        if ($notifyCancelled !== null) {
+            $notifyCancelled();
         }
         if ($changed) {
             $this->notifier->notifyApplicantOfStatusChange($updated);
