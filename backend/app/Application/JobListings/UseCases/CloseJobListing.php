@@ -14,9 +14,11 @@ final readonly class CloseJobListing
 
     public function execute(int $id, int $employerId): JobListing
     {
-        $jobListing = $this->ownedJobListing($id, $employerId);
+        return $this->jobListings->withLock($id, function () use ($id, $employerId): JobListing {
+            $jobListing = $this->ownedJobListing($id, $employerId);
 
-        return $this->jobListings->save($jobListing->close(new DateTimeImmutable));
+            return $this->jobListings->save($jobListing->close(new DateTimeImmutable));
+        });
     }
 
     private function ownedJobListing(int $id, int $employerId): JobListing

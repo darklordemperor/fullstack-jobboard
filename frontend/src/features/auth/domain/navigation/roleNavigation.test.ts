@@ -23,15 +23,27 @@ describe("roleNavigation domain rules", () => {
   it("provides navigation items matching each role workspace", () => {
     expect(getRoleNavigationItems("admin").map((item) => item.href)).toEqual([
       "/admin/dashboard",
+      "/admin/listing-reports",
+      "/admin/operations",
+      "/admin/audit-log",
+      "/admin/moderation-appeals",
     ]);
     expect(getRoleNavigationItems("employer").map((item) => item.href)).toEqual([
       "/employer/jobs",
       "/employer/interviews",
+      "/employer/team",
+      "/employer/company-profile",
+      "/employer/messages",
+      "/employer/moderation-appeals",
     ]);
     expect(getRoleNavigationItems("jobseeker").map((item) => item.href)).toEqual([
       "/jobseeker/browse",
+      "/jobseeker/saved-searches",
       "/jobseeker/applications",
+      "/jobseeker/resumes",
+      "/jobseeker/career-profile",
       "/jobseeker/interviews",
+      "/jobseeker/messages",
     ]);
   });
 
@@ -65,6 +77,12 @@ describe("roleNavigation domain rules", () => {
       "/employer/jobs",
     );
     expect(resolvePostAuthRedirect("jobseeker", "//malicious.example")).toBe(
+      "/jobseeker/browse",
+    );
+    expect(resolvePostAuthRedirect("jobseeker", "/jobseeker/browse/42?source=jobs#apply")).toBe(
+      "/jobseeker/browse/42?source=jobs#apply",
+    );
+    expect(resolvePostAuthRedirect("jobseeker", "/jobseeker/../admin/dashboard")).toBe(
       "/jobseeker/browse",
     );
   });

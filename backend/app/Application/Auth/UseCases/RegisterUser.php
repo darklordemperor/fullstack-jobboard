@@ -32,6 +32,7 @@ final readonly class RegisterUser
             $email,
             $this->passwordHasher->hash($data->password),
             $data->role,
+            $data->locale,
         );
 
         $this->authSession->login($user->id);

@@ -1,6 +1,8 @@
 import axios from "axios";
 import type {
   InterviewFilters,
+  InterviewRescheduleDecision,
+  InterviewRescheduleProposalInput,
   InterviewScheduleInput,
 } from "@/features/interviews/application/dto/InterviewInput";
 import { InterviewRequestError } from "@/features/interviews/application/errors/InterviewRequestError";
@@ -14,6 +16,8 @@ type InterviewDto = components["schemas"]["Interview"];
 type InterviewEnvelope = components["schemas"]["InterviewEnvelope"];
 type InterviewPageEnvelope = components["schemas"]["InterviewCollectionEnvelope"];
 type InterviewWriteRequest = components["schemas"]["InterviewWriteRequest"];
+type ProposeRescheduleRequest = components["schemas"]["ProposeRescheduleRequest"];
+type ResolveRescheduleRequest = components["schemas"]["ResolveRescheduleRequest"];
 type InterviewQuery = NonNullable<operations["listEmployerInterviews"]["parameters"]["query"]>;
 
 export class LaravelInterviewRepository implements InterviewRepository {
@@ -41,6 +45,18 @@ export class LaravelInterviewRepository implements InterviewRepository {
     return this.mutate("patch", `/api/v1/jobseeker/interviews/${interviewId}/confirm`);
   }
 
+  decline(interviewId: number): Promise<Interview> {
+    return this.mutate("patch", "/api/v1/jobseeker/interviews/" + interviewId + "/decline");
+  }
+
+  proposeReschedule(interviewId: number, input: InterviewRescheduleProposalInput): Promise<Interview> {
+    return this.mutate("post", "/api/v1/jobseeker/interviews/" + interviewId + "/reschedule-requests", input);
+  }
+
+  resolveReschedule(interviewId: number, requestId: string, decision: InterviewRescheduleDecision): Promise<Interview> {
+    return this.mutate("patch", "/api/v1/employer/interviews/" + interviewId + "/reschedule-requests/" + requestId, { decision });
+  }
+
   reschedule(interviewId: number, input: InterviewScheduleInput): Promise<Interview> {
     return this.mutate("patch", `/api/v1/employer/interviews/${interviewId}/reschedule`, input);
   }
@@ -53,15 +69,18 @@ export class LaravelInterviewRepository implements InterviewRepository {
     return this.mutate("patch", `/api/v1/employer/interviews/${interviewId}/complete`);
   }
 
+  markNoShow(interviewId: number): Promise<Interview> {
+    return this.mutate("patch", `/api/v1/employer/interviews/${interviewId}/no-show`);
+  }
+
   private async mutate(
     method: "post" | "patch",
     url: string,
-    input?: InterviewScheduleInput,
+    input?: InterviewWriteRequest | ProposeRescheduleRequest | ResolveRescheduleRequest,
   ): Promise<Interview> {
     return this.execute(async () => {
       await apiClient.get("/sanctum/csrf-cookie");
-      const payload: InterviewWriteRequest | undefined = input;
-      const response = await apiClient[method]<InterviewEnvelope>(url, payload);
+      const response = await apiClient[method]<InterviewEnvelope>(url, input);
       return this.toEntity(response.data.data);
     });
   }
@@ -77,12 +96,19 @@ export class LaravelInterviewRepository implements InterviewRepository {
       endsAt: interview.endsAt,
       durationMinutes: interview.durationMinutes,
       timezone: interview.timezone,
+      ...(interview.calendarSequence !== undefined ? { calendarSequence: interview.calendarSequence } : {}),
+      ...(interview.previousSlot ? { previousSlot: { ...interview.previousSlot } } : {}),
       location: interview.location,
       notes: interview.notes,
       status: interview.status,
       confirmedAt: interview.confirmedAt,
       cancelledAt: interview.cancelledAt,
       completedAt: interview.completedAt,
+      declinedAt: interview.declinedAt,
+      noShowAt: interview.noShowAt,
+      canCandidateRespond: interview.canCandidateRespond,
+      canRecordOutcome: interview.canRecordOutcome,
+      rescheduleProposal: interview.rescheduleProposal ? { ...interview.rescheduleProposal } : null,
       createdAt: interview.createdAt,
       updatedAt: interview.updatedAt,
     };

@@ -2,7 +2,6 @@
 
 namespace App\Infrastructure\Persistence\Eloquent;
 
-use App\Domain\JobListings\Enums\JobListingStatus;
 use App\Domain\JobListings\Repositories\SavedJobListingRepository;
 use App\Models\SavedJobListing;
 
@@ -14,9 +13,8 @@ final class EloquentSavedJobListingRepository implements SavedJobListingReposito
     public function listIdsForJobseeker(int $userId): array
     {
         return SavedJobListing::query()
-            ->join('job_listings', 'job_listings.id', '=', 'saved_job_listings.job_listing_id')
             ->where('saved_job_listings.user_id', $userId)
-            ->where('job_listings.status', JobListingStatus::Published->value)
+            ->whereHas('jobListing', fn ($query) => $query->acceptingApplications())
             ->orderByDesc('saved_job_listings.created_at')
             ->orderByDesc('saved_job_listings.job_listing_id')
             ->pluck('saved_job_listings.job_listing_id')

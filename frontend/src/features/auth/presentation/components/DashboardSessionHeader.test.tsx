@@ -15,6 +15,7 @@ describe("DashboardSessionHeaderView & sign-out controller", () => {
           name: "Employer User",
           email: "employer@jobboard.com",
           role: "employer",
+          emailVerified: true,
           createdAt: "2026-10-30T00:00:00.000000Z",
         }}
         isLoading={false}
@@ -61,6 +62,7 @@ describe("DashboardSessionHeaderView & sign-out controller", () => {
           name: "Admin User",
           email: "admin@jobboard.com",
           role: "admin",
+          emailVerified: true,
           createdAt: "2026-10-30T00:00:00.000000Z",
         }}
         isLoading={false}

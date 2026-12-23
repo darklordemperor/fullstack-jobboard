@@ -11,6 +11,7 @@ const jobseekerUser: User = {
   name: "Seeker User",
   email: "seeker@jobboard.com",
   role: "jobseeker",
+  emailVerified: true,
   createdAt: "2026-10-30T00:00:00.000000Z",
 };
 

@@ -8,6 +8,8 @@ enum InterviewStatus: string
     case Confirmed = 'confirmed';
     case Cancelled = 'cancelled';
     case Completed = 'completed';
+    case Declined = 'declined';
+    case NoShow = 'no_show';
 
     public function isActive(): bool
     {

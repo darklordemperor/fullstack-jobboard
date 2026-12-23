@@ -14,7 +14,24 @@ function escapeIcsText(value: string): string {
     .replace(/\\/g, "\\\\")
     .replace(/;/g, "\\;")
     .replace(/,/g, "\\,")
-    .replace(/\r?\n/g, "\\n");
+    .replace(/\r\n|[\r\n]/g, "\\n");
+}
+
+const encoder = new TextEncoder();
+
+function foldContentLine(line: string): string {
+  let result = "";
+  let length = 0;
+  for (const character of line) {
+    const size = encoder.encode(character).length;
+    if (length + size > 75) {
+      result += "\r\n ";
+      length = 1;
+    }
+    result += character;
+    length += size;
+  }
+  return result;
 }
 
 export function getInterviewCalendarFileName(interview: Interview): string {
@@ -30,7 +47,8 @@ export function buildInterviewCalendarInvite(interview: Interview): string {
   const dtStamp = formatUtcTimestamp(interview.updatedAt || interview.createdAt);
   const dtStart = formatUtcTimestamp(interview.scheduledAt);
   const dtEnd = formatUtcTimestamp(interview.endsAt);
-  const summary = `Interview: ${interview.jobListing.title} (${interview.employer.name})`;
+  const cancelled = interview.status === "cancelled" || interview.status === "declined";
+  const summary = `${cancelled ? "Cancelled: " : ""}Interview: ${interview.jobListing.title} (${interview.employer.name})`;
   const descriptionParts = [
     `Role: ${interview.jobListing.title}`,
     `Employer: ${interview.employer.name}`,
@@ -42,21 +60,16 @@ export function buildInterviewCalendarInvite(interview: Interview): string {
     descriptionParts.push(`Notes: ${interview.notes}`);
   }
 
-  const eventStatus =
-    interview.status === "confirmed"
-      ? "CONFIRMED"
-      : interview.status === "cancelled"
-        ? "CANCELLED"
-        : "TENTATIVE";
+  const eventStatus = cancelled ? "CANCELLED" : interview.status === "scheduled" ? "TENTATIVE" : "CONFIRMED";
 
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//JobBoard//Interview Schedule//EN",
     "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
     "BEGIN:VEVENT",
     `UID:jobboard-interview-${interview.id}@jobboard.local`,
+    `SEQUENCE:${interview.calendarSequence ?? 0}`,
     `DTSTAMP:${dtStamp}`,
     `DTSTART:${dtStart}`,
     `DTEND:${dtEnd}`,
@@ -64,8 +77,9 @@ export function buildInterviewCalendarInvite(interview: Interview): string {
     `LOCATION:${escapeIcsText(interview.location)}`,
     `DESCRIPTION:${escapeIcsText(descriptionParts.join("\n"))}`,
     `STATUS:${eventStatus}`,
+    `TRANSP:${cancelled ? "TRANSPARENT" : "OPAQUE"}`,
     "END:VEVENT",
     "END:VCALENDAR",
     "",
-  ].join("\r\n");
+  ].map(foldContentLine).join("\r\n");
 }

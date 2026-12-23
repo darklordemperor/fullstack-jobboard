@@ -22,6 +22,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'confirmed_at',
     'cancelled_at',
     'completed_at',
+    'declined_at',
+    'no_show_at',
+    'reschedule_proposal',
+    'calendar_sequence',
+    'previous_slot',
 ])]
 class Interview extends Model
 {
@@ -56,6 +61,11 @@ class Interview extends Model
             'confirmed_at' => 'immutable_datetime',
             'cancelled_at' => 'immutable_datetime',
             'completed_at' => 'immutable_datetime',
+            'declined_at' => 'immutable_datetime',
+            'no_show_at' => 'immutable_datetime',
+            'reschedule_proposal' => 'array',
+            'calendar_sequence' => 'integer',
+            'previous_slot' => 'array',
         ];
     }
 }

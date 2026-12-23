@@ -6,17 +6,19 @@ use App\Application\JobListings\Exceptions\JobListingAccessDenied;
 use App\Application\JobListings\Exceptions\JobListingNotFound;
 use App\Domain\JobListings\Entities\JobListing;
 use App\Domain\JobListings\Repositories\JobListingRepository;
-use DateTimeImmutable;
+use Psr\Clock\ClockInterface;
 
 final readonly class PublishJobListing
 {
-    public function __construct(private JobListingRepository $jobListings) {}
+    public function __construct(private JobListingRepository $jobListings, private ClockInterface $clock) {}
 
     public function execute(int $id, int $employerId): JobListing
     {
-        $jobListing = $this->ownedJobListing($id, $employerId);
+        return $this->jobListings->withLock($id, function () use ($id, $employerId): JobListing {
+            $jobListing = $this->ownedJobListing($id, $employerId);
 
-        return $this->jobListings->save($jobListing->publish(new DateTimeImmutable));
+            return $this->jobListings->save($jobListing->publish($this->clock->now()));
+        });
     }
 
     private function ownedJobListing(int $id, int $employerId): JobListing

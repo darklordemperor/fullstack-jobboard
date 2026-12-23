@@ -19,6 +19,9 @@ return [
 
     'default' => env('DB_CONNECTION', 'sqlite'),
 
+    // Queries at or above this duration are logged to the monitoring channel. Zero turns this off.
+    'slow_query_ms' => (int) env('DB_SLOW_QUERY_MS', 1000),
+
     /*
     |--------------------------------------------------------------------------
     | Database Connections
@@ -38,10 +41,10 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
+            'busy_timeout' => env('DB_SQLITE_BUSY_TIMEOUT'),
             'journal_mode' => null,
             'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            'transaction_mode' => env('DB_SQLITE_TRANSACTION_MODE', 'DEFERRED'),
         ],
 
         'mysql' => [

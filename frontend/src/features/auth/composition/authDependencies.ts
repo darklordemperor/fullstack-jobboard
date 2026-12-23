@@ -14,3 +14,10 @@ export const authUseCases = {
   updateProfile: new UpdateProfile(authRepository),
   logoutUser: new LogoutUser(authRepository),
 };
+
+export const accountSecurity = {
+  requestPasswordReset: authRepository.requestPasswordReset.bind(authRepository),
+  resetPassword: authRepository.resetPassword.bind(authRepository),
+  resendEmailVerification: authRepository.resendEmailVerification.bind(authRepository),
+  verifyEmail: authRepository.verifyEmail.bind(authRepository),
+};

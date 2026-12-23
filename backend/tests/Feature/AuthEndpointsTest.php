@@ -48,6 +48,18 @@ test('login returns validation errors for invalid credentials', function () {
         ->assertJsonValidationErrors(['email']);
 });
 
+test('an account language follows the authenticated user across sessions', function () {
+    $account = User::factory()->create(['locale' => null]);
+    $endpoint = '/api/v1/auth/language';
+    $this->patchJson($endpoint, ['locale' => 'th'])->assertUnauthorized();
+    $this->actingAs($account)->patchJson($endpoint, ['locale' => 'fr'])->assertJsonValidationErrors('locale');
+    $this->patchJson($endpoint, ['locale' => 'th'])->assertOk()->assertJsonPath('data.locale', 'th');
+    $this->getJson('/api/v1/auth/me')->assertOk()->assertJsonPath('data.locale', 'th');
+    $this->postJson('/api/v1/auth/logout')->assertOk();
+    $this->postJson('/api/v1/auth/login', ['email' => $account->email, 'password' => 'password'])
+        ->assertOk()->assertJsonPath('data.locale', 'th');
+});
+
 test('user can register and log out', function () {
     $this->postJson('/api/v1/auth/register', [
         'name' => 'Jane Candidate',

@@ -2,6 +2,7 @@
 
 namespace App\Infrastructure\Persistence\Eloquent;
 
+use App\Application\Auth\Exceptions\InvalidCredentials;
 use App\Domain\Auth\Entities\User as UserEntity;
 use App\Domain\Auth\Enums\UserRole;
 use App\Domain\Auth\Repositories\UserRepository;
@@ -10,6 +11,8 @@ use App\Domain\Auth\ValueObjects\PasswordHash;
 use App\Domain\Auth\ValueObjects\UserName;
 use App\Models\User as UserModel;
 use DateTimeImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
 
 final class EloquentUserRepository implements UserRepository
 {
@@ -37,27 +40,46 @@ final class EloquentUserRepository implements UserRepository
         Email $email,
         PasswordHash $passwordHash,
         UserRole $role,
+        ?string $locale = null,
     ): UserEntity {
         $model = UserModel::query()->create([
             'name' => $name->value,
             'email' => $email->value,
             'password' => $passwordHash->value,
             'role' => $role->value,
+            'locale' => $locale,
         ]);
 
         return $this->toEntity($model);
     }
 
-    public function save(UserEntity $user): UserEntity
+    public function save(UserEntity $user, UserEntity $original): UserEntity
     {
-        /** @var UserModel $model */
-        $model = UserModel::query()->findOrFail($user->id);
-        $model->name = $user->name->value;
-        $model->email = $user->email->value;
-        $model->password = $user->passwordHash->value;
-        $model->save();
+        return DB::transaction(function () use ($user, $original): UserEntity {
+            $model = UserModel::query()->lockForUpdate()->findOrFail($user->id);
+            $model->name = $user->name->value;
+            $emailChanged = $user->email->value !== $original->email->value && $user->email->value !== $model->email;
+            $passwordChanged = $user->passwordHash->value !== $original->passwordHash->value;
 
-        return $this->toEntity($model->refresh());
+            if ($passwordChanged && ! hash_equals($model->getAuthPassword(), $original->passwordHash->value)) {
+                throw new InvalidCredentials;
+            }
+
+            if ($emailChanged || $passwordChanged) {
+                Password::broker()->deleteToken($model);
+            }
+            if ($emailChanged) {
+                $model->email = $user->email->value;
+                $model->email_verified_at = null;
+            }
+            if ($passwordChanged) {
+                $model->password = $user->passwordHash->value;
+            }
+
+            $model->save();
+
+            return $this->toEntity($model->refresh());
+        }, attempts: 3);
     }
 
     private function toEntity(UserModel $model): UserEntity
@@ -70,6 +92,8 @@ final class EloquentUserRepository implements UserRepository
             role: UserRole::from($model->role),
             createdAt: DateTimeImmutable::createFromInterface($model->created_at),
             suspendedAt: $model->suspended_at === null ? null : DateTimeImmutable::createFromInterface($model->suspended_at),
+            emailVerifiedAt: $model->email_verified_at === null ? null : DateTimeImmutable::createFromInterface($model->email_verified_at),
+            locale: $model->locale,
         );
     }
 }

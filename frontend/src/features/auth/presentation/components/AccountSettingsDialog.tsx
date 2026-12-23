@@ -1,10 +1,13 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useEffect, useId, useRef, useState } from "react";
 import { isPointerOutsideDialogRect } from "@/components/ui/ConfirmActionDialog";
 import type { UpdateProfileData } from "@/features/auth/application/dto/AuthCredentials";
 import { AuthRequestError } from "@/features/auth/application/errors/AuthRequestError";
+import {HistorySetting} from "./HistorySetting";
 import type { User } from "@/features/auth/domain/entities/User";
+import { CandidateAccountClosure } from "@/features/auth/presentation/components/CandidateAccountClosure";
 
 export interface AccountSettingsFormValues {
   name: string;
@@ -62,15 +65,16 @@ export function AccountSettingsDialogForm({
   onSubmit,
   onClose,
 }: AccountSettingsDialogFormProps) {
+  const t = useJobBoardText();
   return (
     <div className="p-6 text-left text-slate-950">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 id={titleId} className="text-lg font-bold text-slate-950">
-            Account settings
+            {t("Account settings")}
           </h2>
           <p id={descriptionId} className="mt-1 text-sm text-slate-600">
-            Update your display name, email address, or account password.
+            {t("Update your display name, email address, or account password.")}
           </p>
         </div>
         <button
@@ -78,7 +82,7 @@ export function AccountSettingsDialogForm({
           onClick={onClose}
           className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-600 transition hover:bg-slate-100"
         >
-          Close
+          {t("Close")}
         </button>
       </div>
 
@@ -103,7 +107,7 @@ export function AccountSettingsDialogForm({
             htmlFor="account-profile-name"
             className="block text-xs font-bold uppercase tracking-wide text-slate-700"
           >
-            Full name
+            {t("Full name")}
           </label>
           <input
             id="account-profile-name"
@@ -128,7 +132,7 @@ export function AccountSettingsDialogForm({
             htmlFor="account-profile-email"
             className="block text-xs font-bold uppercase tracking-wide text-slate-700"
           >
-            Email address
+            {t("Email address")}
           </label>
           <input
             id="account-profile-email"
@@ -153,7 +157,7 @@ export function AccountSettingsDialogForm({
 
         <fieldset className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
           <legend className="px-1 text-xs font-bold uppercase tracking-wide text-slate-600">
-            Change password (optional)
+            {t("Change password (optional)")}
           </legend>
 
           <div>
@@ -161,7 +165,7 @@ export function AccountSettingsDialogForm({
               htmlFor="account-current-password"
               className="block text-xs font-semibold text-slate-700"
             >
-              Current password
+              {t("Current password")}
             </label>
             <input
               id="account-current-password"
@@ -187,7 +191,7 @@ export function AccountSettingsDialogForm({
                 htmlFor="account-new-password"
                 className="block text-xs font-semibold text-slate-700"
               >
-                New password
+                {t("New password")}
               </label>
               <input
                 id="account-new-password"
@@ -212,7 +216,7 @@ export function AccountSettingsDialogForm({
                 htmlFor="account-confirm-password"
                 className="block text-xs font-semibold text-slate-700"
               >
-                Confirm new password
+                {t("Confirm new password")}
               </label>
               <input
                 id="account-confirm-password"
@@ -235,14 +239,14 @@ export function AccountSettingsDialogForm({
             onClick={onClose}
             className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isSubmitting ? "Saving changes…" : "Save changes"}
+            {isSubmitting ? t("Saving changes…") : t("Save changes")}
           </button>
         </div>
       </form>
@@ -263,6 +267,7 @@ export function AccountSettingsDialog({
   onUpdateProfile,
   onClose,
 }: AccountSettingsDialogProps) {
+  const t = useJobBoardText();
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -387,6 +392,7 @@ export function AccountSettingsDialog({
       {...({ closedby: "any" } as Record<string, string>)}
       className="m-auto w-full max-w-lg rounded-xl border border-slate-200 bg-white p-0 shadow-xl"
     >
+      {isOpen && user.role==="jobseeker"&&<HistorySetting/>}
       <AccountSettingsDialogForm
         titleId={titleId}
         descriptionId={descriptionId}
@@ -399,6 +405,15 @@ export function AccountSettingsDialog({
         onSubmit={handleSubmit}
         onClose={onClose}
       />
+      {user.role === "jobseeker" && (
+        <div className="border-t border-slate-200 px-6 py-4">
+          <a href="/api/v1/jobseeker/account-export" download className="inline-flex min-h-11 items-center text-sm font-bold text-emerald-800 underline">
+            {t("Download my profile and application history")}
+          </a>
+          <p className="text-sm">{t("Your download includes private notes, priorities, recent views, dismissals and deferred notification history. Closing your account deletes these records. Anonymized application statuses remain.")}</p>
+          {isOpen && <CandidateAccountClosure />}
+        </div>
+      )}
     </dialog>
   );
 }

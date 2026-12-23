@@ -16,6 +16,13 @@ describe("employerJobSchema", () => {
     expect(employerJobSchema.safeParse(validInput).success).toBe(true);
   });
 
+  it("accepts an optional whole-number hiring target", () => {
+    expect(employerJobSchema.safeParse({ ...validInput, hiringTarget: null }).success).toBe(true);
+    expect(employerJobSchema.safeParse({ ...validInput, hiringTarget: 2 }).success).toBe(true);
+    expect(employerJobSchema.safeParse({ ...validInput, hiringTarget: 0 }).success).toBe(false);
+    expect(employerJobSchema.safeParse({ ...validInput, hiringTarget: 1.5 }).success).toBe(false);
+  });
+
   it("rejects a reversed salary range", () => {
     const result = employerJobSchema.safeParse({
       ...validInput,

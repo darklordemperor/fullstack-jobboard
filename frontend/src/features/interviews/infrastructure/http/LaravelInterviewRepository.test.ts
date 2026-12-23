@@ -21,13 +21,18 @@ const interview: Interview = {
   confirmedAt: null,
   cancelledAt: null,
   completedAt: null,
+  declinedAt: null,
+  noShowAt: null,
+  canCandidateRespond: true,
+  canRecordOutcome: false,
+  rescheduleProposal: null,
   createdAt: "2026-10-30T00:00:00.000000Z",
   updatedAt: "2026-10-30T00:00:00.000000Z",
 };
 const page: InterviewPage = {
   items: [interview],
   pagination: { currentPage: 1, perPage: 10, lastPage: 1, total: 1 },
-  counts: { total: 1, scheduled: 1, confirmed: 0, cancelled: 0, completed: 0 },
+  counts: { total: 1, scheduled: 1, confirmed: 0, cancelled: 0, completed: 0, declined: 0, noShow: 0 },
 };
 const envelope = <T>(data: T) => ({ data: { success: true, data, message: "OK", errors: null } });
 const input = {
@@ -70,8 +75,34 @@ describe("LaravelInterviewRepository", () => {
     await repository.confirm(4);
     await repository.cancel(4);
     await repository.complete(4);
+    await repository.markNoShow(4);
     expect(client.patch).toHaveBeenNthCalledWith(1, "/api/v1/jobseeker/interviews/4/confirm", undefined);
     expect(client.patch).toHaveBeenNthCalledWith(2, "/api/v1/employer/interviews/4/cancel", undefined);
     expect(client.patch).toHaveBeenNthCalledWith(3, "/api/v1/employer/interviews/4/complete", undefined);
+    expect(client.patch).toHaveBeenNthCalledWith(4, "/api/v1/employer/interviews/4/no-show", undefined);
+  });
+
+  it("maps candidate responses and scopes employer decisions to the proposal ID", async () => {
+    const request = { scheduledAt: input.scheduledAt, timezone: input.timezone, reason: "Available later this week" };
+    const proposal = {
+      ...request,
+      id: "b1".repeat(16),
+      status: "pending" as const,
+      requestedAt: interview.createdAt,
+      resolvedAt: null,
+    };
+    const repository = new LaravelInterviewRepository();
+    client.get.mockResolvedValue({});
+    client.post.mockResolvedValue(envelope({ ...interview, rescheduleProposal: proposal }));
+    client.patch.mockResolvedValue(envelope(interview));
+
+    await repository.decline(4);
+    await expect(repository.proposeReschedule(4, request)).resolves.toEqual({ ...interview, rescheduleProposal: proposal });
+    await repository.resolveReschedule(4, proposal.id, "accept");
+
+    expect(client.get).toHaveBeenCalledTimes(3);
+    expect(client.patch).toHaveBeenNthCalledWith(1, "/api/v1/jobseeker/interviews/4/decline", undefined);
+    expect(client.post).toHaveBeenCalledWith("/api/v1/jobseeker/interviews/4/reschedule-requests", request);
+    expect(client.patch).toHaveBeenNthCalledWith(2, `/api/v1/employer/interviews/4/reschedule-requests/${proposal.id}`, { decision: "accept" });
   });
 });

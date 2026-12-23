@@ -11,15 +11,47 @@ const client = vi.hoisted(() => ({
   patch: vi.fn(),
 }));
 
+it.each(["library", "draft"])("preserves %s resume selection and screening answer positions on submission", async source => {
+  client.get.mockResolvedValue({});
+  client.post.mockResolvedValue({ data: { data: application } });
+  await new LaravelJobApplicationRepository().submit(7, {
+    coverLetter: application.coverLetter,
+    ...(source === "library" ? { savedResumeId: 9 } : { draftResumeRevision: "revision-2" }),
+    screeningVersion: "v3", screeningAnswers: ["Yes", null],
+    careerProfile: { skills: ["SQL","PHP"], experience: "Five years", portfolioUrl: "https://example.test" },
+  });
+  const form = client.post.mock.lastCall?.[1] as FormData;
+  expect(form.getAll("careerProfile[skills][]")).toEqual(["SQL","PHP"]);
+  expect(form.get("careerProfile[experience]")).toBe("Five years");
+  expect(form.get("careerProfile[portfolioUrl]")).toBe("https://example.test");
+  expect(form.get("screeningAnswers[1]")).toBe("");
+  expect(form.get("savedResumeId")).toBe(source === "library" ? "9" : null);
+  expect(form.get("draftResumeRevision")).toBe(source === "draft" ? "revision-2" : null);
+});
+
+it("sends draft attachment removal with its expected revision and rejects a missing saved draft", async () => {
+  client.get.mockResolvedValue({});
+  client.post.mockResolvedValue({ data: { data: null } });
+  await expect(new LaravelJobApplicationRepository().saveDraft(7, {
+    coverLetter: "", expectedRevision: "v4", removeResume: true, careerProfile: { skills: [], experience: null, portfolioUrl: null },
+  })).rejects.toThrow("The draft could not be saved.");
+  const form = client.post.mock.lastCall?.[1] as FormData;
+  expect(form.get("expectedRevision")).toBe("v4");
+  expect(form.get("removeResume")).toBe("1");
+  expect(form.has("careerProfile[portfolioUrl]")).toBe(false);
+});
+
 vi.mock("@/infrastructure/http/apiClient", () => ({ apiClient: client }));
 
 const application: JobApplication = {
   id: 3,
   jobListing: { id: 7, title: "Backend Engineer" },
+  hiringTargetReached: false,
   applicant: { id: 8, name: "Jane Candidate", email: "jane@example.com" },
   coverLetter: "I have relevant experience building reliable backend services and working across product teams.",
   resume: { available: true, originalName: "jane-resume.pdf", size: 2048 },
   status: "submitted",
+  offer: null,
   statusChangedAt: "2026-10-29T00:00:00.000000Z",
   withdrawnAt: null,
   appliedAt: "2026-10-29T00:00:00.000000Z",
@@ -125,5 +157,35 @@ describe("LaravelJobApplicationRepository", () => {
 
     expect(client.patch).toHaveBeenCalledWith("/api/v1/jobseeker/applications/3/withdraw");
     expect(repository.resumeDownloadUrl(3)).toBe("/api/v1/job-applications/3/resume");
+  });
+
+  it("maps send and response to the role-specific offer endpoints", async () => {
+    const offer = { id: "a".repeat(32), terms: "Start date to be agreed.", status: "pending", sentAt: application.updatedAt, resolvedAt: null, expiresAt: "2026-11-05T00:00:00.000Z" };
+    const offeredApplication = { ...application, status: "shortlisted", offer };
+    const accepted = { ...offeredApplication, status: "hired", offer: { ...offer, status: "accepted", resolvedAt: application.updatedAt } };
+    client.get.mockResolvedValue({});
+    client.post.mockResolvedValue(envelope(offeredApplication));
+    client.patch.mockResolvedValue(envelope(accepted));
+    const repository = new LaravelJobApplicationRepository();
+
+    await expect(repository.sendOffer(3, offer.terms, offer.expiresAt)).resolves.toEqual(offeredApplication);
+    await expect(repository.respondToOffer(3, offer.id, "accept")).resolves.toEqual(accepted);
+    expect(client.get).toHaveBeenCalledTimes(2);
+    expect(client.post).toHaveBeenCalledWith("/api/v1/employer/applications/3/offers", { terms: offer.terms, expiresAt: offer.expiresAt });
+    expect(client.patch).toHaveBeenCalledWith(`/api/v1/jobseeker/applications/3/offers/${offer.id}`, { decision: "accept" });
+  });
+
+  it("loads paginated offer versions and protects withdrawal with CSRF", async () => {
+    const revoked = { ...application, offer: { id: "b".repeat(32), terms: "Previous terms", status: "revoked", sentAt: application.appliedAt, resolvedAt: application.updatedAt, expiresAt: null } };
+    const history = { items: [revoked.offer], pagination: { currentPage: 2, perPage: 10, lastPage: 2, total: 11 } };
+    client.get.mockResolvedValueOnce(envelope(history)).mockResolvedValueOnce({});
+    client.patch.mockResolvedValueOnce(envelope(revoked));
+    const repository = new LaravelJobApplicationRepository();
+
+    await expect(repository.listOffers(3, 2)).resolves.toEqual(history);
+    await expect(repository.revokeOffer(3, revoked.offer.id)).resolves.toEqual(revoked);
+    expect(client.get).toHaveBeenNthCalledWith(1, "/api/v1/job-applications/3/offers", { params: { page: 2 } });
+    expect(client.get).toHaveBeenNthCalledWith(2, "/sanctum/csrf-cookie");
+    expect(client.patch).toHaveBeenCalledWith(`/api/v1/employer/applications/3/offers/${revoked.offer.id}/revoke`);
   });
 });

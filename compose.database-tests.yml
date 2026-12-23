@@ -1,0 +1,45 @@
+# Overlay on docker-compose.yml. Run in a fresh project with the test profile.
+services:
+  test-postgres:
+    image: postgres:16-alpine
+    profiles: [test]
+    environment:
+      POSTGRES_DB: board_test
+      POSTGRES_USER: board_test
+      POSTGRES_PASSWORD: isolated
+    tmpfs: [/var/lib/postgresql/data]
+    networks: [test-only]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "board_test", "-d", "board_test"]
+      interval: 2s
+      timeout: 4s
+      retries: 45
+  test-mysql:
+    image: mysql:8.0
+    profiles: [test]
+    environment:
+      MYSQL_ROOT_PASSWORD: isolated-root
+      MYSQL_DATABASE: board_test
+      MYSQL_USER: board_test
+      MYSQL_PASSWORD: isolated
+    tmpfs: [/var/lib/mysql]
+    networks: [test-only]
+    healthcheck:
+      test: ["CMD", "mysql", "-h127.0.0.1", "-uboard_test", "-pisolated", "board_test", "-e", "SELECT 1"]
+      interval: 2s
+      timeout: 4s
+      retries: 45
+  backend-test:
+    networks: !override [test-only]
+    environment:
+      DB_CONNECTION: ${TEST_ENGINE:-pgsql}
+      DB_HOST: ${TEST_HOST:-test-postgres}
+      DB_PORT: ${TEST_PORT:-5432}
+      DB_DATABASE: board_test
+      DB_USERNAME: board_test
+      DB_PASSWORD: isolated
+      DB_URL: ""
+      APP_CONFIG_CACHE: /tmp/board-test-config.php
+networks:
+  test-only:
+    internal: true

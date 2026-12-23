@@ -23,6 +23,7 @@ class EmployerJobListingSummaryResource extends JsonResource
             'id' => $jobListing->id,
             'title' => $jobListing->title,
             'location' => $jobListing->location,
+            ...($jobListing->workMode ? ['workMode' => $jobListing->workMode] : []),
             'employmentType' => $jobListing->employmentType->value,
             'category' => $jobListing->category,
             'salary' => [
@@ -33,6 +34,9 @@ class EmployerJobListingSummaryResource extends JsonResource
             'status' => $jobListing->status->value,
             'applicationsCount' => $jobListing->applicationsCount,
             'shortlistedCount' => $jobListing->shortlistedCount,
+            'hiringTarget' => $jobListing->hiringTarget,
+            'hiredCount' => $jobListing->hiredCount,
+            'moderationHidden' => $jobListing->moderationHidden,
             'publishedAt' => $jobListing->publishedAt?->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z'),
             'updatedAt' => $jobListing->updatedAt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z'),
         ];

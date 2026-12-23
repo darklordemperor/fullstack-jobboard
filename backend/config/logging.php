@@ -58,6 +58,13 @@ return [
             'ignore_exceptions' => false,
         ],
 
+        // Operational events. Add an alerting channel here, for example "stderr,slack".
+        'monitoring' => [
+            'driver' => 'stack',
+            'channels' => explode(',', (string) env('MONITORING_STACK', env('LOG_CHANNEL', 'stack'))),
+            'ignore_exceptions' => true,
+        ],
+
         'single' => [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
@@ -78,7 +85,7 @@ return [
             'url' => env('LOG_SLACK_WEBHOOK_URL'),
             'username' => env('LOG_SLACK_USERNAME', env('APP_NAME', 'Laravel')),
             'emoji' => env('LOG_SLACK_EMOJI', ':boom:'),
-            'level' => env('LOG_LEVEL', 'critical'),
+            'level' => env('LOG_SLACK_LEVEL', env('LOG_LEVEL', 'critical')),
             'replace_placeholders' => true,
         ],
 

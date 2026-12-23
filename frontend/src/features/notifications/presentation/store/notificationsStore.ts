@@ -37,6 +37,9 @@ export interface NotificationsStoreState {
 }
 
 export function createNotificationsStore(useCases: NotificationsUseCasePort) {
+  let loading: Promise<void> | null = null;
+  let sessionRevision = 0;
+
   return create<NotificationsStoreState>((set, get) => ({
     items: [],
     unreadCount: 0,
@@ -44,22 +47,22 @@ export function createNotificationsStore(useCases: NotificationsUseCasePort) {
     error: null,
 
     loadNotifications: async (force = false) => {
-      const current = get();
-      if (!force && current.status === "ready") {
-        return;
-      }
+      if (loading) return loading;
+      if (!force && get().status === "ready") return;
 
+      const revision = sessionRevision;
       set({ status: "loading", error: null });
 
-      try {
-        const result = await useCases.listNotifications.execute(1, 20);
+      loading = useCases.listNotifications.execute(1, 20).then((result) => {
+        if (sessionRevision !== revision) return;
         set({
           items: result.items,
           unreadCount: result.unreadCount,
           status: "ready",
           error: null,
         });
-      } catch (error) {
+      }).catch((error: unknown) => {
+        if (sessionRevision !== revision) return;
         set({
           status: "error",
           error:
@@ -67,12 +70,18 @@ export function createNotificationsStore(useCases: NotificationsUseCasePort) {
               ? error.message
               : "Unable to load notifications.",
         });
-      }
+      }).finally(() => {
+        if (sessionRevision === revision) loading = null;
+      });
+
+      return loading;
     },
 
     markAsRead: async (id: string) => {
+      const revision = sessionRevision;
       const previousItems = get().items;
       const previousUnread = get().unreadCount;
+      if (!previousItems.some((item) => item.id === id && !item.readAt)) return;
 
       // Optimistic update
       set((state) => ({
@@ -86,12 +95,14 @@ export function createNotificationsStore(useCases: NotificationsUseCasePort) {
 
       try {
         const updated = await useCases.markNotificationAsRead.execute(id);
+        if (sessionRevision !== revision) return;
         set((state) => ({
           items: state.items.map((item) =>
             item.id === id ? { ...item, readAt: updated.readAt } : item,
           ),
         }));
       } catch {
+        if (sessionRevision !== revision) return;
         // Rollback on failure
         set({
           items: previousItems,
@@ -101,6 +112,7 @@ export function createNotificationsStore(useCases: NotificationsUseCasePort) {
     },
 
     markAllAsRead: async () => {
+      const revision = sessionRevision;
       const previousItems = get().items;
       const previousUnread = get().unreadCount;
       const now = new Date().toISOString();
@@ -117,6 +129,7 @@ export function createNotificationsStore(useCases: NotificationsUseCasePort) {
       try {
         await useCases.markAllNotificationsAsRead.execute();
       } catch {
+        if (sessionRevision !== revision) return;
         set({
           items: previousItems,
           unreadCount: previousUnread,
@@ -125,6 +138,8 @@ export function createNotificationsStore(useCases: NotificationsUseCasePort) {
     },
 
     resetNotifications: () => {
+      sessionRevision += 1;
+      loading = null;
       set({
         items: [],
         unreadCount: 0,

@@ -23,7 +23,11 @@ class JobListingSummaryResource extends JsonResource
             'id' => $jobListing->id,
             'title' => $jobListing->title,
             'employerName' => $jobListing->employerName,
+            ...($jobListing->hasCompanyLogo ? [
+                'companyLogoUrl' => route('companies.logo', ['company' => $jobListing->employerId], absolute: false),
+            ] : []),
             'location' => $jobListing->location,
+            ...($jobListing->workMode ? ['workMode' => $jobListing->workMode] : []),
             'employmentType' => $jobListing->employmentType->value,
             'category' => $jobListing->category,
             'salary' => [
@@ -31,6 +35,7 @@ class JobListingSummaryResource extends JsonResource
                 'maximum' => $jobListing->salary->maximum,
                 'currency' => $jobListing->currency,
             ],
+            ...($jobListing->applicationDeadline ? ['applicationDeadline' => $jobListing->applicationDeadline] : []),
             'publishedAt' => $jobListing->publishedAt?->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z'),
         ];
     }

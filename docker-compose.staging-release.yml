@@ -1,0 +1,87 @@
+x-backend: &backend
+  image: ${STAGING_BACKEND_IMAGE:?Set the backend image digest}
+  env_file: ${STAGING_SETTINGS_FILE:?Set the path to staging settings}
+  environment:
+    APP_ENV: staging
+    APP_DEBUG: "false"
+    DB_HOST: mysql
+    REDIS_HOST: redis
+    QUEUE_CONNECTION: redis
+    CACHE_STORE: redis
+    SESSION_DRIVER: database
+    SESSION_COOKIE: job_board_session
+    MAIL_HOST: mailpit
+    MAIL_PORT: "1025"
+    MAIL_MAILER: smtp
+  volumes:
+    - storage:/var/www/html/storage
+  restart: unless-stopped
+
+services:
+  laravel-api:
+    <<: *backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/up') === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+  queue-worker:
+    <<: *backend
+    command: php artisan queue:work redis --sleep=1 --tries=3 --timeout=60
+    depends_on:
+      laravel-api:
+        condition: service_healthy
+  scheduler:
+    <<: *backend
+    command: php artisan schedule:work --no-interaction
+    init: true
+    depends_on:
+      laravel-api:
+        condition: service_healthy
+  frontend:
+    image: ${STAGING_FRONTEND_IMAGE:?Set the frontend image digest}
+    ports:
+      - "127.0.0.1:${STAGING_PORT:-3101}:3000"
+    depends_on:
+      laravel-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    restart: unless-stopped
+  mysql:
+    image: mysql:8.0
+    env_file: ${STAGING_SETTINGS_FILE:?Set the path to staging settings}
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=TCP -h 127.0.0.1 -u $$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+  clamav:
+    image: clamav/clamav:1.5
+    restart: unless-stopped
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+
+volumes:
+  mysql:
+  storage:

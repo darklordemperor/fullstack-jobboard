@@ -92,4 +92,55 @@ describe("savedJobsStore", () => {
     expect(store.getState().pendingJobIds).toEqual([]);
     expect(store.getState().error).toBe("Could not update saved job state.");
   });
+
+  it("keeps every overlapping save when replies arrive out of order", async () => {
+    const { useCases, toggleExecute } = createSavedJobsUseCaseStub();
+    const replies = new Map<number, (ids: number[]) => void>();
+    toggleExecute.mockImplementation(
+      (id) => new Promise<number[]>((resolve) => replies.set(id, resolve)),
+    );
+    const store = createSavedJobsStore(useCases);
+    store.setState({ savedJobIds: [4], status: "ready" });
+
+    const first = store.getState().toggleSavedJob(9);
+    const second = store.getState().toggleSavedJob(7);
+    replies.get(7)!([7, 9, 4]);
+    await second;
+    replies.get(9)!([9, 4]);
+    await first;
+
+    expect(store.getState().savedJobIds).toEqual([7, 9, 4]);
+  });
+
+  it("undoes only the failed change when another save succeeds", async () => {
+    const { useCases, toggleExecute } = createSavedJobsUseCaseStub();
+    let failFirst!: (error: Error) => void;
+    toggleExecute
+      .mockImplementationOnce(() => new Promise<number[]>((_, reject) => { failFirst = reject; }))
+      .mockResolvedValueOnce([7, 4]);
+    const store = createSavedJobsStore(useCases);
+    store.setState({ savedJobIds: [4], status: "ready" });
+
+    const first = store.getState().toggleSavedJob(9);
+    await store.getState().toggleSavedJob(7);
+    failFirst(new Error("Network error"));
+    await first;
+
+    expect(store.getState().savedJobIds).toEqual([7, 4]);
+  });
+
+  it("applies a save made while the list is loading after the list arrives", async () => {
+    const { useCases, listExecute, toggleExecute } = createSavedJobsUseCaseStub();
+    let resolveLoad!: (ids: number[]) => void;
+    listExecute.mockImplementation(() => new Promise<number[]>((resolve) => { resolveLoad = resolve; }));
+    toggleExecute.mockResolvedValue([9, 4]);
+    const store = createSavedJobsStore(useCases);
+
+    const load = store.getState().loadSavedJobs();
+    const toggle = store.getState().toggleSavedJob(9);
+    resolveLoad([4]);
+    await Promise.all([load, toggle]);
+
+    expect(store.getState().savedJobIds).toEqual([9, 4]);
+  });
 });

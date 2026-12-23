@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+: "${STAGING_SETTINGS_FILE:?Set the staging settings file on the runner.}"
+: "${STAGING_STATE_DIR:?Set a persistent directory for staging release manifests.}"
+: "${STAGING_URL:?Set the staging frontend URL.}"
+: "${STAGING_CANDIDATE_EMAIL:?Set the synthetic staging candidate.}"
+: "${STAGING_CANDIDATE_PASSWORD:?Set the synthetic staging candidate password.}"
+[[ -r "$STAGING_SETTINGS_FILE" ]]
+[[ -d "$STAGING_STATE_DIR" ]]
+umask 077
+current="$STAGING_STATE_DIR/current"
+previous="$STAGING_STATE_DIR/previous"
+
+immutable() {
+  [[ "$1" =~ ^[a-z0-9][a-z0-9._:/-]*@sha256:[a-f0-9]{64}$ ]]
+}
+
+compose() {
+  docker compose -f docker-compose.staging-release.yml -p "${STAGING_PROJECT:-jobboard-staging}" "$@"
+}
+
+activate() {
+  immutable "$1" && immutable "$2" || return 1
+  export STAGING_BACKEND_IMAGE="$1" STAGING_FRONTEND_IMAGE="$2"
+  compose pull && compose up -d --wait --wait-timeout 240
+}
+
+verify() {
+  curl -fsS "$STAGING_URL/api/v1/job-listings?perPage=1" |
+    node -e 'const response = JSON.parse(require("node:fs").readFileSync(0, "utf8")); if (response.success !== true || !Array.isArray(response.data?.items)) process.exit(1)' &&
+    compose exec -T laravel-api php artisan staging:verify-background --no-interaction &&
+    (cd frontend && PLAYWRIGHT_STAGING_RELEASE=1 PLAYWRIGHT_BASE_URL="$STAGING_URL" node_modules/.bin/playwright test staging-release.spec.ts --project=chromium)
+}
+
+next_backend="${1:-}"
+next_frontend="${2:-}"
+if [[ "$next_backend" == "--rollback" ]]; then
+  [[ -r "$previous" ]]
+  read -r next_backend next_frontend < "$previous"
+fi
+immutable "$next_backend" && immutable "$next_frontend"
+
+if activate "$next_backend" "$next_frontend" && verify; then
+  if [[ -f "$current" ]]; then
+    cp "$current" "$previous.tmp"
+    mv -f "$previous.tmp" "$previous"
+  fi
+  printf '%s %s\n' "$next_backend" "$next_frontend" > "$current.tmp"
+  mv -f "$current.tmp" "$current"
+  echo "Staging release passed API, worker, scheduler and candidate checks."
+  exit 0
+fi
+
+if [[ -f "$current" ]]; then
+  read -r old_backend old_frontend < "$current"
+  if activate "$old_backend" "$old_frontend" && verify; then
+    echo "The previous staging release was restored and passed verification." >&2
+  else
+    echo "The previous staging release could not be verified after rollback." >&2
+  fi
+else
+  compose stop frontend scheduler queue-worker laravel-api || true
+  echo "The first staging release failed verification. Application services were stopped." >&2
+fi
+exit 1

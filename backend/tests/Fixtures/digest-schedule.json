@@ -1,0 +1,38 @@
+[
+  [
+    "Asia/Bangkok",
+    "daily",
+    null,
+    "Due now"
+  ],
+  [
+    "Asia/Bangkok",
+    "daily",
+    "2026-12-12",
+    "2026-12-13 08:00"
+  ],
+  [
+    "Asia/Bangkok",
+    "weekly",
+    "2026-12-09",
+    "2026-12-16 08:00"
+  ],
+  [
+    "Asia/Bangkok",
+    "instant",
+    "2026-12-12",
+    "Instant"
+  ],
+  [
+    "UTC",
+    "daily",
+    null,
+    "2026-12-12 08:00"
+  ],
+  [
+    "Asia/Bangkok",
+    "weekly",
+    "2026-12-05",
+    "Due now"
+  ]
+]

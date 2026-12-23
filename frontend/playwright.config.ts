@@ -6,6 +6,8 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   forbidOnly: true,
+  snapshotPathTemplate: "{testDir}/__screenshots__/{testFilePath}/{arg}{ext}",
+  updateSnapshots: "none",
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: [["list"], ["html", { open: "never" }]],
@@ -20,6 +22,18 @@ export default defineConfig({
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      name: "firefox",
+      testMatch: process.env.FULL_BROWSER_SUITE === "1" ? "**/*.spec.ts" : ["**/continuous-hire.spec.ts", "**/candidate-workflows.spec.ts", "**/batch-f.spec.ts"],
+      testIgnore: "**/*.visual.spec.ts",
+      use: { ...devices["Desktop Firefox"] },
+    },
+    {
+      name: "webkit",
+      testMatch: process.env.FULL_BROWSER_SUITE === "1" ? "**/*.spec.ts" : ["**/continuous-hire.spec.ts", "**/candidate-workflows.spec.ts", "**/batch-f.spec.ts"],
+      testIgnore: "**/*.visual.spec.ts",
+      use: { ...devices["Desktop Safari"] },
     },
   ],
 });

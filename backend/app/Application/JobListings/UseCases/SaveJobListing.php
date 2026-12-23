@@ -18,9 +18,10 @@ final readonly class SaveJobListing
      */
     public function execute(int $userId, int $jobListingId): array
     {
-        $this->jobListings->findPublishedById($jobListingId) ?? throw new JobListingNotFound;
-
-        $this->savedJobListings->save($userId, $jobListingId);
+        $this->jobListings->withLock($jobListingId, function () use ($userId, $jobListingId): void {
+            $this->jobListings->findPublishedById($jobListingId) ?? throw new JobListingNotFound;
+            $this->savedJobListings->save($userId, $jobListingId);
+        });
 
         return $this->savedJobListings->listIdsForJobseeker($userId);
     }

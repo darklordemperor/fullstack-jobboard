@@ -31,18 +31,46 @@ const ROLE_NAVIGATION_ITEMS: Record<UserRole, readonly DashboardNavItem[]> = {
       href: "/admin/dashboard",
       matchPrefixes: ["/admin/dashboard"],
     },
+    {
+      label: "Listing reports",
+      href: "/admin/listing-reports",
+      matchPrefixes: ["/admin/listing-reports"],
+    },
+    {
+      label: "Operations",
+      href: "/admin/operations",
+      matchPrefixes: ["/admin/operations"],
+    },
+    {
+      label: "Audit log",
+      href: "/admin/audit-log",
+      matchPrefixes: ["/admin/audit-log"],
+    },
+    { label: "Moderation appeals", href: "/admin/moderation-appeals", matchPrefixes: ["/admin/moderation-appeals"] },
   ],
   employer: [
     {
       label: "Job listings",
       href: "/employer/jobs",
-      matchPrefixes: ["/employer/jobs"],
+      matchPrefixes: ["/employer/jobs", "/employer/applications"],
     },
     {
       label: "Interviews",
       href: "/employer/interviews",
       matchPrefixes: ["/employer/interviews"],
     },
+    {
+      label: "Recruiting team",
+      href: "/employer/team",
+      matchPrefixes: ["/employer/team"],
+    },
+    {
+      label: "Company profile",
+      href: "/employer/company-profile",
+      matchPrefixes: ["/employer/company-profile"],
+    },
+    { label: "Messages", href: "/employer/messages", matchPrefixes: ["/employer/messages"] },
+    { label: "Moderation appeals", href: "/employer/moderation-appeals", matchPrefixes: ["/employer/moderation-appeals"] },
   ],
   jobseeker: [
     {
@@ -51,15 +79,31 @@ const ROLE_NAVIGATION_ITEMS: Record<UserRole, readonly DashboardNavItem[]> = {
       matchPrefixes: ["/jobseeker/browse"],
     },
     {
+      label: "Saved searches",
+      href: "/jobseeker/saved-searches",
+      matchPrefixes: ["/jobseeker/saved-searches"],
+    },
+    {
       label: "My applications",
       href: "/jobseeker/applications",
       matchPrefixes: ["/jobseeker/applications"],
+    },
+    {
+      label: "Resume library",
+      href: "/jobseeker/resumes",
+      matchPrefixes: ["/jobseeker/resumes"],
+    },
+    {
+      label: "Career profile",
+      href: "/jobseeker/career-profile",
+      matchPrefixes: ["/jobseeker/career-profile"],
     },
     {
       label: "My interviews",
       href: "/jobseeker/interviews",
       matchPrefixes: ["/jobseeker/interviews"],
     },
+    { label: "Messages", href: "/jobseeker/messages", matchPrefixes: ["/jobseeker/messages"] },
   ],
 };
 
@@ -94,6 +138,7 @@ export function canAccessDashboardPath(
   role: UserRole,
   pathname: string,
 ): boolean {
+  if (pathname === "/dashboard/notifications") return true;
   const allowedPrefix = ROLE_ALLOWED_PREFIXES[role];
   return (
     pathname === allowedPrefix || pathname.startsWith(`${allowedPrefix}/`)
@@ -113,13 +158,18 @@ export function resolvePostAuthRedirect(
   role: UserRole,
   nextParam?: string | null,
 ): string {
+  if (nextParam === "/team-invitation") return nextParam;
+
   if (
     typeof nextParam === "string" &&
     nextParam.startsWith("/") &&
-    !nextParam.startsWith("//") &&
-    canAccessDashboardPath(role, nextParam)
+    !nextParam.startsWith("//")
   ) {
-    return nextParam;
+    const origin = "https://jobboard.invalid";
+    const target = URL.canParse(nextParam, origin) ? new URL(nextParam, origin) : null;
+    if (target?.origin === origin && canAccessDashboardPath(role, target.pathname)) {
+      return target.pathname + target.search + target.hash;
+    }
   }
 
   return getDefaultDashboardPath(role);

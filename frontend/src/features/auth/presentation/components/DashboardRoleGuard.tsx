@@ -1,5 +1,6 @@
 "use client";
 
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -34,6 +35,7 @@ export function DashboardRoleGuardView({
   redirectTarget,
   children,
 }: DashboardRoleGuardViewProps) {
+  const t = useJobBoardText();
   if (redirectTarget === null) {
     return <>{children}</>;
   }
@@ -45,17 +47,17 @@ export function DashboardRoleGuardView({
       className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-6 py-16 text-center text-slate-700"
     >
       <p className="text-base font-bold text-slate-950">
-        Redirecting to your workspace…
+        {t("Redirecting to your workspace…")}
       </p>
       <p className="text-sm text-slate-500">
-        Your account does not have access to this dashboard section.
+        {t("Your account does not have access to this dashboard section.")}
       </p>
       <Link
         href={redirectTarget}
         prefetch={false}
-        className="mt-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700"
+        className="mt-2 rounded-md bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800"
       >
-        Continue to workspace
+        {t("Continue to workspace")}
       </Link>
     </div>
   );
@@ -66,16 +68,39 @@ export function DashboardRoleGuard({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const t = useJobBoardText();
   const pathname = usePathname();
   const router = useRouter();
-  const { user } = useAuth({ autoLoad: true });
+  const { user, status, isLoading, loadUser } = useAuth({ autoLoad: true });
   const redirectTarget = resolveUnauthorizedDashboardRedirect(user, pathname);
 
   useEffect(() => {
     if (redirectTarget !== null) {
       router.replace(redirectTarget);
+    } else if (status === "guest") {
+      const next = encodeURIComponent(pathname + window.location.search);
+      router.replace(`/login?next=${next}`);
     }
-  }, [redirectTarget, router]);
+  }, [pathname, redirectTarget, router, status]);
+
+  if (user === null) {
+    if (status === "unavailable") {
+      return (
+        <div className="px-6 py-16 text-center text-slate-700">
+          <p role="alert">{t("Your session could not be checked.")}</p>
+          <button type="button" onClick={() => void loadUser()} className="mt-3 font-bold text-emerald-700">
+            {t("Try again")}
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <p role="status" className="px-6 py-16 text-center text-slate-700">
+        {isLoading ? t("Checking your session…") : t("Redirecting to sign in…")}
+      </p>
+    );
+  }
 
   return (
     <DashboardRoleGuardView redirectTarget={redirectTarget}>

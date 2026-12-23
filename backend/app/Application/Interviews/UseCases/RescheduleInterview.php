@@ -5,56 +5,38 @@ namespace App\Application\Interviews\UseCases;
 use App\Application\Interviews\Contracts\InterviewNotifier;
 use App\Application\Interviews\DTOs\RescheduleInterviewData;
 use App\Application\Interviews\Exceptions\InterviewAccessDenied;
-use App\Application\Interviews\Exceptions\InterviewConflict;
 use App\Application\Interviews\Exceptions\InterviewNotFound;
 use App\Domain\Interviews\Entities\Interview;
 use App\Domain\Interviews\Repositories\InterviewRepository;
-use DateTimeImmutable;
-use DomainException;
+use Psr\Clock\ClockInterface;
 
 final readonly class RescheduleInterview
 {
     public function __construct(
         private InterviewRepository $interviews,
         private InterviewNotifier $notifier,
+        private ClockInterface $clock,
     ) {}
 
     public function execute(RescheduleInterviewData $data): Interview
     {
-        $interview = $this->interviews->findById($data->interviewId) ?? throw new InterviewNotFound;
+        $updated = $this->interviews->update($data->interviewId, function (Interview $interview) use ($data): Interview {
+            if (! $interview->belongsToEmployer($data->employerId)) {
+                throw new InterviewAccessDenied;
+            }
 
-        if (! $interview->belongsToEmployer($data->employerId)) {
-            throw new InterviewAccessDenied;
-        }
+            $now = $this->clock->now();
+            Interview::validateSchedule($data->scheduledAt, $data->durationMinutes, $now);
 
-        if ($data->scheduledAt <= new DateTimeImmutable) {
-            throw new DomainException('Interview time must be in the future.');
-        }
-
-        if ($data->durationMinutes < 15 || $data->durationMinutes > 480) {
-            throw new DomainException('Interview duration must be between 15 and 480 minutes.');
-        }
-
-        $endsAt = $data->scheduledAt->modify("+{$data->durationMinutes} minutes");
-
-        if ($this->interviews->hasActiveConflict(
-            $interview->employerId,
-            $interview->candidateId,
-            $data->scheduledAt,
-            $endsAt,
-            $interview->id,
-        )) {
-            throw new InterviewConflict;
-        }
-
-        $updated = $this->interviews->save($interview->reschedule(
-            scheduledAt: $data->scheduledAt,
-            durationMinutes: $data->durationMinutes,
-            timezone: $data->timezone,
-            location: $data->location,
-            notes: $data->notes,
-            changedAt: new DateTimeImmutable,
-        ));
+            return $interview->reschedule(
+                scheduledAt: $data->scheduledAt,
+                durationMinutes: $data->durationMinutes,
+                timezone: $data->timezone,
+                location: $data->location,
+                notes: $data->notes,
+                changedAt: $now,
+            );
+        }) ?? throw new InterviewNotFound;
         $this->notifier->notifyCandidateOfSchedule($updated, true);
 
         return $updated;

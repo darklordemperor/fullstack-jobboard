@@ -22,6 +22,10 @@ final readonly class CreateJobListing
             category: $data->category,
             salary: new SalaryRange($data->salaryMinimum, $data->salaryMaximum),
             currency: 'THB',
+            hiringTarget: $data->hiringTarget,
+            applicationDeadline: $data->applicationDeadline,
+            workMode: $data->workMode,
+            screeningQuestions: $data->screeningQuestions ?? [],
         );
     }
 }

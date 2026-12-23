@@ -1,0 +1,41 @@
+name: jobboard-mysql-concurrency
+
+services:
+  backend-test:
+    command: vendor/bin/pest --configuration phpunit.mysql.xml --compact
+    environment:
+      APP_CONFIG_CACHE: /tmp/jobboard-mysql-concurrency-config.php
+      DB_CONNECTION: mysql
+      DB_HOST: mysql-concurrency-db
+      DB_PORT: "3306"
+      DB_DATABASE: jobboard_concurrency_test
+      DB_USERNAME: jobboard_test
+      DB_PASSWORD: jobboard_test
+      DB_URL: ""
+      BCRYPT_ROUNDS: "4"
+      LOG_CHANNEL: stderr
+    depends_on:
+      mysql-concurrency-db:
+        condition: service_healthy
+
+  mysql-concurrency-db:
+    profiles: [test]
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: jobboard_concurrency_test
+      MYSQL_USER: jobboard_test
+      MYSQL_PASSWORD: jobboard_test
+      MYSQL_ROOT_PASSWORD: jobboard_test_root
+    volumes:
+      - mysql-concurrency-data:/var/lib/mysql
+      - ./backend/tests/Support/mysql-concurrency-grants.sql:/docker-entrypoint-initdb.d/10-lock-waits.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --host=127.0.0.1 --user=\"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" --execute='SELECT 1' >/dev/null"]
+      interval: 2s
+      timeout: 5s
+      retries: 35
+    networks:
+      - job-board
+
+volumes:
+  mysql-concurrency-data:

@@ -18,11 +18,15 @@ final readonly class SearchJobListings
             location: $data->location,
             employmentTypes: $data->employmentTypes,
             salaryCap: $data->salaryCap,
+            salaryFloor: $data->salaryFloor,
             category: $data->category,
             sort: $data->sort,
             page: $data->page,
             perPage: $data->perPage,
             savedByUserId: $data->savedByUserId,
+            postedWithinDays: $data->postedWithinDays,
+            closingWithinDays: $data->closingWithinDays,
+            workMode: $data->workMode,
         );
 
         return new SearchJobListingsResult(

@@ -1,5 +1,9 @@
+import { cookies } from "next/headers";
+import { ThemeProvider } from "@/infrastructure/localization/ThemePicker";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { JobSearchLanguageProvider } from "@/infrastructure/localization/JobSearchLanguageProvider";
+import { readJobSearchLanguageCookie } from "@/infrastructure/localization/readJobSearchLanguageCookie";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,21 +18,27 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Job Board",
-  description: "Next.js frontend for a Laravel Sanctum job board API",
+  description: "Find jobs, track applications and manage hiring.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const language = await readJobSearchLanguageCookie();
+  const saved = (await cookies()).get("board-theme")?.value;
+  const theme = saved === "light" || saved === "dark" ? saved : "system";
   return (
     <html
-      lang="en"
+      lang={language}
+      data-theme={theme}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {children}
+        <JobSearchLanguageProvider language={language}>
+          <ThemeProvider initial={theme}>{children}</ThemeProvider>
+        </JobSearchLanguageProvider>
       </body>
     </html>
   );

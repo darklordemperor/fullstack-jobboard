@@ -5,5 +5,7 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
+  emailVerified: boolean;
+  locale?: "en" | "th";
   createdAt: string;
 }

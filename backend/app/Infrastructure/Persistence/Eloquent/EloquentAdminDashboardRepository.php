@@ -162,8 +162,8 @@ final class EloquentAdminDashboardRepository implements AdminDashboardRepository
             ->when($search !== null && $search !== '', function (Builder $query) use ($search): void {
                 $pattern = LikeQuery::pattern($search);
                 $query->where(function (Builder $nested) use ($pattern): void {
-                    $nested->whereRaw("name LIKE ? ESCAPE '\\'", [$pattern])
-                        ->orWhereRaw("email LIKE ? ESCAPE '\\'", [$pattern]);
+                    $nested->whereRaw("name LIKE ? ESCAPE '!'", [$pattern])
+                        ->orWhereRaw("email LIKE ? ESCAPE '!'", [$pattern]);
                 });
             })
             ->when($role, fn (Builder $query, UserRole $role) => $query->where('role', $role->value))

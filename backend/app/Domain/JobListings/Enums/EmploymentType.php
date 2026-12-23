@@ -8,4 +8,6 @@ enum EmploymentType: string
     case PartTime = 'part_time';
     case Contract = 'contract';
     case Remote = 'remote';
+    case Internship = 'internship';
+    case Temporary = 'temporary';
 }

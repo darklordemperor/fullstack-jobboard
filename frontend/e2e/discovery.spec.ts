@@ -1,0 +1,33 @@
+import { expect, test } from "@playwright/test";
+
+test("jobseekers filter work mode, set weekly delivery and dismiss a recommendation", async ({ page }) => {
+  test.setTimeout(150000);
+  await page.goto("/login");
+  await page.getByLabel("Email", { exact: true }).fill("saved-search@jobboard.test");
+  await page.getByLabel("Password", { exact: true }).fill("password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL("/jobseeker/browse", { timeout: 30000 });
+  await page.getByText("Recommended for you", { exact: true }).click();
+  const recommendations = page.locator("details").filter({ hasText: "Recommended for you" });
+  const first = recommendations.getByRole("link").first();
+  const href = await first.getAttribute("href");
+  await recommendations.getByRole("button", { name: "Not interested" }).first().click();
+  await expect(recommendations.locator(`a[href="${href}"]`)).toHaveCount(0);
+  await page.getByRole("combobox", { name: "Work mode", exact: true }).selectOption("hybrid");
+  await page.getByRole("combobox", { name: "Application deadline", exact: true }).selectOption("7");
+  await expect(page).toHaveURL(/workMode=hybrid.*closingWithinDays=7/);
+  await page.getByText("Save this search", {exact:true}).first().click();
+  const name = "Weekly hybrid " + Date.now();
+  await page.getByLabel("Search name").fill(name);
+  await page.getByRole("button", { name: "Save search", exact:true }).click();
+  await expect(page.getByText("Search saved.")).toBeVisible();
+  await page.goto("/jobseeker/saved-searches");
+  const saved = page.getByRole("article").filter({hasText:name});
+  await saved.getByText("Delivery settings").click();
+  await saved.getByLabel("Frequency").selectOption("weekly");
+  await saved.getByRole("button", {name:"Save and enable"}).click();
+  await expect(saved.locator("[aria-live]")).toHaveText("weekly");
+  await saved.getByRole("link",{name:"Open search"}).click();
+  await expect(page.getByRole("combobox", { name: "Work mode", exact: true })).toHaveValue("hybrid");
+  await expect(page.getByRole("combobox", { name: "Application deadline", exact: true })).toHaveValue("7");
+});

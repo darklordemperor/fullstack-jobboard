@@ -2,47 +2,39 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
 
-class JobApplicationStatusChangedNotification extends Notification implements ShouldQueue
+class JobApplicationStatusChangedNotification extends ApplicationNotification
 {
-    use Queueable;
-
     public function __construct(
         public readonly string $jobTitle,
         public readonly string $status,
+        public readonly ?int $applicationId = null,
     ) {}
-
-    /**
-     * @return list<string>
-     */
-    public function via(object $notifiable): array
-    {
-        return ['mail', 'database'];
-    }
 
     /**
      * @return array<string, mixed>
      */
     public function toArray(object $notifiable): array
     {
+        $status = $this->translate($notifiable, $this->status);
+
         return [
-            'title' => "Application status updated: {$this->status}",
-            'message' => "Your application for {$this->jobTitle} is now {$this->status}.",
+            'title' => $this->translate($notifiable, 'Application status updated: :status', ['status' => $status]),
+            'message' => $this->translate($notifiable, 'Your application for :job is now :status.', ['job' => $this->jobTitle, 'status' => $status]),
             'type' => 'application_status_changed',
-            'url' => '/jobseeker/applications',
+            'url' => $this->applicationPath('jobseeker', $this->applicationId ?? null, '/jobseeker/applications'),
         ];
     }
 
     public function toMail(object $notifiable): MailMessage
     {
+        $content = $this->toArray($notifiable);
+
         return (new MailMessage)
-            ->subject("Application update for {$this->jobTitle}")
-            ->greeting('Your application was updated')
-            ->line("Your application for {$this->jobTitle} is now {$this->status}.")
-            ->line('Sign in to the jobseeker portal to review your application history.');
+            ->subject($this->translate($notifiable, 'Application update for :job', ['job' => $this->jobTitle]))
+            ->greeting($this->translate($notifiable, 'Your application was updated'))
+            ->line($content['message'])
+            ->action($this->translate($notifiable, 'View application'), $this->dashboardUrl($content['url']));
     }
 }

@@ -7,6 +7,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Psr\Clock\ClockInterface;
 
 class InterviewResource extends JsonResource
 {
@@ -15,6 +16,8 @@ class InterviewResource extends JsonResource
     {
         /** @var Interview $interview */
         $interview = $this->resource;
+        $proposal = $interview->rescheduleProposal;
+        $now = app(ClockInterface::class)->now();
 
         return [
             'id' => $interview->id,
@@ -36,12 +39,31 @@ class InterviewResource extends JsonResource
             'endsAt' => $this->utc($interview->endsAt()),
             'durationMinutes' => $interview->durationMinutes,
             'timezone' => $interview->timezone,
+            'calendarSequence' => $interview->calendarSequence,
+            'previousSlot' => $interview->previousSlot === null ? null : [
+                'startsAt' => $this->utc($interview->previousSlot->startsAt),
+                'endsAt' => $this->utc($interview->previousSlot->endsAt),
+                'timezone' => $interview->previousSlot->timezone,
+            ],
             'location' => $interview->location,
             'notes' => $interview->notes,
             'status' => $interview->status->value,
             'confirmedAt' => $this->utc($interview->confirmedAt),
             'cancelledAt' => $this->utc($interview->cancelledAt),
             'completedAt' => $this->utc($interview->completedAt),
+            'declinedAt' => $this->utc($interview->declinedAt),
+            'noShowAt' => $this->utc($interview->noShowAt),
+            'canCandidateRespond' => $interview->canCandidateRespond($now),
+            'canRecordOutcome' => $interview->canRecordOutcome($now),
+            'rescheduleProposal' => $proposal === null ? null : [
+                'id' => $proposal->id,
+                'scheduledAt' => $this->utc($proposal->scheduledAt),
+                'timezone' => $proposal->timezone,
+                'reason' => $proposal->reason,
+                'requestedAt' => $this->utc($proposal->requestedAt),
+                'status' => $proposal->status->value,
+                'resolvedAt' => $this->utc($proposal->resolvedAt),
+            ],
             'createdAt' => $this->utc($interview->createdAt),
             'updatedAt' => $this->utc($interview->updatedAt),
         ];

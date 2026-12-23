@@ -3,6 +3,9 @@
 namespace App\Domain\Interviews\Entities;
 
 use App\Domain\Interviews\Enums\InterviewStatus;
+use App\Domain\Interviews\Enums\RescheduleProposalStatus;
+use App\Domain\Interviews\ValueObjects\InterviewSlot;
+use App\Domain\Interviews\ValueObjects\RescheduleProposal;
 use DateTimeImmutable;
 use DomainException;
 
@@ -29,6 +32,11 @@ final readonly class Interview
         public ?DateTimeImmutable $completedAt,
         public DateTimeImmutable $createdAt,
         public DateTimeImmutable $updatedAt,
+        public ?DateTimeImmutable $declinedAt = null,
+        public ?RescheduleProposal $rescheduleProposal = null,
+        public ?DateTimeImmutable $noShowAt = null,
+        public int $calendarSequence = 0,
+        public ?InterviewSlot $previousSlot = null,
     ) {}
 
     public function belongsToEmployer(int $employerId): bool
@@ -46,17 +54,96 @@ final readonly class Interview
         return $this->scheduledAt->modify("+{$this->durationMinutes} minutes");
     }
 
+    public function canCandidateRespond(DateTimeImmutable $at): bool
+    {
+        return $this->status->isActive() && $this->scheduledAt > $at;
+    }
+
+    public function canRecordOutcome(DateTimeImmutable $at): bool
+    {
+        return $this->status === InterviewStatus::Confirmed && $this->endsAt() <= $at;
+    }
+
+    public static function validateSchedule(DateTimeImmutable $scheduledAt, int $durationMinutes, DateTimeImmutable $at): void
+    {
+        if ($scheduledAt <= $at) {
+            throw new DomainException('Interview time must be in the future.');
+        }
+        if ($durationMinutes < 15 || $durationMinutes > 480) {
+            throw new DomainException('Interview duration must be between 15 and 480 minutes.');
+        }
+    }
+
     public function confirm(DateTimeImmutable $confirmedAt): self
     {
         if ($this->status !== InterviewStatus::Scheduled) {
             throw new DomainException('Only a scheduled interview can be confirmed.');
+        }
+        if (! $this->canCandidateRespond($confirmedAt)) {
+            throw new DomainException('This interview has already started.');
+        }
+        if ($this->rescheduleProposal?->status === RescheduleProposalStatus::Pending) {
+            throw new DomainException('Wait for the employer to respond to the reschedule request.');
         }
 
         return $this->copy(
             status: InterviewStatus::Confirmed,
             confirmedAt: $confirmedAt,
             updatedAt: $confirmedAt,
+            reviseCalendar: true,
         );
+    }
+
+    public function decline(DateTimeImmutable $declinedAt): self
+    {
+        if (! $this->canCandidateRespond($declinedAt)) {
+            throw new DomainException('Only an upcoming interview can be declined.');
+        }
+
+        return $this->copy(
+            status: InterviewStatus::Declined,
+            declinedAt: $declinedAt,
+            rescheduleProposal: null,
+            updatedAt: $declinedAt,
+            reviseCalendar: true,
+        );
+    }
+
+    public function requestReschedule(RescheduleProposal $proposal): self
+    {
+        if (! $this->canCandidateRespond($proposal->requestedAt)) {
+            throw new DomainException('Only an upcoming interview can be proposed for rescheduling.');
+        }
+        if ($this->rescheduleProposal?->status === RescheduleProposalStatus::Pending) {
+            throw new DomainException('A reschedule request is already pending.');
+        }
+        if ($proposal->scheduledAt <= $proposal->requestedAt || $proposal->scheduledAt == $this->scheduledAt) {
+            throw new DomainException('Choose a different time in the future.');
+        }
+
+        return $this->copy(rescheduleProposal: $proposal, updatedAt: $proposal->requestedAt);
+    }
+
+    public function resolveReschedule(string $requestId, bool $accepted, DateTimeImmutable $at): self
+    {
+        $proposal = $this->rescheduleProposal;
+        if (! $this->status->isActive() || $proposal?->status !== RescheduleProposalStatus::Pending || $proposal->id !== $requestId) {
+            throw new DomainException('This reschedule request is no longer pending.');
+        }
+        if ($accepted && $proposal->scheduledAt <= $at) {
+            throw new DomainException('The proposed interview time has already passed.');
+        }
+
+        $interview = $accepted ? $this->reschedule(
+            scheduledAt: $proposal->scheduledAt,
+            durationMinutes: $this->durationMinutes,
+            timezone: $proposal->timezone,
+            location: $this->location,
+            notes: $this->notes,
+            changedAt: $at,
+        ) : $this;
+
+        return $interview->copy(rescheduleProposal: $proposal->resolve($accepted, $at), updatedAt: $at);
     }
 
     public function reschedule(
@@ -71,6 +158,8 @@ final readonly class Interview
             throw new DomainException('Only an active interview can be rescheduled.');
         }
 
+        $slotChanged = $scheduledAt != $this->scheduledAt || $durationMinutes !== $this->durationMinutes || $timezone !== $this->timezone;
+
         return $this->copy(
             scheduledAt: $scheduledAt,
             durationMinutes: $durationMinutes,
@@ -79,7 +168,10 @@ final readonly class Interview
             notes: $notes,
             status: InterviewStatus::Scheduled,
             confirmedAt: null,
+            rescheduleProposal: null,
             updatedAt: $changedAt,
+            reviseCalendar: $slotChanged || $location !== $this->location || $notes !== $this->notes || $this->status === InterviewStatus::Confirmed,
+            previousSlot: $slotChanged ? new InterviewSlot($this->scheduledAt, $this->endsAt(), $this->timezone) : null,
         );
     }
 
@@ -92,25 +184,47 @@ final readonly class Interview
         return $this->copy(
             status: InterviewStatus::Cancelled,
             cancelledAt: $cancelledAt,
+            rescheduleProposal: null,
             updatedAt: $cancelledAt,
+            reviseCalendar: true,
         );
     }
 
     public function complete(DateTimeImmutable $completedAt): self
     {
-        if ($this->status !== InterviewStatus::Confirmed) {
-            throw new DomainException('Only a confirmed interview can be completed.');
-        }
-
-        if ($completedAt < $this->endsAt()) {
-            throw new DomainException('An interview cannot be completed before its scheduled end time.');
-        }
+        $this->guardOutcome($completedAt, 'completed');
 
         return $this->copy(
             status: InterviewStatus::Completed,
             completedAt: $completedAt,
+            rescheduleProposal: null,
             updatedAt: $completedAt,
         );
+    }
+
+    public function markNoShow(DateTimeImmutable $at): self
+    {
+        if ($this->status === InterviewStatus::NoShow) {
+            return $this;
+        }
+        $this->guardOutcome($at, 'marked as a no-show');
+
+        return $this->copy(
+            status: InterviewStatus::NoShow,
+            rescheduleProposal: null,
+            updatedAt: $at,
+            noShowAt: $at,
+        );
+    }
+
+    private function guardOutcome(DateTimeImmutable $at, string $action): void
+    {
+        if ($this->status !== InterviewStatus::Confirmed) {
+            throw new DomainException("Only a confirmed interview can be {$action}.");
+        }
+        if (! $this->canRecordOutcome($at)) {
+            throw new DomainException("An interview cannot be {$action} before its scheduled end time.");
+        }
     }
 
     private function copy(
@@ -124,6 +238,11 @@ final readonly class Interview
         DateTimeImmutable|false|null $cancelledAt = false,
         DateTimeImmutable|false|null $completedAt = false,
         ?DateTimeImmutable $updatedAt = null,
+        ?DateTimeImmutable $declinedAt = null,
+        RescheduleProposal|false|null $rescheduleProposal = false,
+        ?DateTimeImmutable $noShowAt = null,
+        bool $reviseCalendar = false,
+        ?InterviewSlot $previousSlot = null,
     ): self {
         return new self(
             id: $this->id,
@@ -146,6 +265,11 @@ final readonly class Interview
             completedAt: $completedAt === false ? $this->completedAt : $completedAt,
             createdAt: $this->createdAt,
             updatedAt: $updatedAt ?? $this->updatedAt,
+            declinedAt: $declinedAt ?? $this->declinedAt,
+            rescheduleProposal: $rescheduleProposal === false ? $this->rescheduleProposal : $rescheduleProposal,
+            noShowAt: $noShowAt ?? $this->noShowAt,
+            calendarSequence: $this->calendarSequence + (int) $reviseCalendar,
+            previousSlot: $previousSlot ?? $this->previousSlot,
         );
     }
 }

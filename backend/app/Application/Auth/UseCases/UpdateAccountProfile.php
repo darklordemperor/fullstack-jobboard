@@ -47,6 +47,6 @@ final readonly class UpdateAccountProfile
             $newPasswordHash = $this->passwordHasher->hash($data->newPassword);
         }
 
-        return $this->users->save($user->updateProfile($name, $email, $newPasswordHash));
+        return $this->users->save($user->updateProfile($name, $email, $newPasswordHash), $user);
     }
 }

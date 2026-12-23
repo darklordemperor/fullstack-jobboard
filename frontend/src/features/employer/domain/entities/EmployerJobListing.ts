@@ -1,8 +1,12 @@
+import type { ScreeningQuestion } from "../../../jobs/domain/entities/ScreeningQuestion";
+
 export type EmployerJobStatus = "draft" | "published" | "closed";
 export type EmployerEmploymentType =
   | "full_time"
   | "part_time"
   | "contract"
+  | "internship"
+  | "temporary"
   | "remote";
 
 export interface EmployerJobListingSummary {
@@ -10,6 +14,7 @@ export interface EmployerJobListingSummary {
   title: string;
   location: string;
   employmentType: EmployerEmploymentType;
+  workMode?: "onsite" | "hybrid" | "remote" | null;
   category: string;
   salary: {
     minimum: number;
@@ -19,6 +24,9 @@ export interface EmployerJobListingSummary {
   status: EmployerJobStatus;
   applicationsCount: number;
   shortlistedCount: number;
+  hiringTarget: number | null;
+  hiredCount: number;
+  moderationHidden: boolean;
   publishedAt: string | null;
   updatedAt: string;
 }
@@ -31,9 +39,17 @@ export interface EmployerJobListingDetails
   employerId: number;
   employerName: string;
   description: string;
+  applicationDeadline?: string | null;
+  screeningQuestions?: ScreeningQuestion[];
   createdAt: string;
   applicationsCount?: number;
   shortlistedCount?: number;
+  moderation?: {
+    status: "hidden" | "pending" | "approved" | "changes_requested";
+    feedback: string | null;
+    submittedAt: string | null;
+    reviewedAt: string | null;
+  };
 }
 
 export interface EmployerJobListingCounts {

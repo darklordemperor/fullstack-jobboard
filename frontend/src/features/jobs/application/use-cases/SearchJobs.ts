@@ -1,18 +1,24 @@
 import type { JobRepository } from "@/features/jobs/application/ports/JobRepository";
 import type {
+  WorkMode,
   EmploymentType,
   JobListingSort,
   JobSearchResult,
+  PublicationWindow,
 } from "@/features/jobs/domain/entities/JobListing";
 
 export interface JobSearchFilters {
   keyword?: string;
   location?: string;
+  workMode?: WorkMode;
   employmentTypes: EmploymentType[];
   salaryCap?: number;
+  salaryFloor?: number;
   category?: string;
   savedOnly?: boolean;
   sort: JobListingSort;
+  closingWithinDays?: 3 | 7 | 14;
+  postedWithinDays?: PublicationWindow;
   page: number;
   perPage: number;
 }

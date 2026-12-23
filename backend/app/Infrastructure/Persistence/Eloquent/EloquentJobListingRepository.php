@@ -6,50 +6,35 @@ use App\Domain\JobListings\Entities\JobListing as JobListingEntity;
 use App\Domain\JobListings\Enums\EmploymentType;
 use App\Domain\JobListings\Enums\JobListingStatus;
 use App\Domain\JobListings\Repositories\JobListingRepository;
+use App\Domain\JobListings\ValueObjects\JobListingDeadline;
 use App\Domain\JobListings\ValueObjects\JobListingFacets;
 use App\Domain\JobListings\ValueObjects\JobListingPage;
 use App\Domain\JobListings\ValueObjects\JobListingSearchCriteria;
 use App\Domain\JobListings\ValueObjects\JobListingStatusCounts;
 use App\Domain\JobListings\ValueObjects\SalaryRange;
 use App\Models\JobListing as JobListingModel;
+use App\Models\User;
 use App\Support\LikeQuery;
+use Closure;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 
 final class EloquentJobListingRepository implements JobListingRepository
 {
     public function searchPublished(JobListingSearchCriteria $criteria): JobListingPage
     {
-        $query = JobListingModel::query()
-            ->with('employer:id,name')
-            ->where('status', JobListingStatus::Published->value)
-            ->when($criteria->keyword, function (Builder $query, string $keyword): void {
-                $pattern = LikeQuery::pattern($keyword);
-                $query->where(function (Builder $query) use ($pattern): void {
-                    $query->whereRaw("title LIKE ? ESCAPE '\\'", [$pattern])
-                        ->orWhereRaw("category LIKE ? ESCAPE '\\'", [$pattern])
-                        ->orWhereHas('employer', fn (Builder $employerQuery) => $employerQuery->whereRaw("name LIKE ? ESCAPE '\\'", [$pattern]));
-                });
-            })
-            ->when($criteria->location, fn (Builder $query, string $location) => $query->where('location', $location))
-            ->when($criteria->employmentTypes !== [], fn (Builder $query) => $query->whereIn(
-                'employment_type',
-                array_map(fn (EmploymentType $type): string => $type->value, $criteria->employmentTypes),
-            ))
-            ->when($criteria->salaryCap, fn (Builder $query, int $salaryCap) => $query->where('salary_minimum', '<=', $salaryCap))
-            ->when($criteria->category, fn (Builder $query, string $category) => $query->where('category', $category))
-            ->when($criteria->savedByUserId !== null, function (Builder $query) use ($criteria): void {
-                $query->whereIn('id', function ($subquery) use ($criteria): void {
-                    $subquery->select('job_listing_id')
-                        ->from('saved_job_listings')
-                        ->where('user_id', $criteria->savedByUserId);
-                });
-            });
+        $query = $this->matchingPublished($criteria)
+            ->select('job_listings.*')
+            ->addSelect(['has_company_logo' => DB::table('company_profiles')
+                ->selectRaw('1')
+                ->whereColumn('company_profiles.employer_id', 'job_listings.employer_id')
+                ->whereNotNull('company_profiles.logo_path')])
+            ->with('employer:id,name');
 
-        match ($criteria->sort) {
-            'salary_desc' => $query->orderByDesc('salary_maximum')->orderByDesc('id'),
-            default => $query->orderByDesc('published_at')->orderByDesc('id'),
-        };
+        $this->orderPublished($query, $criteria);
 
         $paginator = $query->paginate(
             perPage: $criteria->perPage,
@@ -67,6 +52,101 @@ final class EloquentJobListingRepository implements JobListingRepository
         );
     }
 
+    public function publishedIds(int $limit): array
+    {
+        return JobListingModel::query()->acceptingApplications()
+            ->orderByDesc('published_at')->orderByDesc('id')->limit($limit)->pluck('id')->all();
+    }
+
+    /** @return Builder<JobListingModel> */
+    public function matchingPublished(JobListingSearchCriteria $criteria, ?DateTimeImmutable $asOf = null): Builder
+    {
+        return JobListingModel::query()->acceptingApplications()
+            ->when($criteria->employerId !== null, fn (Builder $query) => $query->where('employer_id', $criteria->employerId))
+            ->when($criteria->keyword !== null && $criteria->keyword !== '', function (Builder $query) use ($criteria): void {
+                foreach ($this->keywordTerms($criteria->keyword) as $term) {
+                    $pattern = LikeQuery::pattern($term);
+                    $query->where(function (Builder $query) use ($pattern): void {
+                        $query->whereRaw("lower(title) LIKE lower(?) ESCAPE '!'", [$pattern])
+                            ->orWhereRaw("lower(category) LIKE lower(?) ESCAPE '!'", [$pattern])
+                            ->orWhereIn('employer_id', User::query()->select('id')->whereRaw("lower(name) LIKE lower(?) ESCAPE '!'", [$pattern]));
+                    });
+                }
+            })
+            ->when($criteria->location, fn (Builder $query, string $location) => $query->where('location', $location))
+            ->when($criteria->workMode, fn (Builder $query, string $mode) => $query->where(function (Builder $q) use ($mode) {
+                $q->where('work_mode', $mode);
+                if ($mode === 'remote') {
+                    $q->orWhere('employment_type', 'remote');
+                }
+            }))
+            ->when($criteria->employmentTypes !== [], fn (Builder $query) => $query->where(function (Builder $q) use ($criteria) {
+                $q->whereIn('employment_type', array_map(fn (EmploymentType $type): string => $type->value, $criteria->employmentTypes));
+                if (in_array(EmploymentType::Remote, $criteria->employmentTypes, true)) {
+                    $q->orWhere('work_mode', 'remote');
+                }
+            }))
+            ->when($criteria->salaryCap !== null, fn (Builder $query) => $query->where('salary_minimum', '<=', $criteria->salaryCap))
+            ->when($criteria->salaryFloor !== null, fn (Builder $query) => $query->where('salary_maximum', '>=', $criteria->salaryFloor))
+            ->when($criteria->salaryFloor !== null && $criteria->salaryCap !== null && $criteria->salaryFloor > $criteria->salaryCap, fn (Builder $query) => $query->whereRaw('1 = 0'))
+            ->when($criteria->category, fn (Builder $query, string $category) => $query->where('category', $category))
+            ->when($criteria->closingWithinDays !== null, fn (Builder $query) => $query
+                ->where('job_listings.application_deadline', '<=', JobListingDeadline::today(
+                    ($asOf ?? Date::now('UTC')->toDateTimeImmutable())->modify("+{$criteria->closingWithinDays} days"))))
+            ->when($criteria->postedWithinDays !== null, fn (Builder $query) => $query
+                ->where('job_listings.published_at', '>=', ($asOf ?? Date::now('UTC')->toDateTimeImmutable())
+                    ->modify("-{$criteria->postedWithinDays} days")))
+            ->when($criteria->savedByUserId !== null, function (Builder $query) use ($criteria): void {
+                $query->whereIn('id', function ($subquery) use ($criteria): void {
+                    $subquery->select('job_listing_id')
+                        ->from('saved_job_listings')
+                        ->where('user_id', $criteria->savedByUserId);
+                });
+            });
+
+    }
+
+    /** @param Builder<JobListingModel>|QueryBuilder $query */
+    public function orderPublished(Builder|QueryBuilder $query, JobListingSearchCriteria $criteria): void
+    {
+        if ($criteria->sort === 'closing_soon') {
+            $query->orderByRaw('job_listings.application_deadline IS NULL')->orderBy('job_listings.application_deadline')->orderByDesc('job_listings.id');
+
+            return;
+        }
+
+        if ($criteria->sort === 'salary_desc') {
+            $query->orderByDesc('job_listings.salary_maximum')->orderByDesc('job_listings.id');
+
+            return;
+        }
+
+        if ($criteria->sort === 'relevance' && $criteria->keyword !== null && $criteria->keyword !== '') {
+            $terms = $this->keywordTerms($criteria->keyword);
+            $term = LikeQuery::escape(implode(' ', $terms));
+            $contains = '%'.$term.'%';
+            $titleTokens = implode(' AND ', array_fill(0, count($terms), "lower(job_listings.title) LIKE lower(?) ESCAPE '!'"));
+            $query->orderByRaw(
+                "CASE WHEN lower(job_listings.title) LIKE lower(?) ESCAPE '!' THEN 0
+                    WHEN lower(job_listings.title) LIKE lower(?) ESCAPE '!' THEN 1
+                    WHEN lower(job_listings.title) LIKE lower(?) ESCAPE '!' THEN 2
+                    WHEN {$titleTokens} THEN 3
+                    WHEN lower(job_listings.category) LIKE lower(?) ESCAPE '!' THEN 4 ELSE 5 END",
+                [$term, $term.'%', $contains, ...array_map(LikeQuery::pattern(...), $terms), $contains],
+            );
+        }
+
+        $query->orderByDesc('job_listings.published_at')->orderByDesc('job_listings.id');
+    }
+
+    /** @return list<string> */
+    private function keywordTerms(string $keyword): array
+    {
+        $terms = preg_split('/\s+/u', $keyword, -1, PREG_SPLIT_NO_EMPTY);
+
+        return $terms === false || $terms === [] ? [$keyword] : $terms;
+    }
+
     public function searchByEmployer(
         int $employerId,
         ?JobListingStatus $status,
@@ -76,6 +156,7 @@ final class EloquentJobListingRepository implements JobListingRepository
     ): JobListingPage {
         $paginator = JobListingModel::query()
             ->with('employer:id,name')
+            ->withCount('hiredApplications')
             ->withCount([
                 'applications',
                 'applications as shortlisted_applications_count' => fn (Builder $query) => $query->where('status', 'shortlisted'),
@@ -85,9 +166,9 @@ final class EloquentJobListingRepository implements JobListingRepository
             ->when($search !== null && $search !== '', function (Builder $query) use ($search): void {
                 $pattern = LikeQuery::pattern($search);
                 $query->where(function (Builder $nested) use ($pattern): void {
-                    $nested->whereRaw("title LIKE ? ESCAPE '\\'", [$pattern])
-                        ->orWhereRaw("location LIKE ? ESCAPE '\\'", [$pattern])
-                        ->orWhereRaw("category LIKE ? ESCAPE '\\'", [$pattern]);
+                    $nested->whereRaw("lower(title) LIKE lower(?) ESCAPE '!'", [$pattern])
+                        ->orWhereRaw("lower(location) LIKE lower(?) ESCAPE '!'", [$pattern])
+                        ->orWhereRaw("lower(category) LIKE lower(?) ESCAPE '!'", [$pattern]);
                 });
             })
             ->orderByDesc('updated_at')
@@ -128,7 +209,7 @@ final class EloquentJobListingRepository implements JobListingRepository
 
     public function facets(): JobListingFacets
     {
-        $published = fn () => JobListingModel::query()->where('status', JobListingStatus::Published->value);
+        $published = fn () => JobListingModel::query()->acceptingApplications();
 
         return new JobListingFacets(
             locations: $published()->select('location')->distinct()->orderBy('location')->pluck('location')->all(),
@@ -139,16 +220,24 @@ final class EloquentJobListingRepository implements JobListingRepository
 
     public function findById(int $id): ?JobListingEntity
     {
-        $model = JobListingModel::query()->with('employer:id,name')->find($id);
+        $model = JobListingModel::query()->with('employer:id,name')->withCount('hiredApplications')->find($id);
 
         return $model === null ? null : $this->toEntity($model);
     }
 
+    public function withLock(int $id, Closure $operation): mixed
+    {
+        return DB::transaction(function () use ($id, $operation): mixed {
+            JobListingModel::query()->lockForUpdate()->find($id, ['id']);
+
+            return $operation();
+        }, attempts: 3);
+    }
+
     public function findPublishedById(int $id): ?JobListingEntity
     {
-        $model = JobListingModel::query()
+        $model = JobListingModel::query()->acceptingApplications()
             ->with('employer:id,name')
-            ->where('status', JobListingStatus::Published->value)
             ->find($id);
 
         return $model === null ? null : $this->toEntity($model);
@@ -163,6 +252,10 @@ final class EloquentJobListingRepository implements JobListingRepository
         string $category,
         SalaryRange $salary,
         string $currency,
+        ?int $hiringTarget = null,
+        ?string $applicationDeadline = null,
+        array $screeningQuestions = [],
+        ?string $workMode = null,
     ): JobListingEntity {
         $model = JobListingModel::query()->create([
             'employer_id' => $employerId,
@@ -170,11 +263,15 @@ final class EloquentJobListingRepository implements JobListingRepository
             'description' => $description,
             'location' => $location,
             'employment_type' => $employmentType,
+            'work_mode' => $employmentType === EmploymentType::Remote ? 'remote' : $workMode,
             'category' => $category,
             'salary_minimum' => $salary->minimum,
             'salary_maximum' => $salary->maximum,
             'currency' => $currency,
             'status' => JobListingStatus::Draft,
+            'hiring_target' => $hiringTarget,
+            'application_deadline' => $applicationDeadline,
+            'screening_questions' => $screeningQuestions,
         ])->load('employer:id,name');
 
         return $this->toEntity($model);
@@ -188,15 +285,27 @@ final class EloquentJobListingRepository implements JobListingRepository
             'description' => $jobListing->description,
             'location' => $jobListing->location,
             'employment_type' => $jobListing->employmentType,
+            'work_mode' => $jobListing->workMode,
             'category' => $jobListing->category,
             'salary_minimum' => $jobListing->salary->minimum,
             'salary_maximum' => $jobListing->salary->maximum,
             'currency' => $jobListing->currency,
             'status' => $jobListing->status,
             'published_at' => $jobListing->publishedAt,
+            'hiring_target' => $jobListing->hiringTarget,
+            'application_deadline' => $jobListing->applicationDeadline,
+            'screening_questions' => $jobListing->screeningQuestions,
         ]);
 
-        return $this->toEntity($model->refresh()->load('employer:id,name'));
+        return $this->toEntity($model->refresh()->load('employer:id,name')->loadCount('hiredApplications'));
+    }
+
+    public function closeExpiredBefore(string $today, DateTimeImmutable $closedAt): int
+    {
+        return JobListingModel::query()
+            ->where('status', JobListingStatus::Published->value)
+            ->where('application_deadline', '<', $today)
+            ->update(['status' => JobListingStatus::Closed->value, 'updated_at' => $closedAt]);
     }
 
     private function toEntity(JobListingModel $model): JobListingEntity
@@ -209,6 +318,7 @@ final class EloquentJobListingRepository implements JobListingRepository
             description: $model->description,
             location: $model->location,
             employmentType: $model->employment_type,
+            workMode: $model->employment_type === EmploymentType::Remote ? 'remote' : $model->work_mode,
             category: $model->category,
             salary: new SalaryRange($model->salary_minimum, $model->salary_maximum),
             currency: $model->currency,
@@ -218,6 +328,12 @@ final class EloquentJobListingRepository implements JobListingRepository
             updatedAt: DateTimeImmutable::createFromInterface($model->updated_at),
             applicationsCount: (int) ($model->applications_count ?? 0),
             shortlistedCount: (int) ($model->shortlisted_applications_count ?? 0),
+            hiringTarget: $model->hiring_target,
+            hiredCount: (int) ($model->hired_applications_count ?? 0),
+            moderationHidden: $model->moderation_hidden_at !== null,
+            applicationDeadline: $model->application_deadline,
+            screeningQuestions: $model->screening_questions ?? [],
+            hasCompanyLogo: (bool) ($model->has_company_logo ?? false),
         );
     }
 }

@@ -34,17 +34,28 @@ class SearchJobListingsRequest extends FormRequest
      */
     public function rules(): array
     {
+        return self::filterRules($this->filled('salaryCap') ? 'salaryCap' : null) + [
+            'savedOnly' => ['nullable', 'boolean'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'perPage' => ['nullable', 'integer', 'min:1', 'max:50'],
+        ];
+    }
+
+    /** @return array<string, array<mixed>> */
+    public static function filterRules(?string $cap = null): array
+    {
         return [
             'keyword' => ['nullable', 'string', 'max:100'],
             'location' => ['nullable', 'string', 'max:100'],
-            'employmentTypes' => ['nullable', 'array', 'max:4'],
+            'workMode' => ['nullable', 'in:onsite,hybrid,remote'],
+            'employmentTypes' => ['nullable', 'array', 'max:6'],
             'employmentTypes.*' => [Rule::enum(EmploymentType::class)],
             'salaryCap' => ['nullable', 'integer', 'min:0', 'max:10000000'],
+            'salaryFloor' => ['nullable', 'integer', 'min:0', 'max:10000000', ...($cap ? ['lte:'.$cap] : [])],
             'category' => ['nullable', 'string', 'max:100'],
-            'savedOnly' => ['nullable', 'boolean'],
-            'sort' => ['nullable', Rule::in(['newest', 'salary_desc'])],
-            'page' => ['nullable', 'integer', 'min:1'],
-            'perPage' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'sort' => ['nullable', Rule::in(['newest', 'closing_soon', 'salary_desc', 'relevance'])],
+            'postedWithinDays' => ['nullable', 'integer', Rule::in([7, 30, 90])],
+            'closingWithinDays' => ['nullable', 'integer', Rule::in([3, 7, 14])],
         ];
     }
 }
