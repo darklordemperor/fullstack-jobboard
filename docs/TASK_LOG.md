@@ -2840,3 +2840,19 @@ Then fixed what SonarCloud reported on the pull request: a CSV header that passe
 **Files** — savedJobsStore.ts, savedJobsStore.test.ts, 01-locale-theme.visual.spec.ts, frontend/Dockerfile, dev-start.sh
 
 **Verification** — Three new unit tests fail without the fix. All 978 frontend unit tests, type checking and lint on the changed files pass. Both browser specs passed six times in a row on fresh data. Both frontend images build and start.
+
+## 2026-12-23 · Batch N · Release safety, current runtimes and interface polish
+
+Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks run from a copy of the code in a Docker volume, which is far faster than the Windows folder mount.
+
+### 2026-12-23 · N01 · Review and merge pull request 1
+
+**Status** — Completed
+
+**Goal** — Get Batches A to M into `main` so later work arrives in small pull requests.
+
+**Changes** — Merged as `f96b54a` with a merge commit, because this log refers to individual commits. The outdated description was rewritten first. A new test calls every admin route as a guest, a jobseeker and an employer, and fails if a route added later forgets its role check.
+
+**Files** — AdminRouteAccessTest
+
+**Verification** — Every hosted check passed on `704ed8c`. The review covered secrets, destructive migrations, SQL built from user input, unescaped HTML, public routes and workflow permissions. It did not read all 920 files line by line.
