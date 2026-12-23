@@ -1,7 +1,7 @@
 # Use a fresh Compose project. No host ports or persistent service data.
 services:
   bench-mysql:
-    image: mysql:8.0
+    image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: isolated
       MYSQL_DATABASE: ranking_bench

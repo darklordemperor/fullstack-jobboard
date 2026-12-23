@@ -314,7 +314,7 @@ inside a controller.
 | Architecture | `tests/Unit/Architecture` | text checks on the source |
 | API | `tests/Feature`, 51 files | full HTTP requests on SQLite |
 | Query growth | `tests/Feature/QueryCountTest.php` | the same list with few and many rows must use the same number of queries |
-| Concurrency | `tests/Integration` | parallel requests against MySQL 8.0 |
+| Concurrency | `tests/Integration` | parallel requests against MySQL 8.4 |
 
 Lazy loading throws outside production, so any test that triggers an N+1 through a
 relationship fails.

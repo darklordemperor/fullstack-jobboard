@@ -276,7 +276,7 @@ Dispatch CI from the default branch with `release_staging` enabled. The workflow
 
 To rehearse switching releases, stop the frontend, API, worker, and scheduler, point `REHEARSAL_SOURCE_ROOT` at an extracted release checkout with its backend dependencies installed, and rebuild and start those services under the same Compose project. This preserves the rehearsal database and private file volume. Verify the public catalog and hiring workflow after switching, and switch back before applying migrations from the newer checkout. [Database and private file recovery](backend/README.md#back-up-and-restore-applications-and-resumes) uses a separate destination project.
 
-Run the MySQL 8.0 concurrency suite with the same Compose configuration as CI. It uses a dedicated project and volume.
+Run the MySQL 8.4 concurrency suite with the same Compose configuration as CI. It uses a dedicated project and volume.
 
 ```bash
 docker compose -p jobboard-mysql-concurrency -f docker-compose.yml -f docker-compose.mysql-test.yml --profile test run --rm --build --no-deps backend-test composer install --no-interaction --prefer-dist --no-progress
@@ -293,7 +293,7 @@ Two PHP processes use the Laravel API routes simultaneously. MySQL confirms both
 - workflow validation with actionlint;
 - Laravel formatting, clean-architecture boundaries, and the complete Pest suite;
 - generated OpenAPI type drift, frontend dependency audit, lint, typecheck, Vitest with minimums of 90% line and 85% branch coverage, and production build;
-- a separate MySQL 8.0 job for concurrent writes in the hiring flow.
+- a separate MySQL 8.4 job for concurrent writes in the hiring flow.
 - a PostgreSQL job that rolls every migration back and forward, then runs the backend suite.
 - the isolated Docker/Playwright suite after its prerequisite jobs pass.
 

@@ -2904,3 +2904,17 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Files** — layout.tsx, globals.css, 01-locale-theme.visual.spec.ts, six role entry baselines
 
 **Verification** — `tsc` and ESLint passed. The production build passed the role entry and language tests in Chromium for all three roles, and the language test now checks which font loaded. English and Thai job lists were checked by eye, with Thai also at phone width: no vowels or tone marks were cut off. The six baselines were regenerated because the font changed.
+
+### 2026-12-23 · N06 · Supported Node and MySQL versions
+
+**Status** — Completed
+
+**Goal** — Leave Node 20 and MySQL 8.0, which stopped getting security fixes in April 2026.
+
+**Changes** — Node 24 (supported until April 2028) and MySQL 8.4 (until April 2032) are used in every image, Compose file and CI job.
+
+**Files** — all Compose files with MySQL, frontend/Dockerfile, ci.yml, package.json, package-lock.json, sonar-quality.ps1, README files
+
+**Verification** — MySQL 8.4: full backend suite 284 passed, 4 skipped, and 14 race tests passed. A database created on 8.0.46 was opened by 8.4.13, which upgraded it in about 20 seconds; row counts for users, listings, applications and migrations stayed the same. Node 24: types, lint, 978 unit tests, the production build and the browser suite.
+
+**Follow-up** — Existing local databases upgrade on the next start. MySQL cannot go back to 8.0 afterwards, so take a copy first if the data matters.
