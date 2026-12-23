@@ -31,8 +31,16 @@ test("the applicant pipeline preserves search across views and supports keyboard
   await search.fill(name);
   await expect(page.getByText(name, { exact: true })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
+  // The page must fit the screen while the columns load, too.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  const columns = /\/api\/v1\/employer\/job-listings\/\d+\/applications\?/;
+  await page.route(columns, async (route) => { await held; await route.continue(); });
   await page.getByRole("button", { name: "Pipeline view" }).click();
   const board = page.getByRole("region", { name: "Hiring pipeline" });
+  await expect(board.getByText("Loading applicants…").first()).toBeAttached();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  release();
   const submitted = board.getByRole("region", { name: "Submitted", exact: true });
   const reviewing = board.getByRole("region", { name: "Reviewing", exact: true });
   await expect(submitted.getByRole("link", { name, exact: true })).toBeVisible();

@@ -2679,7 +2679,7 @@ Then fixed what SonarCloud reported on the pull request: a CSV header that passe
 
 **Hosted CI** — Every job passed for `7cd37ae`, including the browser suite and the staging rehearsal in Chromium, Firefox and WebKit. The two jobs that publish and deploy to a real staging server were skipped because no server is configured.
 
-**Follow-up** — SonarCloud dropped from 22 findings to 4 but its gate still fails. It reported that both Docker images run as root. See [containers without root](#2026-12-23--containers-without-root). Two reports about focusable scroll areas are intentional, because keyboard users need them to scroll.
+**Follow-up** — SonarCloud dropped from 22 findings to 4. Its gate failed at that point and passed after the next two entries. It reported that both Docker images run as root. See [containers without root](#2026-12-23--containers-without-root). Two reports about focusable scroll areas are intentional, because keyboard users need them to scroll.
 
 ### 2026-12-23 · M02 · One lock order
 
@@ -2811,7 +2811,7 @@ Then fixed what SonarCloud reported on the pull request: a CSV header that passe
 
 ### 2026-12-23 · Containers without root
 
-**Status** — Completed, hosted CI pending
+**Status** — Completed
 
 **Goal** — Limit what an attacker could do after breaking into the app, and clear the two SonarCloud findings about root.
 
@@ -2831,7 +2831,7 @@ Then fixed what SonarCloud reported on the pull request: a CSV header that passe
 
 ### 2026-12-23 · Lost bookmarks and unreliable browser tests
 
-**Status** — Completed, hosted CI pending
+**Status** — Completed
 
 **Goal** — Fix two tests that each failed one of the two hosted runs on `d753cc0`.
 
@@ -2956,3 +2956,5 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Files** — LoadingSkeleton, LinkPendingLabel, jobs/(search)/loading.tsx, about 35 pages and panels, loading-skeletons.spec.ts
 
 **Verification** — Types, lint and unit tests passed. A browser test holds back the data on five pages across the three roles and checks that the skeleton appears, stays still with reduced motion and then disappears.
+
+**Later fix** — The hidden label could make the applicant pipeline scroll sideways on a phone while it loaded. The label now stays inside its column, and the browser test holds the loading state to check it. A race test that failed between midnight and 11:00 Bangkok time no longer depends on the time of day.

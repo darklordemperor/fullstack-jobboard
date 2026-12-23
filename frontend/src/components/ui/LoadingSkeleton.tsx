@@ -32,7 +32,8 @@ function Shape({ shape }: { shape: SkeletonShape }) {
 
 export function LoadingSkeleton({ label, shape, count = 3, className = "" }: LoadingSkeletonProps) {
   return (
-    <div role="status" className={className}>
+    // "relative" keeps the hidden label inside scrolling containers, so it cannot widen the page.
+    <div role="status" className={`relative ${className}`}>
       <span className="sr-only">{label}</span>
       <div aria-hidden="true" className={`motion-safe:animate-pulse ${shape === "rows" ? "space-y-3" : "space-y-4"}`}>
         {Array.from({ length: count }, (_, index) => <Shape key={index} shape={shape} />)}

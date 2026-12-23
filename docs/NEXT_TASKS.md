@@ -27,7 +27,7 @@ Started 23 December 2026 · Reliability, structure and release readiness. See th
 
 | Phase | Task | Scope | Status |
 | --- | --- | --- | --- |
-| 1 | M01 | Push the branch and get hosted CI passing | Complete · SonarCloud gate open |
+| 1 | M01 | Push the branch and get hosted CI passing | Complete |
 | 1 | M02 | Take user and application locks in one order across account closure and interviews | Complete · `a35c293` |
 | 1 | M03 | Prevent duplicate recruiter notes with a client key | Complete · `6862069` |
 | 2 | M04 | Detect lazy loading outside production, bound list query counts and batch workload queries | Complete · `61e627a` |
