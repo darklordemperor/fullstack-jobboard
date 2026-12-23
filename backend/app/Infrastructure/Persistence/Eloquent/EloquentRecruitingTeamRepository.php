@@ -59,7 +59,8 @@ final class EloquentRecruitingTeamRepository implements RecruitingTeamRepository
         if ($requireVerifiedOwner) {
             $query->whereNotNull('owners.email_verified_at');
         }
-        $row = ($lock ? $query->lockForUpdate() : $query)->first();
+        // Lock the membership only. Owner rows are locked after applications.
+        $row = ($lock ? $query->lock('for update of members') : $query)->first();
 
         return $row === null ? null : new RecruitingPermissions((bool) $row->manage_listings, (bool) $row->manage_applications);
     }

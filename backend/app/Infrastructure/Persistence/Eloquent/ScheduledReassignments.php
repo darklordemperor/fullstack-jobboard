@@ -3,6 +3,7 @@
 namespace App\Infrastructure\Persistence\Eloquent;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 final readonly class ScheduledReassignments
@@ -13,11 +14,11 @@ final readonly class ScheduledReassignments
     {
         return DB::transaction(function () use ($owner, $data) {
             $date = $data['date'];
+            $pending = DB::table('reassignment_plans')->where('owner_id', $owner)->where('status', 'pending')->lockForUpdate()->get();
             $plan = $this->rebalance->plan($owner, $data['excluded'], null, $date);
             if (! $plan['moves'] || ! hash_equals($plan['token'], $data['token'])) {
                 throw new \DomainException('Preview changed.');
             }
-            $pending = DB::table('reassignment_plans')->where('owner_id', $owner)->where('status', 'pending')->lockForUpdate()->get();
             foreach ($pending as $other) {
                 if (array_intersect(array_column($plan['moves'], 'id'), array_column(json_decode($other->moves, true), 'id'))) {
                     throw new \DomainException('Already scheduled.');
@@ -43,14 +44,16 @@ final readonly class ScheduledReassignments
     public function run(): void
     {
         $due = DB::table('reassignment_plans')->where('status', 'pending')->where('due_at', '<=', now('UTC'));
-        foreach ((clone $due)->select('id')->lazyById(100) as $job) {
+        foreach ((clone $due)->select('id', 'owner_id')->lazyById(100) as $job) {
             try {
-                DB::transaction(function () use ($job, $due) {
+                // Checked before the transaction so its snapshot starts after the plan's locks.
+                $active = $this->activeOwner($job->owner_id)->exists();
+                DB::transaction(function () use ($job, $due, $active) {
                     $plan = (clone $due)->where('id', $job->id)->lockForUpdate()->first();
                     if (! $plan) {
                         return;
                     }
-                    $status = $this->execute($plan);
+                    $status = $this->execute($plan, $active);
                     DB::table('reassignment_plans')->where('id', $job->id)->update(['status' => $status, 'finished_at' => now('UTC')]);
                 }, 3);
             } catch (\Throwable $error) {
@@ -62,18 +65,26 @@ final readonly class ScheduledReassignments
         }
     }
 
-    private function execute(object $plan): string
+    private function activeOwner(int $owner): Builder
+    {
+        return DB::table('users')->where('id', $owner)->where('role', 'employer')->whereNull('suspended_at')->whereNull('closed_at');
+    }
+
+    private function execute(object $plan, bool $active): string
     {
         $owner = $plan->owner_id;
         if ($plan->forecast_date !== now('Asia/Bangkok')->toDateString()) {
             return 'expired';
         }
-        $account = DB::table('users')->where('id', $owner)->lockForUpdate()->first();
-        if (! $account || $account->role !== 'employer' || $account->suspended_at || $account->closed_at) {
+        if (! $active) {
             return 'revoked';
         }
         $excluded = json_decode($plan->excluded, true, flags: JSON_THROW_ON_ERROR);
         $current = $this->rebalance->plan($owner, $excluded, null, $plan->forecast_date);
+        // The plan locks applications before accounts, so recheck the owner under that lock.
+        if (! $this->activeOwner($owner)->lockForUpdate()->first(['id'])) {
+            return 'revoked';
+        }
         // A partial replay can consume capacity needed by another move. Apply the approved set atomically.
         $approved = json_decode($plan->moves, true, flags: JSON_THROW_ON_ERROR);
         if ($current['moves'] != $approved) {

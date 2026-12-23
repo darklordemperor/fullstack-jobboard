@@ -8,6 +8,7 @@
     <testsuites>
         <testsuite name="MySQL Concurrency">
             <file>tests/Integration/JobWorkflowConcurrencyTest.php</file>
+            <file>tests/Integration/LockOrderTest.php</file>
         </testsuite>
     </testsuites>
 </phpunit>

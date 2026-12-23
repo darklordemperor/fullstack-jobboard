@@ -46,8 +46,7 @@ final class EloquentJobApplicationRepository implements JobApplicationRepository
     ): JobApplicationEntity {
         return DB::transaction(function () use ($jobListingId, $applicantId, $coverLetter, $resume, $careerProfile, $screeningResponses, $source): JobApplicationEntity {
             $listing = JobListing::query()->lockForUpdate()->find($jobListingId) ?? throw new JobListingNotFound;
-            $listing->employer()->lockForUpdate()->first(['id']);
-            $applicant = User::query()->lockForUpdate()->find($applicantId);
+            $applicant = User::query()->whereKey([$listing->employer_id, $applicantId])->orderBy('id')->lockForUpdate()->get()->find($applicantId);
             if ($applicant === null || $applicant->isSuspended()) {
                 throw new DomainException('This account cannot submit applications.');
             }

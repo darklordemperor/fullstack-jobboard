@@ -18,7 +18,7 @@ final readonly class WorkloadRebalance
             $rule = DB::table('assignment_rules')->where('employer_id', $owner)->lockForUpdate()->first();
             $caps = json_decode($rule->capacities ?? '{}', true, flags: JSON_THROW_ON_ERROR);
             DB::table('recruiting_team_members')->where('owner_id', $owner)->lockForUpdate()->get();
-            $rows = DB::table('job_applications as a')->join('job_listings as j', 'j.id', '=', 'a.job_listing_id')->where('j.employer_id', $owner)->whereIn('a.status', RecruitingSlaReminders::STAGES)->whereNotNull('a.assigned_recruiter_id')->orderByDesc('a.id')->lockForUpdate()->get(['a.id', 'a.assigned_recruiter_id', 'a.status', 'a.updated_at', 'j.title']);
+            $rows = DB::table('job_applications as a')->join('job_listings as j', 'j.id', '=', 'a.job_listing_id')->where('j.employer_id', $owner)->whereIn('a.status', RecruitingSlaReminders::STAGES)->whereNotNull('a.assigned_recruiter_id')->orderByDesc('a.id')->lock('for update of a')->get(['a.id', 'a.assigned_recruiter_id', 'a.status', 'a.updated_at', 'j.title']);
             $ids = DB::table('recruiting_team_members')->where('owner_id', $owner)->pluck('member_id')->push($owner);
             DB::table('users')->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get(['id']);
             $names = array_column($this->teams->applicationAssignees($owner), 'name', 'id');

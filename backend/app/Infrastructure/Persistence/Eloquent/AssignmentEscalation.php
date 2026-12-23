@@ -35,6 +35,9 @@ final readonly class AssignmentEscalation
         if (! $owner || ! $rule) {
             return 0;
         }
+        if ($rule->automatic) {
+            DB::table('recruiting_team_members')->where('owner_id', $id)->lockForUpdate()->get(['id']);
+        }
         $row = DB::table('job_applications')->whereNull('assigned_recruiter_id')->whereIn('status', RecruitingSlaReminders::STAGES)
             ->where('created_at', '<=', $now->subHours($rule->hours))->lockForUpdate()->find($item->id);
         if (! $row) {

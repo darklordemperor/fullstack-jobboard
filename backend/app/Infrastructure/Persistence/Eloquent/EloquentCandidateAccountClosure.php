@@ -29,13 +29,16 @@ final class EloquentCandidateAccountClosure implements CandidateAccountClosure
 
     public function close(int $candidate, #[\SensitiveParameter] string $password): string
     {
-        return DB::transaction(function () use ($candidate, $password): string {
+        // Read the keys first so the transaction locks existing rows only and starts with a fresh snapshot.
+        $existing = DB::table('job_applications')->where('applicant_id', $candidate)->orderBy('id')->pluck('id');
+
+        return DB::transaction(function () use ($candidate, $password, $existing): string {
+            DB::table('job_applications')->whereIn('id', $existing)->orderBy('id')->lockForUpdate()->get(['id']);
             $user = User::query()->lockForUpdate()->findOrFail($candidate);
             if ($user->role !== 'jobseeker' || $user->closed_at || ! Hash::check($password, $user->password)) {
                 return 'password';
             }
             $applications = DB::table('job_applications')->where('applicant_id', $candidate);
-            $applications->lockForUpdate()->get(['id']);
             $preview = $this->preview($candidate);
             if ($preview['openApplications'] || $preview['incompleteOnboarding']) {
                 return 'pending';

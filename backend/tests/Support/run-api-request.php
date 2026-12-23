@@ -18,6 +18,7 @@ $request = Request::create(
     ],
     content: json_encode($input['payload'] ?? [], JSON_THROW_ON_ERROR),
 );
+$request->headers->add($input['headers'] ?? []);
 $kernel = $app->make(Kernel::class);
 $response = $kernel->handle($request);
 $kernel->terminate($request, $response);
