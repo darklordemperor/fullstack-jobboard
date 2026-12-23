@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useId, useState } from "react";
 import { listJobOffers } from "@/features/applications/composition/applicationDependencies";
@@ -43,7 +44,7 @@ export function JobOfferHistory({ applicationId }: { applicationId: number }) {
         {isOpen ? t("Hide offer history") : t("View offer history")}
       </button>
       <section id={panelId} hidden={!isOpen} aria-label={t("Offer history")} aria-busy={pendingPage !== null} className="mt-3 space-y-3">
-        {pendingPage !== null && !result ? <p role="status" className="text-sm text-slate-600">{t("Loading offer history…")}</p> : null}
+        {pendingPage !== null && !result ? <LoadingSkeleton label={t("Loading offer history…")} shape="rows" count={2} /> : null}
         {failedPage !== null ? (
           <div className="text-sm text-rose-700">
             <p role="alert">{t("Offer history could not be loaded.")}</p>

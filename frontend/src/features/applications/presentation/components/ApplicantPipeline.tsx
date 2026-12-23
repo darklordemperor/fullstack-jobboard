@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText, useJobBoardDateFormat } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { apiClient } from "@/infrastructure/http/apiClient";
@@ -169,7 +170,7 @@ function StageApplicants({ listingId, search, stage, updatingId, onMove, assigne
       </div>
     );
   }
-  if (!result) return <p role="status" className="text-sm text-slate-600">{t("Loading applicants…")}</p>;
+  if (!result) return <LoadingSkeleton label={t("Loading applicants…")} shape="cards" />;
   if (result.items.length === 0) return <p className="text-sm text-slate-600">{t("No matching applicants.")}</p>;
 
   return (

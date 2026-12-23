@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -20,10 +21,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeS
 function LoadingPanel() {
   const t = useJobBoardText();
   return (
-    <div aria-label={t("Loading job listing")} className="space-y-4 rounded-xl border border-slate-200 bg-white p-8">
-      <div className="h-8 w-2/5 animate-pulse rounded bg-slate-100" />
-      <div className="h-72 animate-pulse rounded bg-slate-100" />
-    </div>
+    <LoadingSkeleton label={t("Loading job listing")} shape="form" count={5} className="rounded-xl border border-slate-200 bg-white p-8" />
   );
 }
 

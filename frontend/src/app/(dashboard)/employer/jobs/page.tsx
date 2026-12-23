@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -45,20 +46,7 @@ function formatSalary(minimum: number, maximum: number, currency: string): strin
 
 function LoadingRows() {
   const t = useJobBoardText();
-  return (
-    <div className="space-y-3 p-5">
-      <p role="status" className="flex items-center gap-2 text-sm font-semibold text-slate-600">
-        <span
-          aria-hidden="true"
-          className="size-4 rounded-full border-2 border-slate-300 border-t-emerald-700 motion-safe:animate-spin"
-        />
-        {t("Loading job listings…")}
-      </p>
-      {[1, 2, 3].map((row) => (
-        <div key={row} aria-hidden="true" className="h-16 rounded-md bg-slate-100 motion-safe:animate-pulse" />
-      ))}
-    </div>
-  );
+  return <LoadingSkeleton label={t("Loading job listings…")} shape="rows" className="p-5" />;
 }
 
 export default function EmployerJobsPage() {

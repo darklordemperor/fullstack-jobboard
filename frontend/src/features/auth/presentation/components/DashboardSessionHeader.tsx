@@ -158,7 +158,7 @@ export function DashboardSessionHeaderView({
           {isLoading && !user ? (
             <div
               aria-label={t("Loading active user session")}
-              className="h-5 w-28 animate-pulse rounded bg-white/10"
+              className="h-5 w-28 rounded motion-safe:animate-pulse bg-white/10"
             />
           ) : user ? (
             <>

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { StageDurations } from "./StageDurations";
@@ -127,7 +128,7 @@ export function HiringReport({ listingId }: { listingId?: number }) {
           </div>
         </form>
         {!loading && report && !error && <StageDurations key={[listingId, dates.from, dates.to].join("/")} query={new URLSearchParams({...(listingId ? {listing:String(listingId)} : {}), ...(dates.from ? {from:dates.from}:{}), ...(dates.to ? {to:dates.to}:{})}).toString()} />}
-        {loading ? <p role="status">{t("Loading hiring report…")}</p> : null}
+        {loading ? <LoadingSkeleton label={t("Loading hiring report…")} shape="cards" /> : null}
         {error ? (
           <div className="rounded-xl border border-rose-200 bg-rose-50 p-5">
             <p role="alert" className="text-rose-900">{error}</p>

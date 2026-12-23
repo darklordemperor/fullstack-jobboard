@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import Link from "next/link";
 import { useState } from "react";
 import { apiClient } from "@/infrastructure/http/apiClient";
@@ -62,7 +63,8 @@ export function Recommendations({ saved, pending, toggle }: {
     </div>
     {hidden?.length===0 && <p>{t("No dismissed jobs")}</p>}
     {hidden?.map(job=><p key={job.id}>{job.title} · <button disabled={busy} className="underline" onClick={()=>void load(undefined,job.id)}>{t("Restore")}</button></p>)}
-    {busy && <p role="status">{t("Loading job listings")}</p>}
+    {busy && !items && <LoadingSkeleton label={t("Loading job listings")} shape="cards" count={2} />}
+    {busy && items && <p role="status">{t("Loading job listings")}</p>}
     {error && <p role="alert">{t("Could not load recommendations")} <button onClick={() => void load()} className="underline">{t("Retry")}</button></p>}
     {!busy && !error && items?.length === 0 && <p>{t("No more recommendations right now.")}</p>}
     <ul className="mt-3 grid gap-3 md:grid-cols-2">

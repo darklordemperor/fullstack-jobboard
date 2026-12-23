@@ -1,4 +1,5 @@
 "use client";
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { FollowUps } from "@/features/employer/presentation/FollowUps";
 
 import { PrivateFileScanStatus } from "./PrivateFileScanStatus";
@@ -132,7 +133,7 @@ export function JobApplicationDetailView({ applicationId, viewerRole, candidateB
             <p ref={noticeRef} tabIndex={notice.error ? undefined : -1}>{t(notice.text)}</p>
           </div>
         ) : null}
-        {isLoading ? <p role="status" className="rounded-lg bg-white p-5 text-sm text-slate-600">{t("Loading application…")}</p> : null}
+        {isLoading ? <LoadingSkeleton label={t("Loading application…")} shape="form" className="rounded-lg bg-white p-5" /> : null}
         {!isLoading && loadError ? (
           <div className="rounded-xl border border-rose-200 bg-rose-50 p-5">
             <h1 className="text-xl font-bold text-rose-950">{t("Application unavailable")}</h1>

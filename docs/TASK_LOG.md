@@ -2944,3 +2944,15 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Files** — WorkloadRebalance, both repositories and their interfaces, QueryCountTest
 
 **Verification** — Applying a plan takes the same number of queries for 2 and 20 applications. The previous code went from 25 to 169. Full backend suite: 292 passed, 1 skipped. MySQL 8.4 race tests: 14 passed.
+
+### 2026-12-24 · N09 · Loading skeletons
+
+**Status** — Completed
+
+**Goal** — Show the shape of a page while it loads, everywhere, in one style.
+
+**Changes** — One shared component draws cards, table rows or form fields. It replaces the loading text and the separate skeletons on the jobseeker, employer and admin pages. Screen readers hear one message, and nothing moves for people who turned motion off. Text stays where existing content is only being refreshed. The public job list has a loading page. Job and company pages do not, because they could then no longer answer "404 not found" for a closed job; their links show that the next page is on its way instead.
+
+**Files** — LoadingSkeleton, LinkPendingLabel, jobs/(search)/loading.tsx, about 35 pages and panels, loading-skeletons.spec.ts
+
+**Verification** — Types, lint and unit tests passed. A browser test holds back the data on five pages across the three roles and checks that the skeleton appears, stays still with reduced motion and then disappears.

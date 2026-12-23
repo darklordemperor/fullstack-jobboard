@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 
 import { useEffect, useState } from "react";
@@ -52,7 +53,7 @@ export function RecruitingActivity({ labels }: { labels: Record<string, string> 
         <button type="submit" className={control}>{t("Filter activity")}</button>
       </form>
       {error && <p role="alert" className="text-sm text-rose-800">{t("Activity could not be loaded. Check the dates and try again.")}</p>}
-      {!activity && !error && <p role="status">{t("Loading activity…")}</p>}
+      {!activity && !error && <LoadingSkeleton label={t("Loading activity…")} shape="rows" />}
       {activity?.items.length === 0 && <p className="text-sm text-slate-600">{t("No activity recorded yet for these filters.")}</p>}
       <ul className="divide-y divide-slate-100">
         {activity?.items.map((entry) => (

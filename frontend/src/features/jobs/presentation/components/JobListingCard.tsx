@@ -1,3 +1,4 @@
+import { LinkPendingLabel } from "@/components/ui/LinkPendingLabel";
 import { jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
 import type { JobSearchLanguage } from "@/infrastructure/localization/jobSearchLanguage";
 import type { ReactNode } from "react";
@@ -70,7 +71,7 @@ export function JobListingCard({ language = "en", job, href, actions }: JobListi
               href={href}
               className="rounded-md bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-100"
             >
-              {jobSearchText(language, "View role")}
+              <LinkPendingLabel>{jobSearchText(language, "View role")}</LinkPendingLabel>
             </Link>
           </div>
         </div>

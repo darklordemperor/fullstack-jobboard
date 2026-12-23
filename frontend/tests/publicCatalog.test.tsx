@@ -1,6 +1,6 @@
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import PublicJobs from "@/app/jobs/page";
+import PublicJobs from "@/app/jobs/(search)/page";
 import PublicJob, { generateMetadata } from "@/app/jobs/[id]/page";
 import sitemap from "@/app/sitemap";
 import Company from "@/app/jobs/companies/[id]/page";

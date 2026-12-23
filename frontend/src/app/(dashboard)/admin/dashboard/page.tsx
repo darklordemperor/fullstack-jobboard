@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
@@ -214,7 +215,7 @@ function MetricCard({ label, metric }: { label: string; metric: AdminMetric }) {
 function LoadingDashboard() {
   const t = useJobBoardText();
   return (
-    <div aria-label={t("Loading admin analytics")} className="mx-auto grid max-w-7xl animate-pulse gap-6" role="status">
+    <div aria-label={t("Loading admin analytics")} className="mx-auto grid max-w-7xl gap-6 motion-safe:animate-pulse" role="status">
       <span className="sr-only">{t("Loading admin analytics…")}</span>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {Array.from({ length: 6 }, (_, index) => <div key={index} className="h-28 rounded-xl bg-slate-200" />)}
@@ -537,11 +538,7 @@ export default function AdminDashboardPage() {
                     const displayedUsers = userDirectory?.items ?? dashboard.latestUsers;
                     if (userDirectoryLoading && !userDirectory) {
                       return (
-                        <div className="space-y-2 p-5" aria-label={t("Loading user directory")}>
-                          {[1, 2, 3].map((row) => (
-                            <div key={row} className="h-10 animate-pulse rounded bg-slate-100" />
-                          ))}
-                        </div>
+                        <LoadingSkeleton label={t("Loading user directory")} shape="rows" className="p-5" />
                       );
                     }
                     if (displayedUsers.length === 0) {

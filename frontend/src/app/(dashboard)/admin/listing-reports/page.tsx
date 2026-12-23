@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -63,7 +64,7 @@ export default function ListingReportsPage() {
             </select>
           </label>
         </header>
-        {loading ? <p role="status" className="rounded-xl border border-slate-200 bg-white p-6">{t("Loading reports…")}</p> : null}
+        {loading ? <LoadingSkeleton label={t("Loading reports…")} shape="rows" /> : null}
         {!loading && error ? (
           <div className="rounded-xl border border-rose-200 bg-rose-50 p-6">
             <p role="alert" className="text-rose-900">{error}</p>

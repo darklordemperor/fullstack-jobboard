@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 
@@ -58,7 +59,7 @@ export default function CareerProfilePage() {
           <h1 className="text-3xl font-bold">{t("Career profile")}</h1>
           <p className="mt-2 text-slate-700">{t("Save your career information privately. You decide what to share with each application.")}</p>
         </header>
-        {state.status === "loading" ? <p role="status">{t("Loading career profile…")}</p> : null}
+        {state.status === "loading" ? <LoadingSkeleton label={t("Loading career profile…")} shape="form" count={5} /> : null}
         {state.status === "failed" ? (
           <div className="space-y-3">
             <p role="alert">{t("Your career profile could not be loaded.")}</p>

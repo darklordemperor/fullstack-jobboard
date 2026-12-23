@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -146,7 +147,8 @@ export default function OperationsPage() {
             {t("Refresh status")}
           </button>
         </header>
-        {busy ? <p role="status" className="text-sm text-slate-600">{t("Loading operations status…")}</p> : null}
+        {busy && !data ? <LoadingSkeleton label={t("Loading operations status…")} shape="cards" /> : null}
+        {busy && data ? <p role="status" className="text-sm text-slate-600">{t("Loading operations status…")}</p> : null}
         {error ? <p role="alert" className="rounded-md bg-rose-50 p-3 text-rose-900">{t("Operations status could not be refreshed. Use Refresh status to try again.")}</p> : null}
         {retryMessage ? <p role="status" className="rounded-md bg-emerald-50 p-3 text-emerald-900">{retryMessage}</p> : null}
         {retryError ? <p role="alert" className="rounded-md bg-rose-50 p-3 text-rose-900">{retryError}</p> : null}

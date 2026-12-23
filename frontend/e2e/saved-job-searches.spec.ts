@@ -93,7 +93,8 @@ test("the saved-jobs comparison allows three jobs and releases the fourth when o
   }
   await page.getByRole("button", { name: /^Saved only/ }).click();
   const choices = page.getByRole("checkbox", { name: /^Compare job/ });
-  await expect(choices).toHaveCount(4);
+  // Other tests may have saved more jobs that are no longer on the first page.
+  await expect(choices.nth(3)).toBeVisible();
   await page.route(/\/api\/v1\/job-listings\/\d+$/, route => route.fulfill({status:503, json:{message:"Temporarily unavailable"}}), {times:1});
   for (let count = 0; count < 3; count++) await choices.nth(count).check();
   await expect(choices.nth(3)).toBeDisabled();

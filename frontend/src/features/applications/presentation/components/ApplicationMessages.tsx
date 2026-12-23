@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import { applicationMessages } from "@/features/applications/infrastructure/http/LaravelApplicationMessageRepository";
@@ -99,7 +100,7 @@ export function ApplicationMessages({ applicationId, employerRecipient }: { appl
       </div>
       {error && <p role="alert" className="text-sm text-rose-800">{t(error)}</p>}
       {notice && <p role="status" className="text-sm text-emerald-800">{t(notice)}</p>}
-      {!history && !error && <p role="status" className="text-sm">{t("Loading messages…")}</p>}
+      {!history && !error && <LoadingSkeleton label={t("Loading messages…")} shape="rows" />}
       {history && history.items.length === 0 && <p className="text-sm text-slate-600">{t("No messages yet.")}</p>}
       {history && history.unreadCount > 0 && page === 1 && history.items[0] && (
         <button type="button" disabled={working} className={button} onClick={() => void markRead(history.items[0].id)}>{t("Mark conversation as read")}</button>

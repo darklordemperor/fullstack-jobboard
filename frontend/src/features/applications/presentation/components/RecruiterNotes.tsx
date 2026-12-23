@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import axios from "axios";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -84,7 +85,7 @@ export function RecruiterNotes({ applicationId }: { applicationId: number }) {
           {saving ? t("Adding note…") : t("Add note")}
         </button>
       </form>
-      {result === null && !loadFailed ? <p role="status" className="text-sm text-slate-600">{t("Loading recruiter notes…")}</p> : null}
+      {result === null && !loadFailed ? <LoadingSkeleton label={t("Loading recruiter notes…")} shape="rows" count={2} /> : null}
       {loadFailed ? (
         <div className="space-y-2">
           <p role="alert" className="text-sm text-rose-800">{t("Recruiter notes could not be loaded.")}</p>

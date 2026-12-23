@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { InterviewFeedbackPanel } from "@/features/interviews/presentation/components/InterviewFeedbackPanel";
 import { InterviewRubricPreview } from "@/features/interviews/presentation/components/InterviewScorecard";
@@ -206,9 +207,7 @@ export default function EmployerInterviewsPage() {
 
         <section aria-live="polite" className="mt-6 space-y-4">
           {isLoading
-            ? [1, 2, 3].map((item) => (
-                <div key={item} className="h-52 animate-pulse rounded-xl bg-white shadow-sm" />
-              ))
+            ? <LoadingSkeleton label={t("Loading interviews…")} shape="cards" />
             : null}
           {!isLoading && result?.items.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">

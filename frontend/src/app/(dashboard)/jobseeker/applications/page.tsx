@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { PrivateFileScanStatus } from "@/features/applications/presentation/components/PrivateFileScanStatus";
 
 import { useJobBoardText, useJobBoardDateFormat } from "@/infrastructure/localization/JobSearchLanguageProvider";
@@ -59,7 +60,7 @@ function isCurrentHistoryLocation(href: string): boolean {
 export default function JobseekerApplicationsPage() {
   const t = useJobBoardText();
   return (
-    <Suspense fallback={<p role="status" className="p-8 text-slate-600">{t("Loading applications…")}</p>}>
+    <Suspense fallback={<LoadingSkeleton label={t("Loading applications…")} shape="cards" className="p-8" />}>
       <ApplicationHistory />
     </Suspense>
   );
@@ -288,9 +289,7 @@ function ApplicationHistory() {
 
         <section className="mt-6 space-y-4" aria-live="polite" aria-busy={isLoading}>
           {isLoading
-            ? [1, 2, 3].map((item) => (
-                <div key={item} aria-hidden="true" className="h-44 animate-pulse rounded-xl bg-white shadow-sm" />
-              ))
+            ? <LoadingSkeleton label={t("Loading applications…")} shape="cards" />
             : null}
 
           {!isLoading && result?.items.length === 0 ? (

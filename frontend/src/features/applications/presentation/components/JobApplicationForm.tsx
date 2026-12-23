@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
 import { useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -336,7 +337,7 @@ export function JobApplicationForm({
     }
   }
 
-  if (loadingDraft) return <p role="status" className="text-sm text-slate-600">{jobSearchText(language, "Loading application draft…")}</p>;
+  if (loadingDraft) return <LoadingSkeleton label={jobSearchText(language, "Loading application draft…")} shape="form" />;
   if (draftLoadFailed) return (
     <div className="space-y-2">
       <p role="alert" className="text-sm text-rose-800">{jobSearchText(language, "Your application draft could not be loaded.")}</p>

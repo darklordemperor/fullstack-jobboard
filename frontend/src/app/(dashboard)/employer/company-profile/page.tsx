@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import axios from "axios";
 import Image from "next/image";
@@ -59,7 +60,7 @@ export default function EmployerCompanyProfilePage() {
           <h1 className="text-3xl font-bold">{t("Company profile")}</h1>
           <p className="mt-2 text-slate-700">{t("Publish your company information alongside your open jobs.")}</p>
         </header>
-        {state.status === "loading" ? <p role="status">{t("Loading company profile…")}</p> : null}
+        {state.status === "loading" ? <LoadingSkeleton label={t("Loading company profile…")} shape="form" count={5} /> : null}
         {state.status === "error" ? (
           <div className="space-y-3">
             <p role="alert">{t("The company profile could not be loaded.")}</p>

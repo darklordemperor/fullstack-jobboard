@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 
@@ -89,7 +90,7 @@ export default function ResumeLibraryPage() {
         </header>
         {notice ? <p role="status" className="rounded-lg bg-emerald-50 p-3 font-semibold text-emerald-900">{t(notice)}</p> : null}
         {error ? <p role="alert" className="rounded-lg bg-rose-50 p-3 text-rose-900">{jobSearchText(language, error, "The resume could not be saved.")}</p> : null}
-        {items === null && !loadFailed ? <p role="status">{t("Loading your resumes…")}</p> : null}
+        {items === null && !loadFailed ? <LoadingSkeleton label={t("Loading your resumes…")} shape="rows" /> : null}
         {loadFailed ? (
           <div className="rounded-xl border border-slate-200 bg-white p-5">
             <p role="alert">{t("Your library could not be loaded.")}</p>

@@ -659,6 +659,7 @@ const thaiMessages = {
   "No reports match this status.": "ไม่พบรายงานในสถานะที่เลือก",
   "Hidden": "ซ่อนอยู่",
   "Loading applications…": "กำลังโหลดใบสมัคร…",
+  "Loading interviews…": "กำลังโหลดการสัมภาษณ์…",
   "Jobseeker portal": "พื้นที่ผู้สมัครงาน",
   "Track your applications, review and respond to job offers, and download submitted resumes.": "ติดตามใบสมัคร ตรวจและตอบข้อเสนองาน และดาวน์โหลดเรซูเม่ที่ส่งแล้ว",
   "Clear": "ล้าง",

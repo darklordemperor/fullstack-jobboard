@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useEffect, useState } from "react";
 import { apiClient } from "@/infrastructure/http/apiClient";
 import type { components } from "@/infrastructure/http/generated/openapi";
@@ -35,7 +36,7 @@ export function ModerationTriageHistory({ endpoint, revision }: { endpoint: stri
 
   return <details onToggle={(event) => setOpen(event.currentTarget.open)}>
     <summary className="cursor-pointer text-sm font-semibold text-emerald-800">{t("Assignment history")}</summary>
-    {open && (error ? <p role="alert">{t("Assignment history could not be loaded.")}</p> : !history ? <p role="status">{t("Loading…")}</p> : <>
+    {open && (error ? <p role="alert">{t("Assignment history could not be loaded.")}</p> : !history ? <LoadingSkeleton label={t("Loading…")} shape="rows" count={2} /> : <>
       {history.items.length === 0 && <p>{t("No assignment changes yet.")}</p>}
       <ol className="divide-y text-sm">{history.items.map(({ id, actorName, changedAt, previous, next }) => (
         <li key={id} className="py-2">

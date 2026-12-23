@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
@@ -172,7 +173,7 @@ export default function SavedSearchesPage() {
             <p role="alert" className="text-rose-900">{loadError}</p>
             <button type="button" className="mt-3 font-semibold underline" onClick={() => { setLoadError(null); setReload((value) => value + 1); }}>{t("Try again")}</button>
           </div>
-        ) : items === null ? <p role="status" className="text-sm text-slate-600">{t("Loading saved searches…")}</p> : items.length === 0 ? (
+        ) : items === null ? <LoadingSkeleton label={t("Loading saved searches…")} shape="rows" /> : items.length === 0 ? (
           <section className="rounded-xl border border-dashed border-slate-300 bg-white p-6">
             <h2 className="font-bold">{t("No saved searches yet")}</h2>
             <Link href="/jobseeker/browse" className="mt-3 inline-block font-semibold text-emerald-800 underline">{t("Browse jobs")}</Link>
