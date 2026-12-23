@@ -1,5 +1,22 @@
 # JobBoard backlog
 
+## Batch M
+
+Started 23 December 2026 · Reliability, structure and release readiness. See the [task log](TASK_LOG.md) for progress.
+
+| Phase | Task | Scope | Status |
+| --- | --- | --- | --- |
+| 1 | M01 | Push the branch and get hosted CI passing | In progress |
+| 1 | M02 | Take user and application locks in one order across account closure and interviews | Planned |
+| 1 | M03 | Prevent duplicate recruiter notes with a client key | Planned |
+| 2 | M04 | Detect lazy loading outside production, bound list query counts and batch workload queries | Planned |
+| 2 | M05 | Verify Batch L in Firefox and WebKit, rehearse staging and audit accessibility | Planned |
+| 2 | M06 | Report server errors, failed jobs, slow queries and deadlock retries | Planned |
+| 3 | M07 | Enforce module boundaries and break the JobApplications and Interviews cycle | Planned |
+| 3 | M08 | Move database access out of controllers | Planned |
+| 3 | M09 | Reduce the cold invitation inbox read at one million rows | Planned |
+| 1 | M10 | Refresh the architecture reference and fix the recruiting rounds rollback on SQLite | Planned |
+
 ## Batch L
 
 **Batch L · 10 of 10 tasks completed locally · 17 December 2026** — [Language, themes and responsive layouts](BATCH_L_UI.md).
