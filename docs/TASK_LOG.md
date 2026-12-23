@@ -2679,7 +2679,7 @@ Then fixed what SonarCloud reported on the pull request: a CSV header that passe
 
 **Hosted CI** — Every job passed for `7cd37ae`, including the browser suite and the staging rehearsal in Chromium, Firefox and WebKit. The two jobs that publish and deploy to a real staging server were skipped because no server is configured.
 
-**Follow-up** — SonarCloud also reports that both Docker images run as root. This is open. Changing the user would lock existing local volumes that root owns, so it needs a planned change. Two reports about focusable scroll areas are intentional, because keyboard users need them to scroll.
+**Follow-up** — SonarCloud dropped from 22 findings to 4 but its gate still fails. It reports that both Docker images run as root. This is open. Changing the user would lock existing local volumes that root owns, so it needs a planned change. Two reports about focusable scroll areas are intentional, because keyboard users need them to scroll.
 
 ### 2026-12-23 · M02 · One lock order
 
@@ -2795,10 +2795,16 @@ Then fixed what SonarCloud reported on the pull request: a CSV header that passe
 
 ### 2026-12-23 · M05 · Browsers, staging rehearsal and accessibility
 
-**Status** — In progress
+**Status** — Completed
 
 **Goal** — Finish the checks Batch L left open: Firefox, WebKit, a staging rehearsal and a full accessibility audit.
 
 **Changes** — A new browser test scans every page with axe-core for WCAG 2.2 A and AA, in light and dark, with collapsed sections, the notification center and account settings open. It found three contrast problems, now fixed: white text on light green buttons (3.65:1), pale gray notes such as "No resume attached" (2.63:1), and the selected analytics tab in dark mode (2.09:1). WCAG needs 4.5:1. The test uses the axe-core copy that the lint setup already installs, so no dependency was added.
 
-**Files** — frontend/e2e/wcag-accessibility.spec.ts and 11 page and component files with color changes
+**Files** — frontend/e2e/wcag-accessibility.spec.ts and 11 page and component files with color changes, plus the browse page and jobSearchAndListing.test.tsx
+
+**Bug found in Firefox** — The private bookmark notes on the browse page closed themselves if opened before the account had loaded. They now appear once the account is known. A new unit test fails without the fix.
+
+**Verification** — Full browser suites on a production build: Chromium 62 passed, WebKit 53 passed, Firefox 52 passed with that one failure. After the fix, the affected journey passed in all three engines. Each run skipped the test that needs a real staging server. The accessibility scan passes in all three engines with no violations. All 975 frontend unit tests pass with the fix. The staging rehearsal passed in hosted CI in all three engines for `7cd37ae`.
+
+**Follow-up** — An automated scan cannot judge everything. A screen reader and keyboard review by a person is still worthwhile. Deploying to a real staging server needs a runner and settings from the owner.

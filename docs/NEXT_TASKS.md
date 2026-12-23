@@ -6,16 +6,16 @@ Started 23 December 2026 · Reliability, structure and release readiness. See th
 
 | Phase | Task | Scope | Status |
 | --- | --- | --- | --- |
-| 1 | M01 | Push the branch and get hosted CI passing | In progress |
-| 1 | M02 | Take user and application locks in one order across account closure and interviews | Planned |
-| 1 | M03 | Prevent duplicate recruiter notes with a client key | Planned |
-| 2 | M04 | Detect lazy loading outside production, bound list query counts and batch workload queries | Planned |
-| 2 | M05 | Verify Batch L in Firefox and WebKit, rehearse staging and audit accessibility | Planned |
-| 2 | M06 | Report server errors, failed jobs, slow queries and deadlock retries | Planned |
-| 3 | M07 | Enforce module boundaries and break the JobApplications and Interviews cycle | Planned |
-| 3 | M08 | Move database access out of controllers | Planned |
-| 3 | M09 | Reduce the cold invitation inbox read at one million rows | Planned |
-| 1 | M10 | Refresh the architecture reference and fix the recruiting rounds rollback on SQLite | Planned |
+| 1 | M01 | Push the branch and get hosted CI passing | Complete · SonarCloud gate open |
+| 1 | M02 | Take user and application locks in one order across account closure and interviews | Complete · `a35c293` |
+| 1 | M03 | Prevent duplicate recruiter notes with a client key | Complete · `6862069` |
+| 2 | M04 | Detect lazy loading outside production, bound list query counts and batch workload queries | Complete · `61e627a` |
+| 2 | M05 | Verify Batch L in Firefox and WebKit, rehearse staging and audit accessibility | Complete · `aee18ea`, `d2f909d` |
+| 2 | M06 | Report server errors, failed jobs, slow queries and deadlock retries | Complete · `5a35a40` |
+| 3 | M07 | Enforce module boundaries and break the JobApplications and Interviews cycle | Complete · `7fb11e0` |
+| 3 | M08 | Move database access out of controllers | Complete · `7cd37ae` |
+| 3 | M09 | Reduce the cold invitation inbox read at one million rows | Complete · `b87d011` |
+| 1 | M10 | Refresh the architecture reference and fix the recruiting rounds rollback on SQLite | Complete · `6471a03`, `a7a714b` |
 
 ## Batch L
 
