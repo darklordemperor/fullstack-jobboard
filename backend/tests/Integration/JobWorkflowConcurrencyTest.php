@@ -6,9 +6,12 @@ use App\Domain\Interviews\Enums\InterviewStatus;
 use App\Domain\JobApplications\Enums\JobApplicationStatus;
 use App\Domain\JobApplications\Enums\JobOfferStatus;
 use App\Domain\JobListings\Enums\JobListingStatus;
+use App\Infrastructure\Auth\TimeBasedCode;
+use App\Infrastructure\Auth\TwoFactorAuthentication;
 use App\Models\Interview;
 use App\Models\JobApplication;
 use App\Models\JobListing;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use RuntimeException;
@@ -28,10 +31,10 @@ beforeEach(function () {
 });
 
 /**
- * @param  list<array{uri: string, method: string, token: string, payload?: array<string, mixed>}>  $requests
+ * @param  list<array{uri: string, method: string, token: string, payload?: array<string, mixed>, headers?: array<string, string>}>  $requests
  * @return list<array{status: int, body: array<string, mixed>}>
  */
-function competingApiRequests(string $table, int $id, array $requests): array
+function competingApiRequests(string $table, int $id, array $requests, string $key = 'id'): array
 {
     $workers = array_map(
         fn (array $request): Process => new Process(
@@ -47,7 +50,7 @@ function competingApiRequests(string $table, int $id, array $requests): array
         DB::beginTransaction();
 
         try {
-            expect(DB::table($table)->lockForUpdate()->find($id, ['id']))->not->toBeNull();
+            expect(DB::table($table)->where($key, $id)->lockForUpdate()->first([$key]))->not->toBeNull();
             foreach ($workers as $worker) {
                 $worker->start();
             }
@@ -290,4 +293,21 @@ test('parallel submissions of the same recruiter note save it once', function ()
 
     expect(array_column($results, 'status'))->toBe([201, 201]);
     $this->assertDatabaseCount('recruiter_notes', 1);
+});
+
+test('two sign-ins with the same recovery code cannot both succeed', function () {
+    $user = User::factory()->create(['role' => 'employer']);
+    $twoFactor = app(TwoFactorAuthentication::class);
+    $secret = $twoFactor->prepare($user)['secret'];
+    [$recoveryCode] = $twoFactor->confirm($user->id, TimeBasedCode::at($secret, intdiv(time(), 30)));
+    $request = [
+        'uri' => '/api/v1/auth/login', 'method' => 'POST', 'token' => '',
+        'payload' => ['email' => $user->email, 'password' => 'password', 'twoFactorCode' => $recoveryCode],
+        'headers' => ['Origin' => 'http://localhost:3000'],
+    ];
+
+    $results = competingApiRequests('two_factor_credentials', $user->id, [$request, $request], 'user_id');
+
+    expect(collect($results)->pluck('status')->sort()->values()->all())->toBe([200, 422])
+        ->and($twoFactor->recoveryCodesLeft($user->id))->toBe(7);
 });

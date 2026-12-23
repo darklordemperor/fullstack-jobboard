@@ -7,6 +7,7 @@ import type { UpdateProfileData } from "@/features/auth/application/dto/AuthCred
 import { AuthRequestError } from "@/features/auth/application/errors/AuthRequestError";
 import {HistorySetting} from "./HistorySetting";
 import type { User } from "@/features/auth/domain/entities/User";
+import { TwoFactorSettings } from "@/features/auth/presentation/components/TwoFactorSettings";
 import { CandidateAccountClosure } from "@/features/auth/presentation/components/CandidateAccountClosure";
 
 export interface AccountSettingsFormValues {
@@ -405,6 +406,7 @@ export function AccountSettingsDialog({
         onSubmit={handleSubmit}
         onClose={onClose}
       />
+      {isOpen && user.role !== "jobseeker" && <TwoFactorSettings />}
       {user.role === "jobseeker" && (
         <div className="border-t border-slate-200 px-6 py-4">
           <a href="/api/v1/jobseeker/account-export" download className="inline-flex min-h-11 items-center text-sm font-bold text-emerald-800 underline">

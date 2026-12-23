@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AuthRequestError } from "@/features/auth/application/errors/AuthRequestError";
@@ -16,6 +16,7 @@ import { jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
 const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address."),
   password: z.string().min(1, "Password is required."),
+  twoFactorCode: z.string().trim(),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -26,25 +27,33 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
   const ready = useAuthFormReady();
   const { login } = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
+  const [needsCode, setNeedsCode] = useState(false);
 
   const {
     formState: { errors, isSubmitting },
     handleSubmit,
     register,
     setError,
+    setFocus,
+    setValue,
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
       password: "",
+      twoFactorCode: "",
     },
   });
+
+  useEffect(() => {
+    if (needsCode) setFocus("twoFactorCode");
+  }, [needsCode, setFocus]);
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
 
     try {
-      const user = await login(values.email, values.password);
+      const user = await login(values.email, values.password, values.twoFactorCode);
       const redirectTo = resolvePostAuthRedirect(user.role, nextPath);
       if (user.locale && user.locale !== language) {
         const preference = new FormData();
@@ -56,6 +65,14 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
       window.location.replace(redirectTo);
     } catch (error) {
       const validationErrors = error instanceof AuthRequestError ? error.fieldErrors : {};
+
+      if (validationErrors.twoFactorCode) {
+        // The first answer only asks for a code, so it is not shown as an error.
+        setNeedsCode(true);
+        setValue("twoFactorCode", "");
+        if (needsCode) setError("twoFactorCode", { message: validationErrors.twoFactorCode[0] });
+        return;
+      }
 
       Object.entries(validationErrors).forEach(([field, messages]) => {
         if (field === "email" || field === "password") {
@@ -129,6 +146,31 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
                 <p className="text-sm text-red-600">{t(errors.password.message)}</p>
               ) : null}
             </div>
+
+            {needsCode ? (
+              <div className="grid gap-2">
+                <label className="text-sm font-medium text-slate-800" htmlFor="two-factor-code">
+                  {t("Authenticator or recovery code")}
+                </label>
+                <input
+                  className="h-11 rounded-md border border-slate-300 px-3 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                  id="two-factor-code"
+                  autoComplete="one-time-code"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={20}
+                  aria-describedby="two-factor-help"
+                  aria-invalid={errors.twoFactorCode ? true : undefined}
+                  {...register("twoFactorCode")}
+                />
+                <p id="two-factor-help" className="text-sm text-slate-600">
+                  {t("Enter the code from your authenticator app. If you lost your phone, use a recovery code.")}
+                </p>
+                {errors.twoFactorCode?.message ? (
+                  <p role="alert" className="text-sm text-red-600">{t(errors.twoFactorCode.message)}</p>
+                ) : null}
+              </div>
+            ) : null}
 
             {formError ? (
               <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">

@@ -221,6 +221,10 @@ Account registration and email changes enqueue a verification message. Request a
 | GET | `/api/v1/auth/me` | Return the authenticated user |
 | PATCH | `/api/v1/auth/profile` | Update the authenticated user's name, email, and optional password |
 | POST | `/api/v1/auth/logout` | Log out and invalidate the session |
+| GET | `/api/v1/auth/two-factor` | Show whether two-factor sign-in is on, for admins and employers |
+| POST | `/api/v1/auth/two-factor` | Check the password and return a new setup key |
+| POST | `/api/v1/auth/two-factor/confirm` | Turn it on with a first code and return eight recovery codes once |
+| DELETE | `/api/v1/auth/two-factor` | Turn it off with the password and a code |
 | GET | `/api/v1/me` | Backward-compatible alias using the same use case and resource |
 | GET | `/api/v1/jobseeker/account-closure` | Preview outstanding applications, onboarding tasks, and resume copies |
 | POST | `/api/v1/jobseeker/account-closure` | Close a candidate account after password confirmation |
@@ -232,6 +236,19 @@ GET /sanctum/csrf-cookie
 ```
 
 Then send credentials to `/api/v1/auth/login` with cookies enabled from the Next.js frontend origin.
+
+### Two-factor sign-in
+
+Admins and employers can turn on two-factor sign-in in **Account settings** with any authenticator app. After that, `/auth/login` answers 422 with an error for `twoFactorCode` until the request also carries a code. The answer appears only after a correct password.
+
+- Codes follow RFC 6238. One 30-second step either side is accepted, and each code works once.
+- Ten wrong codes in 15 minutes block codes for that account until the time has passed.
+- The secret is encrypted with `APP_KEY` and recovery codes are stored as hashes. If `APP_KEY` changes without `APP_PREVIOUS_KEYS`, people must set it up again.
+- Someone who lost both the phone and the recovery codes needs an operator. Confirm who they are first, then run:
+
+```bash
+php artisan auth:reset-two-factor person@example.com
+```
 
 Account closure requires a jobseeker session, the current password, and explicit confirmation. Finish or withdraw open applications and complete outstanding onboarding tasks first. On success, existing sessions and credentials lose access. The system removes candidate-authored application content and profile details and preserves hiring outcomes. The scheduler purges queued private resume files every five minutes after checking for remaining references.
 

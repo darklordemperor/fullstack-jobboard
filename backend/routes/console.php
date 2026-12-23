@@ -6,6 +6,7 @@ use App\Application\JobListings\UseCases\CloseExpiredJobListings;
 use App\Application\JobListings\UseCases\SendSavedJobSearchDigests;
 use App\Domain\Admin\Enums\MonitoredScheduledTask;
 use App\Domain\Admin\Repositories\OperationsRepository;
+use App\Infrastructure\Auth\TwoFactorAuthentication;
 use App\Infrastructure\Persistence\Eloquent\AssignmentEscalation;
 use App\Infrastructure\Persistence\Eloquent\CandidateProgress;
 use App\Infrastructure\Persistence\Eloquent\DeadlineReminders;
@@ -22,6 +23,7 @@ use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Str;
 use Psr\Clock\ClockInterface;
@@ -115,6 +117,19 @@ Artisan::command('jobs:deadline-reminders', function (DeadlineReminders $reminde
     ]);
 });
 Schedule::command('jobs:deadline-reminders')->everyFiveMinutes()->withoutOverlapping(15);
+
+Artisan::command('auth:reset-two-factor {email}', function (TwoFactorAuthentication $twoFactor): int {
+    $user = User::query()->firstWhere('email', Str::lower(trim((string) $this->argument('email'))));
+    if ($user === null || ! $twoFactor->disable($user->id)) {
+        $this->error('No account with that email uses two-factor sign-in.');
+
+        return 1;
+    }
+    Log::warning('Two-factor sign-in was reset from the command line.', ['user_id' => $user->id]);
+    $this->info('Two-factor sign-in is off for this account. The password still works.');
+
+    return 0;
+})->purpose('Turn off two-factor sign-in for someone who lost their phone and recovery codes');
 
 // A new staging database has no accounts, so the release check could not sign in.
 Artisan::command('staging:ensure-candidate', function (): int {

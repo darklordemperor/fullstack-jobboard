@@ -7,6 +7,7 @@ use App\Application\Auth\DTOs\UpdateAccountProfileData;
 use App\Application\Auth\Exceptions\AccountSuspended;
 use App\Application\Auth\Exceptions\EmailAlreadyRegistered;
 use App\Application\Auth\Exceptions\InvalidCredentials;
+use App\Application\Auth\Exceptions\TwoFactorCodeRejected;
 use App\Application\Auth\UseCases\GetCurrentUser;
 use App\Application\Auth\UseCases\LoginUser;
 use App\Application\Auth\UseCases\LogoutUser;
@@ -30,10 +31,15 @@ class AuthenticatedSessionController extends Controller
             $user = $loginUser->execute(new LoginData(
                 email: $request->validated('email'),
                 password: $request->validated('password'),
+                twoFactorCode: $request->validated('twoFactorCode'),
             ));
         } catch (InvalidCredentials $exception) {
             throw ValidationException::withMessages([
                 'email' => [$exception->getMessage()],
+            ]);
+        } catch (TwoFactorCodeRejected $exception) {
+            throw ValidationException::withMessages([
+                'twoFactorCode' => [$exception->getMessage()],
             ]);
         } catch (AccountSuspended $exception) {
             return ApiResponse::error($exception->getMessage(), 403);

@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\ApplicationMessageController;
 use App\Http\Controllers\Api\Auth\AccountSecurityController;
 use App\Http\Controllers\Api\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Api\Auth\RegisteredUserController;
+use App\Http\Controllers\Api\Auth\TwoFactorController;
 use App\Http\Controllers\Api\CandidateAccountClosureController;
 use App\Http\Controllers\Api\CandidateDataExportController;
 use App\Http\Controllers\Api\CandidatePlanningController;
@@ -108,6 +109,12 @@ Route::prefix('auth')->group(function (): void {
         Route::patch('/profile', [AuthenticatedSessionController::class, 'update']);
         Route::patch('/language', [AuthenticatedSessionController::class, 'updateLanguage']);
         Route::post('/logout', [AuthenticatedSessionController::class, 'destroy']);
+        Route::get('/two-factor', [TwoFactorController::class, 'show']);
+        Route::middleware('throttle:10,1')->group(function (): void {
+            Route::post('/two-factor', [TwoFactorController::class, 'prepare']);
+            Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm']);
+            Route::delete('/two-factor', [TwoFactorController::class, 'destroy']);
+        });
         Route::post('/email-verification', [AccountSecurityController::class, 'resend'])
             ->middleware('throttle:3,1');
     });

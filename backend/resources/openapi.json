@@ -3683,6 +3683,108 @@
         }
       }
     },
+    "/auth/two-factor": {
+      "get": {
+        "tags": ["Authentication"],
+        "summary": "Show whether two-factor sign-in is on",
+        "operationId": "showTwoFactor",
+        "security": [{ "sanctumSession": [] }],
+        "responses": {
+          "200": {
+              "description": "Two-factor status",
+              "content": { "application/json": { "schema": {
+                "type": "object",
+                "required": ["success", "data", "message", "errors"],
+                "properties": {
+                  "success": { "type": "boolean", "const": true },
+                  "data": { "type": "object", "required": ["enabled", "recoveryCodesLeft"], "properties": { "enabled": { "type": "boolean" }, "recoveryCodesLeft": { "type": "integer" } } },
+                  "message": { "type": "string" },
+                  "errors": { "type": "null" }
+                }
+              } } }
+            },
+            "401": { "$ref": "#/components/responses/Unauthenticated" },
+            "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Prepare an authenticator secret for an admin or employer",
+        "operationId": "prepareTwoFactor",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+          "requestBody": { "required": true, "content": { "application/json": { "schema": {
+            "type": "object", "additionalProperties": false, "required": ["currentPassword"], "properties": { "currentPassword": { "type": "string", "format": "password", "writeOnly": true } }
+          } } } },
+        "responses": {
+          "200": {
+              "description": "Setup key, not active until confirmed",
+              "content": { "application/json": { "schema": {
+                "type": "object",
+                "required": ["success", "data", "message", "errors"],
+                "properties": {
+                  "success": { "type": "boolean", "const": true },
+                  "data": { "type": "object", "required": ["secret", "url"], "properties": { "secret": { "type": "string" }, "url": { "type": "string" } } },
+                  "message": { "type": "string" },
+                  "errors": { "type": "null" }
+                }
+              } } }
+            },
+            "401": { "$ref": "#/components/responses/Unauthenticated" },
+            "403": { "$ref": "#/components/responses/Forbidden" },
+            "419": { "$ref": "#/components/responses/CsrfMismatch" },
+            "422": { "$ref": "#/components/responses/ValidationError" },
+            "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      },
+      "delete": {
+        "tags": ["Authentication"],
+        "summary": "Turn off two-factor sign-in",
+        "operationId": "disableTwoFactor",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+          "requestBody": { "required": true, "content": { "application/json": { "schema": {
+            "type": "object", "additionalProperties": false, "required": ["currentPassword", "code"], "properties": { "currentPassword": { "type": "string", "format": "password", "writeOnly": true }, "code": { "type": "string", "maxLength": 20 } }
+          } } } },
+        "responses": {
+          "200": { "$ref": "#/components/responses/EmptyOk" },
+            "401": { "$ref": "#/components/responses/Unauthenticated" },
+            "403": { "$ref": "#/components/responses/Forbidden" },
+            "419": { "$ref": "#/components/responses/CsrfMismatch" },
+            "422": { "$ref": "#/components/responses/ValidationError" },
+            "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/auth/two-factor/confirm": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Turn on two-factor sign-in and return the recovery codes once",
+        "operationId": "confirmTwoFactor",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+          "requestBody": { "required": true, "content": { "application/json": { "schema": {
+            "type": "object", "additionalProperties": false, "required": ["code"], "properties": { "code": { "type": "string", "maxLength": 20 } }
+          } } } },
+        "responses": {
+          "200": {
+              "description": "Recovery codes",
+              "content": { "application/json": { "schema": {
+                "type": "object",
+                "required": ["success", "data", "message", "errors"],
+                "properties": {
+                  "success": { "type": "boolean", "const": true },
+                  "data": { "type": "object", "required": ["recoveryCodes"], "properties": { "recoveryCodes": { "type": "array", "items": { "type": "string" } } } },
+                  "message": { "type": "string" },
+                  "errors": { "type": "null" }
+                }
+              } } }
+            },
+            "401": { "$ref": "#/components/responses/Unauthenticated" },
+            "403": { "$ref": "#/components/responses/Forbidden" },
+            "419": { "$ref": "#/components/responses/CsrfMismatch" },
+            "422": { "$ref": "#/components/responses/ValidationError" },
+            "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
     "/auth/me": {
       "get": {
         "tags": ["Authentication"],
@@ -6178,7 +6280,8 @@
         "required": ["email", "password"],
         "properties": {
           "email": { "type": "string", "format": "email", "example": "seeker@jobboard.com" },
-          "password": { "type": "string", "format": "password", "writeOnly": true, "example": "password" }
+          "password": { "type": "string", "format": "password", "writeOnly": true, "example": "password" },
+          "twoFactorCode": { "type": ["string", "null"], "maxLength": 20, "description": "Authenticator or recovery code. Without it, an account with two-factor sign-in gets a 422 error for this field." }
         }
       },
       "RegisterRequest": {

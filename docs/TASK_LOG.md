@@ -2999,3 +2999,22 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Verification** — The whole practice passed on Windows with Docker Desktop, in about 12 minutes on a busy PC. Each release passed the API, worker, scheduler and browser sign-in checks. The broken version was refused and the previous one came back by itself. The images that really ran were compared with the expected ones after every step. The first database setup took 90 seconds there, so the health check now allows three minutes; that setting was changed after the practice.
 
 **Follow-up** — CI has not run this job yet. HTTPS and real email can only be tested on a server.
+
+### 2026-12-24 · N12 · Two-factor sign-in
+
+**Status** — Completed
+
+**Goal** — Protect admin and employer accounts when a password leaks.
+
+**Changes** — Admins and employers can turn on a second step in Account settings. Sign-in then also needs a six-digit code from an authenticator app, or one of eight recovery codes. It is optional, so existing accounts work as before. No package was added.
+
+- A code works once, also when two requests arrive together.
+- Ten wrong codes in 15 minutes block further codes for that account.
+- The secret is encrypted and recovery codes are stored as hashes.
+- An operator can reset it with `php artisan auth:reset-two-factor` for someone who lost everything.
+
+**Files** — TwoFactorAuthentication, TimeBasedCode, TwoFactorController, LoginUser, a new table, TwoFactorSettings, LoginForm, openapi.json, English and Thai text, two-factor.spec.ts
+
+**Verification** — Codes match the six published RFC 6238 test values. Backend suite: 313 passed, 1 skipped. Frontend: 1,007 passed. Browser: an employer turns it on, signs in with a code and turns it off with a recovery code. On MySQL 8.4, two sign-ins with the same recovery code at the same moment gave one success and one refusal.
+
+**Follow-up** — Setup shows a key to type or a link to open on a phone. A QR code to scan needs a small package, which is the owner's choice. Turning it on does not sign out other open sessions.
