@@ -1,18 +1,20 @@
 "use client";
 
 import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
-import { jobPageNumber, jobResultCount, jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
+import { jobResultCount, jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
 import { useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { JobSearchFilters } from "@/features/jobs/application/use-cases/SearchJobs";
 import { searchJobs } from "@/features/jobs/composition/jobDependencies";
 import {
-  publicationWindows,
   type EmploymentType,
   type JobSearchResult,
 } from "@/features/jobs/domain/entities/JobListing";
 import { useSavedJobsStore } from "@/features/jobs/presentation/store/savedJobsStore";
+import { JobBrowseFilterFields, type EditableJobFilters, type JobSearchOption } from "@/features/jobs/presentation/components/JobBrowseFilterFields";
+import { JobListingPagination } from "@/features/jobs/presentation/components/JobListingPagination";
+import { SaveJobButton } from "@/features/jobs/presentation/components/SaveJobButton";
 import { JobListingCard } from "@/features/jobs/presentation/components/JobListingCard";
 import { JobSearchFilterPanel } from "@/features/jobs/presentation/components/JobSearchFilterPanel";
 import { SaveJobSearchForm } from "@/features/jobs/presentation/components/SaveJobSearchForm";
@@ -66,15 +68,16 @@ function BrowseJobsWithFilters() {
 function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; showSaveForm: boolean }) {
   const accountId = useAuthStore(state => state.user?.id);
   const language = useJobSearchLanguage();
-  const [keyword, setKeyword] = useState(initial.keyword ?? "");
-  const [location, setLocation] = useState(initial.location ?? "");
-  const [selectedEmploymentTypes, setSelectedEmploymentTypes] = useState<
-    EmploymentType[]
-  >(initial.employmentTypes);
-  const [salaryCap, setSalaryCap] = useState(initial.salaryCap);
-  const [salaryFloor, setSalaryFloor] = useState(initial.salaryFloor);
+  const [edited, setEdited] = useState<EditableJobFilters>({
+    keyword: initial.keyword ?? "",
+    location: initial.location ?? "",
+    category: initial.category ?? "",
+    employmentTypes: initial.employmentTypes,
+    salaryCap: initial.salaryCap,
+    salaryFloor: initial.salaryFloor,
+  });
+  const { keyword, location, category, employmentTypes: selectedEmploymentTypes, salaryCap, salaryFloor } = edited;
   const invalidSalary = salaryCap != null && salaryFloor != null && salaryFloor > salaryCap;
-  const [category, setCategory] = useState(initial.category ?? "");
   const { sort, workMode, closingWithinDays, postedWithinDays } = initial;
   const [page, setPage] = useState(initial.page);
   const [result, setResult] = useState<JobSearchResult | null>(null);
@@ -162,7 +165,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
 
   const resetPage = (): void => setPage(1);
 
-  function updateSearchOption(field: "workMode" | "closingWithinDays" | "sort" | "postedWithinDays", value: string) {
+  function updateSearchOption(field: JobSearchOption, value: string) {
     const url = new URL(window.location.href);
     if (value && value !== "newest") url.searchParams.set(field, value);
     else url.searchParams.delete(field);
@@ -171,20 +174,14 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
     resetPage();
   }
 
-  const toggleEmploymentType = (employmentType: EmploymentType): void => {
+  function changeFilters(change: Partial<EditableJobFilters>): void {
     resetPage();
-    setSelectedEmploymentTypes((currentTypes) =>
-      currentTypes.includes(employmentType)
-        ? currentTypes.filter((currentType) => currentType !== employmentType)
-        : [...currentTypes, employmentType],
-    );
-  };
+    setEdited((current) => ({ ...current, ...change }));
+  }
 
   const visibleItems = (result?.items ?? []).filter(
     (job) => !showSavedOnly || savedJobIds.includes(job.id),
   );
-  const locations = result?.facets.locations ?? [];
-  const categories = result?.facets.categories ?? [];
   const searchFilters = {
     keyword: keyword.trim() || undefined,
     location: location || undefined,
@@ -211,145 +208,15 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
             filters={{ ...searchFilters, savedOnly: showSavedOnly }}
             initialOpen={showSaveForm}
           >
-            <div className="space-y-5">
-              <label className="block">
-                <span className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Search")}</span>
-                <input
-                  value={keyword}
-                  maxLength={100}
-                  onChange={(event) => {
-                    setKeyword(event.target.value);
-                    resetPage();
-                  }}
-                  placeholder={jobSearchText(language, "Job title, keyword, employer")}
-                  className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
-                  type="search"
-                />
-              </label>
-
-              <label className="block">
-                <span className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Date posted")}</span>
-                <select
-                  value={postedWithinDays ?? ""}
-                  onChange={(event) => updateSearchOption("postedWithinDays", event.target.value)}
-                  className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:ring-4 focus:ring-emerald-100"
-                >
-                  <option value="">{jobSearchText(language, "Any time")}</option>
-                  {publicationWindows.map((days) => <option key={days} value={days}>{jobSearchText(language, `Last ${days} days`)}</option>)}
-                </select>
-              </label>
-              <label className="block">
-                <span className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Application deadline")}</span>
-                <select
-                  value={closingWithinDays ?? ""}
-                  onChange={(event) => updateSearchOption("closingWithinDays", event.target.value)}
-                  className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:ring-4 focus:ring-emerald-100"
-                >
-                  <option value="">{jobSearchText(language, "Any time")}</option>
-                  {([3, 7, 14] as const).map((days) => <option key={days} value={days}>{jobSearchText(language, `Next ${days} days`)}</option>)}
-                </select>
-              </label>
-              <label className="block">
-                <span className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Work mode")}</span>
-                <select
-                  value={workMode ?? ""}
-                  onChange={(event) => updateSearchOption("workMode", event.target.value)}
-                  className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:ring-4 focus:ring-emerald-100"
-                >
-                  <option value="">{jobSearchText(language, "Any work mode")}</option>
-                  <option value="onsite">{jobSearchText(language, "On-site")}</option>
-                  <option value="hybrid">{jobSearchText(language, "Hybrid")}</option>
-                  <option value="remote">{jobSearchText(language, "Remote")}</option>
-                </select>
-              </label>
-
-              <label className="block">
-                <span className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Location")}</span>
-                <select
-                  value={location}
-                  onChange={(event) => {
-                    setLocation(event.target.value);
-                    resetPage();
-                  }}
-                  className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
-                >
-                  <option value="">{jobSearchText(language, "All locations")}</option>
-                  {location && !locations.includes(location) ? <option value={location}>{location}</option> : null}
-                  {locations.map((locationOption) => (
-                    <option key={locationOption} value={locationOption}>
-                      {locationOption}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <fieldset>
-                <legend className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Job type")}</legend>
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  {employmentTypes.map((employmentType) => (
-                    <label
-                      key={employmentType}
-                      className="flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-700"
-                    >
-                      <input
-                        checked={selectedEmploymentTypes.includes(employmentType)}
-                        onChange={() => toggleEmploymentType(employmentType)}
-                        type="checkbox"
-                        className="size-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-                      />
-                      {jobSearchText(language, employmentTypeLabels[employmentType])}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-
-              <label className="block">
-                <span className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Maximum starting salary")}</span>
-                <input
-                  value={salaryCap ?? ""}
-                  onChange={(event) => {
-                    setSalaryCap(event.target.value === "" ? undefined : Number(event.target.value));
-                    resetPage();
-                  }}
-                  min={0}
-                  max={10_000_000}
-                  type="number"
-                  placeholder={jobSearchText(language, "Any salary")}
-                  className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
-                />
-              </label>
-
-              <label className="block">
-                <span className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Desired minimum salary (THB / month)")}</span>
-                <input value={salaryFloor ?? ""} type="number" min={0} max={10_000_000}
-                  className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
-                  onChange={(event) => {
-                    const value = event.target.valueAsNumber;
-                    setSalaryFloor(Number.isInteger(value) && value >= 0 && value <= 10_000_000 ? value : undefined);
-                    resetPage();
-                  }} />
-              </label>
-
-              <label className="block">
-                <span className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Category")}</span>
-                <select
-                  value={category}
-                  onChange={(event) => {
-                    setCategory(event.target.value);
-                    resetPage();
-                  }}
-                  className="mt-2 w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
-                >
-                  <option value="">{jobSearchText(language, "All categories")}</option>
-                  {category && !categories.includes(category) ? <option value={category}>{category}</option> : null}
-                  {categories.map((categoryOption) => (
-                    <option key={categoryOption} value={categoryOption}>
-                      {categoryOption}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
+            <JobBrowseFilterFields
+              filters={edited}
+              options={{ workMode, closingWithinDays, postedWithinDays }}
+              locations={result?.facets.locations ?? []}
+              categories={result?.facets.categories ?? []}
+              typeOptions={employmentTypes}
+              onChange={changeFilters}
+              onOptionChange={updateSearchOption}
+            />
             {invalidSalary ? <p role="alert" className="text-red-700">{jobSearchText(language,"Minimum salary cannot exceed the salary ceiling.")}</p> : !showSavedOnly ? (
               <SaveJobSearchForm
                 initialOpen={showSaveForm}
@@ -454,25 +321,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
                               setComparedJobs(checked ? [...comparedSavedJobs, job.id] : comparedSavedJobs.filter((id) => id !== job.id));
                             }} />{jobSearchText(language, "Compare job")}
                         </label> : null}
-                        <button
-                          type="button"
-                          disabled={isBookmarkPending}
-                          aria-pressed={isBookmarked}
-                          onClick={() => void toggleSavedJob(job.id)}
-                          aria-label={isBookmarked ? jobSearchText(language, "Remove bookmark") : jobSearchText(language, "Save job")}
-                          className="flex size-10 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition hover:border-emerald-200 hover:text-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          <svg
-                            aria-hidden="true"
-                            viewBox="0 0 24 24"
-                            className={`size-5 ${isBookmarked ? "fill-emerald-600 stroke-emerald-600" : "fill-none stroke-current"}`}
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                          </svg>
-                        </button>
+                        <SaveJobButton isSaved={isBookmarked} isPending={isBookmarkPending} onToggle={() => void toggleSavedJob(job.id)} />
                       </>}
                     />
                   );
@@ -494,30 +343,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
             )}
 
             {!isLoading && !error && result && result.pagination.lastPage > 1 && (
-              <nav
-                aria-label={jobSearchText(language, "Job listing pages")}
-                className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3"
-              >
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => setPage((currentPage) => Math.max(1, currentPage - 1))}
-                  className="rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  {jobSearchText(language, "Previous")}
-                </button>
-                <span className="text-sm font-medium text-slate-600">
-                  {jobPageNumber(language, result.pagination.currentPage, result.pagination.lastPage)}
-                </span>
-                <button
-                  type="button"
-                  disabled={page >= result.pagination.lastPage}
-                  onClick={() => setPage((currentPage) => currentPage + 1)}
-                  className="rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  {jobSearchText(language, "Next")}
-                </button>
-              </nav>
+              <JobListingPagination page={page} pagination={result.pagination} onPage={setPage} />
             )}
           </section>
         </div>

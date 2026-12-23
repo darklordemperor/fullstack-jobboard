@@ -2958,3 +2958,25 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Verification** — Types, lint and unit tests passed. A browser test holds back the data on five pages across the three roles and checks that the skeleton appears, stays still with reduced motion and then disappears.
 
 **Later fix** — The hidden label could make the applicant pipeline scroll sideways on a phone while it loaded. The label now stays inside its column, and the browser test holds the loading state to check it. A race test that failed between midnight and 11:00 Bangkok time no longer depends on the time of day.
+
+### 2026-12-24 · N10 · Smaller pages and controllers
+
+**Status** — Completed
+
+**Goal** — Make the largest files easier to read and change, without changing what they do.
+
+**Changes** — The job application controller became four: applications, drafts, offers and hiring reports. Five large pages and the application form moved their cards, tables, filters and dialogs into components of their own feature. Every API address, protection and activity name is the same.
+
+| File | Lines before | Lines after |
+| --- | --- | --- |
+| JobApplicationController | 462 | 276 |
+| Admin dashboard | 778 | 163 |
+| Jobseeker browse | 537 | 363 |
+| Application form | 532 | 476 |
+| Jobseeker applications | 474 | 372 |
+| Employer interviews | 468 | 264 |
+| Employer jobs | 456 | 314 |
+
+**Verification** — A comparison of all 197 routes before and after showed no difference. Full backend and frontend unit suites passed. All 68 browser tests that apply here passed, including six screenshot comparisons.
+
+**Follow-up** — The application form is still long because its autosave steps depend on each other.

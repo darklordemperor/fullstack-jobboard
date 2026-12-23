@@ -6,48 +6,32 @@ use App\Application\JobApplications\DTOs\ListEmployerJobApplicationsData;
 use App\Application\JobApplications\DTOs\ListJobseekerApplicationsData;
 use App\Application\JobApplications\DTOs\SubmitJobApplicationData;
 use App\Application\JobApplications\Exceptions\JobApplicationAccessDenied;
-use App\Application\JobApplications\Exceptions\JobApplicationDraftConflict;
 use App\Application\JobApplications\Exceptions\JobApplicationNotFound;
 use App\Application\JobApplications\Exceptions\JobApplicationResumeNotFound;
 use App\Application\JobApplications\Exceptions\SavedResumeNotFound;
 use App\Application\JobApplications\UseCases\GetJobApplicationDetail;
 use App\Application\JobApplications\UseCases\GetJobApplicationResume;
-use App\Application\JobApplications\UseCases\GetJobHiringFunnel;
 use App\Application\JobApplications\UseCases\ListEmployerJobApplications;
-use App\Application\JobApplications\UseCases\ListJobOffers;
 use App\Application\JobApplications\UseCases\ListJobseekerApplications;
-use App\Application\JobApplications\UseCases\ManageJobApplicationDraft;
-use App\Application\JobApplications\UseCases\RespondToJobOffer;
-use App\Application\JobApplications\UseCases\RevokeJobOffer;
-use App\Application\JobApplications\UseCases\SendJobOffer;
 use App\Application\JobApplications\UseCases\SubmitJobApplication;
 use App\Application\JobApplications\UseCases\UpdateJobApplicationStatus;
 use App\Application\JobApplications\UseCases\WithdrawJobApplication;
 use App\Application\JobListings\Exceptions\JobListingAccessDenied;
 use App\Application\JobListings\Exceptions\JobListingNotFound;
 use App\Domain\Auth\Enums\UserRole;
-use App\Domain\JobApplications\Entities\JobApplication;
 use App\Domain\JobApplications\Enums\JobApplicationStatus;
 use App\Domain\JobApplications\Repositories\CandidateComparison;
 use App\Domain\JobApplications\ValueObjects\JobApplicationTimelineEvent;
 use App\Domain\JobListings\Exceptions\ScreeningQuestionsChanged;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\RecruitingWorkspaceAccess;
-use App\Http\Requests\Api\JobApplications\GetJobHiringFunnelRequest;
-use App\Http\Requests\Api\JobApplications\RespondToJobOfferRequest;
 use App\Http\Requests\Api\JobApplications\SearchEmployerJobApplicationsRequest;
 use App\Http\Requests\Api\JobApplications\SearchJobseekerApplicationsRequest;
-use App\Http\Requests\Api\JobApplications\SendJobOfferRequest;
-use App\Http\Requests\Api\JobApplications\StoreJobApplicationDraftRequest;
 use App\Http\Requests\Api\JobApplications\StoreJobApplicationRequest;
 use App\Http\Requests\Api\JobApplications\UpdateJobApplicationStatusRequest;
-use App\Http\Resources\JobApplicationDraftResource;
 use App\Http\Resources\JobApplicationResource;
-use App\Http\Resources\JobOfferResource;
 use App\Http\Resources\ResumeHttpFile;
 use App\Support\ApiResponse;
-use Closure;
-use DateTimeImmutable;
 use DateTimeZone;
 use DomainException;
 use Illuminate\Http\JsonResponse;
@@ -103,80 +87,6 @@ class JobApplicationController extends Controller
             'Application submitted.',
             201,
         );
-    }
-
-    public function showDraft(Request $request, int $jobListing, ManageJobApplicationDraft $drafts): JsonResponse
-    {
-        $draft = $drafts->find($jobListing, $this->draftOwner($request));
-
-        return ApiResponse::success($draft === null ? null : JobApplicationDraftResource::make($draft))
-            ->header('Cache-Control', 'private, no-store');
-    }
-
-    public function storeDraft(StoreJobApplicationDraftRequest $request, int $jobListing, ManageJobApplicationDraft $drafts): JsonResponse
-    {
-        try {
-            $draft = $drafts->save(
-                $jobListing,
-                $this->draftOwner($request),
-                $request->validated('coverLetter') ?? '',
-                ResumeHttpFile::upload($request->file('resume')),
-                $request->boolean('removeResume'),
-                $request->has('savedResumeId') ? $request->integer('savedResumeId') : null,
-                $request->careerProfile(),
-                $request->screening(),
-                $request->validated('expectedRevision'),
-            );
-        } catch (JobListingNotFound $exception) {
-            throw new NotFoundHttpException($exception->getMessage(), $exception);
-        } catch (ScreeningQuestionsChanged $exception) {
-            return ApiResponse::error($exception->getMessage(), 422, ['screeningVersion' => [$exception->getMessage()]]);
-        } catch (JobApplicationDraftConflict $exception) {
-            return ApiResponse::error($exception->getMessage(), 409, ['expectedRevision' => [$exception->getMessage()]]);
-        } catch (DomainException $exception) {
-            return ApiResponse::error($exception->getMessage(), 422);
-        }
-
-        return ApiResponse::success(JobApplicationDraftResource::make($draft), 'Application draft saved.')
-            ->header('Cache-Control', 'private, no-store');
-    }
-
-    public function destroyDraft(Request $request, int $jobListing, ManageJobApplicationDraft $drafts): JsonResponse
-    {
-        $validated = $request->validate(['expectedRevision' => StoreJobApplicationDraftRequest::REVISION_RULES]);
-
-        try {
-            $drafts->discard($jobListing, $this->draftOwner($request), $validated['expectedRevision'] ?? null);
-        } catch (JobApplicationDraftConflict $exception) {
-            return ApiResponse::error($exception->getMessage(), 409, ['expectedRevision' => [$exception->getMessage()]]);
-        }
-
-        return ApiResponse::success(message: 'Application draft discarded.');
-    }
-
-    public function hiringFunnel(GetJobHiringFunnelRequest $request, int $jobListing, GetJobHiringFunnel $report): JsonResponse
-    {
-        try {
-            return ApiResponse::success($report->execute(
-                $jobListing,
-                RecruitingWorkspaceAccess::employerId($request),
-                $request->validated('from'),
-                $request->validated('to'),
-            ))->header('Cache-Control', 'private, no-store');
-        } catch (JobListingNotFound $exception) {
-            throw new NotFoundHttpException($exception->getMessage(), $exception);
-        } catch (JobListingAccessDenied $exception) {
-            throw new AccessDeniedHttpException($exception->getMessage(), $exception);
-        }
-    }
-
-    public function workspaceHiringFunnel(GetJobHiringFunnelRequest $request, GetJobHiringFunnel $report): JsonResponse
-    {
-        return ApiResponse::success($report->workspace(
-            RecruitingWorkspaceAccess::employerId($request),
-            $request->validated('from'),
-            $request->validated('to'),
-        ))->header('Cache-Control', 'private, no-store');
     }
 
     public function index(
@@ -310,35 +220,6 @@ class JobApplicationController extends Controller
         );
     }
 
-    public function sendOffer(SendJobOfferRequest $request, int $jobApplication, SendJobOffer $sendOffer): JsonResponse
-    {
-        abort_unless((int) $request->user()->id === RecruitingWorkspaceAccess::employerId($request), 403, 'Submit the offer to the workspace owner for review.');
-        $expiresAt = $request->validated('expiresAt');
-
-        return $this->offerResponse(
-            fn () => $sendOffer->execute(
-                $jobApplication,
-                RecruitingWorkspaceAccess::employerId($request),
-                $request->validated('terms'),
-                $expiresAt === null ? null : new DateTimeImmutable($expiresAt),
-            ),
-            'Job offer sent.',
-            201,
-        );
-    }
-
-    public function revokeOffer(Request $request, int $jobApplication, string $offer, RevokeJobOffer $revokeOffer): JsonResponse
-    {
-        if ($request->user()?->role !== UserRole::Employer->value) {
-            throw new AccessDeniedHttpException('Only employers can withdraw job offers.');
-        }
-
-        return $this->offerResponse(
-            fn () => $revokeOffer->execute($jobApplication, RecruitingWorkspaceAccess::employerId($request), $offer),
-            'Job offer withdrawn.',
-        );
-    }
-
     public function show(Request $request, int $jobApplication, GetJobApplicationDetail $getDetail): JsonResponse
     {
         $request->validate(['group' => 'sometimes|in:application,interview,offer,message,onboarding', 'page' => ['sometimes', 'integer', 'min:1']]);
@@ -373,48 +254,6 @@ class JobApplicationController extends Controller
         ])->header('Cache-Control', 'private, no-store');
     }
 
-    public function offerHistory(Request $request, int $jobApplication, ListJobOffers $listJobOffers): JsonResponse
-    {
-        $request->validate(['page' => ['sometimes', 'integer', 'min:1'], 'perPage' => ['sometimes', 'integer', 'min:1', 'max:50']]);
-
-        try {
-            $result = $listJobOffers->execute(
-                $jobApplication,
-                RecruitingWorkspaceAccess::employerId($request),
-                UserRole::from($request->user()->role),
-                $request->integer('page', 1),
-                $request->integer('perPage', 10),
-            );
-        } catch (JobApplicationNotFound $exception) {
-            throw new NotFoundHttpException($exception->getMessage(), $exception);
-        } catch (JobApplicationAccessDenied $exception) {
-            throw new AccessDeniedHttpException($exception->getMessage(), $exception);
-        }
-
-        return ApiResponse::success([
-            'items' => JobOfferResource::collection($result->items)->resolve($request),
-            'pagination' => [
-                'currentPage' => $result->currentPage,
-                'perPage' => $result->perPage,
-                'lastPage' => $result->lastPage,
-                'total' => $result->total,
-            ],
-        ]);
-    }
-
-    public function respondToOffer(RespondToJobOfferRequest $request, int $jobApplication, string $offer, RespondToJobOffer $respondToOffer): JsonResponse
-    {
-        return $this->offerResponse(
-            fn () => $respondToOffer->execute(
-                $jobApplication,
-                (int) $request->user()->getAuthIdentifier(),
-                $offer,
-                $request->validated('decision') === 'accept',
-            ),
-            'Job offer response saved.',
-        );
-    }
-
     public function resume(
         Request $request,
         int $jobApplication,
@@ -433,30 +272,5 @@ class JobApplicationController extends Controller
         }
 
         return ResumeHttpFile::download($resume);
-    }
-
-    /** @param Closure(): JobApplication $action */
-    private function offerResponse(Closure $action, string $message, int $httpStatus = 200): JsonResponse
-    {
-        try {
-            $application = $action();
-        } catch (JobApplicationNotFound $exception) {
-            throw new NotFoundHttpException($exception->getMessage(), $exception);
-        } catch (JobApplicationAccessDenied $exception) {
-            throw new AccessDeniedHttpException($exception->getMessage(), $exception);
-        } catch (DomainException $exception) {
-            return ApiResponse::error($exception->getMessage(), 422, ['offer' => [$exception->getMessage()]]);
-        }
-
-        return ApiResponse::success(JobApplicationResource::make($application), $message, $httpStatus);
-    }
-
-    private function draftOwner(Request $request): int
-    {
-        if ($request->user()?->role !== UserRole::Jobseeker->value) {
-            throw new AccessDeniedHttpException('Only candidates can manage application drafts.');
-        }
-
-        return (int) $request->user()->getAuthIdentifier();
     }
 }
