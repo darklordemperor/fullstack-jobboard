@@ -2918,3 +2918,17 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Verification** — MySQL 8.4: full backend suite 284 passed, 4 skipped, and 14 race tests passed. A database created on 8.0.46 was opened by 8.4.13, which upgraded it in about 20 seconds; row counts for users, listings, applications and migrations stayed the same. Node 24: types, lint, 978 unit tests, the production build and the browser suite.
 
 **Follow-up** — Existing local databases upgrade on the next start. MySQL cannot go back to 8.0 afterwards, so take a copy first if the data matters.
+
+### 2026-12-23 · N07 · Error alerts in Slack
+
+**Status** — Completed
+
+**Goal** — Prove that error alerts arrive. They had only been checked against a fake logger.
+
+**Changes** — A test sends real web requests to a local stand-in for Slack. It exposed two problems in Laravel's Slack sender: no time limit with up to five attempts, sent while the visitor waits, and no check of Slack's reply, so a wrong address failed silently. Alerts now get one attempt of up to three seconds, and a failure is noted in the container log without the secret address. The backend README has a command that sends a test alert.
+
+**Files** — SlackAlertHandler, logging.php, AlertDeliveryTest, slack-stand-in.php, backend/README.md
+
+**Verification** — A server error and a failed job each arrive without private details. Warnings stay out. With a revoked address or a hanging Slack, the visitor still gets the normal error page in under five seconds.
+
+**Follow-up** — Not tested against the real Slack, which needs the owner's webhook address.

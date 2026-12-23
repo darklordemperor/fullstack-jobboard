@@ -671,7 +671,13 @@ The API writes these events to the `monitoring` log channel:
 
 Events leave out request data, query values and exception messages. Laravel's normal exception log still contains full messages, so keep that log private.
 
-Events go to `LOG_CHANNEL` unless `MONITORING_STACK` is set. For Slack alerts on errors, set `MONITORING_STACK=stderr,slack`, `LOG_SLACK_WEBHOOK_URL` and `LOG_SLACK_LEVEL=error`.
+Events go to `LOG_CHANNEL` unless `MONITORING_STACK` is set. For Slack alerts on errors, set `MONITORING_STACK=stderr,slack`, `LOG_SLACK_WEBHOOK_URL` and `LOG_SLACK_LEVEL=error`. Then send a test alert from the API container:
+
+```bash
+php artisan tinker --execute "Log::channel('monitoring')->error('test.alert')"
+```
+
+Each alert gets one attempt of up to three seconds. If Slack does not accept it, the container log shows `Slack alert not delivered` with the reason, and the request continues.
 
 ## Current Limitations
 
