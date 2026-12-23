@@ -17,8 +17,15 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('job_listings', function (Blueprint $table): void {
-            $table->dropConstrainedForeignId('round_root_id');
-            $table->dropConstrainedForeignId('previous_round_id');
+            $table->dropForeign(['round_root_id']);
+            $table->dropForeign(['previous_round_id']);
+        });
+        // SQLite cannot drop a column while an index still uses it.
+        Schema::table('job_listings', function (Blueprint $table): void {
+            $table->dropUnique(['previous_round_id']);
+        });
+        Schema::table('job_listings', function (Blueprint $table): void {
+            $table->dropColumn(['round_root_id', 'previous_round_id']);
         });
     }
 };
