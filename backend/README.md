@@ -250,6 +250,7 @@ Admins and employers can turn on two-factor sign-in in **Account settings** with
 php artisan auth:reset-two-factor person@example.com
 ```
 
+Admins must use it. Until an admin has set it up, every endpoint outside `/auth` and `/me` answers 403 and the website shows only the setup screen. Set `REQUIRE_ADMIN_TWO_FACTOR=false` to switch this off on a development computer.
 Account closure requires a jobseeker session, the current password, and explicit confirmation. Finish or withdraw open applications and complete outstanding onboarding tasks first. On success, existing sessions and credentials lose access. The system removes candidate-authored application content and profile details and preserves hiring outcomes. The scheduler purges queued private resume files every five minutes after checking for remaining references.
 
 ## Administration Endpoints

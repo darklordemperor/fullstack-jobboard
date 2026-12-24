@@ -6899,13 +6899,14 @@
       "User": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "email", "role", "emailVerified", "createdAt"],
+        "required": ["id", "name", "email", "role", "emailVerified", "twoFactorSetupRequired", "createdAt"],
         "properties": {
           "id": { "type": "integer", "example": 3 },
           "name": { "type": "string", "example": "Jane Candidate" },
           "email": { "type": "string", "format": "email", "example": "jane@example.com" },
           "role": { "$ref": "#/components/schemas/UserRole" },
           "emailVerified": { "type": "boolean" },
+          "twoFactorSetupRequired": { "type": "boolean", "description": "True for an admin who has to turn on two-factor sign-in first." },
           "locale": { "type": "string", "enum": ["en", "th"] },
           "createdAt": { "type": "string", "format": "date-time", "example": "2026-10-30T03:30:00.000000Z" }
         }

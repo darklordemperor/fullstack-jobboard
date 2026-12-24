@@ -3597,6 +3597,8 @@ export interface components {
             email: string;
             role: components["schemas"]["UserRole"];
             emailVerified: boolean;
+            /** @description True for an admin who has to turn on two-factor sign-in first. */
+            twoFactorSetupRequired: boolean;
             /** @enum {string} */
             locale?: "en" | "th";
             /**

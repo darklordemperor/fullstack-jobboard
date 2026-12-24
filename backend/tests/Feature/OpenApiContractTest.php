@@ -84,7 +84,7 @@ test('the OpenAPI resource schemas and domain enums match the public API contrac
     $schemas = $document['components']['schemas'];
 
     expect(array_keys($schemas['User']['properties']))->toBe([
-        'id', 'name', 'email', 'role', 'emailVerified', 'locale', 'createdAt',
+        'id', 'name', 'email', 'role', 'emailVerified', 'twoFactorSetupRequired', 'locale', 'createdAt',
     ])->and(array_keys($schemas['JobListing']['properties']))->toBe([
         'id', 'employerId', 'employerName', 'company', 'title', 'description', 'location',
         'workMode', 'employmentType', 'category', 'salary', 'status', 'publishedAt', 'applicationDeadline', 'screeningQuestions', 'screeningVersion', 'createdAt', 'updatedAt',

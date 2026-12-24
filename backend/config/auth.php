@@ -114,4 +114,10 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    | Admins must use two-factor sign-in. Turn this off only for local work and automated tests.
+    */
+
+    'require_admin_two_factor' => (bool) env('REQUIRE_ADMIN_TWO_FACTOR', true),
+
 ];

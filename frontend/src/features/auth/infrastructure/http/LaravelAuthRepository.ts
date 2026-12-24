@@ -131,6 +131,7 @@ export class LaravelAuthRepository implements AuthRepository {
       email: user.email,
       role: user.role,
       emailVerified: user.emailVerified,
+      twoFactorSetupRequired: user.twoFactorSetupRequired,
       ...(user.locale ? { locale: user.locale } : {}),
       createdAt: user.createdAt,
     };

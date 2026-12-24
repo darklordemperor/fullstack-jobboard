@@ -18,6 +18,8 @@ x-backend: &backend
     CACHE_STORE: redis
     SESSION_DRIVER: database
     SESSION_COOKIE: job_board_session
+    # The browser tests sign in as an admin without an authenticator app.
+    REQUIRE_ADMIN_TWO_FACTOR: "false"
     SESSION_SECURE_COOKIE: "false"
     SANCTUM_STATEFUL_DOMAINS: localhost:${REHEARSAL_FRONTEND_PORT:-3101}
     CORS_ALLOWED_ORIGINS: http://localhost:${REHEARSAL_FRONTEND_PORT:-3101}

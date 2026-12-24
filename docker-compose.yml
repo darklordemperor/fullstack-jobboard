@@ -125,6 +125,8 @@ services:
       DB_SQLITE_TRANSACTION_MODE: IMMEDIATE
       SESSION_DRIVER: database
       SESSION_COOKIE: job_board_session
+      # The browser tests sign in as an admin without an authenticator app.
+      REQUIRE_ADMIN_TWO_FACTOR: "false"
       SESSION_DOMAIN: null
       SESSION_SECURE_COOKIE: "false"
       SESSION_SAME_SITE: lax

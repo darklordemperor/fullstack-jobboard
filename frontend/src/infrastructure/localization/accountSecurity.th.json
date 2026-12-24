@@ -1,4 +1,6 @@
 {
+  "Protect your admin account": "ปกป้องบัญชีผู้ดูแลระบบ",
+  "Admins need two-factor sign-in. Set it up once to open the admin area.": "ผู้ดูแลระบบต้องใช้การเข้าสู่ระบบสองขั้นตอน ตั้งค่าเพียงครั้งเดียวเพื่อเข้าใช้งานส่วนผู้ดูแลระบบ",
   "Account closure could not be completed. Check your password and review outstanding tasks again.": "ปิดบัญชีไม่สำเร็จ ตรวจสอบรหัสผ่านและรายการค้างอีกครั้ง",
   "Password to close account": "รหัสผ่านสำหรับปิดบัญชี",
   "Password must contain at least 8 characters.": "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร",

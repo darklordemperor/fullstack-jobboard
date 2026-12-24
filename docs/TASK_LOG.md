@@ -3107,3 +3107,17 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Verification** — Browser tests open guest, candidate, employer and admin pages without a blocked script and show that an injected script does not run. API tests check the headers on success and error answers.
 
 **Follow-up** — Styles may still be written inline, because charts and progress bars need it.
+
+### 2026-12-25 · O06 · Two-factor sign-in for admins
+
+**Status** — Completed
+
+**Goal** — Make sure a leaked password alone never opens the admin area.
+
+**Changes** — An admin without two-factor sign-in sees only the setup screen, and the API refuses everything else with 403. After setup the admin area opens at once. `REQUIRE_ADMIN_TWO_FACTOR=false` turns the rule off for development and tests.
+
+**Files** — EnsureAdminTwoFactor.php, TwoFactorAuthentication.php, UserResource.php, config/auth.php, DashboardRoleGuard.tsx, TwoFactorSettings.tsx
+
+**Verification** — API tests try every admin route before and after setup. A browser test shows the setup screen in place of the dashboard.
+
+**Follow-up** — The demo admin is asked to set it up too. Add `REQUIRE_ADMIN_TWO_FACTOR=false` to `backend/.env.docker` to avoid that on a development computer.
