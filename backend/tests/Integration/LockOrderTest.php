@@ -84,6 +84,16 @@ test('account closure locks applications before the candidate', function () {
     expect(responseStatus($process))->toBe(200)->and($application->applicant->refresh()->closed_at)->not->toBeNull();
 });
 
+test('employer account closure locks applications before the listing and the employer', function (string $table) {
+    $application = JobApplication::factory()->status(JobApplicationStatus::Rejected)->create();
+    $listing = $application->jobListing;
+    $process = apiProcess('employer/account-closure', 'POST', $listing->employer, ['password' => 'password', 'confirmed' => true]);
+
+    expectLockedBefore($process, 'job_applications', $application->id, $table, $table === 'users' ? $listing->employer_id : $listing->id);
+
+    expect(responseStatus($process))->toBe(200)->and($listing->employer->refresh()->closed_at)->not->toBeNull();
+})->with(['job_listings', 'users']);
+
 test('a team member write locks the application before the workspace owner', function () {
     $application = JobApplication::factory()->status(JobApplicationStatus::Submitted)->create();
     $owner = $application->jobListing->employer;

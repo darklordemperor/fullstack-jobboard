@@ -10,7 +10,6 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 
 final class EloquentCandidateAccountClosure implements CandidateAccountClosure
 {
@@ -50,32 +49,19 @@ final class EloquentCandidateAccountClosure implements CandidateAccountClosure
                 'resume_path' => null, 'resume_original_name' => null, 'resume_mime_type' => null, 'resume_size' => null,
             ]);
             DB::table('application_messages')->where('author_id', $candidate)->update([
-                'author_id' => null, 'author_name' => 'Closed account', 'body' => 'Message removed',
+                'author_id' => null, 'author_name' => ClosedAccount::NAME, 'body' => 'Message removed',
             ]);
             DB::table('application_message_reads')->where('user_id', $candidate)->delete();
             DB::table('career_profiles')->where('jobseeker_id', $candidate)->delete();
             DB::table('saved_job_listings')->where('user_id', $candidate)->delete();
             DB::table('saved_job_searches')->where('user_id', $candidate)->delete();
             DB::table('dismissed_recommendations')->where('user_id', $candidate)->delete();
-            DB::table('deadline_deliveries')->where('user_id', $candidate)->delete();
-            DB::table('notification_deferrals')->where('user_id', $candidate)->delete();
             DB::table('recent_views')->where('user_id', $candidate)->delete();
             $this->drafts($candidate)->delete();
             $this->resumes($candidate)->delete();
-            $user->notifications()->delete();
             DB::table('talent_memberships')->where('candidate_id', $candidate)->delete();
-            DB::table('planning_preferences')->where('user_id', $candidate)->delete();
             DB::table('application_goals')->where('user_id', $candidate)->delete();
-            $user->tokens()->delete();
-            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
-            if (config('session.driver') === 'database') {
-                DB::connection(config('session.connection'))->table(config('session.table'))->where('user_id', $candidate)->delete();
-            }
-            $user->forceFill([
-                'track_recent' => false, 'closed_at' => now(), 'suspended_at' => now(), 'name' => 'Closed account',
-                'email' => Str::uuid().'@closed.invalid', 'password' => Str::random(64),
-                'remember_token' => null, 'email_verified_at' => null,
-            ])->save();
+            ClosedAccount::erase($user);
 
             return 'closed';
         }, 3);

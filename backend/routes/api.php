@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\CandidatePlanningController;
 use App\Http\Controllers\Api\CareerProfileController;
 use App\Http\Controllers\Api\CompanyProfileController;
 use App\Http\Controllers\Api\DiscoveryController;
+use App\Http\Controllers\Api\EmployerAccountClosureController;
 use App\Http\Controllers\Api\EmployerJobListingController;
 use App\Http\Controllers\Api\HiringReportController;
 use App\Http\Controllers\Api\InterviewController;
@@ -132,6 +133,10 @@ Route::get('/jobseeker/account-export', CandidateDataExportController::class)
 Route::get('/jobseeker/account-closure', [CandidateAccountClosureController::class, 'show'])
     ->middleware('auth:sanctum');
 Route::post('/jobseeker/account-closure', [CandidateAccountClosureController::class, 'store'])
+    ->middleware(['auth:sanctum', 'throttle:5,1']);
+Route::get('/employer/account-closure', [EmployerAccountClosureController::class, 'show'])
+    ->middleware('auth:sanctum');
+Route::post('/employer/account-closure', [EmployerAccountClosureController::class, 'store'])
     ->middleware(['auth:sanctum', 'throttle:5,1']);
 
 Route::get('/job-listings', [JobListingController::class, 'index']);

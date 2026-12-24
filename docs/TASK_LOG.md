@@ -3135,3 +3135,22 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Verification** — API tests cover other accounts, expired sessions and the current device. A browser test signs out a second browser, which then has to sign in again.
 
 **Follow-up** — The page shows the network address without a place name, because a lookup would send it to another company.
+
+### 2026-12-25 · O09 · Employer account closure
+
+**Status** — Completed
+
+**Goal** — Let employers leave without abandoning applicants or keeping personal data.
+
+**Changes** — Employers can close their account in Account settings, after a summary, their password and a confirmation.
+
+- Closing waits until every applicant has an answer and every new hire has finished onboarding.
+- Published jobs close, the team loses access, and work in other teams is handed back.
+- Applicants keep their applications and messages. They see the company name, not the person's name.
+- Private notes, interview feedback, templates, the talent pool and the company profile are deleted.
+
+**Files** — EloquentEmployerAccountClosure.php, ClosedAccount.php, EmployerAccountClosureController.php, AccountClosure.tsx, openapi.json
+
+**Verification** — Five API tests cover the conditions, the deleted and kept data, and another team's work. The lock order test passed on MySQL. A browser test closes a new employer account and cannot sign in again.
+
+**Follow-up** — The list of what stays and what goes follows the existing rules for candidates. The owner should confirm it, with legal advice before real use.

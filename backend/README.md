@@ -231,6 +231,8 @@ Account registration and email changes enqueue a verification message. Request a
 | GET | `/api/v1/me` | Backward-compatible alias using the same use case and resource |
 | GET | `/api/v1/jobseeker/account-closure` | Preview outstanding applications, onboarding tasks, and resume copies |
 | POST | `/api/v1/jobseeker/account-closure` | Close a candidate account after password confirmation |
+| GET | `/api/v1/employer/account-closure` | Preview open applications, onboarding tasks, published jobs, and team access |
+| POST | `/api/v1/employer/account-closure` | Close an employer account after password confirmation |
 
 For browser-based SPA authentication, request the Sanctum CSRF cookie first:
 
@@ -262,6 +264,15 @@ The list needs `SESSION_DRIVER=database`. It returns a hash in place of the real
 ### Closing an account
 
 Account closure requires a jobseeker session, the current password, and explicit confirmation. Finish or withdraw open applications and complete outstanding onboarding tasks first. On success, existing sessions and credentials lose access. The system removes candidate-authored application content and profile details and preserves hiring outcomes. The scheduler purges queued private resume files every five minutes after checking for remaining references.
+An employer account closes under the same conditions. No applicant may be waiting for an answer and no new hire may have open onboarding tasks.
+
+| On closing | What happens |
+| --- | --- |
+| Published jobs | Closed. Drafts without applicants are deleted |
+| Team | Members and invitations are removed. Work assigned to the employer in another team goes back to that team |
+| Applicants | Keep their application, its status, and the messages they received, under the company name |
+| Private notes, interview feedback, templates, talent pool | Deleted |
+| Person | Name, email, sign-ins, two-factor setup, and company profile are removed. The email address can register again |
 
 ## Administration Endpoints
 

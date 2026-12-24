@@ -14,7 +14,7 @@ Started 24 December 2026 · Sign-in protection, backups, sharing and an installa
 | 6 | O06 | Require two-factor sign-in for admins | Complete |
 | 7 | O07 | A page that lists where you are signed in and ends other sessions | Complete |
 | 8 | O08 | Automatic daily backups with cleanup and a test restore | Planned |
-| 9 | O09 | Employer account closure | Planned |
+| 9 | O09 | Employer account closure | Complete |
 | 10 | O10 | Installable phone app with notifications | Planned |
 
 **On hold** — Deploy to a real server. This needs a server, a domain and email settings.

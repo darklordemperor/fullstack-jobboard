@@ -12,7 +12,7 @@ import { BulkApplicantStage } from "@/features/applications/presentation/compone
 import { ApplicationMessages } from "@/features/applications/presentation/components/ApplicationMessages";
 import { CandidateActions } from "@/features/applications/presentation/components/CandidateActions";
 import { OnboardingChecklist } from "@/features/applications/presentation/components/OnboardingChecklist";
-import { CandidateAccountClosure } from "@/features/auth/presentation/components/CandidateAccountClosure";
+import { AccountClosure } from "@/features/auth/presentation/components/AccountClosure";
 import { applicationAssignments, listJobseekerApplications, updateJobApplicationStatus } from "@/features/applications/composition/applicationDependencies";
 import type { JobApplication } from "@/features/applications/domain/entities/JobApplication";
 import { listCandidateInterviews } from "@/features/interviews/composition/interviewDependencies";
@@ -339,7 +339,7 @@ it("keeps a candidate signed in after a rejected closure and hides confirmation 
     .mockResolvedValueOnce({ data: { data: { openApplications: 0, incompleteOnboarding: 0, resumeCopies: 2 } } })
     .mockResolvedValueOnce({ data: null });
   const post = vi.spyOn(apiClient, "post").mockRejectedValueOnce(new Error("Incorrect password"));
-  render(<CandidateAccountClosure />);
+  render(<AccountClosure role="jobseeker" />);
   const review = screen.getByRole("button", { name: "Review account closure" });
   fireEvent.click(review);
   await screen.findByRole("alert");
@@ -355,6 +355,28 @@ it("keeps a candidate signed in after a rejected closure and hides confirmation 
   expect(password.value).toBe("");
   expect(get).toHaveBeenLastCalledWith("/sanctum/csrf-cookie");
   expect(post).toHaveBeenCalledWith("/api/v1/jobseeker/account-closure", { password: "mistyped-password", confirmed: true });
+});
+
+it("tells an employer what closing the account changes before asking for a password", async () => {
+  const open = { openApplications: 2, incompleteOnboarding: 0, publishedListings: 3, teamMembers: 4, assignedElsewhere: 1 };
+  const get = vi.spyOn(apiClient, "get")
+    .mockResolvedValueOnce({ data: { data: open } })
+    .mockResolvedValueOnce({ data: { data: { ...open, openApplications: 0 } } })
+    .mockResolvedValueOnce({ data: null });
+  const post = vi.spyOn(apiClient, "post").mockRejectedValueOnce(new Error("Incorrect password"));
+  render(<AccountClosure role="employer" />);
+  const review = screen.getByRole("button", { name: "Review account closure" });
+  fireEvent.click(review);
+  await screen.findByText(/Published jobs to close 3 · Team members who lose access 4 · Applications to hand back to other teams 1/);
+  expect(screen.queryByLabelText("Password to close account")).toBeNull();
+  fireEvent.click(review);
+  fireEvent.change(await screen.findByLabelText("Password to close account"), { target: { value: "mistyped-password" } });
+  expect(screen.getByText(/Applicants keep their application history/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(screen.getByRole("button", { name: "Close employer account" }));
+  await screen.findByRole("alert");
+  expect(get).toHaveBeenNthCalledWith(1, "/api/v1/employer/account-closure");
+  expect(post).toHaveBeenCalledWith("/api/v1/employer/account-closure", { password: "mistyped-password", confirmed: true });
 });
 
 it("shows overdue and upcoming onboarding tasks while allowing only the responsible candidate to complete one", async () => {

@@ -4699,6 +4699,21 @@
         }
       }
     },
+    "/employer/account-closure": {
+      "get": {
+        "tags": ["Job Applications"], "operationId": "previewEmployerAccountClosure",
+        "responses": { "200": { "description": "Outstanding work and what closing changes", "content": { "application/json": { "schema": {
+          "type": "object", "required": ["data"], "properties": { "data": { "type": "object", "required": ["openApplications", "incompleteOnboarding", "publishedListings", "teamMembers", "assignedElsewhere"], "properties": {
+            "openApplications": { "type": "integer" }, "incompleteOnboarding": { "type": "integer" }, "publishedListings": { "type": "integer" }, "teamMembers": { "type": "integer" }, "assignedElsewhere": { "type": "integer" }
+          } } }
+        } } } } }
+      },
+      "post": {
+        "tags": ["Job Applications"], "operationId": "closeEmployerAccount",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["password", "confirmed"], "properties": { "password": { "type": "string", "format": "password" }, "confirmed": { "type": "boolean" } } } } } },
+        "responses": { "200": { "description": "Account closed" }, "409": { "description": "Outstanding applications or onboarding" }, "422": { "description": "Invalid confirmation or password" } }
+      }
+    },
     "/jobseeker/account-closure": {
       "get": {
         "tags": ["Job Applications"], "operationId": "previewCandidateAccountClosure",
