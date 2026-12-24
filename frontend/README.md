@@ -412,11 +412,11 @@ Run the isolated browser workflow from the repository root:
 bash scripts/test-e2e.sh
 ```
 
-The Playwright suite covers role entry and responsive layouts, candidate applications, applicant pipelines, interview scheduling, offers, onboarding, delegated recruiting, and moderation. The E2E stack runs Next.js, Laravel, and Mailpit with an isolated SQLite database. Results are written under `frontend/playwright-report/` and `frontend/test-results/`, with traces, screenshots, and video retained for failures.
+The Playwright suite covers role entry and responsive layouts, candidate applications, applicant pipelines, interview scheduling, offers, onboarding, delegated recruiting, and moderation. The E2E stack runs Next.js, Laravel, and Mailpit with an isolated SQLite database. The report is written to `frontend/playwright-report/`, with traces, screenshots, and video for failures.
 
 The applicant loading and offer tests verify that summary cards use placeholders until counts arrive and that a withdrawn offer refreshes on the candidate's application detail page after a stale response attempt. In the [direct-scheduling journey](e2e/continuous-hire.spec.ts), the candidate views the offer in English and Thai before accepting it. Both dashboards then show the candidate as hired.
 
-Playwright and its Docker image are pinned to `1.64.1`; keep those versions aligned when upgrading.
+Playwright and its Docker image are pinned to `1.66.1`; keep those versions aligned when upgrading.
 
 CI fails the production dependency audit on low or higher severity. A separate audit includes build and test dependencies and fails on high or critical findings. Lower-severity development findings appear in the audit output.
 

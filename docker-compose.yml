@@ -205,9 +205,10 @@ services:
       PLAYWRIGHT_BASE_URL: http://frontend-e2e:3000
       MAILPIT_URL: http://mailpit-e2e:8025
       CI: "true"
+    # The report holds the pictures, videos and traces of failed tests. Chromium cannot
+    # save downloads into a folder shared from Windows, so test-results stays inside.
     volumes:
       - ./frontend/playwright-report:/app/playwright-report
-      - ./frontend/test-results:/app/test-results
       - ./frontend/e2e/__screenshots__:/app/e2e/__screenshots__
     depends_on:
       frontend-e2e:
@@ -218,7 +219,7 @@ services:
   mailpit-e2e:
     profiles:
       - e2e
-    image: axllent/mailpit:v1.35.0
+    image: axllent/mailpit:v1.35.1
     networks:
       - job-board
 
@@ -242,7 +243,7 @@ services:
       - job-board
 
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     ports:
       - "6379:6379"
     volumes:
@@ -256,7 +257,7 @@ services:
       - job-board
 
   mailpit:
-    image: axllent/mailpit:v1.35.0
+    image: axllent/mailpit:v1.35.1
     ports:
       - "1025:1025"
       - "8025:8025"

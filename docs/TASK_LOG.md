@@ -3060,3 +3060,22 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Verification** — A unit test checks six public and five private addresses.
 
 **Follow-up** — Search engines choose to follow this file. Sign-in and permissions are what protect the pages.
+
+### 2026-12-25 · O03 · First dependency updates
+
+**Status** — Completed
+
+**Goal** — Bring in the updates that Dependabot proposed, without breaking the project.
+
+**Changes** — Next.js 16.5.3, React 19.3.1, Vitest 5, Playwright 1.66.1, form and chart packages, Laravel packages and GitHub actions are updated. Two proposals wait: MySQL 26.7, because a database upgrade cannot be undone, and Node 26. Dependabot no longer proposes major versions of these two images.
+
+- The development container crashed on start with the new Next.js, because it could not write `AGENTS.md`. The image no longer contains that file.
+- Browser tests on Windows could not save downloads with the new Chromium. The `test-results` folder now stays inside the container, and the report still holds every picture and video.
+- The new Chromium draws letters slightly differently, so six comparison pictures were refreshed. With the previous browser version the same site still matched the old pictures.
+- The accessibility check of the notification panel now looks at the panel only. It used to flag buttons that the panel covered.
+
+**Files** — package.json, composer.json, dependabot.yml, ci.yml, docker-compose.yml, .dockerignore, next.config.ts, Dockerfile.e2e, wcag-accessibility.spec.ts, role entry pictures
+
+**Verification** — Type check, lint, production build, `npm audit` and `composer audit` passed. The complete backend, frontend and browser runs are recorded with O10.
+
+**Follow-up** — `spatie/laravel-permission` appears to be unused. Removing it needs a decision by the owner.
