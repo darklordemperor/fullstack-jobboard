@@ -4,6 +4,7 @@ import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import {apiClient} from "@/infrastructure/http/apiClient";
 import {DeferredTimes} from "@/features/notifications/presentation/DeferredTimes";
+import { DeviceNotifications } from "@/features/notifications/presentation/components/DeviceNotifications";
 import Link from "next/link";
 import type { operations } from "@/infrastructure/http/generated/openapi";
 import { useEffect, useRef, useState } from "react";
@@ -208,6 +209,8 @@ export default function NotificationHistoryPage() {
           }}>{t("Try again")}</button>
         ) : <LoadingSkeleton label={t("Loading notification preferences…")} shape="rows" />}
       </section>
+
+      <DeviceNotifications />
 
       <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

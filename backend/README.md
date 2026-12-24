@@ -233,6 +233,8 @@ Account registration and email changes enqueue a verification message. Request a
 | POST | `/api/v1/jobseeker/account-closure` | Close a candidate account after password confirmation |
 | GET | `/api/v1/employer/account-closure` | Preview open applications, onboarding tasks, published jobs, and team access |
 | POST | `/api/v1/employer/account-closure` | Close an employer account after password confirmation |
+| GET | `/api/v1/notifications/push` | Return the key a browser needs, or null when push is off |
+| POST, DELETE | `/api/v1/notifications/push` | Turn notifications on or off for this device |
 
 For browser-based SPA authentication, request the Sanctum CSRF cookie first:
 
@@ -273,6 +275,20 @@ An employer account closes under the same conditions. No applicant may be waitin
 | Applicants | Keep their application, its status, and the messages they received, under the company name |
 | Private notes, interview feedback, templates, talent pool | Deleted |
 | Person | Name, email, sign-ins, two-factor setup, and company profile are removed. The email address can register again |
+
+### Notifications on phones and computers
+
+People can install the site as an app and turn on notifications for each device under **Notifications**. New in-app notifications then also appear there, with the same preferences and quiet hours.
+
+Create a key once and give it to the API and the queue worker. Without a key the option stays hidden.
+
+```bash
+php artisan push:key
+```
+
+- The push carries no text. The device reads the newest notification with its own sign-in, so Google, Apple, Mozilla, and Microsoft never see it.
+- The server only calls the push services of these four. A device that no longer exists is removed.
+- Browsers need HTTPS, except on `localhost`. On an iPhone or iPad the site must be on the Home Screen first.
 
 ## Administration Endpoints
 

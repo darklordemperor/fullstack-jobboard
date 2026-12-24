@@ -62,5 +62,13 @@
   "Closing the account signs you out, closes your published jobs, and ends your team's access. Your name, company profile, notes, and templates are deleted. Applicants keep their application history and messages.": "การปิดบัญชีจะนำคุณออกจากระบบ ปิดประกาศงานที่เผยแพร่อยู่ และยกเลิกสิทธิ์ของทีม ชื่อของคุณ โปรไฟล์บริษัท บันทึก และเทมเพลตจะถูกลบ ผู้สมัครยังคงมีประวัติการสมัครและข้อความ",
   "Published jobs to close": "ประกาศงานที่จะปิด",
   "Team members who lose access": "สมาชิกทีมที่จะเสียสิทธิ์เข้าถึง",
-  "Applications to hand back to other teams": "ใบสมัครที่จะส่งคืนให้ทีมอื่น"
+  "Applications to hand back to other teams": "ใบสมัครที่จะส่งคืนให้ทีมอื่น",
+  "Notifications on this device": "การแจ้งเตือนบนอุปกรณ์นี้",
+  "New in-app notifications also appear on this device, even when the site is closed.": "การแจ้งเตือนใหม่ในแอปจะแสดงบนอุปกรณ์นี้ด้วย แม้ปิดเว็บไซต์อยู่",
+  "Show new in-app notifications on this device, even when the site is closed.": "แสดงการแจ้งเตือนใหม่ในแอปบนอุปกรณ์นี้ แม้ปิดเว็บไซต์อยู่",
+  "Notifications are blocked for this site. Allow them in your browser settings, then reload this page.": "เว็บไซต์นี้ถูกบล็อกการแจ้งเตือน อนุญาตในการตั้งค่าเบราว์เซอร์ แล้วโหลดหน้านี้ใหม่",
+  "This browser cannot show notifications. On an iPhone or iPad, add this site to your Home Screen and open it from there.": "เบราว์เซอร์นี้แสดงการแจ้งเตือนไม่ได้ บน iPhone หรือ iPad ให้เพิ่มเว็บไซต์นี้ไปยังหน้าจอโฮม แล้วเปิดจากที่นั่น",
+  "Turn on for this device": "เปิดบนอุปกรณ์นี้",
+  "Turn off for this device": "ปิดบนอุปกรณ์นี้",
+  "Notifications on this device could not be changed. Try again.": "เปลี่ยนการแจ้งเตือนบนอุปกรณ์นี้ไม่ได้ โปรดลองอีกครั้ง"
 }

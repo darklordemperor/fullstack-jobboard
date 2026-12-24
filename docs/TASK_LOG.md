@@ -3154,3 +3154,17 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Verification** — Five API tests cover the conditions, the deleted and kept data, and another team's work. The lock order test passed on MySQL. A browser test closes a new employer account and cannot sign in again.
 
 **Follow-up** — The list of what stays and what goes follows the existing rules for candidates. The owner should confirm it, with legal advice before real use.
+
+### 2026-12-25 · O10 · Installable app with notifications
+
+**Status** — Completed
+
+**Goal** — Let people keep the site on their phone and hear about news when it is closed.
+
+**Changes** — Browsers offer to install the site, with its own icon and a page for when there is no connection. Under **Notifications**, each device can turn notifications on. They follow the existing preferences and quiet hours. The message itself carries no text, so the push services never see it. Signing out, ending a sign-in or changing the password turns them off for the account's devices. No new package was needed.
+
+**Files** — manifest.ts, sw.js, offline.html, OfflineSupport.tsx, DeviceNotifications.tsx, PushReminders.php, SendPushReminder.php, PushSubscriptionController.php, openapi.json
+
+**Verification** — API tests check the signature, the four allowed push services and removed devices. A browser test loads the offline page and shows a test push with the newest notification. A push through the real services of Google, Apple and Mozilla was not tried, because it needs a public HTTPS address.
+
+**Follow-up** — Notifications stay hidden until the server has `PUSH_PRIVATE_KEY`. `create-staging-settings.sh` now creates one. For an existing server, run `php artisan push:key`.

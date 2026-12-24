@@ -15,7 +15,7 @@ Started 24 December 2026 · Sign-in protection, backups, sharing and an installa
 | 7 | O07 | A page that lists where you are signed in and ends other sessions | Complete |
 | 8 | O08 | Automatic daily backups with cleanup and a test restore | Planned |
 | 9 | O09 | Employer account closure | Complete |
-| 10 | O10 | Installable phone app with notifications | Planned |
+| 10 | O10 | Installable phone app with notifications | Complete |
 
 **On hold** — Deploy to a real server. This needs a server, a domain and email settings.
 

@@ -2,6 +2,7 @@
 
 namespace App\Infrastructure\Auth;
 
+use App\Infrastructure\Notifications\PushReminders;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -48,12 +49,17 @@ final class UserSessions
             ->first(static fn (string $id): bool => hash_equals(self::publicId($id), $publicId));
 
         $ended = $id !== null && $this->table()->where('user_id', $userId)->where('id', $id)->delete() > 0;
+        if ($ended) {
+            PushReminders::forget($userId);
+        }
 
         return $ended;
     }
 
     public function endOthers(int $userId, string $currentId): int
     {
+        PushReminders::forget($userId);
+
         return $this->supported()
             ? $this->table()->where('user_id', $userId)->where('id', '!=', $currentId)->delete()
             : 0;

@@ -14,6 +14,8 @@ export default defineConfig({
   use: {
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3001",
     ...devices["Desktop Chrome"],
+    // Requests that a service worker answers skip page.route. Only the app test needs one.
+    serviceWorkers: "block",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "retain-on-failure",

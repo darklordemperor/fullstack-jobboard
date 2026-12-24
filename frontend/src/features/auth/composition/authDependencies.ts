@@ -4,6 +4,7 @@ import { LogoutUser } from "@/features/auth/application/use-cases/LogoutUser";
 import { RegisterUser } from "@/features/auth/application/use-cases/RegisterUser";
 import { UpdateProfile } from "@/features/auth/application/use-cases/UpdateProfile";
 import { LaravelAuthRepository } from "@/features/auth/infrastructure/http/LaravelAuthRepository";
+import { turnOffDeviceNotifications } from "@/features/notifications/infrastructure/browser/deviceNotifications";
 
 const authRepository = new LaravelAuthRepository();
 
@@ -12,7 +13,7 @@ export const authUseCases = {
   registerUser: new RegisterUser(authRepository),
   getCurrentUser: new GetCurrentUser(authRepository),
   updateProfile: new UpdateProfile(authRepository),
-  logoutUser: new LogoutUser(authRepository),
+  logoutUser: new LogoutUser(authRepository, turnOffDeviceNotifications),
 };
 
 export const accountSecurity = {

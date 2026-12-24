@@ -36,6 +36,7 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OnboardingTemplateController;
 use App\Http\Controllers\Api\OpenApiController;
 use App\Http\Controllers\Api\PlanningPreferencesController;
+use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\RecruiterAvailabilityController;
 use App\Http\Controllers\Api\RecruiterFilterController;
 use App\Http\Controllers\Api\RecruiterFollowUpController;
@@ -86,6 +87,9 @@ Route::prefix('admin/job-listing-reports')->middleware('auth:sanctum')->group(fu
 
 Route::prefix('notifications')->middleware('auth:sanctum')->group(function (): void {
     Route::match(['get', 'put'], '/preferences', [NotificationController::class, 'preferences']);
+    Route::get('/push', [PushSubscriptionController::class, 'show']);
+    Route::post('/push', [PushSubscriptionController::class, 'store'])->middleware('throttle:30,1');
+    Route::delete('/push', [PushSubscriptionController::class, 'destroy'])->middleware('throttle:30,1');
     Route::get('/', [NotificationController::class, 'index']);
     Route::patch('/{notification}/read', [NotificationController::class, 'markAsRead']);
     Route::post('/read-all', [NotificationController::class, 'markAllAsRead']);

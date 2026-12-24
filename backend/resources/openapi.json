@@ -3628,6 +3628,44 @@
         }
       }
     },
+    "/notifications/push": {
+      "get": {
+        "tags": ["Notifications"],
+        "summary": "Read the key that a browser needs to receive notifications",
+        "operationId": "getPushSettings",
+        "security": [{ "sanctumSession": [] }],
+        "responses": {
+          "200": { "description": "The key, or null when the server has none", "content": { "application/json": { "schema": { "type": "object", "required": ["data"], "properties": { "data": { "type": "object", "required": ["publicKey"], "properties": { "publicKey": { "type": ["string", "null"] } } } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" }
+        }
+      },
+      "post": {
+        "tags": ["Notifications"],
+        "summary": "Send new notifications to this device",
+        "operationId": "turnOnPushNotifications",
+        "security": [{ "sanctumSession": [] }, { "xsrfToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["endpoint"], "properties": { "endpoint": { "type": "string", "format": "uri", "maxLength": 2048 } } } } } },
+        "responses": {
+          "200": { "$ref": "#/components/responses/EmptyOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "delete": {
+        "tags": ["Notifications"],
+        "summary": "Stop sending notifications to this device",
+        "operationId": "turnOffPushNotifications",
+        "security": [{ "sanctumSession": [] }, { "xsrfToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["endpoint"], "properties": { "endpoint": { "type": "string", "format": "uri", "maxLength": 2048 } } } } } },
+        "responses": {
+          "200": { "$ref": "#/components/responses/EmptyOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
     "/notifications/read-all": {
       "post": {
         "tags": ["Notifications"],
