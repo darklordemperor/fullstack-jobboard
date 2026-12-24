@@ -3184,3 +3184,18 @@ The staging website now also knows its public address. Shared links and the site
 **Verification** — A test restored a deleted row with Thai text, refused a damaged copy and a wrong password, and kept other files in the folder. `practise-release.sh` deletes every account during a practice release and brings them back from a backup. The restore steps in the backend README were followed on that release, including a private file.
 
 **Follow-up** — Copies on the same server do not survive the loss of that server. The owner has to choose a second place for them.
+
+### 2026-12-25 · Batch O · Final checks
+
+**Status** — Completed
+
+| Check | Result |
+| --- | --- |
+| Backend on SQLite | 357 passed, 1 skipped |
+| Backend on PostgreSQL | 354 passed, 4 skipped |
+| Lock order and races on MySQL | 17 passed |
+| Frontend | 1,045 passed, 94.6% of lines covered |
+| Chromium | 79 passed, 1 skipped. The skipped test needs a staging site |
+| Firefox and WebKit | 4 passed in each |
+| Practice release | Passed, with backup, data loss, restore, update and both rollbacks |
+| Formatting, lint, types, workflow check, `npm audit` | Passed |
