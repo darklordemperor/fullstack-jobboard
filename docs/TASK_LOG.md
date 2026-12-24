@@ -3079,3 +3079,17 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Verification** — Type check, lint, production build, `npm audit` and `composer audit` passed. The complete backend, frontend and browser runs are recorded with O10.
 
 **Follow-up** — `spatie/laravel-permission` appears to be unused. Removing it needs a decision by the owner.
+
+### 2026-12-25 · O04 · Share a job
+
+**Status** — Completed
+
+**Goal** — Let people send a job to a friend, with a picture in the chat.
+
+**Changes** — Job pages have a **Share this job** button. Phones open their own share menu, and other browsers copy the link. Chats show a picture with the job title and company, in English or Thai. The server draws it with fonts stored in the project, so nothing is fetched from other sites.
+
+**Files** — ShareJobButton.tsx, opengraph-image.tsx, sharePictureText.ts, build-preview-font.py, frontend/assets, both job pages
+
+**Verification** — Unit tests cover sharing, copying and Thai letters with stacked marks. A browser test copies the link, opens it as a guest and loads the picture.
+
+**Follow-up** — `JOB_BOARD_SITE_URL` must hold the public address, or chats cannot load the picture.

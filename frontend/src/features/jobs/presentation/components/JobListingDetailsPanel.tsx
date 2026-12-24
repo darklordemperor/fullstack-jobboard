@@ -11,11 +11,12 @@ interface JobListingDetailsPanelProps {
     publishedAt: string | null;
   };
   bookmark?: ReactNode;
+  share?: ReactNode;
   report?: ReactNode;
   children: ReactNode;
 }
 
-export function JobListingDetailsPanel({ language = "en", jobListing, bookmark, report, children }: JobListingDetailsPanelProps) {
+export function JobListingDetailsPanel({ language = "en", jobListing, bookmark, share, report, children }: JobListingDetailsPanelProps) {
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -71,6 +72,7 @@ export function JobListingDetailsPanel({ language = "en", jobListing, bookmark, 
         </p>
 
         {bookmark}
+        {share}
 
         <dl className="mt-6 space-y-4 border-t border-slate-100 pt-6 text-sm">
           <div>

@@ -25,6 +25,7 @@ import {recordView} from "@/features/jobs/presentation/components/RecentViews";
 import { getJobListing } from "@/features/jobs/composition/jobDependencies";
 import type { JobListingDetails } from "@/features/jobs/domain/entities/JobListing";
 import { JobListingDetailsPanel } from "@/features/jobs/presentation/components/JobListingDetailsPanel";
+import { ShareJobButton } from "@/features/jobs/presentation/components/ShareJobButton";
 import { ReportJobListingForm } from "@/features/jobs/presentation/components/ReportJobListingForm";
 import { useSavedJobsStore } from "@/features/jobs/presentation/store/savedJobsStore";
 import { readApplicationCampaign } from "@/features/jobs/presentation/applicationCampaign";
@@ -138,6 +139,7 @@ function JobListingDetails() {
             language={language}
             jobListing={jobListing}
             report={<ReportJobListingForm key={jobListing.id} listingId={jobListing.id} />}
+            share={<ShareJobButton key={jobListing.id} listingId={jobListing.id} title={jobListing.title} />}
             bookmark={
               <button
                 type="button"
