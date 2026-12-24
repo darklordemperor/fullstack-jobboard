@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -184,11 +185,7 @@ export function AdminAuditLogPanel({ refreshVersion = 0, fullPage = false }: { r
           {error}
         </div>
       ) : loading && !page ? (
-        <div className="space-y-2 p-5" aria-label={t("Loading admin audit history")}>
-          {[1, 2, 3].map((row) => (
-            <div key={row} className="h-12 animate-pulse rounded bg-slate-100" />
-          ))}
-        </div>
+        <LoadingSkeleton label={t("Loading admin audit history")} shape="rows" className="p-5" />
       ) : page?.items.length === 0 ? (
         <p className="px-5 py-12 text-center text-sm font-medium text-slate-500">
           {t("No admin actions match the selected filters.")}

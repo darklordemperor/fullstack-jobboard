@@ -1,4 +1,5 @@
 "use client";
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { FollowUps } from "@/features/employer/presentation/FollowUps";
 import { FilterPresets } from "@/features/employer/presentation/FilterPresets";
 
@@ -92,7 +93,7 @@ export default function RecruiterWorkdayPage() {
       <Link href="/employer/jobs" className="text-sm font-semibold text-emerald-800 underline">{t("Back to job listings")}</Link>
       <h1 className="text-2xl font-bold">{t("Recruiter workday")}</h1>
       {error && <p role="alert">{t("The recruiting workday could not be loaded.")}</p>}
-      {!data && !error && <p role="status">{t("Loading today’s work…")}</p>}
+      {!data && !error && <LoadingSkeleton label={t("Loading today’s work…")} shape="cards" />}
       {data && <>
         <p className="text-sm text-slate-600"><time dateTime={data.date}>{new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-GB", { dateStyle: "long", timeZone: "Asia/Bangkok" }).format(new Date(data.date))}</time> · {t("Bangkok time")}</p>
         {data.overdueFilters && <SlaAnalytics {...data.overdueFilters}/>}

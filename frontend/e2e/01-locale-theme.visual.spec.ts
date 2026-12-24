@@ -14,6 +14,10 @@ async function checkLayout(page: Page, name: string) {
   await test.info().attach(name, { body: await page.screenshot({ animations: "disabled", style: "nextjs-portal {display:none}" }), contentType: "image/png" });
 }
 
+function loadedFonts(page: Page) {
+  return page.evaluate(() => [...document.fonts].filter((font) => font.status === "loaded").map((font) => font.family.replaceAll('"', "")));
+}
+
 for (const [role, path, english, thai] of roles) {
   test(`${role} language, theme and responsive layout`, async ({ page }) => {
     test.setTimeout(150000);
@@ -29,7 +33,10 @@ for (const [role, path, english, thai] of roles) {
         if (await language.innerText() !== locale.toUpperCase()) await language.click();
         await expect(language).toHaveText(locale.toUpperCase());
         await expect(page.locator("html")).toHaveAttribute("lang", locale);
-        await expect(page.getByRole("heading", { name: locale === "en" ? english : thai, exact: true })).toBeVisible();
+        const heading = page.getByRole("heading", { name: locale === "en" ? english : thai, exact: true });
+        await expect(heading).toBeVisible();
+        await expect.poll(() => loadedFonts(page)).toContain(locale === "en" ? "Geist" : "Noto Sans Thai");
+        await expect(heading).toHaveCSS("font-family", /^"?Geist"?,.*"?Noto Sans Thai"?/);
         for (const theme of ["light", "dark"]) {
           await picker.selectOption(theme);
           await expect(page.locator("html")).toHaveCSS("color-scheme", theme);

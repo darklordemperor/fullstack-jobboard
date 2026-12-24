@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -128,7 +129,7 @@ export default function RecruitingTeamPage() {
           ))}
         </section>
         {!workspace && <OnboardingTemplateEditor />}
-        {team === null && !loadFailed ? <p role="status">{t("Loading recruiting team…")}</p> : null}
+        {team === null && !loadFailed ? <LoadingSkeleton label={t("Loading recruiting team…")} shape="rows" /> : null}
         {loadFailed ? (
           <div className={panelClass}>
             <p role="alert">{t("The recruiting team could not be loaded.")}</p>

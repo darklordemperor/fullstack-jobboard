@@ -151,6 +151,32 @@ final class EloquentJobApplicationRepository implements JobApplicationRepository
         });
     }
 
+    public function assignRecruiters(array $recruiters, int $employerId, int $actorId, string $reason): bool
+    {
+        return DB::transaction(function () use ($recruiters, $employerId, $actorId, $reason): bool {
+            $at = now('UTC')->format('Y-m-d H:i:s.u');
+            foreach (array_chunk($recruiters, 500, true) as $chunk) {
+                $current = JobApplicationModel::query()->whereKey(array_keys($chunk))
+                    ->whereHas('jobListing', fn (Builder $query) => $query->where('employer_id', $employerId))
+                    ->orderBy('id')->lockForUpdate()->pluck('assigned_recruiter_id', 'id');
+                if ($current->count() !== count($chunk)) {
+                    return false;
+                }
+
+                $changed = array_filter($chunk, fn (int $recruiter, int $id): bool => $current[$id] !== $recruiter, ARRAY_FILTER_USE_BOTH);
+                DB::table('application_assignments')->insert(array_map(fn (int $id, int $recruiter): array => [
+                    'application_id' => $id, 'actor_id' => $actorId, 'from_id' => $current[$id], 'to_id' => $recruiter, 'assigned_at' => $at, 'reason' => $reason,
+                ], array_keys($changed), $changed));
+                foreach (array_unique($changed) as $recruiter) {
+                    JobApplicationModel::query()->whereKey(array_keys($changed, $recruiter, true))
+                        ->update(['assigned_recruiter_id' => $recruiter, 'assigned_by_id' => $actorId]);
+                }
+            }
+
+            return true;
+        });
+    }
+
     public function searchByApplicant(
         int $applicantId,
         ?JobApplicationStatus $status,

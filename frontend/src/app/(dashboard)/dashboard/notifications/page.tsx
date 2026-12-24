@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import {apiClient} from "@/infrastructure/http/apiClient";
 import {DeferredTimes} from "@/features/notifications/presentation/DeferredTimes";
@@ -205,7 +206,7 @@ export default function NotificationHistoryPage() {
             setPreferencesError("");
             setPreferencesReload((value) => value + 1);
           }}>{t("Try again")}</button>
-        ) : <p role="status" className="text-sm">{t("Loading notification preferences…")}</p>}
+        ) : <LoadingSkeleton label={t("Loading notification preferences…")} shape="rows" />}
       </section>
 
       <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
@@ -231,7 +232,7 @@ export default function NotificationHistoryPage() {
             <button type="button" className={control} onClick={() => loadPage(page)}>{t("Try again")}</button>
           </div>
         )}
-        {!result && !historyError && <p role="status" className="text-sm">{t("Loading notifications…")}</p>}
+        {!result && !historyError && <LoadingSkeleton label={t("Loading notifications…")} shape="rows" />}
         {result?.items.length === 0 && <p className="text-sm text-slate-600">{t("No notifications match this filter.")}</p>}
         <ul className="divide-y divide-slate-200">
           {result?.items.map((notice) => (

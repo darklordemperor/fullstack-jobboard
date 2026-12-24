@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
 import { useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,11 +14,13 @@ import { careerProfiles, manageJobApplicationDraft, manageSavedResumes } from "@
 import { emptyCareerProfile, hasCareerInformation } from "@/features/applications/domain/entities/CareerProfile";
 import type { JobApplicationDraft } from "@/features/applications/domain/entities/JobApplicationDraft";
 import type { SavedResume } from "@/features/applications/domain/entities/SavedResume";
+import { actionFocus } from "@/features/applications/presentation/actionFocus";
 import { toResumeUpload, validateResumeFile } from "@/features/applications/presentation/resumeUpload";
 import type { ScreeningQuestion } from "@/features/jobs/domain/entities/ScreeningQuestion";
-import { CareerProfileDetails } from "./CareerProfileDetails";
+import { ApplicationResumeField } from "./ApplicationResumeField";
+import { ApplicationReviewStep, type ApplicationReview } from "./ApplicationReviewStep";
 import { CareerProfileSelection } from "./CareerProfileSelection";
-import { ScreeningAnswers } from "./ScreeningAnswers";
+import { ScreeningQuestionFields } from "./ScreeningQuestionFields";
 import {
   jobApplicationSchema,
   type JobApplicationFormValues,
@@ -31,9 +34,7 @@ interface JobApplicationFormProps {
   onSubmit: (values: SubmitJobApplicationInput) => Promise<void>;
 }
 
-const actionFocus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700";
 const draftConflictMessage = "This draft changed in another tab. Load the latest draft to continue.";
-type ApplicationReview = JobApplicationFormValues & Pick<SubmitJobApplicationInput, "careerProfile" | "screeningVersion" | "screeningAnswers">;
 type RequestErrorText = { message: string; fallback?: Parameters<typeof jobSearchText>[2] };
 
 function applicationRequestMessage(error: JobApplicationRequestError) {
@@ -191,6 +192,15 @@ export function JobApplicationForm({
     if (fileInput.current) fileInput.current.value = "";
   }
 
+  function chooseResumeFile(file: File | null) {
+    setResume(file);
+    setResumeError(file ? validateResumeFile(file) : null);
+    if (file) {
+      setRemoveSavedResume(false);
+      setSavedResumeId(null);
+    }
+  }
+
   function reloadDraft() {
     clearSelectedResume();
     setSavedResumeId(null);
@@ -336,7 +346,7 @@ export function JobApplicationForm({
     }
   }
 
-  if (loadingDraft) return <p role="status" className="text-sm text-slate-600">{jobSearchText(language, "Loading application draft…")}</p>;
+  if (loadingDraft) return <LoadingSkeleton label={jobSearchText(language, "Loading application draft…")} shape="form" />;
   if (draftLoadFailed) return (
     <div className="space-y-2">
       <p role="alert" className="text-sm text-rose-800">{jobSearchText(language, "Your application draft could not be loaded.")}</p>
@@ -382,62 +392,26 @@ export function JobApplicationForm({
             ) : null}
           </div>
 
-          <fieldset disabled={draftAction === "autosaving"} className="min-w-0">
-            <label htmlFor={`${fieldId}-resume`} className="text-sm font-bold text-slate-800">{jobSearchText(language, "Resume PDF")}</label>
-            <input
-              ref={fileInput}
-              id={`${fieldId}-resume`}
-              type="file"
-              accept=".pdf,application/pdf"
-              aria-invalid={Boolean(resumeError)}
-              aria-describedby={`${fieldId}-resume-help${resumeError ? ` ${fieldId}-resume-error` : ""}`}
-              onChange={(event) => {
-                const file = event.target.files?.[0] ?? null;
-                setResume(file);
-                setResumeError(file ? validateResumeFile(file) : null);
-                if (file) {
-                  setRemoveSavedResume(false);
-                  setSavedResumeId(null);
-                }
-              }}
-              className="mt-2 block min-h-11 w-full min-w-0 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-semibold file:text-slate-700"
-            />
-            <span id={`${fieldId}-resume-help`} className="mt-1 block text-xs text-slate-500">{jobSearchText(language, "Optional, PDF only, maximum 5 MB")}</span>
-            {resumeError ? <span id={`${fieldId}-resume-error`} className="mt-1 block text-sm text-rose-600">{jobSearchText(language, resumeError, "Check your resume and try again.")}</span> : null}
-            {resumeLibrary.length > 0 ? (
-              <div className="mt-3">
-                <label htmlFor={`${fieldId}-library`} className="text-sm font-semibold text-slate-800">{jobSearchText(language, "Choose a saved resume")}</label>
-                <select
-                  id={`${fieldId}-library`}
-                  className="mt-2 min-h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
-                  value={savedResumeId ?? ""}
-                  onChange={(event) => {
-                    const id = event.target.value;
-                    setSavedResumeId(id ? Number(id) : null);
-                    if (id) clearSelectedResume();
-                  }}
-                >
-                  <option value="">{jobSearchText(language, "Choose from your library")}</option>
-                  {resumeLibrary.map((item) => {
-                    const blocked = item.scanStatus && item.scanStatus !== "legacy" && item.scanStatus !== "clean";
-                    return <option key={item.id} value={item.id} disabled={Boolean(blocked)}>
-                      {item.originalName}{blocked ? ` · ${jobSearchText(language, "Unavailable for submission")}` : ""}
-                    </option>;
-                  })}
-                </select>
-              </div>
-            ) : null}
-            {resumeName ? (
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                {!resume && !savedResume ? <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{jobSearchText(language, "Saved resume")} · {resumeName}</span> : null}
-                <button type="button" className={`font-bold text-rose-800 underline ${actionFocus}`} onClick={() => {
-                  clearSelectedResume();
-                  setSavedResumeId(null);
-                  setRemoveSavedResume(Boolean(draft?.resume));
-                }}>{jobSearchText(language, "Remove resume")}</button>
-              </div>
-            ) : null}
-          </fieldset>
+          <ApplicationResumeField
+            fieldId={fieldId}
+            fileInput={fileInput}
+            disabled={draftAction === "autosaving"}
+            error={resumeError}
+            library={resumeLibrary}
+            savedResumeId={savedResumeId}
+            resumeName={resumeName}
+            isDraftResume={!resume && !savedResume}
+            onChooseFile={chooseResumeFile}
+            onChooseSaved={(id) => {
+              setSavedResumeId(id);
+              if (id) clearSelectedResume();
+            }}
+            onRemove={() => {
+              clearSelectedResume();
+              setSavedResumeId(null);
+              setRemoveSavedResume(Boolean(draft?.resume));
+            }}
+          />
 
           {hasCareerInformation(careerProfile) || hasCareerInformation(selectedCareer) ? (
             <CareerProfileSelection language={language} profile={careerProfile} selected={selectedCareer} onChange={setSelectedCareer} />
@@ -447,29 +421,12 @@ export function JobApplicationForm({
             <p className="text-sm text-amber-900">{jobSearchText(language, "The screening questions changed after this draft was saved. Review the current questions before submitting.")}</p>
           ) : null}
           {screeningQuestions.length > 0 ? (
-            <fieldset className="space-y-3 rounded-lg border border-slate-200 p-3">
-              <legend className="px-1 text-sm font-bold">{jobSearchText(language, "Answer screening questions")}</legend>
-              {screeningQuestions.map((question, index) => (
-                <label key={index} className="block text-sm font-semibold [overflow-wrap:anywhere]">
-                  {question.prompt} <span className="font-normal text-slate-600">({question.required ? jobSearchText(language, "required") : jobSearchText(language, "optional")})</span>
-                  <textarea
-                    id={`${fieldId}-question-${index}`}
-                    aria-required={question.required}
-                    rows={3}
-                    maxLength={1000}
-                    value={screeningAnswers[index] ?? ""}
-                    onChange={(event) => {
-                      const answer = event.target.value;
-                      setDraftAnswers({
-                        version: screeningVersion,
-                        values: screeningQuestions.map((_, answerIndex) => answerIndex === index ? answer : screeningAnswers[answerIndex] ?? null),
-                      });
-                    }}
-                    className={`mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-normal ${actionFocus}`}
-                  />
-                </label>
-              ))}
-            </fieldset>
+            <ScreeningQuestionFields
+              fieldId={fieldId}
+              questions={screeningQuestions}
+              answers={screeningAnswers}
+              onChange={(values) => setDraftAnswers({ version: screeningVersion, values })}
+            />
           ) : null}
           <button type="submit" disabled={needsScreeningRefresh || draftConflict || draftAction !== null} className={`w-full rounded-md bg-emerald-700 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60 ${actionFocus}`}>
             {jobSearchText(language, "Review application")}
@@ -489,31 +446,19 @@ export function JobApplicationForm({
         </fieldset>
 
         {review ? (
-          <section aria-labelledby={`${fieldId}-review`} className="space-y-3">
-            <h3 ref={reviewHeading} tabIndex={-1} id={`${fieldId}-review`} className="font-bold">{jobSearchText(language, "Review your application")}</h3>
-            <p className="max-h-60 overflow-auto whitespace-pre-wrap rounded-md border border-slate-200 bg-slate-50 p-3 text-sm [overflow-wrap:anywhere]">{review.coverLetter}</p>
-            <p className="text-sm [overflow-wrap:anywhere]"><strong>{jobSearchText(language, "Resume")}</strong> · {resumeName ?? jobSearchText(language, "No file attached")}</p>
-            {review.careerProfile ? (
-              <div className="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3">
-                <h4 className="text-sm font-bold">{jobSearchText(language, "Career information to share")}</h4>
-                <CareerProfileDetails language={language} profile={review.careerProfile} />
-              </div>
-            ) : null}
-            {review.screeningAnswers && screeningQuestions.length > 0 ? (
-              <div className="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3">
-                <h4 className="text-sm font-bold">{jobSearchText(language, "Screening answers to submit")}</h4>
-                <ScreeningAnswers language={language} responses={screeningQuestions.map((question, index) => ({ ...question, answer: review.screeningAnswers?.[index] ?? null }))} />
-              </div>
-            ) : null}
-            <button type="submit" disabled={isSubmitting} className={`w-full rounded-md bg-emerald-700 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60 ${actionFocus}`}>
-              {isSubmitting ? jobSearchText(language, "Submitting…") : jobSearchText(language, "Submit application")}
-            </button>
-            <button type="button" disabled={isSubmitting} className={`text-sm font-bold text-emerald-800 underline ${actionFocus}`} onClick={() => {
+          <ApplicationReviewStep
+            fieldId={fieldId}
+            headingRef={reviewHeading}
+            review={review}
+            resumeName={resumeName}
+            questions={screeningQuestions}
+            isSubmitting={isSubmitting}
+            onEdit={() => {
               setRequestError(null);
               setReview(null);
               requestAnimationFrame(() => setFocus("coverLetter"));
-            }}>{jobSearchText(language, "Edit application")}</button>
-          </section>
+            }}
+          />
         ) : null}
       </form>
 

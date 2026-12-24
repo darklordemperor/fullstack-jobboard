@@ -3,9 +3,11 @@ import type { UserRole } from "@/features/auth/domain/entities/User";
 export interface LoginCredentials {
   email: string;
   password: string;
+  /** Authenticator or recovery code, when the account asks for one. */
+  twoFactorCode?: string;
 }
 
-export interface RegisterUserData extends LoginCredentials {
+export interface RegisterUserData extends Omit<LoginCredentials, "twoFactorCode"> {
   locale?: "en" | "th";
   name: string;
   passwordConfirmation: string;

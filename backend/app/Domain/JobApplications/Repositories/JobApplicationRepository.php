@@ -38,6 +38,13 @@ interface JobApplicationRepository
 
     public function assignRecruiter(int $applicationId, int $employerId, int $actorId, ?int $recruiterId, string $reason = 'manual'): bool;
 
+    /**
+     * Assigns many applications with a few queries. The caller must already hold their locks and have checked the recruiters.
+     *
+     * @param  array<int, int>  $recruiters  recruiter ID by application ID
+     */
+    public function assignRecruiters(array $recruiters, int $employerId, int $actorId, string $reason): bool;
+
     public function searchByApplicant(
         int $applicantId,
         ?JobApplicationStatus $status,

@@ -1,5 +1,6 @@
 <?php
 
+use App\Infrastructure\Monitoring\SlackAlertHandler;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -81,12 +82,16 @@ return [
         ],
 
         'slack' => [
-            'driver' => 'slack',
-            'url' => env('LOG_SLACK_WEBHOOK_URL'),
-            'username' => env('LOG_SLACK_USERNAME', env('APP_NAME', 'Laravel')),
-            'emoji' => env('LOG_SLACK_EMOJI', ':boom:'),
+            'driver' => 'monolog',
+            'handler' => SlackAlertHandler::class,
+            'handler_with' => [
+                'webhookUrl' => env('LOG_SLACK_WEBHOOK_URL'),
+                'username' => env('LOG_SLACK_USERNAME', env('APP_NAME', 'Laravel')),
+                'iconEmoji' => env('LOG_SLACK_EMOJI', ':boom:'),
+                'includeContextAndExtra' => true,
+            ],
             'level' => env('LOG_SLACK_LEVEL', env('LOG_LEVEL', 'critical')),
-            'replace_placeholders' => true,
+            'processors' => [PsrLogMessageProcessor::class],
         ],
 
         'papertrail' => [

@@ -218,12 +218,12 @@ services:
   mailpit-e2e:
     profiles:
       - e2e
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.35.0
     networks:
       - job-board
 
   mysql:
-    image: mysql:8.0
+    image: mysql:8.4
     ports:
       - "3306:3306"
     environment:
@@ -256,7 +256,7 @@ services:
       - job-board
 
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.35.0
     ports:
       - "1025:1025"
       - "8025:8025"

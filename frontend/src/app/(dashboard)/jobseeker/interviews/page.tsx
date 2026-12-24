@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -182,9 +183,7 @@ function CandidateInterviews() {
 
         <section aria-live="polite" className="mt-6 space-y-4">
           {isLoading
-            ? [1, 2].map((item) => (
-                <div key={item} className="h-64 animate-pulse rounded-xl bg-white shadow-sm" />
-              ))
+            ? <LoadingSkeleton label={t("Loading interviews…")} shape="cards" count={2} />
             : null}
           {!isLoading && result?.items.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useState } from "react";
 import { InterviewScorecard } from "./InterviewScorecard";
@@ -57,7 +58,8 @@ export function InterviewFeedbackPanel({ interviewId }: { interviewId: number })
     }}>
       <summary className="cursor-pointer font-semibold text-emerald-800">{t("Private interview feedback")}</summary>
       <div className="mt-3 space-y-4">
-        {loading && <p role="status" className="text-sm">{t("Loading feedback…")}</p>}
+        {loading && !history && <LoadingSkeleton label={t("Loading feedback…")} shape="rows" count={2} />}
+        {loading && history && <p role="status" className="text-sm">{t("Loading feedback…")}</p>}
         {notice && <p role="status" className="text-sm text-emerald-800">{t(notice)}</p>}
         {error && <p role="alert" className="text-sm text-rose-800">{t(error)}</p>}
         {!history && error && <button type="button" className={button} onClick={() => void load(1, true)}>{t("Try again")}</button>}

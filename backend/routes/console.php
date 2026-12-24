@@ -6,6 +6,7 @@ use App\Application\JobListings\UseCases\CloseExpiredJobListings;
 use App\Application\JobListings\UseCases\SendSavedJobSearchDigests;
 use App\Domain\Admin\Enums\MonitoredScheduledTask;
 use App\Domain\Admin\Repositories\OperationsRepository;
+use App\Infrastructure\Auth\TwoFactorAuthentication;
 use App\Infrastructure\Persistence\Eloquent\AssignmentEscalation;
 use App\Infrastructure\Persistence\Eloquent\CandidateProgress;
 use App\Infrastructure\Persistence\Eloquent\DeadlineReminders;
@@ -16,11 +17,13 @@ use App\Infrastructure\Persistence\Eloquent\TalentInvitations;
 use App\Infrastructure\Queue\StagingQueueProbe;
 use App\Infrastructure\Storage\ClamAvScanner;
 use App\Infrastructure\Storage\PrivateFileScans;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Str;
 use Psr\Clock\ClockInterface;
@@ -114,6 +117,47 @@ Artisan::command('jobs:deadline-reminders', function (DeadlineReminders $reminde
     ]);
 });
 Schedule::command('jobs:deadline-reminders')->everyFiveMinutes()->withoutOverlapping(15);
+
+Artisan::command('auth:reset-two-factor {email}', function (TwoFactorAuthentication $twoFactor): int {
+    $user = User::query()->firstWhere('email', Str::lower(trim((string) $this->argument('email'))));
+    if ($user === null || ! $twoFactor->disable($user->id)) {
+        $this->error('No account with that email uses two-factor sign-in.');
+
+        return 1;
+    }
+    Log::warning('Two-factor sign-in was reset from the command line.', ['user_id' => $user->id]);
+    $this->info('Two-factor sign-in is off for this account. The password still works.');
+
+    return 0;
+})->purpose('Turn off two-factor sign-in for someone who lost their phone and recovery codes');
+
+// A new staging database has no accounts, so the release check could not sign in.
+Artisan::command('staging:ensure-candidate', function (): int {
+    if (! app()->environment('staging')) {
+        $this->error('This command requires the staging environment.');
+
+        return 1;
+    }
+    $email = (string) getenv('STAGING_CANDIDATE_EMAIL');
+    $password = (string) getenv('STAGING_CANDIDATE_PASSWORD');
+    if (! filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 12) {
+        $this->error('Set STAGING_CANDIDATE_EMAIL, and STAGING_CANDIDATE_PASSWORD with at least 12 characters.');
+
+        return 1;
+    }
+    $candidate = User::query()->firstWhere('email', $email);
+    if ($candidate === null) {
+        $candidate = new User(['name' => 'Release check', 'email' => $email, 'password' => $password, 'role' => 'jobseeker']);
+        $candidate->forceFill(['email_verified_at' => now()])->save();
+        $this->info('Created the staging candidate.');
+    } elseif ($candidate->role !== 'jobseeker') {
+        $this->error('The staging candidate email belongs to another type of account.');
+
+        return 1;
+    }
+
+    return 0;
+})->purpose('Create the account that release checks sign in with, when it is missing');
 
 Artisan::command('staging:verify-background', function (): int {
     if (! app()->environment('staging')) {

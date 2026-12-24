@@ -15,6 +15,13 @@ beforeEach(function () {
     $this->artisan('migrate')->assertSuccessful();
 });
 
+// These rows are committed, so on MySQL and PostgreSQL they would reach the next test.
+afterEach(function () {
+    foreach (['cache', 'recruiting_team_activity', 'users'] as $table) {
+        DB::table($table)->delete();
+    }
+});
+
 function failingWorkspaceWrite(int $failures, string $message, int &$runs): void
 {
     Route::post('/api/v1/workspace-retry', function () use ($failures, $message, &$runs) {

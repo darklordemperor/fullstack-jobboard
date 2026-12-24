@@ -25,7 +25,8 @@ export function useAuth(options: UseAuthOptions = {}) {
   }, [autoLoad, loadUser, status]);
 
   const login = useCallback(
-    (email: string, password: string) => loginWithStore({ email, password }),
+    (email: string, password: string, twoFactorCode?: string) =>
+      loginWithStore({ email, password, ...(twoFactorCode ? { twoFactorCode } : {}) }),
     [loginWithStore],
   );
 

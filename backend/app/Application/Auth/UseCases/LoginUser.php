@@ -4,9 +4,11 @@ namespace App\Application\Auth\UseCases;
 
 use App\Application\Auth\Contracts\AuthSession;
 use App\Application\Auth\Contracts\PasswordHasher;
+use App\Application\Auth\Contracts\TwoFactorVerifier;
 use App\Application\Auth\DTOs\LoginData;
 use App\Application\Auth\Exceptions\AccountSuspended;
 use App\Application\Auth\Exceptions\InvalidCredentials;
+use App\Application\Auth\Exceptions\TwoFactorCodeRejected;
 use App\Domain\Auth\Entities\User;
 use App\Domain\Auth\Repositories\UserRepository;
 use App\Domain\Auth\ValueObjects\Email;
@@ -17,6 +19,7 @@ final readonly class LoginUser
         private UserRepository $users,
         private PasswordHasher $passwordHasher,
         private AuthSession $authSession,
+        private TwoFactorVerifier $twoFactor,
     ) {}
 
     public function execute(LoginData $data): User
@@ -29,6 +32,15 @@ final readonly class LoginUser
 
         if ($user->isSuspended()) {
             throw new AccountSuspended;
+        }
+
+        if ($this->twoFactor->isEnabled($user->id)) {
+            if ($data->twoFactorCode === null) {
+                throw TwoFactorCodeRejected::missing();
+            }
+            if (! $this->twoFactor->verify($user->id, $data->twoFactorCode)) {
+                throw TwoFactorCodeRejected::invalid();
+            }
         }
 
         $this->authSession->login($user->id);

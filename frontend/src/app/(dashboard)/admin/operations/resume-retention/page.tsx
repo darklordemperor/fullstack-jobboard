@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -53,7 +54,7 @@ export default function ResumeRetentionPage() {
       <h1 className="text-2xl font-bold">{t("Resume retention")}</h1>
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert" className="text-sm text-rose-800">{error}</p>}
-      {!data && !error && <p role="status">{t("Loading retention preview…")}</p>}
+      {!data && !error && <LoadingSkeleton label={t("Loading retention preview…")} shape="rows" />}
       {data && <>
         <p className="text-sm">{t("Review submitted resumes for applications closed more than")} {data.days} {t("days ago. Cutoff")} <time dateTime={data.cutoff}>{new Date(data.cutoff).toLocaleString()}</time>.</p>
         <section aria-labelledby="eligible-resumes" className="rounded-lg border border-slate-200 bg-white p-4">

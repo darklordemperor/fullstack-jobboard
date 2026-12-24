@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -66,7 +67,7 @@ export function RecruitingRounds({ id, canStart }: { id: number; canStart: boole
     <section aria-label={t("Recruiting rounds")} className="mt-5 space-y-3 rounded-xl border border-slate-200 bg-white p-4">
       <h2 className="text-lg font-bold">{t("Recruiting rounds")}</h2>
       {error && <p role="alert" className="text-sm text-rose-800">{error}</p>}
-      {!rounds && !error && <p role="status">{t("Loading recruiting rounds…")}</p>}
+      {!rounds && !error && <LoadingSkeleton label={t("Loading recruiting rounds…")} shape="rows" />}
       <ol className="space-y-2">
         {rounds?.map((round, index) => (
           <li key={round.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">

@@ -34,4 +34,7 @@ interface RecruitingTeamRepository
     public function revoke(int $ownerId, int $membershipId, DateTimeImmutable $at): void;
 
     public function record(int $ownerId, int $actorId, string $actorName, string $action, ?int $subjectId, DateTimeImmutable $at): void;
+
+    /** @param  array<int, string>  $actions  action by subject ID */
+    public function recordMany(int $ownerId, int $actorId, string $actorName, array $actions, DateTimeImmutable $at): void;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { apiClient } from "@/infrastructure/http/apiClient";
@@ -80,7 +81,7 @@ export default function ModerationTriagePage() {
         <button type="submit" className={field}>{t("Apply filters")}</button>
       </form>
       {feedback && <p role={feedback.error ? "alert" : "status"}>{t(feedback.text)}</p>}
-      {!queue && !feedback && <p role="status">{t("Loading…")}</p>}
+      {!queue && !feedback && <LoadingSkeleton label={t("Loading…")} shape="rows" />}
       {queue && queue.items.length === 0 && <p>{t("No cases match these filters.")}</p>}
       <ul className="space-y-3">{queue?.items.map((item) => {
         const key = `${item.kind}/${item.id}`;

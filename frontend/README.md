@@ -251,8 +251,8 @@ It runs:
 
 - `laravel-api`: PHP 8.4-FPM + Nginx on port `8000`
 - `queue-worker`: Laravel Redis queue worker for application lifecycle notifications
-- `nextjs-app`: Node 20 on port `3000`
-- `mysql`: MySQL 8.0 with persistent volume
+- `nextjs-app`: Node 24 on port `3000`
+- `mysql`: MySQL 8.4 with persistent volume
 - `redis`: Redis 7 for cache and queues
 - `mailpit`: email testing, UI on port `8025`
 

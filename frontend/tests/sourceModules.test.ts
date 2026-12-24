@@ -6,6 +6,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/font/google", () => ({
   Geist: ({ variable }: { variable: string }) => ({ variable }),
   Geist_Mono: ({ variable }: { variable: string }) => ({ variable }),
+  Noto_Sans_Thai: ({ variable }: { variable: string }) => ({ variable }),
 }));
 
 const modules = import.meta.glob<Record<string, unknown>>([

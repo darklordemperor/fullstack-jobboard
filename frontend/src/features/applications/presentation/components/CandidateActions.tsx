@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { listJobseekerApplications } from "@/features/applications/composition/applicationDependencies";
@@ -68,7 +69,7 @@ export function CandidateActions({ revision }: { revision: number }) {
   return (
     <section aria-labelledby="candidate-actions" className="mt-6 rounded-lg border border-slate-200 bg-white p-4">
       <h2 id="candidate-actions" className="font-bold">{t("Action required")}</h2>
-      {!current ? <p role="status" className="mt-2 text-sm text-slate-600">{t("Loading pending actions…")}</p> : null}
+      {!current ? <LoadingSkeleton label={t("Loading pending actions…")} shape="rows" count={2} className="mt-2" /> : null}
       {current?.actions === null ? <p role="alert" className="mt-2 text-sm text-rose-800">{t("Pending actions could not be loaded.")}</p> : null}
       {current?.actions?.length === 0 ? <p className="mt-2 text-sm text-slate-600">{t("You have no pending actions.")}</p> : null}
       {current?.actions?.length ? (

@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\ApplicationMessageController;
 use App\Http\Controllers\Api\Auth\AccountSecurityController;
 use App\Http\Controllers\Api\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Api\Auth\RegisteredUserController;
+use App\Http\Controllers\Api\Auth\TwoFactorController;
 use App\Http\Controllers\Api\CandidateAccountClosureController;
 use App\Http\Controllers\Api\CandidateDataExportController;
 use App\Http\Controllers\Api\CandidatePlanningController;
@@ -17,13 +18,16 @@ use App\Http\Controllers\Api\CareerProfileController;
 use App\Http\Controllers\Api\CompanyProfileController;
 use App\Http\Controllers\Api\DiscoveryController;
 use App\Http\Controllers\Api\EmployerJobListingController;
+use App\Http\Controllers\Api\HiringReportController;
 use App\Http\Controllers\Api\InterviewController;
 use App\Http\Controllers\Api\InterviewFeedbackController;
 use App\Http\Controllers\Api\InterviewScorecardController;
 use App\Http\Controllers\Api\JobApplicationController;
+use App\Http\Controllers\Api\JobApplicationDraftController;
 use App\Http\Controllers\Api\JobListingController;
 use App\Http\Controllers\Api\JobListingReportController;
 use App\Http\Controllers\Api\JobListingTemplateController;
+use App\Http\Controllers\Api\JobOfferController;
 use App\Http\Controllers\Api\ModerationAppealController;
 use App\Http\Controllers\Api\ModerationTriageController;
 use App\Http\Controllers\Api\NotificationController;
@@ -105,6 +109,12 @@ Route::prefix('auth')->group(function (): void {
         Route::patch('/profile', [AuthenticatedSessionController::class, 'update']);
         Route::patch('/language', [AuthenticatedSessionController::class, 'updateLanguage']);
         Route::post('/logout', [AuthenticatedSessionController::class, 'destroy']);
+        Route::get('/two-factor', [TwoFactorController::class, 'show']);
+        Route::middleware('throttle:10,1')->group(function (): void {
+            Route::post('/two-factor', [TwoFactorController::class, 'prepare']);
+            Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm']);
+            Route::delete('/two-factor', [TwoFactorController::class, 'destroy']);
+        });
         Route::post('/email-verification', [AccountSecurityController::class, 'resend'])
             ->middleware('throttle:3,1');
     });
@@ -133,9 +143,9 @@ Route::post('/job-listings/{jobListing}/applications', [JobApplicationController
     ->middleware(['auth:sanctum', EnsureEmailIsVerified::class])
     ->whereNumber('jobListing');
 Route::prefix('job-listings/{jobListing}/application-draft')->middleware('auth:sanctum')->group(function (): void {
-    Route::get('/', [JobApplicationController::class, 'showDraft'])->whereNumber('jobListing');
-    Route::post('/', [JobApplicationController::class, 'storeDraft'])->middleware(EnsureEmailIsVerified::class)->whereNumber('jobListing');
-    Route::delete('/', [JobApplicationController::class, 'destroyDraft'])->whereNumber('jobListing');
+    Route::get('/', [JobApplicationDraftController::class, 'showDraft'])->whereNumber('jobListing');
+    Route::post('/', [JobApplicationDraftController::class, 'storeDraft'])->middleware(EnsureEmailIsVerified::class)->whereNumber('jobListing');
+    Route::delete('/', [JobApplicationDraftController::class, 'destroyDraft'])->whereNumber('jobListing');
 });
 Route::post('/job-listings/{jobListing}/reports', JobListingReportController::class)
     ->middleware(['auth:sanctum', 'throttle:10,1'])
@@ -145,7 +155,7 @@ Route::get('/job-applications/{jobApplication}', [JobApplicationController::clas
 Route::get('/job-applications/{jobApplication}/resume', [JobApplicationController::class, 'resume'])
     ->middleware(['auth:sanctum', RecruitingWorkspaceAccess::class.':applications'])
     ->whereNumber('jobApplication');
-Route::get('/job-applications/{jobApplication}/offers', [JobApplicationController::class, 'offerHistory'])
+Route::get('/job-applications/{jobApplication}/offers', [JobOfferController::class, 'offerHistory'])
     ->middleware(['auth:sanctum', RecruitingWorkspaceAccess::class.':applications'])->whereNumber('jobApplication');
 
 Route::get('/job-applications/{jobApplication}/times', [RecruitingApplicationController::class, 'times'])->middleware(['auth:sanctum', RecruitingWorkspaceAccess::class.':applications'])->whereNumber(['jobApplication']);
@@ -200,7 +210,7 @@ Route::prefix('jobseeker/applications')->middleware('auth:sanctum')->group(funct
     Route::get('/', [JobApplicationController::class, 'jobseekerIndex']);
     Route::patch('/{jobApplication}/withdraw', [JobApplicationController::class, 'withdraw'])
         ->whereNumber('jobApplication');
-    Route::patch('/{jobApplication}/offers/{offer}', [JobApplicationController::class, 'respondToOffer'])
+    Route::patch('/{jobApplication}/offers/{offer}', [JobOfferController::class, 'respondToOffer'])
         ->whereNumber('jobApplication')->where('offer', '[a-f0-9]{32}');
 });
 
@@ -282,12 +292,12 @@ Route::prefix('employer/job-listings')->middleware('auth:sanctum')->group(functi
         Route::delete('/templates/{template}', [JobListingTemplateController::class, 'destroy'])->whereNumber('template');
         Route::put('/{jobListing}/template', [JobListingTemplateController::class, 'store'])->whereNumber('jobListing');
     });
-    Route::get('/hiring-report', [JobApplicationController::class, 'workspaceHiringFunnel'])->middleware(RecruitingWorkspaceAccess::class.':applications');
+    Route::get('/hiring-report', [HiringReportController::class, 'workspaceHiringFunnel'])->middleware(RecruitingWorkspaceAccess::class.':applications');
     Route::get('/', [EmployerJobListingController::class, 'index'])->middleware(RecruitingWorkspaceAccess::class.':view');
     Route::get('/{jobListing}', [EmployerJobListingController::class, 'show'])->middleware(RecruitingWorkspaceAccess::class.':view')->whereNumber('jobListing');
     Route::get('/{jobListing}/applications', [JobApplicationController::class, 'index'])->middleware(RecruitingWorkspaceAccess::class.':applications')->whereNumber('jobListing');
     Route::get('/{jobListing}/comparison', [JobApplicationController::class, 'compare'])->middleware(RecruitingWorkspaceAccess::class.':applications')->whereNumber('jobListing');
-    Route::get('/{jobListing}/hiring-report', [JobApplicationController::class, 'hiringFunnel'])->middleware(RecruitingWorkspaceAccess::class.':applications')->whereNumber('jobListing');
+    Route::get('/{jobListing}/hiring-report', [HiringReportController::class, 'hiringFunnel'])->middleware(RecruitingWorkspaceAccess::class.':applications')->whereNumber('jobListing');
     Route::post('/', [EmployerJobListingController::class, 'store'])->middleware(RecruitingWorkspaceAccess::class.':listings');
     Route::put('/{jobListing}', [EmployerJobListingController::class, 'update'])->middleware(RecruitingWorkspaceAccess::class.':listings')->whereNumber('jobListing');
     Route::post('/{jobListing}/duplicate', [EmployerJobListingController::class, 'duplicate'])->middleware(RecruitingWorkspaceAccess::class.':listings')->whereNumber('jobListing');
@@ -322,9 +332,9 @@ Route::middleware(['auth:sanctum', RecruitingWorkspaceAccess::class.':applicatio
         ->whereNumber('jobApplication');
     Route::post('/employer/applications/{jobApplication}/notes', [RecruiterNoteController::class, 'storeRecruiterNote'])
         ->whereNumber('jobApplication');
-    Route::post('/employer/applications/{jobApplication}/offers', [JobApplicationController::class, 'sendOffer'])
+    Route::post('/employer/applications/{jobApplication}/offers', [JobOfferController::class, 'sendOffer'])
         ->whereNumber('jobApplication');
-    Route::patch('/employer/applications/{jobApplication}/offers/{offer}/revoke', [JobApplicationController::class, 'revokeOffer'])
+    Route::patch('/employer/applications/{jobApplication}/offers/{offer}/revoke', [JobOfferController::class, 'revokeOffer'])
         ->whereNumber('jobApplication')->where('offer', '[a-f0-9]{32}');
     Route::post('/employer/applications/{jobApplication}/interviews', [InterviewController::class, 'store'])
         ->whereNumber('jobApplication');

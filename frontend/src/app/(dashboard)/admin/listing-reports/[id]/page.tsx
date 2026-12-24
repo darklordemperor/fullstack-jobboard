@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -105,7 +106,8 @@ function ListingReportDetail({ reportId }: { reportId: number }) {
     <main className="min-h-screen bg-slate-50 px-5 py-8 text-slate-950 sm:px-8">
       <div className="mx-auto max-w-5xl space-y-5">
         <Link href="/admin/listing-reports" className="text-sm font-bold text-emerald-800 hover:underline">{t("← Back to listing reports")}</Link>
-        {loading ? <p role="status" className={sectionClass}>{t("Loading report…")}</p> : null}
+        {loading && !data ? <LoadingSkeleton label={t("Loading report…")} shape="form" /> : null}
+        {loading && data ? <p role="status" className={sectionClass}>{t("Loading report…")}</p> : null}
         {notice ? <p role="status" className="rounded-lg bg-emerald-50 p-4 font-semibold text-emerald-900">{notice}</p> : null}
         {reviewError ? <p role="alert" className="rounded-lg bg-rose-50 p-4 text-rose-900">{reviewError}</p> : null}
         {!loading && loadError ? (

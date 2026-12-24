@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { PrivateFileScanStatus } from "@/features/applications/presentation/components/PrivateFileScanStatus";
 
 import { jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
@@ -32,7 +33,7 @@ import { CampaignEvent } from "@/features/jobs/presentation/components/CampaignE
 export default function JobListingDetailsPage() {
   const language = useJobSearchLanguage();
   return (
-    <Suspense fallback={<p role="status" className="p-8 text-slate-600">{jobSearchText(language, "Loading job details…")}</p>}>
+    <Suspense fallback={<LoadingSkeleton label={jobSearchText(language, "Loading job details…")} shape="form" className="p-8" />}>
       <JobListingDetails />
     </Suspense>
   );
@@ -120,11 +121,7 @@ function JobListingDetails() {
         </Link>
 
         {isLoading ? (
-          <div className="mt-6 animate-pulse space-y-5 rounded-xl border border-slate-200 bg-white p-7 shadow-sm">
-            <div className="h-8 w-2/3 rounded bg-slate-200" />
-            <div className="h-5 w-1/3 rounded bg-slate-100" />
-            <div className="h-36 rounded bg-slate-100" />
-          </div>
+          <LoadingSkeleton label={jobSearchText(language, "Loading job details…")} shape="cards" count={1} className="mt-6" />
         ) : error || !jobListing ? (
           <section className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-10 text-center">
             <h1 className="text-2xl font-bold text-rose-950">{jobSearchText(language, "Job listing unavailable")}</h1>

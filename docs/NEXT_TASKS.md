@@ -1,12 +1,33 @@
 # JobBoard backlog
 
+## Batch N
+
+Started 23 December 2026 · Release safety, current runtimes and interface polish. Ordered from smallest to largest. See the [task log](TASK_LOG.md) for progress.
+
+| Order | Task | Scope | Status |
+| --- | --- | --- | --- |
+| 1 | N01 | Review and merge pull request 1 | Complete · `f96b54a` |
+| 2 | N02 | Show Geist for English and Noto Sans Thai for Thai on every page | Complete |
+| 3 | N03 | Automate dependency updates and pin Docker images that use `latest` | Complete |
+| 4 | N04 | Run the backend suite on PostgreSQL in CI | Complete |
+| 5 | N05 | Send test coverage to SonarCloud | Ready · owner setup needed |
+| 6 | N06 | Move from Node 20 and MySQL 8.0 to supported versions | Complete |
+| 7 | N07 | Prove error alerts are delivered, using a local stand-in for Slack | Complete |
+| 8 | N08 | Apply workload plans in batches instead of one application at a time | Complete |
+| 9 | N09 | One shared set of loading skeletons, used on every page that loads data | Complete |
+| 10 | N10 | Split the largest pages and controllers | Complete |
+| 11 | N11 | Practise the full release on a PC and in CI, including automatic rollback | Complete |
+| 12 | N12 | Two-factor sign-in for admins and employers | Complete |
+
+**On hold** — Deploy to a real server. This needs a server, a domain and email settings. N11 prepares everything else.
+
 ## Batch M
 
 Started 23 December 2026 · Reliability, structure and release readiness. See the [task log](TASK_LOG.md) for progress.
 
 | Phase | Task | Scope | Status |
 | --- | --- | --- | --- |
-| 1 | M01 | Push the branch and get hosted CI passing | Complete · SonarCloud gate open |
+| 1 | M01 | Push the branch and get hosted CI passing | Complete |
 | 1 | M02 | Take user and application locks in one order across account closure and interviews | Complete · `a35c293` |
 | 1 | M03 | Prevent duplicate recruiter notes with a client key | Complete · `6862069` |
 | 2 | M04 | Detect lazy loading outside production, bound list query counts and batch workload queries | Complete · `61e627a` |

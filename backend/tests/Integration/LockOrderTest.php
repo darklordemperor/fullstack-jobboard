@@ -128,7 +128,6 @@ test('a submission locks accounts in id order', function () {
 });
 
 test('a scheduled reassignment locks applications before the owner', function () {
-    $this->travelTo(now('Asia/Bangkok')->setTime(12, 0));
     $application = JobApplication::factory()->status(JobApplicationStatus::Submitted)->create();
     $owner = $application->jobListing->employer;
     $application->forceFill(['assigned_recruiter_id' => teamMember($owner)->id])->save();

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { applicationMessages } from "../../infrastructure/http/LaravelApplicationMessageRepository";
@@ -51,7 +52,7 @@ export function ConversationInbox({
           />{" "}
           {t("Unread only")}
         </label>
-        {result?.key !== key && <p role="status">{t("Loading messages…")}</p>}
+        {result?.key !== key && <LoadingSkeleton label={t("Loading messages…")} shape="rows" />}
         {result?.key === key && !data && (
           <button onClick={() => setRetry(retry + 1)}>{t("Retry")}</button>
         )}

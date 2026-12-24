@@ -69,7 +69,7 @@ try {
         } finally { Pop-Location }
     } else {
         Invoke-Checked docker (@('run', '--rm') + $coverageMounts + @(
-            'node:20.20.2-alpine', 'sh', '-ec', 'tar -xf /snapshot.tar && cd frontend &&
+            'node:24.24.0-alpine', 'sh', '-ec', 'tar -xf /snapshot.tar && cd frontend &&
                 npm ci && npm run test:coverage &&
                 cp coverage/lcov.info /quality/frontend-lcov.raw.info &&
                 cp coverage/coverage-summary.json /quality/'))

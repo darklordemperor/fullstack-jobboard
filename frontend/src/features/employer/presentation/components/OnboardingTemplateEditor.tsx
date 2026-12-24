@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { onboardingTemplate, type OnboardingTemplateTask } from "@/features/employer/infrastructure/http/LaravelOnboardingTemplateRepository";
@@ -54,7 +55,7 @@ export function OnboardingTemplateEditor() {
     <section aria-labelledby="onboarding-template-title" className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
       <h2 id="onboarding-template-title" className="text-lg font-bold">{t("Onboarding template")}</h2>
       <p className="text-sm text-slate-600">{t("These tasks apply to job offers accepted after you save the template.")}</p>
-      {!rows && !loadError && <p role="status">{t("Loading onboarding template…")}</p>}
+      {!rows && !loadError && <LoadingSkeleton label={t("Loading onboarding template…")} shape="rows" />}
       {loadError && <div className="space-y-2">
         <p role="alert">{t("The onboarding template could not be loaded.")}</p>
         <button type="button" className={buttonClass} onClick={() => { setLoadError(false); setRetry((value) => value + 1); }}>{t("Try again")}</button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
@@ -68,7 +69,7 @@ export default function JobListingTemplatesPage() {
       <Link href="/employer/jobs/new" className="font-semibold text-emerald-800 underline">{t("Back to create listing")}</Link>
       <h1 className="text-2xl font-bold">{t("Manage job listing templates")}</h1>
       {error && <p role="alert" className="text-sm text-rose-800">{error}</p>}
-      {!items && !error && <p role="status">{t("Loading templates…")}</p>}
+      {!items && !error && <LoadingSkeleton label={t("Loading templates…")} shape="rows" />}
       {items?.length === 0 && <p>{t("Save a template from an existing listing preview.")}</p>}
       <ul className="divide-y divide-slate-200">
         {items?.map((item) => (

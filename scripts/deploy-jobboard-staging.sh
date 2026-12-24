@@ -7,6 +7,7 @@ cd "$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 : "${STAGING_URL:?Set the staging frontend URL.}"
 : "${STAGING_CANDIDATE_EMAIL:?Set the synthetic staging candidate.}"
 : "${STAGING_CANDIDATE_PASSWORD:?Set the synthetic staging candidate password.}"
+export STAGING_SETTINGS_FILE STAGING_CANDIDATE_EMAIL STAGING_CANDIDATE_PASSWORD
 [[ -r "$STAGING_SETTINGS_FILE" ]]
 [[ -d "$STAGING_STATE_DIR" ]]
 umask 077
@@ -24,7 +25,13 @@ compose() {
 activate() {
   immutable "$1" && immutable "$2" || return 1
   export STAGING_BACKEND_IMAGE="$1" STAGING_FRONTEND_IMAGE="$2"
-  compose pull && compose up -d --wait --wait-timeout 240
+  compose pull && compose up -d --wait --wait-timeout 420
+}
+
+# Only creates the account when it is missing. An older image may lack this command.
+ensure_candidate() {
+  [[ "$rolling_back" == 1 ]] ||
+    compose exec -T -e STAGING_CANDIDATE_EMAIL -e STAGING_CANDIDATE_PASSWORD laravel-api php artisan staging:ensure-candidate --no-interaction
 }
 
 verify() {
@@ -36,13 +43,18 @@ verify() {
 
 next_backend="${1:-}"
 next_frontend="${2:-}"
+rolling_back=0
 if [[ "$next_backend" == "--rollback" ]]; then
   [[ -r "$previous" ]]
   read -r next_backend next_frontend < "$previous"
+  rolling_back=1
 fi
-immutable "$next_backend" && immutable "$next_frontend"
+if ! immutable "$next_backend" || ! immutable "$next_frontend"; then
+  echo "Give the backend and frontend images as name@sha256:digest, or --rollback." >&2
+  exit 1
+fi
 
-if activate "$next_backend" "$next_frontend" && verify; then
+if activate "$next_backend" "$next_frontend" && ensure_candidate && verify; then
   if [[ -f "$current" ]]; then
     cp "$current" "$previous.tmp"
     mv -f "$previous.tmp" "$previous"

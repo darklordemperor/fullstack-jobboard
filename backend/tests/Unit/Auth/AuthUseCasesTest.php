@@ -2,6 +2,7 @@
 
 use App\Application\Auth\Contracts\AuthSession;
 use App\Application\Auth\Contracts\PasswordHasher;
+use App\Application\Auth\Contracts\TwoFactorVerifier;
 use App\Application\Auth\DTOs\LoginData;
 use App\Application\Auth\DTOs\RegisterUserData;
 use App\Application\Auth\DTOs\UpdateAccountProfileData;
@@ -67,6 +68,22 @@ function authUserRepository(?User $storedUser = null, ?User $otherUser = null): 
         public function save(User $user, User $original): User
         {
             return $this->storedUser = $user;
+        }
+    };
+}
+
+function twoFactorOff(): TwoFactorVerifier
+{
+    return new class implements TwoFactorVerifier
+    {
+        public function isEnabled(int $userId): bool
+        {
+            return false;
+        }
+
+        public function verify(int $userId, string $code): bool
+        {
+            return false;
         }
     };
 }
@@ -162,7 +179,7 @@ test('login verifies credentials and starts a session', function () {
         createdAt: new DateTimeImmutable,
     );
     $session = authSession();
-    $useCase = new LoginUser(authUserRepository($user), authPasswordHasher(), $session);
+    $useCase = new LoginUser(authUserRepository($user), authPasswordHasher(), $session, twoFactorOff());
 
     $authenticatedUser = $useCase->execute(new LoginData('employer@example.com', 'password'));
 
@@ -180,7 +197,7 @@ test('login rejects an invalid password without starting a session', function ()
         createdAt: new DateTimeImmutable,
     );
     $session = authSession();
-    $useCase = new LoginUser(authUserRepository($user), authPasswordHasher(), $session);
+    $useCase = new LoginUser(authUserRepository($user), authPasswordHasher(), $session, twoFactorOff());
 
     expect(fn () => $useCase->execute(new LoginData('employer@example.com', 'wrong')))
         ->toThrow(InvalidCredentials::class)

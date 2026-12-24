@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText, useJobBoardDateFormat } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { PrivateFileScanStatus } from "@/features/applications/presentation/components/PrivateFileScanStatus";
 
@@ -206,12 +207,6 @@ export default function EmployerApplicantsPage() {
           </div>
         </header>
 
-        {isLoading ? (
-          <p role="status" className="mt-6 flex items-center gap-2 text-sm font-semibold text-slate-600">
-            <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-700 border-t-transparent motion-reduce:animate-none" />
-            {t("Loading applications…")}
-          </p>
-        ) : null}
         <div className="mt-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-7">
           {([
             ["Total", counts?.total],
@@ -259,9 +254,7 @@ export default function EmployerApplicantsPage() {
         ) : (
         <section className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           {isLoading ? (
-            <div aria-hidden="true" className="space-y-3 p-6">
-              {[1, 2, 3].map((item) => <div key={item} className="h-28 animate-pulse rounded-lg bg-slate-100" />)}
-            </div>
+            <LoadingSkeleton label={t("Loading applications…")} shape="cards" className="p-6" />
           ) : null}
 
           {!isLoading && result?.items.length === 0 ? (

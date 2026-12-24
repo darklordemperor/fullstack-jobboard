@@ -1,4 +1,5 @@
 "use client";
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRecruitingWorkspace } from "@/features/employer/presentation/hooks/useRecruitingWorkspace";
@@ -101,7 +102,7 @@ function Dashboard() {
           </button>
         )}
       </form>
-      {problem ? <p role="alert">{t(problem)}</p> : !rows && <p role="status">{t("Loading…")}</p>}
+      {problem ? <p role="alert">{t(problem)}</p> : !rows && <LoadingSkeleton label={t("Loading…")} shape="cards" />}
       {data && rows && (
         <>
           <p className="text-sm">

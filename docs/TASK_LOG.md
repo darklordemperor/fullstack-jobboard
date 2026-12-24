@@ -2679,7 +2679,7 @@ Then fixed what SonarCloud reported on the pull request: a CSV header that passe
 
 **Hosted CI** — Every job passed for `7cd37ae`, including the browser suite and the staging rehearsal in Chromium, Firefox and WebKit. The two jobs that publish and deploy to a real staging server were skipped because no server is configured.
 
-**Follow-up** — SonarCloud dropped from 22 findings to 4 but its gate still fails. It reported that both Docker images run as root. See [containers without root](#2026-12-23--containers-without-root). Two reports about focusable scroll areas are intentional, because keyboard users need them to scroll.
+**Follow-up** — SonarCloud dropped from 22 findings to 4. Its gate failed at that point and passed after the next two entries. It reported that both Docker images run as root. See [containers without root](#2026-12-23--containers-without-root). Two reports about focusable scroll areas are intentional, because keyboard users need them to scroll.
 
 ### 2026-12-23 · M02 · One lock order
 
@@ -2811,7 +2811,7 @@ Then fixed what SonarCloud reported on the pull request: a CSV header that passe
 
 ### 2026-12-23 · Containers without root
 
-**Status** — Completed, hosted CI pending
+**Status** — Completed
 
 **Goal** — Limit what an attacker could do after breaking into the app, and clear the two SonarCloud findings about root.
 
@@ -2831,7 +2831,7 @@ Then fixed what SonarCloud reported on the pull request: a CSV header that passe
 
 ### 2026-12-23 · Lost bookmarks and unreliable browser tests
 
-**Status** — Completed, hosted CI pending
+**Status** — Completed
 
 **Goal** — Fix two tests that each failed one of the two hosted runs on `d753cc0`.
 
@@ -2840,3 +2840,181 @@ Then fixed what SonarCloud reported on the pull request: a CSV header that passe
 **Files** — savedJobsStore.ts, savedJobsStore.test.ts, 01-locale-theme.visual.spec.ts, frontend/Dockerfile, dev-start.sh
 
 **Verification** — Three new unit tests fail without the fix. All 978 frontend unit tests, type checking and lint on the changed files pass. Both browser specs passed six times in a row on fresh data. Both frontend images build and start.
+
+## 2026-12-23 · Batch N · Release safety, current runtimes and interface polish
+
+Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks run from a copy of the code in a Docker volume, which is far faster than the Windows folder mount.
+
+### 2026-12-23 · N01 · Review and merge pull request 1
+
+**Status** — Completed
+
+**Goal** — Get Batches A to M into `main` so later work arrives in small pull requests.
+
+**Changes** — Merged as `f96b54a` with a merge commit, because this log refers to individual commits. The outdated description was rewritten first. A new test calls every admin route as a guest, a jobseeker and an employer, and fails if a route added later forgets its role check.
+
+**Files** — AdminRouteAccessTest
+
+**Verification** — Every hosted check passed on `704ed8c`. The review covered secrets, destructive migrations, SQL built from user input, unescaped HTML, public routes and workflow permissions. It did not read all 920 files line by line.
+
+### 2026-12-23 · N03 · Dependency updates
+
+**Status** — Completed, starts once merged
+
+**Goal** — Hear about updates early, and stop builds from changing without a commit.
+
+**Changes** — Dependabot checks PHP and npm packages, Docker images and GitHub Actions every Monday. Small updates arrive together and major versions separately. Mailpit is pinned to 1.35.0 instead of `latest`.
+
+**Files** — .github/dependabot.yml, the main, staging rehearsal and staging release Compose files
+
+**Follow-up** — GitHub only reads this file from `main`, so errors in it would show up after the merge. The Playwright image must match the npm package version, so update both together.
+
+### 2026-12-23 · N04 · PostgreSQL in CI
+
+**Status** — Completed, first hosted run pending
+
+**Goal** — Notice when a change works on SQLite and MySQL but not on PostgreSQL.
+
+**Changes** — A new job rolls every migration back and forward on PostgreSQL 16, then runs the backend suite. The staging gate waits for it.
+
+**Files** — ci.yml, RecruitingWorkspaceRetryTest
+
+**Verification** — The first local run failed one test. The test left committed rows behind, which the in-memory SQLite database hides. It now cleans up. PostgreSQL: 284 passed, 4 skipped. SQLite: 287 passed, 1 skipped.
+
+### 2026-12-23 · N05 · Coverage in SonarCloud
+
+**Status** — Ready, waiting for the owner to turn it on
+
+**Goal** — Show real coverage instead of 0%.
+
+**Changes** — A CI job measures backend coverage, reuses the frontend report and sends both to SonarCloud. It is off until the token and settings in the [README](../README.md#test-coverage-in-sonarcloud) are in place, because only the account owner can create them.
+
+**Files** — ci.yml, sonar-project.properties, README.md
+
+**Verification** — The backend report lists 410 files with the paths SonarCloud expects. The upload itself has not run.
+
+### 2026-12-23 · N02 · English and Thai fonts
+
+**Status** — Completed
+
+**Goal** — Use one deliberate font per language. Geist was loaded but Arial overrode it, and Thai text used whatever font the device had.
+
+**Changes** — English uses Geist. Geist has no Thai characters, so Thai text falls through to Noto Sans Thai. Both fonts are served by the site itself.
+
+**Files** — layout.tsx, globals.css, 01-locale-theme.visual.spec.ts, six role entry baselines
+
+**Verification** — `tsc` and ESLint passed. The production build passed the role entry and language tests in Chromium for all three roles, and the language test now checks which font loaded. English and Thai job lists were checked by eye, with Thai also at phone width: no vowels or tone marks were cut off. The six baselines were regenerated because the font changed.
+
+### 2026-12-23 · N06 · Supported Node and MySQL versions
+
+**Status** — Completed
+
+**Goal** — Leave Node 20 and MySQL 8.0, which stopped getting security fixes in April 2026.
+
+**Changes** — Node 24 (supported until April 2028) and MySQL 8.4 (until April 2032) are used in every image, Compose file and CI job.
+
+**Files** — all Compose files with MySQL, frontend/Dockerfile, ci.yml, package.json, package-lock.json, sonar-quality.ps1, README files
+
+**Verification** — MySQL 8.4: full backend suite 284 passed, 4 skipped, and 14 race tests passed. A database created on 8.0.46 was opened by 8.4.13, which upgraded it in about 20 seconds; row counts for users, listings, applications and migrations stayed the same. Node 24: types, lint, 978 unit tests, the production build and the browser suite.
+
+**Follow-up** — Existing local databases upgrade on the next start. MySQL cannot go back to 8.0 afterwards, so take a copy first if the data matters.
+
+### 2026-12-23 · N07 · Error alerts in Slack
+
+**Status** — Completed
+
+**Goal** — Prove that error alerts arrive. They had only been checked against a fake logger.
+
+**Changes** — A test sends real web requests to a local stand-in for Slack. It exposed two problems in Laravel's Slack sender: no time limit with up to five attempts, sent while the visitor waits, and no check of Slack's reply, so a wrong address failed silently. Alerts now get one attempt of up to three seconds, and a failure is noted in the container log without the secret address. The backend README has a command that sends a test alert.
+
+**Files** — SlackAlertHandler, logging.php, AlertDeliveryTest, slack-stand-in.php, backend/README.md
+
+**Verification** — A server error and a failed job each arrive without private details. Warnings stay out. With a revoked address or a hanging Slack, the visitor still gets the normal error page in under five seconds.
+
+**Follow-up** — Not tested against the real Slack, which needs the owner's webhook address.
+
+### 2026-12-23 · N08 · Faster workload plans
+
+**Status** — Completed
+
+**Goal** — Apply a workload plan without separate database work for each application.
+
+**Changes** — The plan already locks and checks everything it changes, so assignments, history and activity are now written in batches. The records stay the same.
+
+**Files** — WorkloadRebalance, both repositories and their interfaces, QueryCountTest
+
+**Verification** — Applying a plan takes the same number of queries for 2 and 20 applications. The previous code went from 25 to 169. Full backend suite: 292 passed, 1 skipped. MySQL 8.4 race tests: 14 passed.
+
+### 2026-12-24 · N09 · Loading skeletons
+
+**Status** — Completed
+
+**Goal** — Show the shape of a page while it loads, everywhere, in one style.
+
+**Changes** — One shared component draws cards, table rows or form fields. It replaces the loading text and the separate skeletons on the jobseeker, employer and admin pages. Screen readers hear one message, and nothing moves for people who turned motion off. Text stays where existing content is only being refreshed. The public job list has a loading page. Job and company pages do not, because they could then no longer answer "404 not found" for a closed job; their links show that the next page is on its way instead.
+
+**Files** — LoadingSkeleton, LinkPendingLabel, jobs/(search)/loading.tsx, about 35 pages and panels, loading-skeletons.spec.ts
+
+**Verification** — Types, lint and unit tests passed. A browser test holds back the data on five pages across the three roles and checks that the skeleton appears, stays still with reduced motion and then disappears.
+
+**Later fix** — The hidden label could make the applicant pipeline scroll sideways on a phone while it loaded. The label now stays inside its column, and the browser test holds the loading state to check it. A race test that failed between midnight and 11:00 Bangkok time no longer depends on the time of day.
+
+### 2026-12-24 · N10 · Smaller pages and controllers
+
+**Status** — Completed
+
+**Goal** — Make the largest files easier to read and change, without changing what they do.
+
+**Changes** — The job application controller became four: applications, drafts, offers and hiring reports. Five large pages and the application form moved their cards, tables, filters and dialogs into components of their own feature. Every API address, protection and activity name is the same.
+
+| File | Lines before | Lines after |
+| --- | --- | --- |
+| JobApplicationController | 462 | 276 |
+| Admin dashboard | 778 | 163 |
+| Jobseeker browse | 537 | 363 |
+| Application form | 532 | 476 |
+| Jobseeker applications | 474 | 372 |
+| Employer interviews | 468 | 264 |
+| Employer jobs | 456 | 314 |
+
+**Verification** — A comparison of all 197 routes before and after showed no difference. Full backend and frontend unit suites passed. All 68 browser tests that apply here passed, including six screenshot comparisons.
+
+**Follow-up** — The application form is still long because its autosave steps depend on each other.
+
+### 2026-12-24 · N11 · Release practice
+
+**Status** — Completed
+
+**Goal** — Prove that a release and its rollback work before there is a server.
+
+**Changes** — `bash scripts/practise-release.sh` builds the real release images, keeps them in an image store on the PC and runs the real deployment script: a first release on an empty server, an update, a broken update and a manual rollback. CI runs the same command, and a real release waits for it.
+
+- The first release could never pass, because the final check signs in and a new database has no accounts. The script now creates that test account first.
+- A mistyped image name stopped the running application. It is now refused before anything changes.
+- A second script creates the server settings with new random secrets and refuses to write where Git could commit them.
+- The [server checklist](SERVER_CHECKLIST.md) lists what a real server needs.
+
+**Files** — practise-release.sh, create-staging-settings.sh, deploy-jobboard-staging.sh, console.php, StagingCandidateTest, ci.yml, README.md, SERVER_CHECKLIST.md
+
+**Verification** — The whole practice passed on Windows with Docker Desktop, in about 12 minutes on a busy PC. Each release passed the API, worker, scheduler and browser sign-in checks. The broken version was refused and the previous one came back by itself. The images that really ran were compared with the expected ones after every step. The first database setup took 90 seconds there, so the health check now allows three minutes; that setting was changed after the practice.
+
+**Follow-up** — CI has not run this job yet. HTTPS and real email can only be tested on a server.
+
+### 2026-12-24 · N12 · Two-factor sign-in
+
+**Status** — Completed
+
+**Goal** — Protect admin and employer accounts when a password leaks.
+
+**Changes** — Admins and employers can turn on a second step in Account settings. Sign-in then also needs a six-digit code from an authenticator app, or one of eight recovery codes. It is optional, so existing accounts work as before. No package was added.
+
+- A code works once, also when two requests arrive together.
+- Ten wrong codes in 15 minutes block further codes for that account.
+- The secret is encrypted and recovery codes are stored as hashes.
+- An operator can reset it with `php artisan auth:reset-two-factor` for someone who lost everything.
+
+**Files** — TwoFactorAuthentication, TimeBasedCode, TwoFactorController, LoginUser, a new table, TwoFactorSettings, LoginForm, openapi.json, English and Thai text, two-factor.spec.ts
+
+**Verification** — Codes match the six published RFC 6238 test values. Backend suite: 313 passed, 1 skipped. Frontend: 1,007 passed. Browser: an employer turns it on, signs in with a code and turns it off with a recovery code. On MySQL 8.4, two sign-ins with the same recovery code at the same moment gave one success and one refusal.
+
+**Follow-up** — Setup shows a key to type or a link to open on a phone. A QR code to scan needs a small package, which is the owner's choice. Turning it on does not sign out other open sessions.

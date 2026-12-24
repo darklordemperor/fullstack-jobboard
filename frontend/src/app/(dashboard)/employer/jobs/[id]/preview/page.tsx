@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -53,7 +54,7 @@ function EmployerJobPreview({ id }: { id: number }) {
   return (
     <main className="mx-auto min-h-screen w-full max-w-5xl px-5 py-8 text-slate-950 sm:px-8">
       <Link href="/employer/jobs" className="text-sm font-bold text-emerald-800 hover:underline">{t("← Back to job listings")}</Link>
-      {!listing && !loadFailed ? <p role="status" className="mt-6">{t("Loading listing preview…")}</p> : null}
+      {!listing && !loadFailed ? <LoadingSkeleton label={t("Loading listing preview…")} shape="cards" count={1} className="mt-6" /> : null}
       {loadFailed ? <p role="alert" className="mt-6 rounded-lg bg-rose-50 p-4 text-rose-900">{t("This listing could not be opened. Check that it belongs to your workspace.")}</p> : null}
       {listing ? (
         <>
