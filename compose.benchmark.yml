@@ -15,7 +15,7 @@ services:
       timeout: 4s
       retries: 45
   bench-redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     tmpfs:
       - /data
   benchmark:
