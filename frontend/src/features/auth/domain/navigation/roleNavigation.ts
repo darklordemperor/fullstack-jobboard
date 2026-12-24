@@ -138,7 +138,7 @@ export function canAccessDashboardPath(
   role: UserRole,
   pathname: string,
 ): boolean {
-  if (pathname === "/dashboard/notifications") return true;
+  if (pathname === "/dashboard/notifications" || pathname === "/dashboard/sessions") return true;
   const allowedPrefix = ROLE_ALLOWED_PREFIXES[role];
   return (
     pathname === allowedPrefix || pathname.startsWith(`${allowedPrefix}/`)

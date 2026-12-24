@@ -17,6 +17,7 @@ use App\Http\Requests\Api\Auth\LoginRequest;
 use App\Http\Requests\Api\Auth\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Infrastructure\Auth\LaravelEmailVerification;
+use App\Infrastructure\Auth\UserSessions;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -67,7 +68,7 @@ class AuthenticatedSessionController extends Controller
         return ApiResponse::success($data)->header('Cache-Control', 'private, no-store');
     }
 
-    public function update(UpdateProfileRequest $request, UpdateAccountProfile $updateAccountProfile, LaravelEmailVerification $verification): JsonResponse
+    public function update(UpdateProfileRequest $request, UpdateAccountProfile $updateAccountProfile, LaravelEmailVerification $verification, UserSessions $sessions): JsonResponse
     {
         $previousEmail = $request->user()->email;
 
@@ -87,6 +88,10 @@ class AuthenticatedSessionController extends Controller
             throw ValidationException::withMessages([
                 'currentPassword' => ['The current password is incorrect.'],
             ]);
+        }
+
+        if ($request->filled('newPassword') && $request->hasSession()) {
+            $sessions->endOthers($user->id, $request->session()->getId());
         }
 
         if ($previousEmail !== $user->email->value) {

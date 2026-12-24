@@ -3683,6 +3683,93 @@
         }
       }
     },
+    "/auth/sessions": {
+      "get": {
+        "tags": ["Authentication"],
+        "summary": "List where the account is signed in",
+        "operationId": "listSessions",
+        "security": [{ "sanctumSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Active sign-ins, this one first",
+            "content": { "application/json": { "schema": {
+              "type": "object",
+              "required": ["success", "data", "message", "errors"],
+              "properties": {
+                "success": { "type": "boolean", "const": true },
+                "data": { "type": "object", "required": ["items"], "properties": { "items": { "type": "array", "items": {
+                  "type": "object",
+                  "required": ["id", "current", "browser", "system", "ipAddress", "lastActiveAt"],
+                  "properties": {
+                    "id": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+                    "current": { "type": "boolean" },
+                    "browser": { "type": ["string", "null"], "example": "Chrome" },
+                    "system": { "type": ["string", "null"], "example": "Windows" },
+                    "ipAddress": { "type": ["string", "null"] },
+                    "lastActiveAt": { "type": "string", "format": "date-time" }
+                  }
+                } } } },
+                "message": { "type": "string" },
+                "errors": { "type": "null" }
+              }
+            } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthenticated" }
+        }
+      },
+      "delete": {
+        "tags": ["Authentication"],
+        "summary": "Sign out everywhere else",
+        "operationId": "endOtherSessions",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "responses": {
+          "200": {
+            "description": "Other sign-ins ended",
+            "content": { "application/json": { "schema": {
+              "type": "object",
+              "required": ["success", "data", "message", "errors"],
+              "properties": {
+                "success": { "type": "boolean", "const": true },
+                "data": { "type": "object", "required": ["ended"], "properties": { "ended": { "type": "integer" } } },
+                "message": { "type": "string" },
+                "errors": { "type": "null" }
+              }
+            } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/auth/sessions/{session}": {
+      "delete": {
+        "tags": ["Authentication"],
+        "summary": "Sign out one other device",
+        "operationId": "endSession",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "name": "session", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }],
+        "responses": {
+          "200": {
+            "description": "That sign-in ended",
+            "content": { "application/json": { "schema": {
+              "type": "object",
+              "required": ["success", "data", "message", "errors"],
+              "properties": {
+                "success": { "type": "boolean", "const": true },
+                "data": { "type": "null" },
+                "message": { "type": "string" },
+                "errors": { "type": "null" }
+              }
+            } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
     "/auth/two-factor": {
       "get": {
         "tags": ["Authentication"],

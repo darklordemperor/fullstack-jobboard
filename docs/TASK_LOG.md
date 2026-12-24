@@ -3121,3 +3121,17 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Verification** — API tests try every admin route before and after setup. A browser test shows the setup screen in place of the dashboard.
 
 **Follow-up** — The demo admin is asked to set it up too. Add `REQUIRE_ADMIN_TWO_FACTOR=false` to `backend/.env.docker` to avoid that on a development computer.
+
+### 2026-12-25 · O07 · Where you're signed in
+
+**Status** — Completed
+
+**Goal** — Let people find and end a sign-in they forgot or do not recognise.
+
+**Changes** — Account settings link to a page with each browser, system, address and last activity. People can sign out one device or all others. Changing the password or turning on two-factor sign-in now also signs out the other devices.
+
+**Files** — UserSessions.php, SessionController.php, sessions/page.tsx, AccountSettingsDialog.tsx, openapi.json
+
+**Verification** — API tests cover other accounts, expired sessions and the current device. A browser test signs out a second browser, which then has to sign in again.
+
+**Follow-up** — The page shows the network address without a place name, because a lookup would send it to another company.

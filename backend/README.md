@@ -225,6 +225,9 @@ Account registration and email changes enqueue a verification message. Request a
 | POST | `/api/v1/auth/two-factor` | Check the password and return a new setup key |
 | POST | `/api/v1/auth/two-factor/confirm` | Turn it on with a first code and return eight recovery codes once |
 | DELETE | `/api/v1/auth/two-factor` | Turn it off with the password and a code |
+| GET | `/api/v1/auth/sessions` | List where the account is signed in |
+| DELETE | `/api/v1/auth/sessions` | Sign out everywhere except here |
+| DELETE | `/api/v1/auth/sessions/{session}` | Sign out one other device |
 | GET | `/api/v1/me` | Backward-compatible alias using the same use case and resource |
 | GET | `/api/v1/jobseeker/account-closure` | Preview outstanding applications, onboarding tasks, and resume copies |
 | POST | `/api/v1/jobseeker/account-closure` | Close a candidate account after password confirmation |
@@ -251,6 +254,13 @@ php artisan auth:reset-two-factor person@example.com
 ```
 
 Admins must use it. Until an admin has set it up, every endpoint outside `/auth` and `/me` answers 403 and the website shows only the setup screen. Set `REQUIRE_ADMIN_TWO_FACTOR=false` to switch this off on a development computer.
+
+### Signed-in devices
+
+The list needs `SESSION_DRIVER=database`. It returns a hash in place of the real session ID. Changing the password or turning on two-factor sign-in also signs out every other device.
+
+### Closing an account
+
 Account closure requires a jobseeker session, the current password, and explicit confirmation. Finish or withdraw open applications and complete outstanding onboarding tasks first. On success, existing sessions and credentials lose access. The system removes candidate-authored application content and profile details and preserves hiring outcomes. The scheduler purges queued private resume files every five minutes after checking for remaining references.
 
 ## Administration Endpoints

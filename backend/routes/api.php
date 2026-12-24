@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\ApplicationMessageController;
 use App\Http\Controllers\Api\Auth\AccountSecurityController;
 use App\Http\Controllers\Api\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Api\Auth\RegisteredUserController;
+use App\Http\Controllers\Api\Auth\SessionController;
 use App\Http\Controllers\Api\Auth\TwoFactorController;
 use App\Http\Controllers\Api\CandidateAccountClosureController;
 use App\Http\Controllers\Api\CandidateDataExportController;
@@ -109,6 +110,10 @@ Route::prefix('auth')->group(function (): void {
         Route::patch('/profile', [AuthenticatedSessionController::class, 'update']);
         Route::patch('/language', [AuthenticatedSessionController::class, 'updateLanguage']);
         Route::post('/logout', [AuthenticatedSessionController::class, 'destroy']);
+        Route::get('/sessions', [SessionController::class, 'index']);
+        Route::delete('/sessions', [SessionController::class, 'destroyOthers'])->middleware('throttle:20,1');
+        Route::delete('/sessions/{session}', [SessionController::class, 'destroy'])
+            ->middleware('throttle:20,1')->where('session', '[a-f0-9]{64}');
         Route::get('/two-factor', [TwoFactorController::class, 'show']);
         Route::middleware('throttle:10,1')->group(function (): void {
             Route::post('/two-factor', [TwoFactorController::class, 'prepare']);

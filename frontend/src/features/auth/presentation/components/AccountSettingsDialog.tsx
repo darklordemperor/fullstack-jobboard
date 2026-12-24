@@ -1,6 +1,7 @@
 "use client";
 
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { isPointerOutsideDialogRect } from "@/components/ui/ConfirmActionDialog";
 import type { UpdateProfileData } from "@/features/auth/application/dto/AuthCredentials";
@@ -406,6 +407,11 @@ export function AccountSettingsDialog({
         onSubmit={handleSubmit}
         onClose={onClose}
       />
+      <div className="border-t border-slate-200 px-6 py-4">
+        <Link href="/dashboard/sessions" onClick={onClose} className="inline-flex min-h-11 items-center text-sm font-bold text-emerald-800 underline">
+          {t("Where you're signed in")}
+        </Link>
+      </div>
       {isOpen && user.role !== "jobseeker" && <TwoFactorSettings />}
       {user.role === "jobseeker" && (
         <div className="border-t border-slate-200 px-6 py-4">
