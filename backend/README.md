@@ -266,6 +266,7 @@ The list needs `SESSION_DRIVER=database`. It returns a hash in place of the real
 ### Closing an account
 
 Account closure requires a jobseeker session, the current password, and explicit confirmation. Finish or withdraw open applications and complete outstanding onboarding tasks first. On success, existing sessions and credentials lose access. The system removes candidate-authored application content and profile details and preserves hiring outcomes. The scheduler purges queued private resume files every five minutes after checking for remaining references.
+
 An employer account closes under the same conditions. No applicant may be waiting for an answer and no new hire may have open onboarding tasks.
 
 | On closing | What happens |
@@ -615,7 +616,36 @@ docker compose exec laravel-api php artisan migrate:fresh --seed --no-interactio
 
 ### Back up and restore applications and resumes
 
-Take the MySQL dump and the private-file archive while writes are paused. Stop the API, queue worker, and scheduler on the source project before taking both snapshots. Keep the application key and environment configuration with the recovery instructions and protect the backup files as private candidate data.
+A staging server backs itself up. The `backup` container in `docker-compose.staging-release.yml` copies the database and the private files every day at 02:30 UTC. It restores each copy into a separate, temporary database to prove that it works, and only then deletes copies older than 14 days. `docker compose ps` shows the container as unhealthy when the last good copy is more than 26 hours old.
+
+| Setting | Purpose | Default |
+| --- | --- | --- |
+| `STAGING_BACKUP_DIR` | Folder for the copies | A Docker volume |
+| `STAGING_BACKUP_TIME` | Time of day, in UTC | `02:30` |
+| `STAGING_BACKUP_KEEP_DAYS` | Days to keep a copy | `14` |
+
+Copies on the same server do not survive the loss of that server. Set `STAGING_BACKUP_DIR` to a folder that is also copied elsewhere. Keep the settings file with them, because `APP_KEY` is needed to read encrypted data.
+
+Run these from a checkout on the server, with the paths of your own server:
+
+```bash
+export STAGING_SETTINGS_FILE=/srv/jobboard/settings.env STAGING_BACKUP_DIR=/srv/jobboard/backups
+read -r STAGING_BACKEND_IMAGE STAGING_FRONTEND_IMAGE < /srv/jobboard/state/current
+export STAGING_BACKEND_IMAGE STAGING_FRONTEND_IMAGE
+compose() { docker compose -f docker-compose.staging-release.yml -p jobboard-staging "$@"; }
+
+compose exec backup bash /backup.sh now
+compose exec backup bash /backup.sh list
+
+# Go back to a copy. Use a name from the list.
+name=20261225T023000Z
+compose stop laravel-api queue-worker scheduler
+compose exec backup bash /backup.sh restore "$name"
+compose exec -T backup cat "/backups/$name/private-files.tar.gz" | compose run --rm --no-deps --user root -T laravel-api tar -xzf - -C storage/app
+compose start laravel-api queue-worker scheduler
+```
+
+For any other setup, copy by hand. Take the MySQL dump and the private-file archive while writes are paused. Stop the API, queue worker, and scheduler on the source project before taking both snapshots. Keep the application key and environment configuration with the recovery instructions and protect the backup files as private candidate data.
 
 Run `bash scripts/test-jobboard-recovery.sh` from the repository root for an automated recovery drill with synthetic data. The drill creates isolated source and target Docker projects, restores the MySQL dump and private-file archive, compares the PDF checksum, and verifies that an unrelated authenticated account receives HTTP 403. It uses loopback ports 8112 and 8113 by default. Set `RECOVERY_SOURCE_PORT` or `RECOVERY_TARGET_PORT` to use different ports.
 

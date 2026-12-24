@@ -13,7 +13,7 @@ Started 24 December 2026 · Sign-in protection, backups, sharing and an installa
 | 5 | O05 | Security headers on every page | Complete |
 | 6 | O06 | Require two-factor sign-in for admins | Complete |
 | 7 | O07 | A page that lists where you are signed in and ends other sessions | Complete |
-| 8 | O08 | Automatic daily backups with cleanup and a test restore | Planned |
+| 8 | O08 | Automatic daily backups with cleanup and a test restore | Complete |
 | 9 | O09 | Employer account closure | Complete |
 | 10 | O10 | Installable phone app with notifications | Complete |
 

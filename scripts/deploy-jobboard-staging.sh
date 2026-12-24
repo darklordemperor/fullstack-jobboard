@@ -11,6 +11,8 @@ export STAGING_SETTINGS_FILE STAGING_CANDIDATE_EMAIL STAGING_CANDIDATE_PASSWORD
 [[ -r "$STAGING_SETTINGS_FILE" ]]
 [[ -d "$STAGING_STATE_DIR" ]]
 umask 077
+# A copy that stays in place when the runner replaces its checkout.
+export STAGING_BACKUP_SCRIPT="$STAGING_STATE_DIR/backup.sh"
 current="$STAGING_STATE_DIR/current"
 previous="$STAGING_STATE_DIR/previous"
 
@@ -25,7 +27,18 @@ compose() {
 activate() {
   immutable "$1" && immutable "$2" || return 1
   export STAGING_BACKEND_IMAGE="$1" STAGING_FRONTEND_IMAGE="$2"
-  compose pull && compose up -d --wait --wait-timeout 420
+  # A backup problem shows on its own container and must not undo a good release.
+  compose pull && compose config --services | grep -vx backup | xargs docker compose -f docker-compose.staging-release.yml -p "${STAGING_PROJECT:-jobboard-staging}" up -d --wait --wait-timeout 420
+}
+
+start_backups() {
+  local recreate=()
+  if ! cmp -s scripts/backup.sh "$STAGING_STATE_DIR/backup.sh"; then
+    recreate=(--force-recreate)
+    cp scripts/backup.sh "$STAGING_STATE_DIR/backup.sh.tmp"
+    mv -f "$STAGING_STATE_DIR/backup.sh.tmp" "$STAGING_STATE_DIR/backup.sh"
+  fi
+  compose up -d --no-deps "${recreate[@]}" backup || echo "Warning: automatic backups did not start." >&2
 }
 
 # Only creates the account when it is missing. An older image may lack this command.
@@ -61,6 +74,7 @@ if activate "$next_backend" "$next_frontend" && ensure_candidate && verify; then
   fi
   printf '%s %s\n' "$next_backend" "$next_frontend" > "$current.tmp"
   mv -f "$current.tmp" "$current"
+  start_backups
   echo "Staging release passed API, worker, scheduler and candidate checks."
   exit 0
 fi

@@ -424,6 +424,8 @@ jobs:
     env:
       STAGING_SETTINGS_FILE: ${{ vars.STAGING_SETTINGS_FILE }}
       STAGING_STATE_DIR: ${{ vars.STAGING_STATE_DIR }}
+      # Empty means a Docker volume.
+      STAGING_BACKUP_DIR: ${{ vars.STAGING_BACKUP_DIR }}
       STAGING_URL: ${{ vars.STAGING_URL }}
       STAGING_CANDIDATE_EMAIL: ${{ secrets.STAGING_CANDIDATE_EMAIL }}
       STAGING_CANDIDATE_PASSWORD: ${{ secrets.STAGING_CANDIDATE_PASSWORD }}

@@ -3168,3 +3168,19 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Verification** — API tests check the signature, the four allowed push services and removed devices. A browser test loads the offline page and shows a test push with the newest notification. A push through the real services of Google, Apple and Mozilla was not tried, because it needs a public HTTPS address.
 
 **Follow-up** — Notifications stay hidden until the server has `PUSH_PRIVATE_KEY`. `create-staging-settings.sh` now creates one. For an existing server, run `php artisan push:key`.
+
+### 2026-12-25 · O08 · Automatic daily backups
+
+**Status** — Completed
+
+**Goal** — Have a recent copy that is known to work, without anybody remembering to make it.
+
+**Changes** — A staging release now also starts a `backup` container. Every day it copies the database and the private files, restores the copy into a separate temporary database, and then deletes copies older than 14 days. A failed backup is tried again every hour, and the container turns unhealthy when the last good copy is over 26 hours old. A problem with backups warns during a release but does not stop it.
+
+The staging website now also knows its public address. Shared links and the sitemap pointed to `localhost` there. MySQL gets more time for its first start on a slow disk.
+
+**Files** — backup.sh, docker-compose.staging-release.yml, deploy-jobboard-staging.sh, practise-release.sh, ci.yml, SERVER_CHECKLIST.md, backend/README.md
+
+**Verification** — A test restored a deleted row with Thai text, refused a damaged copy and a wrong password, and kept other files in the folder. `practise-release.sh` deletes every account during a practice release and brings them back from a backup. The restore steps in the backend README were followed on that release, including a private file.
+
+**Follow-up** — Copies on the same server do not survive the loss of that server. The owner has to choose a second place for them.

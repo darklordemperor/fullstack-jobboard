@@ -47,6 +47,9 @@ services:
         condition: service_healthy
   frontend:
     image: ${STAGING_FRONTEND_IMAGE:?Set the frontend image digest}
+    environment:
+      # Shared links, their pictures and the sitemap use this address.
+      JOB_BOARD_SITE_URL: ${STAGING_URL:-}
     ports:
       - "127.0.0.1:${STAGING_PORT:-3101}:3000"
     depends_on:
@@ -65,9 +68,35 @@ services:
       - mysql:/var/lib/mysql
     healthcheck:
       test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=TCP -h 127.0.0.1 -u $$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1'"]
+      # The first start creates the database files.
+      start_period: 180s
       interval: 5s
       timeout: 5s
       retries: 24
+    restart: unless-stopped
+  # Makes a tested backup every day. See scripts/backup.sh.
+  backup:
+    image: mysql:8.4
+    env_file: ${STAGING_SETTINGS_FILE:?Set the path to staging settings}
+    environment:
+      DB_HOST: mysql
+      BACKUP_TIME: ${STAGING_BACKUP_TIME:-02:30}
+      BACKUP_KEEP_DAYS: ${STAGING_BACKUP_KEEP_DAYS:-14}
+    entrypoint: ["bash", "/backup.sh"]
+    command: daily
+    init: true
+    volumes:
+      - ${STAGING_BACKUP_SCRIPT:-./scripts/backup.sh}:/backup.sh:ro
+      - ${STAGING_BACKUP_DIR:-backups}:/backups
+      - storage:/storage:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "/backup.sh", "health"]
+      # The first start makes a backup straight away.
+      start_period: 1h
+      interval: 5m
     restart: unless-stopped
   redis:
     image: redis:8-alpine
@@ -87,3 +116,4 @@ services:
 volumes:
   mysql:
   storage:
+  backups:

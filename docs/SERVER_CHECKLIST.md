@@ -18,7 +18,8 @@ Steps for the first real staging server. Practise first with `bash scripts/pract
    bash scripts/create-staging-settings.sh /srv/jobboard/settings.env https://staging.example.com
    ```
 
-4. For error alerts, add `MONITORING_STACK=stderr,slack`, `LOG_SLACK_WEBHOOK_URL` and `LOG_SLACK_LEVEL=error` to that file. [The backend README](../backend/README.md) has a command that sends a test alert.
+4. Create `/srv/jobboard/backups` for the daily backups. Later, add it to the `staging` environment on GitHub as the variable `STAGING_BACKUP_DIR`.
+5. For error alerts, add `MONITORING_STACK=stderr,slack`, `LOG_SLACK_WEBHOOK_URL` and `LOG_SLACK_LEVEL=error` to that file. [The backend README](../backend/README.md) has a command that sends a test alert.
 
 ## Connect GitHub
 
@@ -33,5 +34,5 @@ The repository is public, and a runner on your server executes code from it. Bef
 
 1. Run the CI workflow from `main` with `release_staging` turned on.
 2. Open the site, sign in and check the job list.
-3. Schedule a daily database and file backup, and restore one as a test. See [the backup steps](../backend/README.md#back-up-and-restore-applications-and-resumes).
+3. Backups start by themselves and are test-restored every day. Copy them to another place as well. See [the backup steps](../backend/README.md#back-up-and-restore-applications-and-resumes).
 4. Try `bash scripts/deploy-jobboard-staging.sh --rollback` once there have been two releases.
