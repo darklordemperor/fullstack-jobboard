@@ -3046,3 +3046,17 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Verification** — Checked against the merged pull requests and the CI results of pull request 2.
 
 **Follow-up** — The README pages are being rewritten separately, so this task leaves them alone.
+
+### 2026-12-24 · O02 · robots.txt
+
+**Status** — Completed
+
+**Goal** — Send search engines to public jobs and keep them out of private pages.
+
+**Changes** — `/robots.txt` allows the job pages, skips the account areas, password pages and API, and points to the sitemap. The address comes from `JOB_BOARD_SITE_URL` when the page is requested.
+
+**Files** — robots.ts, publicCatalog.test.tsx
+
+**Verification** — A unit test checks six public and five private addresses.
+
+**Follow-up** — Search engines choose to follow this file. Sign-in and permissions are what protect the pages.

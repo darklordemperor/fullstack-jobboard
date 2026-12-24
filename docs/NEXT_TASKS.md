@@ -7,7 +7,7 @@ Started 24 December 2026 · Sign-in protection, backups, sharing and an installa
 | Order | Task | Scope | Status |
 | --- | --- | --- | --- |
 | 1 | O01 | Correct the task log and backlog where they describe older versions | Complete |
-| 2 | O02 | Add `robots.txt` so search engines skip private pages | Planned |
+| 2 | O02 | Add `robots.txt` so search engines skip private pages | Complete |
 | 3 | O03 | Review and test the first Dependabot updates | Planned |
 | 4 | O04 | Share a job from its page, with a preview picture in chats | Planned |
 | 5 | O05 | Security headers on every page | Planned |
