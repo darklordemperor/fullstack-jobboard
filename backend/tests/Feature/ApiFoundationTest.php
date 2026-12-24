@@ -32,3 +32,16 @@ test('cors allows the next frontend origin with credentials', function () {
         ->assertHeader('Access-Control-Allow-Origin', 'http://localhost:3000')
         ->assertHeader('Access-Control-Allow-Credentials', 'true');
 });
+
+test('every response carries the security headers, including errors', function (string $path, int $status) {
+    $this->get($path)
+        ->assertStatus($status)
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeader('X-Frame-Options', 'DENY')
+        ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+        ->assertHeader('Strict-Transport-Security', 'max-age=31536000');
+})->with([
+    'health check' => ['/up', 200],
+    'signed out' => ['/api/v1/auth/me', 401],
+    'unknown address' => ['/api/v1/nothing-here', 404],
+]);

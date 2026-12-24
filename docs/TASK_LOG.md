@@ -3093,3 +3093,17 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Verification** — Unit tests cover sharing, copying and Thai letters with stacked marks. A browser test copies the link, opens it as a guest and loads the picture.
 
 **Follow-up** — `JOB_BOARD_SITE_URL` must hold the public address, or chats cannot load the picture.
+
+### 2026-12-25 · O05 · Security headers
+
+**Status** — Completed
+
+**Goal** — Limit what an attacker can do with an injected script or a fake frame around the site.
+
+**Changes** — Every page has a content security policy with a new code on each load, so only the site's own scripts run. Pages cannot be placed in a frame on another site. The API sends its own strict headers.
+
+**Files** — securityHeaders.ts, proxy.ts, next.config.ts, SetSecurityHeaders.php, bootstrap/app.php
+
+**Verification** — Browser tests open guest, candidate, employer and admin pages without a blocked script and show that an injected script does not run. API tests check the headers on success and error answers.
+
+**Follow-up** — Styles may still be written inline, because charts and progress bars need it.
