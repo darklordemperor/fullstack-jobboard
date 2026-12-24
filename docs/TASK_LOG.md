@@ -2,6 +2,18 @@
 
 Use this log for work in progress and completed tasks. [Next tasks](NEXT_TASKS.md) lists the proposals. The first two batches are retrospective entries reconstructed from local commits and test results. Dates use Bangkok time.
 
+## Batch O progress
+
+**Batch O · In progress · 24 December 2026** — Sign-in protection, backups, sharing and an installable app. See the [backlog](NEXT_TASKS.md#batch-o).
+
+## Batch N progress
+
+**Batch N · Merged in pull request 2 · 24 December 2026** — Supported runtimes, loading skeletons, release practice and two-factor sign-in. SonarCloud coverage (N05) still needs the owner's token. See the [backlog](NEXT_TASKS.md#batch-n).
+
+## Batch M progress
+
+**Batch M · Merged in pull request 1 · 23 December 2026** — See the [backlog](NEXT_TASKS.md#batch-m).
+
 ## Batch L progress
 
 **Batch L · 10 of 10 tasks completed locally · 17 December 2026** — [Language, themes and responsive layouts](BATCH_L_UI.md).
@@ -12,7 +24,7 @@ Use this log for work in progress and completed tasks. [Next tasks](NEXT_TASKS.m
 
 ## Batch J progress
 
-**Batch J · 10 of 10 tasks completed locally · 16 December 2026** — [Performance and scalability report](BATCH_J_PERFORMANCE.md). MySQL 8.0 remains the development database. The opt-in Redis path met all four median targets. A cold million-invitation recount still took 19–25 seconds.
+**Batch J · 10 of 10 tasks completed locally · 16 December 2026** — [Performance and scalability report](BATCH_J_PERFORMANCE.md). MySQL 8.0 was the development database at the time, and N06 later moved it to 8.4. The opt-in Redis path met all four median targets. A cold million-invitation recount still took 19–25 seconds.
 
 ## Batch I progress
 
@@ -2998,7 +3010,7 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 
 **Verification** — The whole practice passed on Windows with Docker Desktop, in about 12 minutes on a busy PC. Each release passed the API, worker, scheduler and browser sign-in checks. The broken version was refused and the previous one came back by itself. The images that really ran were compared with the expected ones after every step. The first database setup took 90 seconds there, so the health check now allows three minutes; that setting was changed after the practice.
 
-**Follow-up** — CI has not run this job yet. HTTPS and real email can only be tested on a server.
+**Follow-up** — CI passed the whole practice on Linux in both runs of pull request 2, including the longer health check. HTTPS and real email can only be tested on a server.
 
 ### 2026-12-24 · N12 · Two-factor sign-in
 
@@ -3018,3 +3030,19 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Verification** — Codes match the six published RFC 6238 test values. Backend suite: 313 passed, 1 skipped. Frontend: 1,007 passed. Browser: an employer turns it on, signs in with a code and turns it off with a recovery code. On MySQL 8.4, two sign-ins with the same recovery code at the same moment gave one success and one refusal.
 
 **Follow-up** — Setup shows a key to type or a link to open on a phone. A QR code to scan needs a small package, which is the owner's choice. Turning it on does not sign out other open sessions.
+
+## 2026-12-24 · Batch O · Sign-in protection, backups, sharing and an installable app
+
+### 2026-12-24 · O01 · Outdated log and backlog text
+
+**Status** — Completed
+
+**Goal** — Keep the task log and backlog true after two merged batches.
+
+**Changes** — Batches M and N now appear at the top of the log. The N11 entry records that CI passed the release practice. Old measurements keep the versions they were taken on.
+
+**Files** — TASK_LOG.md, NEXT_TASKS.md
+
+**Verification** — Checked against the merged pull requests and the CI results of pull request 2.
+
+**Follow-up** — The README pages are being rewritten separately, so this task leaves them alone.
