@@ -3212,6 +3212,8 @@ The interview test failed in one of two runs. It filled in the form within a qua
 
 SonarCloud reported an `http://` address in a test that checks such addresses are refused. The test now makes it from the accepted address.
 
-**Files** — docker-compose.yml, interview-scheduling.spec.ts, PushRemindersTest.php
+The faster production build then exposed one more problem. The admin charts draw themselves for about two seconds, and the picture was taken before they finished. The picture tests now ask for reduced motion, which makes the charts appear at once.
 
-**Verification** — The full browser suite ran with the new website command: 79 passed on Chromium and 4 each on Firefox and WebKit. One test was skipped, because it needs a staging site. The 20 push notification tests, formatting, lint and types passed.
+**Files** — docker-compose.yml, interview-scheduling.spec.ts, PushRemindersTest.php, 00-role-entry.visual.spec.ts, 01-locale-theme.visual.spec.ts
+
+**Verification** — The full browser suite ran with the new website command: 79 passed on Chromium and 4 each on Firefox and WebKit. One test was skipped, because it needs a staging site. The 20 push notification tests, formatting, lint and types passed. After the chart fix, the role pictures matched in 30 of 30 runs and the three language and theme tests passed. A measurement showed the charts redrawing 115 times over 1.9 seconds before the fix and once after it.

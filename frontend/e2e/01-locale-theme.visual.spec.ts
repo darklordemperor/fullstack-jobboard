@@ -21,6 +21,7 @@ function loadedFonts(page: Page) {
 for (const [role, path, english, thai] of roles) {
   test(`${role} language, theme and responsive layout`, async ({ page }) => {
     test.setTimeout(150000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/login");
     await page.getByLabel("Email", { exact: true }).fill(role + "@jobboard.com");
     await page.getByLabel("Password", { exact: true }).fill("password");
