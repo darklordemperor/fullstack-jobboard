@@ -34,7 +34,7 @@ test("an admin sees the closed accounts as monthly totals", async ({ page }) => 
   await page.getByLabel("Password", { exact: true }).fill("password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL("/admin/dashboard");
-  const totals = page.getByRole("region", { name: "Closed employer accounts by month" });
-  await expect(totals.getByRole("cell", { name: /Hiring is finished \([1-9]\d*\)/ })).toBeVisible();
+  const totals = page.getByRole("list", { name: "Closed employer accounts by month" });
+  await expect(totals.getByText(/Hiring is finished \([1-9]\d*\)/)).toBeVisible();
   await expect(totals).not.toContainText("Closing Company");
 });

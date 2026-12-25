@@ -3172,6 +3172,8 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 
 **Verification** — API tests passed on SQLite (359), PostgreSQL (356) and MySQL (18 race tests). One of them lets four employers close at the same moment. All 1,050 website tests passed. The browser suite passed 87 of 88 on the first run. WebKit once sent a sign-in without its CSRF header, because the page could not read the new cookie yet. The same tests then passed in 16 of 16 WebKit runs, and that sign-in code did not change here.
 
+**Later fix** — SonarCloud flagged the keyboard focus on the scrolling table. Each month is now a list entry that fits every screen, so nothing scrolls sideways. The admin, picture and accessibility browser tests passed.
+
 **Follow-up** — In a month with one closure, an admin can still work out whose numbers they are, because the closed account keeps its company name and date. Accounts closed before this change are counted, but have no totals.
 
 ### 2026-12-25 · O10 · Installable app with notifications

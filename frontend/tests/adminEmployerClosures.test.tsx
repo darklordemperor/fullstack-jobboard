@@ -12,15 +12,17 @@ it("shows closed employer accounts as monthly totals with the most common reason
     { month: "2026-11", accounts: 1, reasons: { later_reason: 1 }, teamMembers: 0, feedbackCount: 0, averageScore: null, talentPool: 0, templates: 0, draftListings: 0 },
   ] }} />);
   expect(screen.getByText(/Closed accounts in all: 1,200/)).toBeTruthy();
-  const cells = (name: string) => within(screen.getByRole("row", { name: new RegExp(name) })).getAllByRole("cell").map((cell) => cell.textContent);
-  expect(cells("Dec 2026")).toEqual(["4", "No reason given (3), Too few suitable applicants (1)", "7", "3.7 / 5 (3)", "9", "5", "2"]);
-  expect(cells("Nov 2026")).toEqual(["1", "later_reason (1)", "0", "–", "0", "0", "0"]);
+  const [december, november] = within(screen.getByRole("list", { name: "Closed employer accounts by month" })).getAllByRole("listitem");
+  const values = (month: HTMLElement) => within(month).getAllByRole("definition").map((value) => value.textContent);
+  expect(within(december).getByRole("heading", { name: "Dec 2026" })).toBeTruthy();
+  expect(values(december)).toEqual(["4", "7", "3.7 / 5 (3)", "9", "5", "2", "No reason given (3), Too few suitable applicants (1)"]);
+  expect(values(november)).toEqual(["1", "0", "–", "0", "0", "0", "later_reason (1)"]);
 });
 
 it("says so when no employer closed an account", () => {
   render(<AdminEmployerClosures closures={{ total: 0, months: [] }} />);
   expect(screen.getByText("No employer closed an account in the last six months.")).toBeTruthy();
-  expect(screen.queryByRole("table")).toBeNull();
+  expect(screen.queryByRole("list")).toBeNull();
 });
 
 it("shows every heading and reason in Thai", () => {

@@ -5,7 +5,6 @@ import type { AdminDashboard, AdminClosureMonth } from "@/features/admin/domain/
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 
 const labels: Record<string, string> = { ...employerClosureReasons, unspecified: "No reason given" };
-const columns = ["Month", "Accounts closed", "Reasons", "Team members", "Average interview score", "Talent pool", "Templates", "Draft jobs"];
 
 export function AdminEmployerClosures({ closures }: Readonly<{ closures: AdminDashboard["employerClosures"] }>) {
   const t = useJobBoardText();
@@ -16,6 +15,14 @@ export function AdminEmployerClosures({ closures }: Readonly<{ closures: AdminDa
     .sort(([, left], [, right]) => right - left)
     .map(([reason, count]) => `${t(labels[reason] ?? reason)} (${numbers.format(count)})`)
     .join(", ");
+  const figures = (month: AdminClosureMonth) => [
+    ["Accounts closed", numbers.format(month.accounts)],
+    ["Team members", numbers.format(month.teamMembers)],
+    ["Average interview score", month.averageScore === null ? "–" : `${numbers.format(month.averageScore)} / 5 (${numbers.format(month.feedbackCount)})`],
+    ["Talent pool", numbers.format(month.talentPool)],
+    ["Templates", numbers.format(month.templates)],
+    ["Draft jobs", numbers.format(month.draftListings)],
+  ];
 
   return (
     <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -26,27 +33,25 @@ export function AdminEmployerClosures({ closures }: Readonly<{ closures: AdminDa
       {closures.months.length === 0 ? (
         <p className="px-5 pb-8 text-sm font-medium text-slate-500">{t("No employer closed an account in the last six months.")}</p>
       ) : (
-        <div className="overflow-x-auto" role="region" aria-label={t("Closed employer accounts by month")} tabIndex={0}>
-          <table className="w-full min-w-[56rem] text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-500">
-              <tr>{columns.map((column) => <th key={column} scope="col" className="px-5 py-3">{t(column)}</th>)}</tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {closures.months.map((month) => (
-                <tr key={month.month}>
-                  <th scope="row" className="whitespace-nowrap px-5 py-3 font-semibold">{months.format(new Date(`${month.month}-01T00:00:00Z`))}</th>
-                  <td className="px-5 py-3">{numbers.format(month.accounts)}</td>
-                  <td className="px-5 py-3">{reasons(month)}</td>
-                  <td className="px-5 py-3">{numbers.format(month.teamMembers)}</td>
-                  <td className="px-5 py-3">{month.averageScore === null ? "–" : `${numbers.format(month.averageScore)} / 5 (${numbers.format(month.feedbackCount)})`}</td>
-                  <td className="px-5 py-3">{numbers.format(month.talentPool)}</td>
-                  <td className="px-5 py-3">{numbers.format(month.templates)}</td>
-                  <td className="px-5 py-3">{numbers.format(month.draftListings)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul aria-label={t("Closed employer accounts by month")} className="divide-y divide-slate-100 border-t border-slate-100">
+          {closures.months.map((month) => (
+            <li key={month.month} className="p-5">
+              <h3 className="font-bold">{months.format(new Date(`${month.month}-01T00:00:00Z`))}</h3>
+              <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
+                {figures(month).map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-slate-500">{t(label)}</dt>
+                    <dd className="font-semibold">{value}</dd>
+                  </div>
+                ))}
+                <div className="col-span-full">
+                  <dt className="text-slate-500">{t("Reasons")}</dt>
+                  <dd className="font-semibold">{reasons(month)}</dd>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );
