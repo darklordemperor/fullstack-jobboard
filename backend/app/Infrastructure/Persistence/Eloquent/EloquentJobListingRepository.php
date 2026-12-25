@@ -19,15 +19,27 @@ use Closure;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 
 final class EloquentJobListingRepository implements JobListingRepository
 {
+    /** Search results leave out the long texts, because sorting rows that carry them is much slower. */
+    private const array SUMMARY_COLUMNS = [
+        'job_listings.id', 'job_listings.employer_id', 'job_listings.title', 'job_listings.location', 'job_listings.employment_type',
+        'job_listings.work_mode', 'job_listings.category', 'job_listings.salary_minimum', 'job_listings.salary_maximum',
+        'job_listings.currency', 'job_listings.status', 'job_listings.published_at', 'job_listings.created_at', 'job_listings.updated_at',
+        'job_listings.hiring_target', 'job_listings.moderation_hidden_at', 'job_listings.application_deadline',
+    ];
+
+    private const int FACETS_SECONDS = 60;
+
     public function searchPublished(JobListingSearchCriteria $criteria): JobListingPage
     {
         $query = $this->matchingPublished($criteria)
-            ->select('job_listings.*')
+            ->select(self::SUMMARY_COLUMNS)
+            ->selectRaw("'' as description")
             ->addSelect(['has_company_logo' => DB::table('company_profiles')
                 ->selectRaw('1')
                 ->whereColumn('company_profiles.employer_id', 'job_listings.employer_id')
@@ -209,12 +221,18 @@ final class EloquentJobListingRepository implements JobListingRepository
 
     public function facets(): JobListingFacets
     {
-        $published = fn () => JobListingModel::query()->acceptingApplications();
+        // Changing a job starts a new key. The time limit covers changes that send no model event.
+        $names = Cache::remember('job-facets:'.JobRecommendations::catalogVersion(), self::FACETS_SECONDS, static function (): array {
+            $published = static fn (string $column): array => JobListingModel::query()->acceptingApplications()
+                ->select($column)->distinct()->orderBy($column)->pluck($column)->all();
+
+            return ['locations' => $published('location'), 'categories' => $published('category')];
+        });
 
         return new JobListingFacets(
-            locations: $published()->select('location')->distinct()->orderBy('location')->pluck('location')->all(),
+            locations: $names['locations'],
             employmentTypes: EmploymentType::cases(),
-            categories: $published()->select('category')->distinct()->orderBy('category')->pluck('category')->all(),
+            categories: $names['categories'],
         );
     }
 

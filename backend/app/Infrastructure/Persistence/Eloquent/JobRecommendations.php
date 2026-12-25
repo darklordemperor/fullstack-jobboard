@@ -18,13 +18,18 @@ final readonly class JobRecommendations
         DB::afterCommit(static fn () => Cache::forever('ranking:catalog', bin2hex(random_bytes(12))));
     }
 
+    public static function catalogVersion(): string
+    {
+        return (string) Cache::get('ranking:catalog');
+    }
+
     public function forCandidate(int $user, bool $refresh = false): array
     {
         $applied = DB::table('job_applications')->where('applicant_id', $user)->select('job_listing_id');
         $hidden = DB::table('dismissed_recommendations')->where('user_id', $user)->select('job_listing_id');
         $eligible = JobListing::query()->acceptingApplications()->whereNotIn('id', $applied)->whereNotIn('id', $hidden);
         $signals = $this->signals($user);
-        $fingerprint = [$signals, (clone $hidden)->orderBy('job_listing_id')->pluck('job_listing_id'), (clone $applied)->orderBy('job_listing_id')->pluck('job_listing_id'), now('Asia/Bangkok')->toDateString(), Cache::get('ranking:catalog')];
+        $fingerprint = [$signals, (clone $hidden)->orderBy('job_listing_id')->pluck('job_listing_id'), (clone $applied)->orderBy('job_listing_id')->pluck('job_listing_id'), now('Asia/Bangkok')->toDateString(), self::catalogVersion()];
         $key = 'recommendations:v3:'.$user.':'.hash('sha256', json_encode($fingerprint, JSON_THROW_ON_ERROR));
         $cached = Cache::get($key);
         if ($cached === null || $refresh) {
