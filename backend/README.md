@@ -519,6 +519,10 @@ On 9 December 2026, the public search use case ran against a disposable MySQL 8.
 
 The sitemap uses `GET /job-listings/sitemap`, which selects visible IDs in one query using the same eligibility scope as public search. For this fixture it returned all 32,014 IDs in a 185,007-byte JSON response, skipping hundreds of search page, count, and facet requests. Across 20 serial localhost HTTP requests measured with `curl`, the feed took 427 ms p50 and 500 ms p95.
 
+### Time the busiest requests
+
+`bash scripts/measure-latency.sh` from the repository root starts a separate MySQL, Redis and API with 10,000 synthetic jobs, times ten requests with four users for 30 seconds, and removes everything again. It prints the response sizes and P50, P95 and P99. Compare runs only when they were made on the same idle computer. The [Batch P report](../docs/BATCH_P_PERFORMANCE.md) has the latest results.
+
 ## OpenAPI Contract
 
 The dependency-free OpenAPI 3.1 contract is available while the API is running:

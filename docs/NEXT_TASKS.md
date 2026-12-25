@@ -1,8 +1,35 @@
 # JobBoard backlog
 
+## Batch P
+
+Proposed 26 December 2026 · Smaller pages, measured speed and activity statistics. Completed locally on 26 December 2026. See the [report](BATCH_P_PERFORMANCE.md) and the [task log](TASK_LOG.md).
+
+| Order | Task | Scope | Status |
+| --- | --- | --- | --- |
+| 1 | P01 | Measure page size, API payload size and latency before any change | Complete |
+| 2 | P02 | Compress the app icons and the README screenshots | Complete |
+| 3 | P03 | Resize and compress company logos on upload, and convert the stored ones | Complete |
+| 4 | P04 | Let browsers reuse a company logo until it changes | Complete |
+| 5 | P05 | Send only the visitor's language instead of every translation | Complete |
+| 6 | P06 | Keep the location and category lists of job search for a minute, read only the needed columns, and compress JSON at the API | Complete |
+| 7 | P07 | Fail CI when a page grows past its size limit, and publish the before and after report | Complete |
+| 8 | P08 | Count daily activity without keeping a log of what each person did | Complete |
+| 9 | P09 | Admin page for jobseeker and employer activity, with dates and CSV | Complete |
+| 10 | P10 | Job views and view-to-application rate for employers, and an activity summary for jobseekers | Complete |
+
+**First measurements** — Taken on 26 December from an existing production build of 24 December with a stand-in API. P01 repeats them on the current code. The sign-in page loads about 286 KB of compressed JavaScript and the job search page about 243 KB. The translations take 31 KB of a compressed script. Re-encoding cut the three README screenshots from 371 KB to 154 KB and four icons from 28 KB to 13 KB. A generated 2048 × 2048 logo went from 353 KB to 4 KB as a 320-pixel WebP.
+
+**Image plan** — Logos can be 1 MB and 2048 × 2048 pixels, are shown at 56 to 80 pixels and are downloaded again on every view because of `no-store`. P03 needs the GD extension in the PHP image. P04 uses an ETag with `no-cache`, so the logo of a suspended employer still disappears at once.
+
+**Latency plan** — k6 reports P50, P95 and P99 for job search, job detail, a company page, a logo, the admin dashboard and employer analytics, with 10,000 synthetic listings in an isolated MySQL database. CI checks sizes only, because timings on shared runners vary too much.
+
+**Activity plan** — Totals per day and role cover sign-ups, active accounts, job views, saved jobs, applications, published jobs, first replies, interviews, offers and hires. Existing tables supply what they already record. New storage is one last-active date per account, daily view totals per job, and daily numbers of active accounts per role. Jobseekers who turned off view history are not counted.
+
+**Privacy limits** — An admin can open one account and see its last active date and numbers of jobs or applications. The page never shows which jobs a person viewed or searched for, and opening it is written to the audit log. Employers see totals for their own jobs, never the names of viewers. Closing an account clears its last active date.
+
 ## Batch O
 
-Started 24 December 2026 · Sign-in protection, backups, sharing and an installable app. Ordered from smallest to largest. See the [task log](TASK_LOG.md) for progress.
+Merged 26 December 2026 in pull request 14 · Sign-in protection, backups, sharing and an installable app. Ordered from smallest to largest. See the [task log](TASK_LOG.md) for progress.
 
 | Order | Task | Scope | Status |
 | --- | --- | --- | --- |
@@ -16,6 +43,7 @@ Started 24 December 2026 · Sign-in protection, backups, sharing and an installa
 | 8 | O08 | Automatic daily backups with cleanup and a test restore | Complete |
 | 9 | O09 | Employer account closure | Complete |
 | 10 | O10 | Installable phone app with notifications | Complete |
+| 11 | O11 | Keep nameless monthly totals about closed employer accounts | Complete |
 
 **On hold** — Deploy to a real server. This needs a server, a domain and email settings.
 

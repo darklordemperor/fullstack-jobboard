@@ -2,9 +2,13 @@
 
 Use this log for work in progress and completed tasks. [Next tasks](NEXT_TASKS.md) lists the proposals. The first two batches are retrospective entries reconstructed from local commits and test results. Dates use Bangkok time.
 
+## Batch P progress
+
+**Batch P · 10 of 10 tasks completed locally · 26 December 2026** — Smaller pages, measured speed and activity statistics. See the [backlog](NEXT_TASKS.md#batch-p).
+
 ## Batch O progress
 
-**Batch O · In progress · 24 December 2026** — Sign-in protection, backups, sharing and an installable app. See the [backlog](NEXT_TASKS.md#batch-o).
+**Batch O · Merged in pull request 14 · 26 December 2026** — Sign-in protection, backups, sharing and an installable app. See the [backlog](NEXT_TASKS.md#batch-o).
 
 ## Batch N progress
 
@@ -3240,3 +3244,114 @@ The applicant pipeline test then failed in one of two runs for the same reason a
 **Files** — docker-compose.yml, interview-scheduling.spec.ts, applicant-pipeline.spec.ts, admin-dashboard.spec.ts, PushRemindersTest.php, 00-role-entry.visual.spec.ts, 01-locale-theme.visual.spec.ts
 
 **Verification** — The full browser suite ran with the new website command: 79 passed on Chromium and 4 each on Firefox and WebKit. One test was skipped, because it needs a staging site. The 20 push notification tests, formatting, lint and types passed. After the chart fix, the role pictures matched in 30 of 30 runs and the three language and theme tests passed. A measurement showed the charts redrawing 115 times over 1.9 seconds before the fix and once after it. With the search arriving in the middle of the steps, the old interview test failed at two of six delays and the old pipeline test in three of three runs. The new ones passed every time. The full suite also passed against a site whose searches wait two seconds.
+
+## 2026-12-26 · Batch P · Smaller pages, measured speed and activity statistics
+
+The numbers before and after are in the [Batch P report](BATCH_P_PERFORMANCE.md).
+
+### 2026-12-26 · P01 · Measure first
+
+**Status** — Completed
+
+**Goal** — Know the size of each page and answer and the speed of the API before changing anything.
+
+**Changes** — `npm run weigh` prints what a first visit to nine pages downloads. `scripts/measure-latency.sh` times API requests against 10,000 synthetic jobs in a separate project that is removed afterwards.
+
+**Files** — page-weight.mjs, page-weight-limits.json, measure-latency.sh, compose.benchmark.yml, Site.php, site.js, site.json
+
+**Verification** — Both ran before any other change. The first timing overlapped with a build and was discarded.
+
+### 2026-12-26 · P02 · Smaller pictures
+
+**Status** — Completed
+
+**Changes** — The three README screenshots went from 371 KB to 154 KB and four app icons from 28 KB to 14 KB. The notification badge was already small and did not change.
+
+**Verification** — Visible pixels of the icons differ by at most 3 of 255. The pictures were compared by pixel values, and one part of the admin screenshot side by side.
+
+### 2026-12-26 · P03 and P04 · Company logos
+
+**Status** — Completed
+
+**Goal** — A logo could be 1 MB, is shown at 80 pixels at most, and was downloaded again on every view.
+
+**Changes** — Uploads become WebP pictures of at most 320 × 320 pixels. Transparency and the direction of photos are kept, and hidden photo details such as the location are removed. Animated WebP is refused. Browsers keep a logo and ask whether it changed, so an unchanged logo is not sent again, and the logo of a suspended employer still disappears at once. The PHP image gained the GD and EXIF extensions.
+
+**Files** — Dockerfile, CompanyLogoImages.php, CompanyProfileController.php, EloquentCompanyProfileRepository.php, console.php, CompanyLogoImagesTest.php
+
+**Follow-up** — Run `php artisan logos:shrink` once on each existing installation to convert the stored logos.
+
+### 2026-12-26 · P05 · Only the visitor's language
+
+**Status** — Completed
+
+**Changes** — English pages no longer download the Thai texts. Thai pages load them as a separate file that is requested early. The font for code is no longer loaded in advance. If the Thai file cannot be downloaded, the page stays usable in English.
+
+**Files** — thaiMessages.ts, thaiMessages.browser.ts, jobSearchMessages.ts, JobSearchLanguageProvider.tsx, layout.tsx, package.json
+
+### 2026-12-26 · P06 · Faster job search
+
+**Status** — Completed
+
+**Changes** — Most of the time went into rebuilding the lists of locations and categories for the filters on every search. They are now kept for up to a minute and renewed when a job changes. The search also stopped reading the long job description, which the list does not show. The API compresses its answers.
+
+**Files** — EloquentJobListingRepository.php, JobRecommendations.php, nginx.conf, JobSearchCostTest.php
+
+### 2026-12-26 · P07 · Page size limits in CI
+
+**Status** — Completed
+
+**Changes** — CI fails when a page passes its limit, which is about 5% above its size today. Speed is not checked in CI, because shared computers vary too much.
+
+**Files** — ci.yml, page-weight-limits.json
+
+### 2026-12-26 · P08 · Count activity without a log
+
+**Status** — Completed
+
+**Goal** — See how the site is used without recording what each person did.
+
+**Changes** — The database gained daily totals of active accounts and job views, and one last active date per account. Jobseekers who turned off view history are left out, and closing an account removes the date. The download of a jobseeker's own data includes it.
+
+**Decision** — The plan named only the date and the job views as new storage. A date per account cannot tell how many accounts were active on an earlier day, so a table with one number per day and role was added. It holds nothing about a person.
+
+**Files** — 2026_12_26_000001_create_activity_totals.php, ActivityCounters.php, RecordDailyActivity.php, ResumeExistingSession.php, JobViewController.php, GuestJobView.tsx, ActivityStatisticsTest.php
+
+**Verification** — The browser suite caught a mistake before it was committed. Counting a guest's view started a session, so visitors got a session cookie and a row in the sessions table. Counting now uses a session only when the visitor already has one. A new API test failed before the fix and passes after it.
+
+### 2026-12-26 · P09 · Activity page for admins
+
+**Status** — Completed
+
+**Changes** — **Activity** shows twelve numbers for jobseekers and employers next to the period before, a chart per day or week, a table and a CSV download, for up to 366 days. In the user directory, **Activity** opens the last active date and the number of jobs or applications of one account. Every opening is written to the audit log.
+
+**Files** — ActivityReports.php, ActivityReportController.php, ViewAccountActivity.php, AdminActivity.tsx, ActivityChart.tsx, AdminAccountActivity.tsx, activityReport.ts, openapi.json
+
+### 2026-12-26 · P10 · Statistics for employers and jobseekers
+
+**Status** — Completed
+
+**Changes** — Recruitment analytics lists views, applications and the rate between them for each job. Jobseekers find **My activity** on their applications page: how many employers replied, how long that took, and the interviews, offers and hires that followed.
+
+**Limits** — People who turned off view history can still apply, so the rate can be slightly too high. Someone who looks as a guest and then signs in counts twice.
+
+**Files** — JobViews.tsx, ActivitySummary.tsx, activity-statistics.spec.ts
+
+### 2026-12-26 · Batch P · Final checks
+
+**Status** — Completed
+
+| Check | Result |
+| --- | --- |
+| Backend on SQLite | 383 passed, 1 skipped |
+| Backend on PostgreSQL | 380 passed, 4 skipped |
+| Lock order and races on MySQL | 18 passed |
+| Frontend | 1,070 passed, 94.5% of lines covered |
+| Chromium | 81 passed, 1 skipped. The skipped test needs a staging site |
+| Firefox and WebKit | 4 passed in each |
+| Page size limits | Passed on 9 pages in both languages |
+| Formatting, lint, types, build, workflow check, `npm audit` | Passed |
+
+The two reference pictures of the admin dashboard were replaced. They differ from the old ones only in the new **Activity** link of the menu.
+
+**Follow-up** — An existing installation needs a new backend image for GD, `php artisan migrate`, and then `php artisan logos:shrink` once.
