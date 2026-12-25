@@ -74,7 +74,7 @@ test('the server only calls the push services of browsers', function (string $en
     'Safari' => ['https://web.push.apple.com/abc', true],
     'inside the network' => ['https://redis:6379/', false],
     'cloud metadata' => ['http://169.254.169.254/latest', false],
-    'no encryption' => ['http://fcm.googleapis.com/fcm/send/a', false],
+    'no encryption' => [str_replace('https:', 'http:', DEVICE), false],
     'other port' => ['https://fcm.googleapis.com:8443/a', false],
     'user part' => ['https://fcm.googleapis.com@evil.example/a', false],
     'lookalike' => ['https://fcm.googleapis.com.evil.example/a', false],

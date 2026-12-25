@@ -3199,3 +3199,19 @@ The staging website now also knows its public address. Shared links and the site
 | Firefox and WebKit | 4 passed in each |
 | Practice release | Passed, with backup, data loss, restore, update and both rollbacks |
 | Formatting, lint, types, workflow check, `npm audit` | Passed |
+
+### 2026-12-25 · Batch O · Failed checks on pull request 14
+
+**Status** — Completed
+
+**Goal** — Make the browser tests and the SonarCloud check pass on GitHub.
+
+**Changes** — The two tests of the installable app failed because GitHub tested the development site, which has no service worker. Earlier local runs used the production build. The browser tests now always use the production build, as visitors do.
+
+The interview test failed in one of two runs. It filled in the form within a quarter of a second after searching, and the delayed search then reloaded the list and emptied the form. The test now waits for the search. A person cannot type that fast, so the page did not change.
+
+SonarCloud reported an `http://` address in a test that checks such addresses are refused. The test now makes it from the accepted address.
+
+**Files** — docker-compose.yml, interview-scheduling.spec.ts, PushRemindersTest.php
+
+**Verification** — The full browser suite ran with the new website command: 79 passed on Chromium and 4 each on Firefox and WebKit. One test was skipped, because it needs a staging site. The 20 push notification tests, formatting, lint and types passed.

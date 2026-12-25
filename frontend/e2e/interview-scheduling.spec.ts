@@ -74,7 +74,10 @@ test("candidate and employer manage the interview lifecycle across both roles", 
 
   await page.goto(`/employer/jobs/${jobId}/applicants`);
 
+  // The delayed search reloads the list, which would empty a form filled in before it.
+  const searchResponse = page.waitForResponse((response) => response.url().includes("/applications?search=Seeker"));
   await page.getByPlaceholder("Search name, email, or cover letter…").fill("Seeker User");
+  await searchResponse;
   await expect(page.getByRole("link", { name: "seeker@jobboard.com", exact: true })).toBeVisible();
 
   const shortlistResponse = page.waitForResponse(

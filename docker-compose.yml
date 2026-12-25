@@ -178,7 +178,8 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    command: npm run dev -- --hostname 0.0.0.0
+    # The tests use the production build, because that is what people get.
+    command: ["sh", "-ec", "npm run build && exec npm run start -- --hostname 0.0.0.0"]
     ports:
       - "3001:3000"
     environment:
