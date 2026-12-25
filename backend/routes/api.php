@@ -30,6 +30,7 @@ use App\Http\Controllers\Api\JobListingController;
 use App\Http\Controllers\Api\JobListingReportController;
 use App\Http\Controllers\Api\JobListingTemplateController;
 use App\Http\Controllers\Api\JobOfferController;
+use App\Http\Controllers\Api\JobViewController;
 use App\Http\Controllers\Api\ModerationAppealController;
 use App\Http\Controllers\Api\ModerationTriageController;
 use App\Http\Controllers\Api\NotificationController;
@@ -54,6 +55,7 @@ use App\Http\Controllers\Api\TalentPoolController;
 use App\Http\Controllers\Api\TalentResponsesController;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\RecruitingWorkspaceAccess;
+use App\Http\Middleware\ResumeExistingSession;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
@@ -153,6 +155,9 @@ Route::get('/job-listings/{jobListing}', [JobListingController::class, 'show'])
     ->whereNumber('jobListing');
 Route::post('/job-listings/{jobListing}/campaign-events', RecruitingCampaignEventController::class)
     ->middleware('throttle:60,1')->whereNumber('jobListing');
+Route::post('/job-listings/{jobListing}/views', JobViewController::class)
+    ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
+    ->middleware([ResumeExistingSession::class, 'throttle:60,1'])->whereNumber('jobListing');
 Route::post('/job-listings/{jobListing}/applications', [JobApplicationController::class, 'store'])
     ->middleware(['auth:sanctum', EnsureEmailIsVerified::class])
     ->whereNumber('jobListing');

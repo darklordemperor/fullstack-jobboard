@@ -1539,6 +1539,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/job-listings/{jobListing}/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count a view of a public job page
+         * @description Adds one to the total of the job for today. Nothing about the visitor is stored and no session is started. Requests of signed-in people are ignored. Only a request that carries a session cookie needs the CSRF token.
+         */
+        post: operations["recordGuestJobView"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/job-listings/{jobListing}/campaign-events": {
         parameters: {
             query?: never;
@@ -9330,6 +9350,27 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["ValidationError"];
+        };
+    };
+    recordGuestJobView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobListing: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description View received */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     recordRecruitingCampaignEvent: {

@@ -76,7 +76,7 @@ final class DiscoveryController
         $user = $request->user();
         if ($request->isMethod('PUT')) {
             $data = $request->validate(['enabled' => 'required|boolean']);
-            $user->forceFill(['track_recent' => $data['enabled']])->save();
+            $user->newQuery()->whereKey($user->id)->update(['track_recent' => $data['enabled'], ...($data['enabled'] ? [] : ['last_active_on' => null])]);
         }
 
         return ApiResponse::success(['enabled' => (bool) $user->refresh()->track_recent])->header('Cache-Control', 'private, no-store');

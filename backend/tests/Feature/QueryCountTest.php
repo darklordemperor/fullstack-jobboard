@@ -1,5 +1,6 @@
 <?php
 
+use App\Infrastructure\Persistence\Eloquent\ActivityCounters;
 use App\Models\Interview;
 use App\Models\JobApplication;
 use App\Models\JobListing;
@@ -43,7 +44,8 @@ test('lazy loading is blocked outside production', function () {
 
 test('the query count of a list does not grow with its rows', function (string $role, string $method, string $uri, Closure $add) {
     $this->travelTo(now('UTC')->setTime(12, 0));
-    $user = User::factory()->create(['role' => $role]);
+    // The first request of a day also records that the account was used.
+    $user = User::factory()->create(['role' => $role, 'last_active_on' => ActivityCounters::today()]);
     $listing = JobListing::factory()->published()->for($role === 'employer' ? $user : User::factory()->create(['role' => 'employer']), 'employer')->create();
     $this->actingAs($user);
     $request = fn (): TestResponse => $this->json($method, '/api/v1/'.str_replace('{listing}', (string) $listing->id, $uri), $method === 'POST' ? ['excluded' => []] : [])->assertOk();

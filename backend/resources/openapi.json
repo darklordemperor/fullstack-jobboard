@@ -4168,6 +4168,9 @@
         }
       }
     },
+    "/job-listings/{jobListing}/views": {
+      "post": {"operationId":"recordGuestJobView","summary":"Count a view of a public job page","description":"Adds one to the total of the job for today. Nothing about the visitor is stored and no session is started. Requests of signed-in people are ignored. Only a request that carries a session cookie needs the CSRF token.","security":[{},{"xsrfToken":[]}],"parameters":[{"name":"jobListing","in":"path","required":true,"schema":{"type":"integer"}}],"responses":{"200":{"description":"View received"},"404":{"$ref":"#/components/responses/NotFound"}}}
+    },
     "/job-listings/{jobListing}/campaign-events": {
       "post": {
         "operationId": "recordRecruitingCampaignEvent", "summary": "Count the first listing view or application-form visit in this tab",

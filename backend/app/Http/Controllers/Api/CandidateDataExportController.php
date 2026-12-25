@@ -37,7 +37,7 @@ final class CandidateDataExportController
                 ...$plans->organizerExport($user->id),
             ],
             'profile' => [
-                'name' => $user->name, 'email' => $user->email, 'language' => $user->preferredLocale(),
+                'name' => $user->name, 'email' => $user->email, 'language' => $user->preferredLocale(), 'lastActiveOn' => $user->last_active_on,
                 'career' => $careerProfiles->find((int) $user->id)?->toArray(),
             ],
             'applications' => $applications->getIterator(),

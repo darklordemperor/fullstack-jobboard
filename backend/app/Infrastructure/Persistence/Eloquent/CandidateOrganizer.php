@@ -8,18 +8,27 @@ use Illuminate\Support\Facades\DB;
 
 final class CandidateOrganizer
 {
+    public function __construct(private readonly ActivityCounters $counters) {}
+
     public function visit(int $user, int $id): void
     {
         abort_unless(JobListing::query()->acceptingApplications()->whereKey($id)->exists(), 404);
-        DB::transaction(function () use ($user, $id) {
+        $firstToday = DB::transaction(function () use ($user, $id): bool {
             if (! DB::table('users')->where('id', $user)->lockForUpdate()->value('track_recent')) {
-                return;
+                return false;
             }
+            $seen = DB::table('recent_views')->where(['user_id' => $user, 'job_listing_id' => $id])->value('seen_at');
             DB::table('recent_views')->upsert([['user_id' => $user, 'job_listing_id' => $id, 'seen_at' => now()->format('Y-m-d H:i:s.u')]], ['user_id', 'job_listing_id'], ['seen_at']);
             $views = DB::table('recent_views')->where('user_id', $user);
             $keep = (clone $views)->latest('seen_at')->orderByDesc('job_listing_id')->limit(30)->pluck('job_listing_id');
             $views->whereNotIn('job_listing_id', $keep)->delete();
+
+            return $seen === null || CarbonImmutable::parse($seen, 'UTC')->setTimezone(ActivityCounters::TIME_ZONE)->toDateString() < ActivityCounters::today();
         });
+        // Counted after the transaction, so a popular job is not locked while history is saved.
+        if ($firstToday) {
+            $this->counters->jobViewed($id);
+        }
     }
 
     public function recent(int $user): array

@@ -23,7 +23,7 @@ final class ClosedAccount
             DB::connection(config('session.connection'))->table(config('session.table'))->where('user_id', $user->id)->delete();
         }
         $user->forceFill([
-            'track_recent' => false, 'closed_at' => now(), 'suspended_at' => now(), 'name' => $name,
+            'track_recent' => false, 'last_active_on' => null, 'closed_at' => now(), 'suspended_at' => now(), 'name' => $name,
             'email' => Str::uuid().'@closed.invalid', 'password' => Str::random(64),
             'remember_token' => null, 'email_verified_at' => null,
         ])->save();

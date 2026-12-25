@@ -7,6 +7,7 @@ import { jobPosting } from "@/features/jobs/presentation/jobPosting";
 import { publicJobUrl } from "@/features/jobs/presentation/publicJobUrl";
 import { readApplicationCampaign } from "@/features/jobs/presentation/applicationCampaign";
 import { CampaignEvent } from "@/features/jobs/presentation/components/CampaignEvent";
+import { GuestJobView } from "@/features/jobs/presentation/components/GuestJobView";
 import { ShareJobButton } from "@/features/jobs/presentation/components/ShareJobButton";
 import { getListing } from "./getListing";
 
@@ -34,6 +35,7 @@ export default async function PublicJobDetailsPage({ params, searchParams }: Pag
   return (
     <main className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8">
       {structured && <script type="application/ld+json">{structured}</script>}
+      <GuestJobView listing={listing.id} />
       {campaign && <CampaignEvent listing={listing.id} campaign={campaign} event="opened" />}
       <Link href="/jobs" className="text-sm font-semibold text-emerald-700 hover:underline">← {jobSearchText(language, "Back to job search")}</Link>
       <JobListingDetailsPanel language={language} jobListing={listing} share={<ShareJobButton listingId={listing.id} title={listing.title} />}>
