@@ -280,6 +280,32 @@ An employer account closes under the same conditions. No applicant may be waitin
 
 The optional `reason` is one of `hiring_complete`, `few_applicants`, `not_hiring`, `other_service`, `hard_to_use`, or `other`. The admin dashboard shows the totals. In a month with a single closure, an admin can still work out whose numbers they are, because the closed account keeps its company name and closing date.
 
+### Activity statistics
+
+Activity is stored as totals per Bangkok day. There is no log of what each person did.
+
+| Stored | Where | Contents |
+| --- | --- | --- |
+| Active accounts | `activity_totals` | Number of jobseekers and employers who used the site that day |
+| Job views | `job_view_totals` | Number of views per job and day. A signed-in jobseeker counts once per job and day |
+| Last active date | `users.last_active_on` | One date per account, without a time |
+
+Sign-ups, saved jobs, applications, published jobs, first replies, interviews, offers and hires come from the existing tables, so past dates work too. Views and active accounts start on the day of the update.
+
+- Jobseekers who turned off view history are not in either total, and their last active date is removed. Closing an account removes the date as well.
+- The public job page sends one request per tab and day, without anything about the visitor and without starting a session. A person who first looks as a guest and then signs in counts twice.
+- Employers see totals for their own jobs, never who viewed them.
+- An admin can open one account and sees its last active date and its number of jobs or applications. This never shows which jobs the person viewed, and each opening is written to the audit log.
+- A first reply is the first time the employer moved the application to another stage, planned an interview or wrote a message.
+
+| Method | Endpoint | Who |
+| --- | --- | --- |
+| GET | `/api/v1/admin/activity?from=&to=` | Admin |
+| GET | `/api/v1/admin/users/{user}/activity` | Admin |
+| GET | `/api/v1/employer/workday/analytics/views?from=&to=` | Employer or team member with access to applications |
+| GET | `/api/v1/jobseeker/activity-summary?days=30` | Jobseeker, own numbers |
+| POST | `/api/v1/job-listings/{jobListing}/views` | Guests |
+
 ### Company logos
 
 An uploaded logo is resized to at most 320 × 320 pixels and stored as WebP, without the location and camera details that photos can carry. Animated WebP pictures are refused. Logos uploaded before this change stay as they are until this command runs once:

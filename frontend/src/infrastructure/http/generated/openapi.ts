@@ -265,6 +265,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobseeker/activity-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read what became of your own applications of the last days */
+        get: operations["getActivitySummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobseeker/goals": {
         parameters: {
             query?: never;
@@ -485,6 +502,26 @@ export interface paths {
         get: operations["getHistorySetting"];
         /** set history setting */
         put: operations["setHistorySetting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/workday/analytics/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read views and applications per job, most viewed first
+         * @description Totals only, never who viewed a job. Applications sent before countedSince are left out.
+         */
+        get: operations["getJobViews"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -6033,6 +6070,48 @@ export interface operations {
             };
         };
     };
+    getActivitySummary: {
+        parameters: {
+            query: {
+                days: 30 | 90 | 365;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Your activity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            days: number;
+                            savedJobs: number;
+                            applications: number;
+                            replied: number;
+                            daysToReply: number | null;
+                            interviews: number;
+                            offers: number;
+                            hires: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     readGoals: {
         parameters: {
             query?: never;
@@ -6942,6 +7021,60 @@ export interface operations {
                         };
                     };
                 };
+            };
+        };
+    };
+    getJobViews: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Job views */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            /** Format: date */
+                            countedSince: string | null;
+                            views: number;
+                            applications: number;
+                            rate: number | null;
+                            items: {
+                                id: number;
+                                title: string;
+                                views: number;
+                                applications: number;
+                                rate: number | null;
+                            }[];
+                            page: number;
+                            lastPage: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

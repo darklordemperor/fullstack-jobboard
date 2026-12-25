@@ -254,6 +254,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::delete('/jobseeker/recent', [DiscoveryController::class, 'forget']);
     Route::put('/jobseeker/recent/{jobListing}', [DiscoveryController::class, 'visit'])->whereNumber('jobListing');
     Route::delete('/jobseeker/recent/{jobListing}', [DiscoveryController::class, 'forget'])->whereNumber('jobListing');
+    Route::get('/jobseeker/activity-summary', [ActivityReportController::class, 'candidate']);
     Route::get('/jobseeker/notes', [DiscoveryController::class, 'notes']);
     Route::put('/jobseeker/notes/{jobListing}', [DiscoveryController::class, 'updateNote'])->whereNumber('jobListing');
     Route::get('/jobseeker/calendar', [DiscoveryController::class, 'calendar']);
@@ -343,6 +344,7 @@ Route::middleware(['auth:sanctum', RecruitingWorkspaceAccess::class.':applicatio
     Route::delete('/employer/workday/reassignments/{plan}', [RecruiterWorkdayController::class, 'cancelPlan']);
     Route::post('/employer/workday/rebalance', [RecruiterWorkdayController::class, 'rebalance']);
     Route::get('/employer/workday/analytics/listings', [RecruiterWorkdayController::class, 'listings']);
+    Route::get('/employer/workday/analytics/views', [ActivityReportController::class, 'jobViews']);
     Route::get('/employer/workday/analytics', [RecruiterWorkdayController::class, 'analytics']);
     Route::get('/employer/workday', RecruiterWorkdayController::class);
     Route::get('/employer/workday/availability', [RecruiterAvailabilityController::class, 'show']);

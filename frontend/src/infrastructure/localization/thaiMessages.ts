@@ -1172,6 +1172,14 @@ export const thaiMessages = {
   "Applications received": "ใบสมัครที่ได้รับ",
   "Applications sent": "ใบสมัครที่ส่ง",
   "Opening this is written to the audit log. It never shows which jobs a person viewed.": "การเปิดดูส่วนนี้จะถูกบันทึกในประวัติการตรวจสอบ และจะไม่แสดงว่าผู้ใช้ดูงานใดบ้าง",
+  "Views": "ยอดเข้าชม",
+  "Views to applications": "อัตราการสมัครต่อการเข้าชม",
+  "A jobseeker counts once per job and day, and nobody's name is kept. People who turned off view history are left out, so the rate can be slightly too high.": "นับผู้สมัครงานหนึ่งครั้งต่องานต่อวันและไม่เก็บชื่อผู้เข้าชม ระบบไม่นับผู้ที่ปิดประวัติการเข้าชม อัตรานี้จึงอาจสูงกว่าจริงเล็กน้อย",
+  "My activity": "กิจกรรมของฉัน",
+  "Last 365 days": "365 วันที่ผ่านมา",
+  "Employers who replied": "นายจ้างที่ตอบกลับ",
+  "Average days until a reply": "จำนวนวันเฉลี่ยก่อนได้รับการตอบกลับ",
+  "Counts what happened to applications you sent in this period. Only you can see this.": "นับผลของใบสมัครที่คุณส่งในช่วงเวลานี้ มีเพียงคุณที่เห็นข้อมูลนี้",
   "per week": "ต่อสัปดาห์",
 } as const;
 

@@ -10,6 +10,7 @@ const current = { ...group, from: "2026-05-01", to: "2026-05-31", hireRate: 25, 
   stages: [{name: "submitted", count: 2, oldestDays: 4}], sources: [{...group,name:"Referral"}],
   recruiters: [{...group,name:"Recruiter B"}], items:[{id:12,title:"QA",stage:"submitted",source:"Referral",recruiter:"B"}],
   page:1, lastPage:2 };
+const views = {data:{data:{views:0,applications:0,rate:null,items:[],page:1,lastPage:1,countedSince:null}}};
 const previous = {...current, stages:[], items:[], recruiters:[], sources:[]};
 const click = async (text:string | RegExp) => {await act(async()=>{ fireEvent.click(screen.getByRole("button",{name:text})); });};
 const advance = () => act(async()=>{await vi.advanceTimersByTimeAsync(350);});
@@ -17,6 +18,7 @@ it("drills into cohorts, pages, switches period, clears filters and exports the 
   vi.useFakeTimers();
   const get = vi.spyOn(apiClient,"get").mockImplementation(async(url,options)=>{
     const p=options?.params as {page?:number;listing?:string};
+    if(url.endsWith("views")) return views;
     if(url.endsWith("listings")) return {data:{data:{items:p.page===1?[{id:9,title:"Design"}]:[],more:p.page===1}}};
     return {data:{data:{current:{...current,page:p.page??1},previous,listings:p.listing?[{id:9,title:"Design"}]:[]}}};
   });
@@ -51,7 +53,12 @@ it("drills into cohorts, pages, switches period, clears filters and exports the 
   expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:report");
 });
 it("validates date order and duration, then retries a failed load",async()=>{
-  vi.spyOn(apiClient,"get").mockRejectedValueOnce(new Error()).mockResolvedValue({data:{data:{current,previous,listings:[]}}});
+  let failed=false;
+  vi.spyOn(apiClient,"get").mockImplementation(async(url)=>{
+    if(url.endsWith("views")) return views;
+    if(!failed){failed=true;throw new Error();}
+    return {data:{data:{current,previous,listings:[]}}};
+  });
   render(<Analytics/>);
   await screen.findByText("Could not load analytics");
   for(const value of ["2100-01-01","2000-01-01"]){

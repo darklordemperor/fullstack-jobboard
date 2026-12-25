@@ -1,5 +1,7 @@
 "use client";
 import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
+import { bangkokDay, saveCsv, validPeriod } from "@/components/ui/reportPeriod";
+import { JobViews } from "@/features/employer/presentation/components/JobViews";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRecruitingWorkspace } from "@/features/employer/presentation/hooks/useRecruitingWorkspace";
@@ -12,21 +14,10 @@ import {
   type Metric,
   type Report,
 } from "@/features/employer/presentation/recruitmentReport";
-const day = (ago: number) =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Bangkok" }).format(
-    new Date(Date.now() - ago * 86400000),
-  );
 const periods = ["current", "previous"] as const;
-function download(data: Report, period: "current" | "previous", filters: Filters) {
-  const anchor = document.createElement("a");
-  anchor.href = URL.createObjectURL(new Blob([exportReport(data, period, filters)], { type: "text/csv;charset=utf-8" }));
-  anchor.download = "recruitment-" + data[period].from + "-" + data[period].to + ".csv";
-  anchor.click();
-  setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
-}
 function Dashboard() {
   const t = useJobBoardText();
-  const [dates, setDates] = useState(() => ({ from: day(29), to: day(0) }));
+  const [dates, setDates] = useState(() => ({ from: bangkokDay(29), to: bangkokDay(0) }));
   const [data, setData] = useState<Report>();
   const [problem, setProblem] = useState("");
   const [metric, select] = useState<Metric>("applications");
@@ -68,7 +59,7 @@ function Dashboard() {
           const from = String(form.get("from")),
             to = String(form.get("to"));
           setData(undefined);
-          if (from > to || Date.parse(to) - Date.parse(from) > 365 * 86400000) {
+          if (!validPeriod({ from, to })) {
             setProblem("Choose up to 366 days.");
             return;
           }
@@ -96,7 +87,7 @@ function Dashboard() {
           <button
             type="button"
             className="rounded-lg border px-5 py-2 font-semibold"
-            onClick={() => download(data, period, filters)}
+            onClick={() => saveCsv(exportReport(data, period, filters), `recruitment-${data[period].from}-${data[period].to}.csv`)}
           >
             {t("CSV ↓")}
           </button>
@@ -244,6 +235,7 @@ function Dashboard() {
           </section>
         </>
       )}
+      <JobViews key={dates.from + dates.to} from={dates.from} to={dates.to} />
     </main>
   );
 }

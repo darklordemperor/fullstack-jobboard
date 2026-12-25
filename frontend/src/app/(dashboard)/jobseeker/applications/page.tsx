@@ -29,6 +29,7 @@ import { ApplicationHistoryCard } from "@/features/applications/presentation/com
 import { Invitations } from "@/features/applications/presentation/components/Invitations";
 import { ConsentDashboard } from "@/features/applications/presentation/components/ConsentDashboard";
 import { CompareOffers, WeeklyGoals } from "@/features/applications/presentation/components/CandidatePlanning";
+import { ActivitySummary } from "@/features/applications/presentation/components/ActivitySummary";
 import { CandidateActions } from "@/features/applications/presentation/components/CandidateActions";
 import { useJobseekerApplicationsStore } from "@/features/applications/presentation/store/jobseekerApplicationsStore";
 
@@ -251,7 +252,7 @@ function ApplicationHistory() {
           </div>
         ) : null}
 
-        <div className="my-4 grid gap-3"><CompareOffers/><WeeklyGoals/><ConsentDashboard/><Invitations/></div>
+        <div className="my-4 grid gap-3"><CompareOffers/><WeeklyGoals/><ActivitySummary/><ConsentDashboard/><Invitations/></div>
         <CandidateActions revision={reloadToken} />
 
         {loadFailed ? (

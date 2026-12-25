@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Application\Admin\UseCases\ViewAccountActivity;
+use App\Http\Middleware\RecruitingWorkspaceAccess;
 use App\Http\Requests\Api\Admin\ShowAdminDashboardRequest;
+use App\Http\Requests\Api\JobListings\ManageSavedJobListingsRequest;
 use App\Infrastructure\Persistence\Eloquent\ActivityCounters;
 use App\Infrastructure\Persistence\Eloquent\ActivityReports;
 use App\Support\ApiResponse;
@@ -29,6 +31,23 @@ final class ActivityReportController
             'id' => $found->user->id, 'name' => $found->user->name, 'role' => $found->user->role->value,
             'lastActiveOn' => $found->lastActiveOn, 'jobs' => $found->jobs, 'applications' => $found->applications,
         ]);
+    }
+
+    public function jobViews(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->role === 'employer', 403);
+        $request->validate(['page' => ['sometimes', 'integer', 'between:1,100000']]);
+
+        return $this->answer($this->reports->jobViews(
+            RecruitingWorkspaceAccess::employerId($request), ...[...$this->period($request), $request->integer('page', 1)],
+        ));
+    }
+
+    public function candidate(ManageSavedJobListingsRequest $request): JsonResponse
+    {
+        $request->validate(['days' => ['required', 'integer', 'in:30,90,365']]);
+
+        return $this->answer($this->reports->forCandidate((int) $request->user()->id, $request->integer('days')));
     }
 
     /** @return array{CarbonImmutable, CarbonImmutable} */

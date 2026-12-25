@@ -156,3 +156,43 @@ test('opening the activity of one account shows numbers only and is written to t
     $this->assertDatabaseHas('admin_audit_entries', ['actor_user_id' => $admin->id, 'target_user_id' => $candidate->id, 'action' => 'account_activity_viewed']);
     $this->getJson('/api/v1/admin/audit-entries?action=account_activity_viewed')->assertOk()->assertJsonCount(2, 'data.items');
 });
+
+test('employers see views and applications of their own jobs only', function () {
+    $employer = person('employer');
+    [$popular, $quiet, $unseen] = JobListing::factory()->published()->for($employer, 'employer')->count(3)->create()->all();
+    $foreign = JobListing::factory()->published()->create();
+    foreach ([[$popular, '2026-11-09', 30], [$popular, '2026-11-10', 10], [$quiet, '2026-11-10', 5], [$foreign, '2026-11-10', 99]] as [$listing, $day, $views]) {
+        DB::table('job_view_totals')->insert(['job_listing_id' => $listing->id, 'day' => $day, 'views' => $views]);
+    }
+    JobApplication::factory()->for($popular)->count(3)->create(['created_at' => '2026-11-09 05:00:00']);
+    // Sent before views were counted, so it must not raise the rate.
+    JobApplication::factory()->for($popular)->create(['created_at' => '2026-11-08 05:00:00']);
+    $url = '/api/v1/employer/workday/analytics/views?from=2026-11-01&to=2026-11-10';
+
+    $data = $this->actingAs($employer)->getJson($url)->assertOk()->json('data');
+
+    expect($data)->toMatchArray(['views' => 45, 'applications' => 3, 'rate' => 6.7, 'countedSince' => '2026-11-09', 'page' => 1, 'lastPage' => 1])
+        ->and($data['items'])->toEqual([
+            ['id' => $popular->id, 'title' => $popular->title, 'views' => 40, 'applications' => 3, 'rate' => 7.5],
+            ['id' => $quiet->id, 'title' => $quiet->title, 'views' => 5, 'applications' => 0, 'rate' => 0],
+        ]);
+    $this->actingAs(person('jobseeker'))->getJson($url)->assertForbidden();
+});
+
+test('jobseekers see what became of their own recent applications', function () {
+    $user = person('jobseeker');
+    $answered = JobApplication::factory()->for($user, 'applicant')->create(['created_at' => '2026-11-05 18:00:00']);
+    JobApplication::factory()->for($user, 'applicant')->create(['created_at' => '2026-11-06 18:00:00']);
+    JobApplication::factory()->for($user, 'applicant')->create(['created_at' => '2026-08-20 18:00:00']);
+    $other = JobApplication::factory()->create();
+    foreach ([[$answered, 'employer', '2026-11-07 06:00:00'], [$answered, 'jobseeker', '2026-11-06 06:00:00'], [$other, 'employer', '2026-11-08 06:00:00']] as [$application, $role, $at]) {
+        DB::table('application_messages')->insert(['job_application_id' => $application->id, 'author_id' => null, 'author_name' => 'A', 'author_role' => $role,
+            'client_key' => fake()->uuid(), 'body' => 'Hello', 'created_at' => $at]);
+    }
+
+    $this->actingAs($user)->getJson('/api/v1/jobseeker/activity-summary?days=30')->assertOk()->assertJsonPath('data', [
+        'days' => 30, 'savedJobs' => 0, 'applications' => 2, 'replied' => 1, 'daysToReply' => 1.5, 'interviews' => 0, 'offers' => 0, 'hires' => 0,
+    ]);
+    $this->getJson('/api/v1/jobseeker/activity-summary?days=90')->assertJsonPath('data.applications', 3);
+    $this->getJson('/api/v1/jobseeker/activity-summary?days=7')->assertUnprocessable();
+});
