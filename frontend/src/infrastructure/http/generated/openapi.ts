@@ -959,6 +959,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read jobseeker and employer activity as totals per Bangkok day
+         * @description Covers up to 366 days. The totals of active accounts are averages per counted day. Views and active accounts are null for a period before countedSince. Jobseekers who turned off view history are not in those two numbers.
+         */
+        get: operations["getPlatformActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{user}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the last active date and numbers of one account
+         * @description Each request is written to the audit log. Never says which jobs a person viewed or searched for.
+         */
+        get: operations["getAccountActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/audit-entries": {
         parameters: {
             query?: never;
@@ -2975,7 +3015,7 @@ export interface components {
             failedAt: string;
         };
         /** @enum {string} */
-        AdminAuditAction: "role_changed" | "user_suspended" | "user_reactivated" | "listing_reviewed" | "digest_retry_requested" | "appeal_resolved";
+        AdminAuditAction: "role_changed" | "user_suspended" | "user_reactivated" | "listing_reviewed" | "digest_retry_requested" | "appeal_resolved" | "account_activity_viewed";
         /** @enum {string} */
         UserRole: "admin" | "employer" | "jobseeker";
         Recommendation: {
@@ -8363,6 +8403,139 @@ export interface operations {
             200: components["responses"]["AdminDashboardOk"];
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    getPlatformActivity: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Activity totals */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            /** Format: date */
+                            countedSince: string | null;
+                            totals: {
+                                jobseeker: {
+                                    signUps: number;
+                                    active: number | null;
+                                    jobViews: number | null;
+                                    savedJobs: number;
+                                    applications: number;
+                                };
+                                employer: {
+                                    signUps: number;
+                                    active: number | null;
+                                    publishedJobs: number;
+                                    firstReplies: number;
+                                    interviews: number;
+                                    offers: number;
+                                    hires: number;
+                                };
+                            };
+                            previous: {
+                                jobseeker: {
+                                    signUps: number;
+                                    active: number | null;
+                                    jobViews: number | null;
+                                    savedJobs: number;
+                                    applications: number;
+                                };
+                                employer: {
+                                    signUps: number;
+                                    active: number | null;
+                                    publishedJobs: number;
+                                    firstReplies: number;
+                                    interviews: number;
+                                    offers: number;
+                                    hires: number;
+                                };
+                            };
+                            days: {
+                                /** Format: date */
+                                day: string;
+                                jobseeker: {
+                                    signUps: number;
+                                    active: number;
+                                    jobViews: number;
+                                    savedJobs: number;
+                                    applications: number;
+                                };
+                                employer: {
+                                    signUps: number;
+                                    active: number;
+                                    publishedJobs: number;
+                                    firstReplies: number;
+                                    interviews: number;
+                                    offers: number;
+                                    hires: number;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            /** @description Invalid input */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getAccountActivity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Account activity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            /** @enum {string} */
+                            role: "employer" | "jobseeker";
+                            /** Format: date */
+                            lastActiveOn: string | null;
+                            jobs: number | null;
+                            applications: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listAdminAuditEntries: {

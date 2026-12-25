@@ -23,6 +23,7 @@ describe("roleNavigation domain rules", () => {
   it("provides navigation items matching each role workspace", () => {
     expect(getRoleNavigationItems("admin").map((item) => item.href)).toEqual([
       "/admin/dashboard",
+      "/admin/activity",
       "/admin/listing-reports",
       "/admin/operations",
       "/admin/audit-log",

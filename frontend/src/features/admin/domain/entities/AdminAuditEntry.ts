@@ -4,7 +4,8 @@ export type AdminAuditAction =
   | "user_reactivated"
   | "listing_reviewed"
   | "appeal_resolved"
-  | "digest_retry_requested";
+  | "digest_retry_requested"
+  | "account_activity_viewed";
 
 export interface AdminAuditUserSnapshot {
   userId: number | null;

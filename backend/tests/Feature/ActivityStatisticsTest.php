@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -105,4 +106,53 @@ test('counting a guest starts no session, and a signed-in visitor of the public 
     $this->app['auth']->forgetGuards();
     $this->withCredentials()->withUnencryptedCookie($cookie, $session->getValue())->postJson($views)->assertOk();
     expect(viewsOf($listing))->toBe(1);
+});
+
+test('the admin report adds up each Bangkok day and compares with the period before', function () {
+    $employer = person('employer', ['created_at' => '2026-11-07 17:30:00']);
+    $candidate = person('jobseeker', ['created_at' => '2026-11-08 16:59:00']);
+    $listing = JobListing::factory()->published()->for($employer, 'employer')->create(['published_at' => '2026-11-08 10:00:00']);
+    $application = JobApplication::factory()->for($listing)->for($candidate, 'applicant')
+        ->create(['created_at' => '2026-11-08 12:00:00', 'status' => 'hired', 'status_changed_at' => '2026-11-09 17:00:00']);
+    JobApplication::factory()->for($listing)->create(['created_at' => '2026-11-05 12:00:00']);
+    DB::table('job_application_timeline_events')->where('job_application_id', $application->id)->delete();
+    foreach (['application_submitted' => '2026-11-08 12:00:00', 'application_reviewing' => '2026-11-09 01:00:00', 'application_hired' => '2026-11-09 17:00:00'] as $type => $at) {
+        DB::table('job_application_timeline_events')->insert(['job_application_id' => $application->id, 'type' => $type, 'occurred_at' => $at]);
+    }
+    DB::table('job_view_totals')->insert(['job_listing_id' => $listing->id, 'day' => '2026-11-09', 'views' => 8]);
+    DB::table('activity_totals')->insert([['day' => '2026-11-09', 'role' => 'jobseeker', 'active_accounts' => 5], ['day' => '2026-11-10', 'role' => 'jobseeker', 'active_accounts' => 2]]);
+
+    $report = $this->actingAs(person('admin', ['created_at' => '2020-01-01']))
+        ->getJson('/api/v1/admin/activity?from=2026-11-08&to=2026-11-10')->assertOk()->json('data');
+
+    expect(array_column($report['days'], 'day'))->toBe(['2026-11-08', '2026-11-09', '2026-11-10'])
+        ->and($report['countedSince'])->toBe('2026-11-09')
+        ->and(array_column(array_column($report['days'], 'employer'), 'signUps'))->toBe([1, 0, 0])
+        ->and($report['days'][0]['jobseeker'])->toMatchArray(['signUps' => 1, 'applications' => 1, 'jobViews' => 0])
+        ->and($report['days'][1]['jobseeker'])->toMatchArray(['active' => 5, 'jobViews' => 8])
+        ->and($report['days'][0]['employer'])->toMatchArray(['publishedJobs' => 1, 'firstReplies' => 0])
+        ->and($report['days'][1]['employer'])->toMatchArray(['firstReplies' => 1, 'hires' => 0])
+        ->and($report['days'][2]['employer'])->toMatchArray(['firstReplies' => 0, 'hires' => 1])
+        ->and($report['totals']['jobseeker'])->toMatchArray(['active' => 3.5, 'jobViews' => 8, 'applications' => 1])
+        ->and($report['previous']['jobseeker'])->toMatchArray(['active' => null, 'jobViews' => null, 'applications' => 1]);
+    $this->getJson('/api/v1/admin/activity?from=2026-11-10&to=2026-11-08')->assertUnprocessable();
+    $this->getJson('/api/v1/admin/activity?from=2025-01-01&to=2026-11-08')->assertUnprocessable();
+});
+
+test('opening the activity of one account shows numbers only and is written to the audit log', function () {
+    $listing = JobListing::factory()->published()->create(['title' => 'Secret interest']);
+    $candidate = person('jobseeker');
+    $this->actingAs($candidate)->putJson("/api/v1/jobseeker/recent/{$listing->id}")->assertOk();
+    JobApplication::factory()->for($listing)->for($candidate, 'applicant')->create();
+    $admin = person('admin');
+
+    $this->actingAs($admin)->getJson("/api/v1/admin/users/{$candidate->id}/activity")->assertOk()->assertJsonPath('data', [
+        'id' => $candidate->id, 'name' => $candidate->name, 'role' => 'jobseeker', 'lastActiveOn' => '2026-11-10', 'jobs' => null, 'applications' => 1,
+    ])->assertDontSee('Secret interest');
+    $this->getJson("/api/v1/admin/users/{$listing->employer_id}/activity")->assertOk()->assertJsonPath('data.jobs', 1)->assertJsonPath('data.applications', 1);
+    $this->getJson("/api/v1/admin/users/{$admin->id}/activity")->assertNotFound();
+
+    $this->assertDatabaseCount('admin_audit_entries', 2);
+    $this->assertDatabaseHas('admin_audit_entries', ['actor_user_id' => $admin->id, 'target_user_id' => $candidate->id, 'action' => 'account_activity_viewed']);
+    $this->getJson('/api/v1/admin/audit-entries?action=account_activity_viewed')->assertOk()->assertJsonCount(2, 'data.items');
 });

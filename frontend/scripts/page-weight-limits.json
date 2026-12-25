@@ -6,5 +6,6 @@
   "/jobseeker/browse": { "en": 335, "th": 370 },
   "/employer/jobs": { "en": 320, "th": 355 },
   "/employer/analytics": { "en": 320, "th": 355 },
-  "/admin/dashboard": { "en": 460, "th": 495 }
+  "/admin/dashboard": { "en": 460, "th": 495 },
+  "/admin/activity": { "en": 320, "th": 355 }
 }

@@ -28,6 +28,7 @@ function actionLabel(action: AdminAuditAction): string {
     listing_reviewed: "Listing reviewed",
     appeal_resolved: "Moderation appeal resolved",
     digest_retry_requested: "Digest retry requested",
+    account_activity_viewed: "Account activity opened",
   };
 
   return labels[action];
@@ -148,6 +149,7 @@ export function AdminAuditLogPanel({ refreshVersion = 0, fullPage = false }: { r
             <option value="listing_reviewed">{t("Listing reviews")}</option>
             <option value="appeal_resolved">{t("Moderation appeals")}</option>
             <option value="digest_retry_requested">{t("Digest retries")}</option>
+            <option value="account_activity_viewed">{t("Account activity")}</option>
           </select>
         </div>
       </div>

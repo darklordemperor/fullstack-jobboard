@@ -31,6 +31,7 @@ const ROLE_NAVIGATION_ITEMS: Record<UserRole, readonly DashboardNavItem[]> = {
       href: "/admin/dashboard",
       matchPrefixes: ["/admin/dashboard"],
     },
+    { label: "Activity", href: "/admin/activity", matchPrefixes: ["/admin/activity"] },
     {
       label: "Listing reports",
       href: "/admin/listing-reports",

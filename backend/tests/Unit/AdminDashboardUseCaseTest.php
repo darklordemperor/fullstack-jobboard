@@ -13,6 +13,7 @@ use App\Domain\Admin\Enums\AdminAuditAction;
 use App\Domain\Admin\Enums\AdminUserStatus;
 use App\Domain\Admin\Repositories\AdminAuditLogRepository;
 use App\Domain\Admin\Repositories\AdminDashboardRepository;
+use App\Domain\Admin\ValueObjects\AdminAccountActivity;
 use App\Domain\Admin\ValueObjects\AdminAuditEntryPage;
 use App\Domain\Admin\ValueObjects\AdminDashboardStats;
 use App\Domain\Admin\ValueObjects\AdminMetric;
@@ -61,6 +62,11 @@ test('admin dashboard use case returns the repository read model', function () {
         }
 
         public function findUserById(int $userId): ?AdminUserSummary
+        {
+            return null;
+        }
+
+        public function accountActivity(int $userId): ?AdminAccountActivity
         {
             return null;
         }
@@ -136,6 +142,11 @@ test('update admin user use case updates user and returns summary', function () 
         public function findUserById(int $userId): ?AdminUserSummary
         {
             return $userId === $this->actor->id ? $this->actor : $this->user;
+        }
+
+        public function accountActivity(int $userId): ?AdminAccountActivity
+        {
+            return null;
         }
 
         public function countActiveAdmins(): int

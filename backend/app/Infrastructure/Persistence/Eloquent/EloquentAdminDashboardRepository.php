@@ -6,6 +6,7 @@ use App\Domain\Admin\Entities\AdminDashboard;
 use App\Domain\Admin\Enums\AdminActivityType;
 use App\Domain\Admin\Enums\AdminUserStatus;
 use App\Domain\Admin\Repositories\AdminDashboardRepository;
+use App\Domain\Admin\ValueObjects\AdminAccountActivity;
 use App\Domain\Admin\ValueObjects\AdminActivity;
 use App\Domain\Admin\ValueObjects\AdminDashboardStats;
 use App\Domain\Admin\ValueObjects\AdminGrowthPoint;
@@ -204,6 +205,25 @@ final class EloquentAdminDashboardRepository implements AdminDashboardRepository
         $user = User::query()->find($userId);
 
         return $user === null ? null : $this->toUserSummary($user);
+    }
+
+    public function accountActivity(int $userId): ?AdminAccountActivity
+    {
+        $user = User::query()->whereIn('role', [UserRole::Employer->value, UserRole::Jobseeker->value])->find($userId);
+        if ($user === null) {
+            return null;
+        }
+        $jobs = JobListing::query()->where('employer_id', $userId);
+        $employer = $user->role === UserRole::Employer->value;
+
+        return new AdminAccountActivity(
+            user: $this->toUserSummary($user),
+            lastActiveOn: $user->last_active_on,
+            jobs: $employer ? $jobs->count() : null,
+            applications: $employer
+                ? JobApplication::query()->whereIn('job_listing_id', $jobs->select('id'))->count()
+                : JobApplication::query()->where('applicant_id', $userId)->count(),
+        );
     }
 
     public function countActiveAdmins(): int

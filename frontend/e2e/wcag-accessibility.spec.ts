@@ -137,7 +137,7 @@ test("administration pages meet WCAG A and AA", async ({ page, browser, baseURL 
   await signIn(page, "admin@jobboard.com", "/admin/dashboard");
   const reports = await api<{ items: { id: number }[] }>(page, "/admin/job-listing-reports");
   await audit(page, [
-    "/admin/dashboard", "/admin/audit-log", "/admin/listing-reports", `/admin/listing-reports/${reports.items[0].id}`,
+    "/admin/dashboard", "/admin/activity", "/admin/audit-log", "/admin/listing-reports", `/admin/listing-reports/${reports.items[0].id}`,
     "/admin/moderation-appeals", "/admin/moderation-triage", "/admin/operations", "/admin/operations/resume-retention",
   ]);
 });

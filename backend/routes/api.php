@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ActivityReportController;
 use App\Http\Controllers\Api\AdminAuditLogController;
 use App\Http\Controllers\Api\AdminDashboardController;
 use App\Http\Controllers\Api\AdminJobListingReportController;
@@ -63,6 +64,9 @@ Route::get('/openapi.json', OpenApiController::class);
 
 Route::get('/admin/dashboard', AdminDashboardController::class)
     ->middleware('auth:sanctum');
+Route::get('/admin/activity', [ActivityReportController::class, 'platform'])->middleware('auth:sanctum');
+Route::get('/admin/users/{user}/activity', [ActivityReportController::class, 'account'])
+    ->middleware('auth:sanctum')->whereNumber('user');
 Route::get('/admin/audit-entries', AdminAuditLogController::class)
     ->middleware('auth:sanctum');
 Route::get('/admin/operations', AdminOperationsController::class)

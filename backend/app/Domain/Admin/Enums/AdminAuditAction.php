@@ -10,4 +10,5 @@ enum AdminAuditAction: string
     case ListingReviewed = 'listing_reviewed';
     case DigestRetryRequested = 'digest_retry_requested';
     case AppealResolved = 'appeal_resolved';
+    case AccountActivityViewed = 'account_activity_viewed';
 }

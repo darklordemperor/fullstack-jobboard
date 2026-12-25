@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import type { AdminDashboard, AdminUserRole, AdminUserStatus } from "@/features/admin/domain/entities/AdminDashboard";
+import { AdminAccountActivity } from "./AdminAccountActivity";
 import type { AdminUserDirectoryState } from "../hooks/useAdminUserDirectory";
 
 const dateFormatter = (locale: string) => new Intl.DateTimeFormat(locale, {
@@ -41,6 +43,7 @@ export function AdminUserDirectory({ directory, latestUsers }: AdminUserDirector
   const language = useJobSearchLanguage();
   const dates = dateFormatter(language === "th" ? "th-TH" : "en-US");
   const t = useJobBoardText();
+  const [opened, open] = useState<{ id: number; name: string }>();
   const {
     userSearchInput, setUserSearchInput, userRole, changeRole, userStatus, changeStatus, userPageNumber, changePage,
     userDirectory, userDirectoryLoading, setPendingAction, actionLoading, actionError,
@@ -117,6 +120,7 @@ export function AdminUserDirectory({ directory, latestUsers }: AdminUserDirector
           {actionError}
         </div>
       )}
+      {opened && <AdminAccountActivity key={opened.id} userId={opened.id} name={opened.name} onClose={() => open(undefined)} />}
       {(() => {
         const displayedUsers = userDirectory?.items ?? latestUsers;
         if (userDirectoryLoading && !userDirectory) {
@@ -196,6 +200,12 @@ export function AdminUserDirectory({ directory, latestUsers }: AdminUserDirector
                             <option value="employer">{t("Employer")}</option>
                             <option value="admin">{t("Admin")}</option>
                           </select>
+                          {user.role !== "admin" && (
+                            <button type="button" aria-label={`${t("Account activity")}: ${user.name}`} onClick={() => open({ id: user.id, name: user.name })}
+                              className="rounded border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                              {t("Activity")}
+                            </button>
+                          )}
                           {user.status === "suspended" ? (
                             <button
                               type="button"
