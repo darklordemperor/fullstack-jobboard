@@ -280,6 +280,16 @@ An employer account closes under the same conditions. No applicant may be waitin
 
 The optional `reason` is one of `hiring_complete`, `few_applicants`, `not_hiring`, `other_service`, `hard_to_use`, or `other`. The admin dashboard shows the totals. In a month with a single closure, an admin can still work out whose numbers they are, because the closed account keeps its company name and closing date.
 
+### Company logos
+
+An uploaded logo is resized to at most 320 × 320 pixels and stored as WebP, without the location and camera details that photos can carry. Animated WebP pictures are refused. Logos uploaded before this change stay as they are until this command runs once:
+
+```powershell
+docker compose exec laravel-api php artisan logos:shrink
+```
+
+It keeps a logo that is already small or cannot be read, and it can run again safely.
+
 ### Notifications on phones and computers
 
 People can install the site as an app and turn on notifications for each device under **Notifications**. New in-app notifications then also appear there, with the same preferences and quiet hours.

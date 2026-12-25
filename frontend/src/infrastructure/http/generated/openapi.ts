@@ -1508,7 +1508,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a company logo image */
+        /**
+         * Get a company logo image
+         * @description Uploaded logos are stored as WebP of at most 320 by 320 pixels. The answer has an ETag and may be kept, but must be checked before each use, so a removed logo disappears at once.
+         */
         get: operations["getPublicCompanyLogo"];
         put?: never;
         post?: never;
@@ -9258,6 +9261,13 @@ export interface operations {
                     "image/webp": string;
                 };
             };
+            /** @description The logo named in If-None-Match is still the current one */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             404: components["responses"]["NotFound"];
         };
     };
@@ -9299,7 +9309,7 @@ export interface operations {
                     website?: string | null;
                     /**
                      * Format: binary
-                     * @description PNG, JPEG or WebP, up to 1 MiB and 2048 by 2048 pixels.
+                     * @description PNG, JPEG or WebP without animation, up to 1 MiB and 2048 by 2048 pixels. Stored as WebP of at most 320 by 320 pixels.
                      */
                     logo?: string;
                     /** @description Remove the previous logo instead of uploading a new one. */

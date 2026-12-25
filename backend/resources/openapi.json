@@ -4117,6 +4117,7 @@
       "get": {
         "tags": ["Job Listings"],
         "summary": "Get a company logo image",
+        "description": "Uploaded logos are stored as WebP of at most 320 by 320 pixels. The answer has an ETag and may be kept, but must be checked before each use, so a removed logo disappears at once.",
         "operationId": "getPublicCompanyLogo",
         "security": [],
         "parameters": [{ "$ref": "#/components/parameters/CompanyId" }],
@@ -4126,6 +4127,7 @@
             "image/jpeg": { "schema": { "type": "string", "format": "binary" } },
             "image/webp": { "schema": { "type": "string", "format": "binary" } }
           } },
+          "304": { "description": "The logo named in If-None-Match is still the current one" },
           "404": { "$ref": "#/components/responses/NotFound" }
         }
       }
@@ -4154,7 +4156,7 @@
             "name": { "type": "string", "maxLength": 150 },
             "description": { "type": "string", "maxLength": 5000 },
             "website": { "type": ["string", "null"], "format": "uri", "maxLength": 500 },
-            "logo": { "type": "string", "format": "binary", "description": "PNG, JPEG or WebP, up to 1 MiB and 2048 by 2048 pixels." },
+            "logo": { "type": "string", "format": "binary", "description": "PNG, JPEG or WebP without animation, up to 1 MiB and 2048 by 2048 pixels. Stored as WebP of at most 320 by 320 pixels." },
             "removeLogo": { "type": "boolean", "description": "Remove the previous logo instead of uploading a new one." }
           }
         } } } },

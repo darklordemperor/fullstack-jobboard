@@ -13,5 +13,5 @@ interface CompanyProfileRepository
 
     public function save(CompanyProfile $profile, ?CompanyLogo $logo, bool $removeLogo): CompanyProfile;
 
-    public function readPublicLogo(int $employerId): ?CompanyLogo;
+    public function readLogo(CompanyProfile $profile): ?CompanyLogo;
 }

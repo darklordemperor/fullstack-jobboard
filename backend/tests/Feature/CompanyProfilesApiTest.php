@@ -41,7 +41,8 @@ test('a verified employer manages a profile and visitors see only that companyâ€
     $file = Storage::disk('local')->allFiles('company-logos')[0];
     config(['sanctum.stateful' => ['localhost:3000']]);
     $this->get("{$public}/logo", ['Referer' => 'http://localhost:3000/jobs'])
-        ->assertOk()->assertHeader('Content-Type', 'image/png')->assertHeaderMissing('Set-Cookie')->assertContent($png);
+        ->assertOk()->assertHeader('Content-Type', 'image/webp')->assertHeaderMissing('Set-Cookie')
+        ->assertContent(Storage::disk('local')->get($file));
     $this->getJson($public)->assertOk()->assertJsonPath('data.profile.name', $profile['name'])
         ->assertJsonPath('data.pagination.total', 1)
         ->assertJsonPath('data.jobs.0.id', $job->id)

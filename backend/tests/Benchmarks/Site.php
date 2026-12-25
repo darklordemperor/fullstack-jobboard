@@ -10,6 +10,7 @@
 use App\Domain\JobListings\Entities\CompanyProfile;
 use App\Domain\JobListings\Repositories\CompanyProfileRepository;
 use App\Domain\JobListings\ValueObjects\CompanyLogo;
+use App\Infrastructure\Storage\CompanyLogoImages;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -74,7 +75,7 @@ function seedSite(): void
         ])->values()->all());
     }
     $upload = new CompanyLogo(samplePng(512), 'image/png');
-    $logo = $upload;
+    $logo = app(CompanyLogoImages::class)->shrink($upload);
     foreach (range($first, $first + EMPLOYERS - 1) as $employer) {
         app(CompanyProfileRepository::class)->save(
             new CompanyProfile($employer, "Company $employer", 'A synthetic company.', null), $logo, false,

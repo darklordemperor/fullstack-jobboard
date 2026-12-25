@@ -8,11 +8,17 @@ RUN apt-get update \
     nginx \
     unzip \
     libicu-dev \
+    libjpeg62-turbo-dev \
+    libpng-dev \
     libsqlite3-dev \
     libpq-dev \
+    libwebp-dev \
     libzip-dev \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
     && docker-php-ext-install \
     bcmath \
+    exif \
+    gd \
     intl \
     pcntl \
     pdo_mysql \

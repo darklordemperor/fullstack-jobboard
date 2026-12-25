@@ -11,12 +11,14 @@ use App\Infrastructure\Notifications\PushReminders;
 use App\Infrastructure\Persistence\Eloquent\AssignmentEscalation;
 use App\Infrastructure\Persistence\Eloquent\CandidateProgress;
 use App\Infrastructure\Persistence\Eloquent\DeadlineReminders;
+use App\Infrastructure\Persistence\Eloquent\EloquentCompanyProfileRepository;
 use App\Infrastructure\Persistence\Eloquent\MaintenanceOperations;
 use App\Infrastructure\Persistence\Eloquent\RecruitingSlaReminders;
 use App\Infrastructure\Persistence\Eloquent\ScheduledReassignments;
 use App\Infrastructure\Persistence\Eloquent\TalentInvitations;
 use App\Infrastructure\Queue\StagingQueueProbe;
 use App\Infrastructure\Storage\ClamAvScanner;
+use App\Infrastructure\Storage\CompanyLogoImages;
 use App\Infrastructure\Storage\PrivateFileScans;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -131,6 +133,12 @@ Artisan::command('auth:reset-two-factor {email}', function (TwoFactorAuthenticat
 
     return 0;
 })->purpose('Turn off two-factor sign-in for someone who lost their phone and recovery codes');
+
+Artisan::command('logos:shrink', function (EloquentCompanyProfileRepository $profiles, CompanyLogoImages $images): void {
+    $result = $profiles->shrinkStoredLogos($images);
+    $this->info(sprintf('Shrunk %d logos and saved %d KB. %d were already small. %d could not be read and were kept.',
+        $result['shrunk'], intdiv($result['savedBytes'], 1000), $result['unchanged'], $result['unreadable']));
+})->purpose('Resize and compress company logos uploaded before this was done on upload');
 
 Artisan::command('push:key', function (): void {
     $this->line('PUSH_PRIVATE_KEY='.PushReminders::newPrivateKey());

@@ -11,10 +11,12 @@ use App\Domain\JobListings\ValueObjects\JobListingSearchCriteria;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\JobListings\SaveCompanyProfileRequest;
 use App\Http\Resources\JobListingSummaryResource;
+use App\Infrastructure\Storage\CompanyLogoImages;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Validation\ValidationException;
 
 final class CompanyProfileController extends Controller
 {
@@ -27,15 +29,19 @@ final class CompanyProfileController extends Controller
             ->header('Cache-Control', 'private, no-store');
     }
 
-    public function save(SaveCompanyProfileRequest $request, CompanyProfileRepository $profiles): JsonResponse
+    public function save(SaveCompanyProfileRequest $request, CompanyProfileRepository $profiles, CompanyLogoImages $images): JsonResponse
     {
-        $logo = $request->file('logo');
+        $upload = $request->file('logo');
+        $logo = $upload === null ? null : $images->shrink(new CompanyLogo($upload->getContent(), $upload->getMimeType()));
+        if ($upload !== null && $logo === null) {
+            throw ValidationException::withMessages(['logo' => 'This picture could not be read. Choose another PNG, JPEG or WebP file.']);
+        }
         $profile = $profiles->save(new CompanyProfile(
             employerId: (int) $request->user()->getAuthIdentifier(),
             name: $request->validated('name'),
             description: $request->validated('description'),
             website: $request->validated('website'),
-        ), $logo === null ? null : new CompanyLogo($logo->getContent(), $logo->getMimeType()), $request->boolean('removeLogo'));
+        ), $logo, $request->boolean('removeLogo'));
 
         return ApiResponse::success($this->profileData($profile), 'Company profile published.')
             ->header('Cache-Control', 'private, no-store');
@@ -70,16 +76,22 @@ final class CompanyProfileController extends Controller
         ]);
     }
 
-    public function logo(int $company, CompanyProfileRepository $profiles): Response
+    /** Browsers ask again before each reuse, so the logo of a suspended employer disappears at once. */
+    public function logo(Request $request, int $company, CompanyProfileRepository $profiles): Response
     {
-        $logo = $profiles->readPublicLogo($company);
+        $profile = $profiles->findPublic($company);
+        abort_if($profile?->logoPath === null, 404);
+
+        // Every upload gets a new file name, so the name identifies the picture.
+        $response = response('', 200, ['X-Content-Type-Options' => 'nosniff'])
+            ->setCache(['public' => true, 'no_cache' => true, 'etag' => hash('xxh128', $profile->logoPath)]);
+        if ($response->isNotModified($request)) {
+            return $response;
+        }
+        $logo = $profiles->readLogo($profile);
         abort_if($logo === null, 404);
 
-        return response($logo->contents, 200, [
-            'Content-Type' => $logo->mimeType,
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'no-store',
-        ]);
+        return $response->setContent($logo->contents)->header('Content-Type', $logo->mimeType);
     }
 
     private function profileData(CompanyProfile $profile): array
