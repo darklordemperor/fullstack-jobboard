@@ -174,6 +174,10 @@ jobs:
       - name: Build frontend
         run: npm run build
 
+      - name: Check the download size of each page
+        run: npm run weigh -- --check | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
   # Needs the SONAR_TOKEN secret, automatic analysis turned off in SonarCloud, and
   # the repository variable SONAR_CI_ENABLED set to true. See the README.
   sonar-coverage:

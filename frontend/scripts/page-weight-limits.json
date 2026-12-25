@@ -1,10 +1,10 @@
 {
-  "/login": { "en": 999, "th": 999 },
-  "/jobs": { "en": 999, "th": 999 },
-  "/jobs/1": { "en": 999, "th": 999 },
-  "/jobs/companies/1": { "en": 999, "th": 999 },
-  "/jobseeker/browse": { "en": 999, "th": 999 },
-  "/employer/jobs": { "en": 999, "th": 999 },
-  "/employer/analytics": { "en": 999, "th": 999 },
-  "/admin/dashboard": { "en": 999, "th": 999 }
+  "/login": { "en": 350, "th": 385 },
+  "/jobs": { "en": 315, "th": 350 },
+  "/jobs/1": { "en": 300, "th": 335 },
+  "/jobs/companies/1": { "en": 305, "th": 340 },
+  "/jobseeker/browse": { "en": 335, "th": 370 },
+  "/employer/jobs": { "en": 320, "th": 355 },
+  "/employer/analytics": { "en": 320, "th": 355 },
+  "/admin/dashboard": { "en": 460, "th": 495 }
 }
