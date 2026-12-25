@@ -1,0 +1,11 @@
+[
+  {"name": "Job search", "path": "/api/v1/job-listings"},
+  {"name": "Job search with a keyword", "path": "/api/v1/job-listings?keyword=laravel&sort=relevance"},
+  {"name": "Job page", "path": "/api/v1/job-listings/{job}"},
+  {"name": "Company page", "path": "/api/v1/companies/{company}"},
+  {"name": "Company logo", "path": "/api/v1/companies/{company}/logo"},
+  {"name": "Admin dashboard", "path": "/api/v1/admin/dashboard", "as": "admin"},
+  {"name": "Employer job list", "path": "/api/v1/employer/job-listings", "as": "employer"},
+  {"name": "Employer analytics", "path": "/api/v1/employer/workday/analytics?from={from}&to={to}", "as": "employer"},
+  {"name": "Jobseeker recommendations", "path": "/api/v1/jobseeker/recommendations", "as": "candidate"}
+]

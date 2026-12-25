@@ -23,6 +23,9 @@ services:
     image: dashboard-api-backend-test
     volumes:
       - ./backend:/var/www/html
+    # Company logos made by a benchmark never reach the checkout.
+    tmpfs:
+      - /var/www/html/storage/app/private:mode=1777
     env_file: ./backend/.env.testing
     environment:
       DB_CONNECTION: mysql

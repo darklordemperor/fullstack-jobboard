@@ -11,7 +11,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "weigh": "node scripts/page-weight.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.27",

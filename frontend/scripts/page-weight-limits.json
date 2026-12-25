@@ -1,0 +1,10 @@
+{
+  "/login": { "en": 999, "th": 999 },
+  "/jobs": { "en": 999, "th": 999 },
+  "/jobs/1": { "en": 999, "th": 999 },
+  "/jobs/companies/1": { "en": 999, "th": 999 },
+  "/jobseeker/browse": { "en": 999, "th": 999 },
+  "/employer/jobs": { "en": 999, "th": 999 },
+  "/employer/analytics": { "en": 999, "th": 999 },
+  "/admin/dashboard": { "en": 999, "th": 999 }
+}
