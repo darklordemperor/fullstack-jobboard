@@ -12,9 +12,11 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+// Only the recovery codes use it, so pages do not fetch it in advance.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 const notoSansThai = Noto_Sans_Thai({

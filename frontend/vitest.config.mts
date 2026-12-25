@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     maxWorkers: 4,
     environment: "node",
+    setupFiles: ["./tests/thaiMessages.setup.ts"],
     include: ["{src,tests}/**/*.test.{ts,tsx}"],
     coverage: {
       provider: "v8",

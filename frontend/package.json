@@ -2,6 +2,12 @@
   "name": "nextjsproject",
   "version": "0.1.0",
   "private": true,
+  "imports": {
+    "#thai-messages": {
+      "browser": "./src/infrastructure/localization/thaiMessages.browser.ts",
+      "default": "./src/infrastructure/localization/thaiMessages.ts"
+    }
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",

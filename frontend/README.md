@@ -434,6 +434,8 @@ docker compose config --quiet
 
 `npm run test:coverage` uses V8 to measure production TypeScript in `src/`. Test files, declaration files, and generated OpenAPI types are excluded. Vitest discovers tests under `src/` and `tests/`. Journey tests use the repository's `backend/resources/openapi.json` to build representative API responses. CI uses Node.js 20.20.2 and fails if line coverage falls below 90% or branch coverage falls below 85%. Vitest defaults to four workers.
 
+Thai texts live in `src/infrastructure/localization/thaiMessages.ts`. Browsers download that file only for Thai pages. English pages must not import it directly.
+
 The coverage run writes `coverage/coverage-summary.json`, `coverage/lcov.info`, and `coverage/lcov-report/index.html`. See the [latest recorded verification](../README.md#verification-progress) for the Vitest, SonarQube, and browser results.
 
 ## AI Disclosure
