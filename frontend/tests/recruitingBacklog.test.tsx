@@ -348,6 +348,7 @@ it("keeps a candidate signed in after a rejected closure and hides confirmation 
   expect(screen.queryByLabelText("Password to close account")).toBeNull();
   fireEvent.click(review);
   const password = await screen.findByLabelText<HTMLInputElement>("Password to close account");
+  expect(screen.queryByLabelText(/Why are you closing/)).toBeNull();
   fireEvent.change(password, { target: { value: "mistyped-password" } });
   fireEvent.click(screen.getByRole("checkbox"));
   fireEvent.click(screen.getByRole("button", { name: "Close candidate account" }));
@@ -372,11 +373,12 @@ it("tells an employer what closing the account changes before asking for a passw
   fireEvent.click(review);
   fireEvent.change(await screen.findByLabelText("Password to close account"), { target: { value: "mistyped-password" } });
   expect(screen.getByText(/Applicants keep their application history/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Why are you closing the account? (optional)"), { target: { value: "few_applicants" } });
   fireEvent.click(screen.getByRole("checkbox"));
   fireEvent.click(screen.getByRole("button", { name: "Close employer account" }));
   await screen.findByRole("alert");
   expect(get).toHaveBeenNthCalledWith(1, "/api/v1/employer/account-closure");
-  expect(post).toHaveBeenCalledWith("/api/v1/employer/account-closure", { password: "mistyped-password", confirmed: true });
+  expect(post).toHaveBeenCalledWith("/api/v1/employer/account-closure", { password: "mistyped-password", confirmed: true, reason: "few_applicants" });
 });
 
 it("shows overdue and upcoming onboarding tasks while allowing only the responsible candidate to complete one", async () => {

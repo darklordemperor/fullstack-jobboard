@@ -59,7 +59,7 @@
   "The password is incorrect.": "รหัสผ่านไม่ถูกต้อง",
   "Two-factor sign-in is already on.": "เปิดใช้การเข้าสู่ระบบสองขั้นตอนอยู่แล้ว",
   "Close employer account": "ปิดบัญชีนายจ้าง",
-  "Closing the account signs you out, closes your published jobs, and ends your team's access. Your name, company profile, notes, and templates are deleted. Applicants keep their application history and messages.": "การปิดบัญชีจะนำคุณออกจากระบบ ปิดประกาศงานที่เผยแพร่อยู่ และยกเลิกสิทธิ์ของทีม ชื่อของคุณ โปรไฟล์บริษัท บันทึก และเทมเพลตจะถูกลบ ผู้สมัครยังคงมีประวัติการสมัครและข้อความ",
+  "Closing the account signs you out, closes your published jobs, and ends your team's access. Your name, company profile, notes, and templates are deleted. Applicants keep their application history and messages. We keep monthly totals, such as team size and average interview score, without your name.": "การปิดบัญชีจะนำคุณออกจากระบบ ปิดประกาศงานที่เผยแพร่อยู่ และยกเลิกสิทธิ์ของทีม ชื่อของคุณ โปรไฟล์บริษัท บันทึก และเทมเพลตจะถูกลบ ผู้สมัครยังคงมีประวัติการสมัครและข้อความ เราเก็บยอดรวมรายเดือน เช่น ขนาดทีมและคะแนนสัมภาษณ์เฉลี่ย โดยไม่มีชื่อของคุณ",
   "Published jobs to close": "ประกาศงานที่จะปิด",
   "Team members who lose access": "สมาชิกทีมที่จะเสียสิทธิ์เข้าถึง",
   "Applications to hand back to other teams": "ใบสมัครที่จะส่งคืนให้ทีมอื่น",
@@ -70,5 +70,12 @@
   "This browser cannot show notifications. On an iPhone or iPad, add this site to your Home Screen and open it from there.": "เบราว์เซอร์นี้แสดงการแจ้งเตือนไม่ได้ บน iPhone หรือ iPad ให้เพิ่มเว็บไซต์นี้ไปยังหน้าจอโฮม แล้วเปิดจากที่นั่น",
   "Turn on for this device": "เปิดบนอุปกรณ์นี้",
   "Turn off for this device": "ปิดบนอุปกรณ์นี้",
-  "Notifications on this device could not be changed. Try again.": "เปลี่ยนการแจ้งเตือนบนอุปกรณ์นี้ไม่ได้ โปรดลองอีกครั้ง"
+  "Notifications on this device could not be changed. Try again.": "เปลี่ยนการแจ้งเตือนบนอุปกรณ์นี้ไม่ได้ โปรดลองอีกครั้ง",
+  "Why are you closing the account? (optional)": "ทำไมคุณถึงปิดบัญชี (ไม่ตอบก็ได้)",
+  "Prefer not to say": "ไม่ต้องการระบุ",
+  "Hiring is finished": "จ้างครบแล้ว",
+  "Too few suitable applicants": "มีผู้สมัครที่เหมาะสมน้อยเกินไป",
+  "Not hiring any more": "ไม่รับพนักงานแล้ว",
+  "Using another service": "ใช้บริการอื่นแทน",
+  "The site is hard to use": "เว็บไซต์ใช้งานยาก"
 }

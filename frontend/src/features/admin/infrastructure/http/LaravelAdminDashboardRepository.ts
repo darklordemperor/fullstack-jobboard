@@ -114,6 +114,7 @@ export class LaravelAdminDashboardRepository implements AdminDashboardRepository
       },
       userDistribution: { ...dashboard.userDistribution },
       growth: dashboard.growth.map((point) => ({ ...point })),
+      employerClosures: { ...dashboard.employerClosures, months: dashboard.employerClosures.months.map((month) => ({ ...month })) },
       recentActivity: dashboard.recentActivity.map((activity) => ({ ...activity })),
       latestUsers: dashboard.latestUsers.map((user) => ({ ...user })),
       generatedAt: dashboard.generatedAt,

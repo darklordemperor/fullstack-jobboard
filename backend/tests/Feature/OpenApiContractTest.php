@@ -3,6 +3,7 @@
 use App\Domain\Admin\Enums\AdminActivityType;
 use App\Domain\Admin\Enums\AdminAuditAction;
 use App\Domain\Admin\Enums\AdminUserStatus;
+use App\Domain\Auth\Enums\EmployerClosureReason;
 use App\Domain\Auth\Enums\UserRole;
 use App\Domain\Interviews\Enums\InterviewStatus;
 use App\Domain\JobApplications\Enums\JobApplicationStatus;
@@ -97,6 +98,7 @@ test('the OpenAPI resource schemas and domain enums match the public API contrac
         'endsAt', 'durationMinutes', 'timezone', 'calendarSequence', 'previousSlot', 'location', 'notes', 'status',
         'confirmedAt', 'cancelledAt', 'completedAt', 'declinedAt', 'noShowAt', 'canCandidateRespond', 'canRecordOutcome', 'rescheduleProposal', 'createdAt', 'updatedAt',
     ])->and($schemas['UserRole']['enum'])->toBe(array_column(UserRole::cases(), 'value'))
+        ->and($schemas['EmployerClosureReason']['enum'])->toBe(array_column(EmployerClosureReason::cases(), 'value'))
         ->and($schemas['AdminActivityType']['enum'])->toBe(array_column(AdminActivityType::cases(), 'value'))
         ->and($schemas['AdminAuditAction']['enum'])->toBe(array_column(AdminAuditAction::cases(), 'value'))
         ->and($schemas['AdminUserStatus']['enum'])->toBe(array_column(AdminUserStatus::cases(), 'value'))

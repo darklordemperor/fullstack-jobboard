@@ -3570,6 +3570,29 @@ export interface components {
             /** @example 1054 */
             jobseekers: number;
         };
+        /** @enum {string} */
+        EmployerClosureReason: "hiring_complete" | "few_applicants" | "not_hiring" | "other_service" | "hard_to_use" | "other" | "unspecified";
+        AdminEmployerClosures: {
+            /** @description Every employer account closed so far. */
+            total: number;
+            /** @description Months with a closure, newest first. Sums only. */
+            months: components["schemas"]["AdminClosureMonth"][];
+        };
+        AdminClosureMonth: {
+            /** @example 2026-12 */
+            month: string;
+            /** @description Accounts for each EmployerClosureReason. */
+            reasons: {
+                [key: string]: number;
+            };
+            averageScore: number | null;
+            accounts: number;
+            teamMembers: number;
+            feedbackCount: number;
+            talentPool: number;
+            templates: number;
+            draftListings: number;
+        };
         AdminGrowthPoint: {
             /** @example 2026-10 */
             month: string;
@@ -3630,6 +3653,7 @@ export interface components {
             stats: components["schemas"]["AdminDashboardStats"];
             userDistribution: components["schemas"]["AdminUserDistribution"];
             growth: components["schemas"]["AdminGrowthPoint"][];
+            employerClosures: components["schemas"]["AdminEmployerClosures"];
             recentActivity: components["schemas"]["AdminActivity"][];
             latestUsers: components["schemas"]["AdminUserSummary"][];
             /** Format: date-time */
@@ -10490,6 +10514,11 @@ export interface operations {
                     /** Format: password */
                     password: string;
                     confirmed: boolean;
+                    /**
+                     * @description Optional. Counted in monthly totals without a link to the account.
+                     * @enum {string|null}
+                     */
+                    reason?: "hiring_complete" | "few_applicants" | "not_hiring" | "other_service" | "hard_to_use" | "other" | null;
                 };
             };
         };

@@ -151,3 +151,17 @@ test('a scheduled reassignment locks applications before the owner', function ()
 
     expect(DB::table('reassignment_plans')->value('status'))->toBe('skipped');
 });
+
+test('employers closing at the same moment are all counted', function () {
+    $close = static fn (string $reason): Process => apiProcess('employer/account-closure', 'POST', User::factory()->create(['role' => 'employer']), ['password' => 'password', 'confirmed' => true, 'reason' => $reason]);
+
+    // The first round also races to create the row for the month.
+    foreach ([4, 8] as $expected) {
+        $processes = array_map($close, ['other', 'other', 'other', 'other']);
+        array_walk($processes, static fn (Process $process) => $process->start());
+        foreach ($processes as $process) {
+            expect($process->wait())->toBe(0, $process->getErrorOutput())->and(responseStatus($process))->toBe(200);
+        }
+        expect((int) DB::table('employer_closure_totals')->sole()->accounts)->toBe($expected);
+    }
+});

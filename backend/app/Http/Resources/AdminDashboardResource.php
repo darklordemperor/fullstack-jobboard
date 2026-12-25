@@ -36,6 +36,20 @@ final class AdminDashboardResource extends JsonResource
                 'newJobListings' => $point->newJobListings,
                 'applications' => $point->applications,
             ], $dashboard->growth),
+            'employerClosures' => [
+                'total' => $dashboard->closedEmployers,
+                'months' => array_map(static fn ($month): array => [
+                    'month' => $month->month,
+                    'accounts' => $month->accounts,
+                    'reasons' => $month->reasons,
+                    'teamMembers' => $month->teamMembers,
+                    'feedbackCount' => $month->feedbackCount,
+                    'averageScore' => $month->averageScore,
+                    'talentPool' => $month->talentPool,
+                    'templates' => $month->templates,
+                    'draftListings' => $month->draftListings,
+                ], $dashboard->employerClosures),
+            ],
             'recentActivity' => array_map(fn ($activity): array => [
                 'type' => $activity->type->value,
                 'description' => $activity->description,

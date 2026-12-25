@@ -7,6 +7,7 @@ use App\Models\JobListing;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -122,4 +123,45 @@ test('closing hands back work in another team and leaves the rest of that team a
         ->and($owner->refresh()->closed_at)->toBeNull();
     $this->assertDatabaseHas('application_assignments', ['application_id' => $application->id, 'from_id' => $leaving->id, 'to_id' => null]);
     $this->assertDatabaseHas('recruiter_notes', ['author_name' => 'Closed account', 'body' => 'Good portfolio']);
+});
+
+test('closing adds to monthly totals that hold no link to the employer', function () {
+    $this->travelTo('2026-12-25 12:00:00');
+    $close = function (?string $reason, array $scores): void {
+        $application = JobApplication::factory()->status(JobApplicationStatus::Rejected)->create();
+        $employer = $application->jobListing->employer;
+        JobListing::factory()->for($employer, 'employer')->create(['status' => 'draft']);
+        joinTeam($employer, User::factory()->create(['role' => 'employer']));
+        DB::table('recruiting_message_templates')->insert(['owner_id' => $employer->id, 'name' => 'Thanks', 'body' => 'Hello']);
+        DB::table('talent_memberships')->insert(['candidate_id' => $application->applicant_id, 'owner_id' => $employer->id, 'application_id' => $application->id, 'expires_at' => now()->addDay()]);
+        $interview = Interview::factory()->for($application)->create();
+        foreach ($scores as $score) {
+            DB::table('interview_feedback')->insert(['interview_id' => $interview->id, 'author_id' => $employer->id, 'author_name' => 'Private Person', 'score' => $score, 'body' => 'Private opinion', 'created_at' => now()]);
+        }
+        Sanctum::actingAs($employer);
+        $this->postJson(EMPLOYER_CLOSURE, [...CLOSE_CONFIRMED, 'reason' => $reason])->assertOk();
+    };
+    $close('few_applicants', [2, 5]);
+    $close('few_applicants', [4]);
+    $close(null, []);
+
+    expect(Schema::getColumnListing('employer_closure_totals'))
+        ->toBe(['month', 'reason', 'accounts', 'team_members', 'score_count', 'score_sum', 'talent_pool', 'templates', 'draft_listings']);
+    Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
+    $this->getJson('/api/v1/admin/dashboard')->assertOk()
+        ->assertJsonPath('data.employerClosures', ['total' => 3, 'months' => [[
+            'month' => '2026-12', 'accounts' => 3, 'reasons' => ['few_applicants' => 2, 'unspecified' => 1], 'teamMembers' => 3,
+            'feedbackCount' => 3, 'averageScore' => 3.7, 'talentPool' => 3, 'templates' => 3, 'draftListings' => 3,
+        ]]])
+        // Only the three team members are still open employer accounts.
+        ->assertJsonPath('data.stats.totalEmployers.value', 3);
+});
+
+test('a refused closure or an unknown reason adds nothing to the totals', function () {
+    Sanctum::actingAs(User::factory()->create(['role' => 'employer']));
+    $this->postJson(EMPLOYER_CLOSURE, ['password' => 'wrong', 'confirmed' => true, 'reason' => 'other'])->assertUnprocessable();
+    foreach (['unspecified', 'my own words'] as $reason) {
+        $this->postJson(EMPLOYER_CLOSURE, [...CLOSE_CONFIRMED, 'reason' => $reason])->assertJsonValidationErrors('reason');
+    }
+    $this->assertDatabaseEmpty('employer_closure_totals');
 });

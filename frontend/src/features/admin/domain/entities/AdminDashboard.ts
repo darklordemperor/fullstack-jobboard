@@ -27,6 +27,18 @@ export interface AdminGrowthPoint {
   applications: number;
 }
 
+export interface AdminClosureMonth {
+  month: string;
+  accounts: number;
+  reasons: Record<string, number>;
+  teamMembers: number;
+  feedbackCount: number;
+  averageScore: number | null;
+  talentPool: number;
+  templates: number;
+  draftListings: number;
+}
+
 export interface AdminActivity {
   type: AdminActivityType;
   description: string;
@@ -72,6 +84,7 @@ export interface AdminDashboard {
     jobseekers: number;
   };
   growth: AdminGrowthPoint[];
+  employerClosures: { total: number; months: AdminClosureMonth[] };
   recentActivity: AdminActivity[];
   latestUsers: AdminUser[];
   generatedAt: string;

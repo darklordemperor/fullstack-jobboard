@@ -3,6 +3,7 @@
 namespace App\Infrastructure\Persistence\Eloquent;
 
 use App\Application\JobApplications\Contracts\EmployerAccountClosure;
+use App\Domain\Auth\Enums\EmployerClosureReason;
 use App\Models\User;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,8 @@ final class EloquentEmployerAccountClosure implements EmployerAccountClosure
 {
     private const array OPEN = ['submitted', 'reviewing', 'shortlisted'];
 
+    public function __construct(private readonly EmployerClosureTotals $totals) {}
+
     public function preview(int $employer): array
     {
         return [
@@ -28,7 +31,7 @@ final class EloquentEmployerAccountClosure implements EmployerAccountClosure
         ];
     }
 
-    public function close(int $employer, #[\SensitiveParameter] string $password): string
+    public function close(int $employer, #[\SensitiveParameter] string $password, EmployerClosureReason $reason): string
     {
         $email = (string) DB::table('users')->where('id', $employer)->value('email');
         // Read the keys first so the transaction locks existing rows only and starts with a fresh snapshot.
@@ -39,7 +42,7 @@ final class EloquentEmployerAccountClosure implements EmployerAccountClosure
             'job_listings' => $this->listings($employer)->orderBy('id')->pluck('id'),
         ];
 
-        return DB::transaction(function () use ($employer, $password, $locks): string {
+        return DB::transaction(function () use ($employer, $password, $reason, $locks): string {
             foreach ($locks as $table => $ids) {
                 foreach ($ids->chunk(500) as $batch) {
                     DB::table($table)->whereIn('id', $batch)->orderBy('id')->lockForUpdate()->get(['id']);
@@ -57,6 +60,7 @@ final class EloquentEmployerAccountClosure implements EmployerAccountClosure
             // Applicants should still see which company they applied to.
             $company = DB::table('company_profiles')->where('employer_id', $employer)->first(['name', 'logo_path']);
             $name = $company->name ?? ClosedAccount::NAME;
+            $figures = $this->totals->measure($employer);
             $this->releaseAssignments($employer);
             $this->removeWorkspace($employer);
             $this->memberships($employer, $user->email)->delete();
@@ -67,6 +71,8 @@ final class EloquentEmployerAccountClosure implements EmployerAccountClosure
             }
             DB::table('company_profiles')->where('employer_id', $employer)->delete();
             ClosedAccount::erase($user, $name);
+            // Last, because closures in the same month share this row.
+            $this->totals->add($figures, $reason);
 
             return 'closed';
         }, 3);

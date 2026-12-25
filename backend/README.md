@@ -275,7 +275,10 @@ An employer account closes under the same conditions. No applicant may be waitin
 | Team | Members and invitations are removed. Work assigned to the employer in another team goes back to that team |
 | Applicants | Keep their application, its status, and the messages they received, under the company name |
 | Private notes, interview feedback, templates, talent pool | Deleted |
+| Statistics | Monthly totals stay, without a link to the account: reasons, team size, interview scores, talent pool, templates, and drafts |
 | Person | Name, email, sign-ins, two-factor setup, and company profile are removed. The email address can register again |
+
+The optional `reason` is one of `hiring_complete`, `few_applicants`, `not_hiring`, `other_service`, `hard_to_use`, or `other`. The admin dashboard shows the totals. In a month with a single closure, an admin can still work out whose numbers they are, because the closed account keeps its company name and closing date.
 
 ### Notifications on phones and computers
 
@@ -295,7 +298,7 @@ php artisan push:key
 
 | Method | Endpoint | Auth | Description |
 | --- | --- | --- | --- |
-| GET | `/api/v1/admin/dashboard` | Admin | Return compact platform metrics, user distribution, six UTC growth buckets, recent activity, and latest users |
+| GET | `/api/v1/admin/dashboard` | Admin | Return compact platform metrics, user distribution, six UTC growth buckets, closed employer accounts by month, recent activity, and latest users |
 | GET | `/api/v1/admin/audit-entries` | Admin | Paginate/filter immutable admin action history by actor/target search and action type |
 | GET | `/api/v1/admin/users` | Admin | Paginate and filter the platform user directory by `search`, `role`, `status`, `page`, and `perPage` |
 | PATCH | `/api/v1/admin/users/{user}` | Admin | Change a user's role or suspension state and write the corresponding audit entry in the same database transaction |

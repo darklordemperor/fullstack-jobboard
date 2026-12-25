@@ -15,6 +15,7 @@ test("an employer sees what closing changes, closes the account and cannot sign 
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Review account closure" }).click();
   await expect(dialog.getByText(/Published jobs to close 0/)).toBeVisible();
+  await dialog.getByLabel("Why are you closing the account? (optional)").selectOption({ label: "Hiring is finished" });
   await dialog.getByLabel("Password to close account").fill("password-for-tests");
   await dialog.getByRole("checkbox", { name: "I understand that account closure is permanent." }).check();
   await dialog.getByRole("button", { name: "Close employer account" }).click();
@@ -25,4 +26,15 @@ test("an employer sees what closing changes, closes the account and cannot sign 
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("The provided credentials do not match our records.").first()).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
+});
+
+test("an admin sees the closed accounts as monthly totals", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("Email", { exact: true }).fill("admin@jobboard.com");
+  await page.getByLabel("Password", { exact: true }).fill("password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL("/admin/dashboard");
+  const totals = page.getByRole("region", { name: "Closed employer accounts by month" });
+  await expect(totals.getByRole("cell", { name: /Hiring is finished \([1-9]\d*\)/ })).toBeVisible();
+  await expect(totals).not.toContainText("Closing Company");
 });

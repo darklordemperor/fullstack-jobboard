@@ -19,6 +19,7 @@ const dashboard: AdminDashboard = {
   },
   userDistribution: { employers: 1, jobseekers: 1 },
   growth: [],
+  employerClosures: { total: 0, months: [] },
   recentActivity: [],
   latestUsers: [],
   generatedAt: "2026-10-30T12:00:00.000000Z",

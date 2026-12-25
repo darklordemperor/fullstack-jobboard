@@ -3155,6 +3155,25 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 
 **Follow-up** — The list of what stays and what goes follows the existing rules for candidates. The owner should confirm it, with legal advice before real use.
 
+### 2026-12-25 · O11 · Statistics about closed employer accounts
+
+**Status** — Completed
+
+**Goal** — Learn why employers leave without keeping their personal data.
+
+**Changes** — Closing an employer account adds its numbers to a total for the month and the chosen reason.
+
+- The totals cover team size, interview scores, the talent pool, templates and drafts. They hold no name, email or account number.
+- Employers can say why they leave, or skip the question. The page tells them that totals are kept.
+- The admin dashboard and its CSV file show the last six months.
+- Closed accounts no longer count as employers, jobseekers or users on the dashboard. Closed employers have their own number.
+
+**Files** — EmployerClosureTotals.php, EmployerClosureReason.php, EloquentEmployerAccountClosure.php, EloquentAdminDashboardRepository.php, AdminEmployerClosures.tsx, AccountClosure.tsx, openapi.json
+
+**Verification** — API tests passed on SQLite (359), PostgreSQL (356) and MySQL (18 race tests). One of them lets four employers close at the same moment. All 1,050 website tests passed. The browser suite passed 87 of 88 on the first run. WebKit once sent a sign-in without its CSRF header, because the page could not read the new cookie yet. The same tests then passed in 16 of 16 WebKit runs, and that sign-in code did not change here.
+
+**Follow-up** — In a month with one closure, an admin can still work out whose numbers they are, because the closed account keeps its company name and date. Accounts closed before this change are counted, but have no totals.
+
 ### 2026-12-25 · O10 · Installable app with notifications
 
 **Status** — Completed

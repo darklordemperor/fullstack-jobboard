@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { employerClosureReasons } from "@/features/auth/domain/employerClosureReasons";
 import { apiClient } from "@/infrastructure/http/apiClient";
 import type { operations } from "@/infrastructure/http/generated/openapi";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
@@ -11,7 +12,7 @@ type Preview = PreviewOf<"previewCandidateAccountClosure"> | PreviewOf<"previewE
 
 const effects = {
   jobseeker: "Closing the account signs you out, removes access to your resumes, and removes personal details from application history. Hiring records are retained.",
-  employer: "Closing the account signs you out, closes your published jobs, and ends your team's access. Your name, company profile, notes, and templates are deleted. Applicants keep their application history and messages.",
+  employer: "Closing the account signs you out, closes your published jobs, and ends your team's access. Your name, company profile, notes, and templates are deleted. Applicants keep their application history and messages. We keep monthly totals, such as team size and average interview score, without your name.",
 };
 
 export function AccountClosure({ role }: Readonly<{ role: keyof typeof effects }>) {
@@ -21,6 +22,7 @@ export function AccountClosure({ role }: Readonly<{ role: keyof typeof effects }
   const [preview, setPreview] = useState<Preview | null>(null);
   const [password, setPassword] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const blocked = !!preview && (preview.openApplications > 0 || preview.incompleteOnboarding > 0);
@@ -45,7 +47,7 @@ export function AccountClosure({ role }: Readonly<{ role: keyof typeof effects }
     setError("");
     try {
       await apiClient.get("/sanctum/csrf-cookie");
-      await apiClient.post(endpoint, { password, confirmed });
+      await apiClient.post(endpoint, { password, confirmed, ...(reason && { reason }) });
       window.location.replace("/login");
     } catch {
       setError("Account closure could not be completed. Check your password and review outstanding tasks again.");
@@ -65,6 +67,14 @@ export function AccountClosure({ role }: Readonly<{ role: keyof typeof effects }
             : <> · {t("Published jobs to close")} {preview.publishedListings} · {t("Team members who lose access")} {preview.teamMembers} · {t("Applications to hand back to other teams")} {preview.assignedElsewhere}</>}</p>
           {blocked ? <p>{t("Resolve open applications and onboarding tasks before closing the account.")}</p> : <>
             <p>{t(effects[role])}</p>
+            {role === "employer" && (
+              <label className="grid gap-1">{t("Why are you closing the account? (optional)")}
+                <select className="rounded-md border border-slate-300 p-2" value={reason} onChange={(event) => setReason(event.target.value)}>
+                  <option value="">{t("Prefer not to say")}</option>
+                  {Object.entries(employerClosureReasons).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
+                </select>
+              </label>
+            )}
             <label className="grid gap-1">{t("Password to close account")}
               <input type="password" required maxLength={255} autoComplete="current-password" className="rounded-md border border-slate-300 p-2" value={password} onChange={(event) => setPassword(event.target.value)} />
             </label>

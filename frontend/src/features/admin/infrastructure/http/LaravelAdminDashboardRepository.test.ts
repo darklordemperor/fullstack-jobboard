@@ -17,6 +17,10 @@ const dashboard = {
   },
   userDistribution: { employers: 1, jobseekers: 1 },
   growth: [{ month: "2026-10", newUsers: 2, newJobListings: 1, applications: 1 }],
+  employerClosures: {
+    total: 4,
+    months: [{ month: "2026-10", accounts: 2, reasons: { few_applicants: 2 }, teamMembers: 5, feedbackCount: 3, averageScore: 3.7, talentPool: 8, templates: 6, draftListings: 1 }],
+  },
   recentActivity: [
     {
       type: "user_registered" as const,

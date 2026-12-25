@@ -4748,7 +4748,7 @@
       },
       "post": {
         "tags": ["Job Applications"], "operationId": "closeEmployerAccount",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["password", "confirmed"], "properties": { "password": { "type": "string", "format": "password" }, "confirmed": { "type": "boolean" } } } } } },
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["password", "confirmed"], "properties": { "password": { "type": "string", "format": "password" }, "confirmed": { "type": "boolean" }, "reason": { "type": ["string", "null"], "enum": ["hiring_complete", "few_applicants", "not_hiring", "other_service", "hard_to_use", "other", null], "description": "Optional. Counted in monthly totals without a link to the account." } } } } } },
         "responses": { "200": { "description": "Account closed" }, "409": { "description": "Outstanding applications or onboarding" }, "422": { "description": "Invalid confirmation or password" } }
       }
     },
@@ -6931,6 +6931,40 @@
           "jobseekers": { "type": "integer", "minimum": 0, "example": 1054 }
         }
       },
+      "EmployerClosureReason": {
+        "type": "string",
+        "enum": ["hiring_complete", "few_applicants", "not_hiring", "other_service", "hard_to_use", "other", "unspecified"]
+      },
+      "AdminEmployerClosures": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["total", "months"],
+        "properties": {
+          "total": { "type": "integer", "minimum": 0, "description": "Every employer account closed so far." },
+          "months": {
+            "type": "array",
+            "maxItems": 6,
+            "description": "Months with a closure, newest first. Sums only.",
+            "items": { "$ref": "#/components/schemas/AdminClosureMonth" }
+          }
+        }
+      },
+      "AdminClosureMonth": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["month", "accounts", "reasons", "teamMembers", "feedbackCount", "averageScore", "talentPool", "templates", "draftListings"],
+        "properties": {
+          "month": { "type": "string", "pattern": "^\\d{4}-\\d{2}$", "example": "2026-12" },
+          "reasons": { "type": "object", "description": "Accounts for each EmployerClosureReason.", "additionalProperties": { "type": "integer", "minimum": 1 } },
+          "averageScore": { "type": ["number", "null"], "minimum": 1, "maximum": 5 },
+          "accounts": { "type": "integer", "minimum": 0 },
+          "teamMembers": { "type": "integer", "minimum": 0 },
+          "feedbackCount": { "type": "integer", "minimum": 0 },
+          "talentPool": { "type": "integer", "minimum": 0 },
+          "templates": { "type": "integer", "minimum": 0 },
+          "draftListings": { "type": "integer", "minimum": 0 }
+        }
+      },
       "AdminGrowthPoint": {
         "type": "object",
         "additionalProperties": false,
@@ -6992,7 +7026,7 @@
       "AdminDashboard": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["stats", "userDistribution", "growth", "recentActivity", "latestUsers", "generatedAt"],
+        "required": ["stats", "userDistribution", "growth", "employerClosures", "recentActivity", "latestUsers", "generatedAt"],
         "properties": {
           "stats": { "$ref": "#/components/schemas/AdminDashboardStats" },
           "userDistribution": { "$ref": "#/components/schemas/AdminUserDistribution" },
@@ -7002,6 +7036,7 @@
             "maxItems": 6,
             "items": { "$ref": "#/components/schemas/AdminGrowthPoint" }
           },
+          "employerClosures": { "$ref": "#/components/schemas/AdminEmployerClosures" },
           "recentActivity": {
             "type": "array",
             "maxItems": 6,
