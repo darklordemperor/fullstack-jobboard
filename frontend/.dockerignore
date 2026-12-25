@@ -7,3 +7,7 @@ test-results
 .env*
 coverage
 next-env.d.ts
+
+# next dev writes these itself and cannot change a copy owned by root.
+AGENTS.md
+CLAUDE.md

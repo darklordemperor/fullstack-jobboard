@@ -15,6 +15,8 @@ for (const workspace of workspaces) {
   for (const { label, width, height } of viewports) {
     test(`${workspace.role} entry screen at ${label} size`, async ({ page }) => {
       await page.setViewportSize({ width, height });
+      // Playwright stops CSS animations, but the charts draw themselves with JavaScript.
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/login");
       await page.getByLabel("Email", { exact: true }).fill(workspace.email);
       await page.getByLabel("Password", { exact: true }).fill("password");

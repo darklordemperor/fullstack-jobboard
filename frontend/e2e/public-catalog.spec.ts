@@ -71,3 +71,38 @@ test("missing public listings return a readable 404", async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Job listing unavailable" })).toBeVisible();
 });
+
+test("a job can be shared by link and has a preview picture", async ({ page, browser }) => {
+  await page.goto("/jobs");
+  await page.getByRole("link", { name: "View role" }).first().click();
+  await expect(page).toHaveURL(/\/jobs\/\d+\?source=search$/);
+  const link = `${new URL(page.url()).origin}${new URL(page.url()).pathname}`;
+
+  // Record what the page copies or shares, because real clipboards and share menus differ by browser.
+  const record = `window.sent = []; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => { window.sent.push(text); } } });
+    Object.defineProperty(navigator, "share", { value: async (data) => { window.sent.push("menu " + data.url); } });`;
+  const sent = (target: typeof page) => target.evaluate(() => (window as unknown as { sent: string[] }).sent);
+  await page.addInitScript(record);
+  await page.reload();
+  await page.getByRole("button", { name: "Share this job" }).click();
+  await expect(page.getByText("Link copied")).toBeVisible();
+  expect(await sent(page)).toEqual([link]);
+
+  const picture = await page.locator('meta[property="og:image"]').getAttribute("content");
+  const response = await page.request.get(`${new URL(picture ?? "").pathname}${new URL(picture ?? "").search}`);
+  expect(response.headers()["content-type"]).toBe("image/png");
+  expect((await response.body()).length).toBeGreaterThan(5_000);
+
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: test.info().project.name === "chromium" });
+  try {
+    const mobile = await phone.newPage();
+    await mobile.addInitScript(record);
+    await mobile.goto(link);
+    const coarse = await mobile.evaluate(() => matchMedia("(pointer: coarse)").matches);
+    await mobile.getByRole("button", { name: "Share this job" }).click();
+    await expect.poll(() => sent(mobile)).toEqual([coarse ? `menu ${link}` : link]);
+    expect(await mobile.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  } finally {
+    await phone.close();
+  }
+});

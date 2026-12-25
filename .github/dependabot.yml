@@ -34,6 +34,10 @@ updates:
       time: "08:00"
       timezone: Asia/Bangkok
     open-pull-requests-limit: 3
+    # Node moves between long-term support versions by hand.
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
     groups:
       small-updates:
         update-types: [minor, patch]
@@ -46,6 +50,10 @@ updates:
       time: "08:00"
       timezone: Asia/Bangkok
     open-pull-requests-limit: 3
+    # MySQL cannot go back after an upgrade, so its major versions move by hand.
+    ignore:
+      - dependency-name: mysql
+        update-types: ["version-update:semver-major"]
     groups:
       small-updates:
         update-types: [minor, patch]

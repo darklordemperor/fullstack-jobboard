@@ -27,6 +27,8 @@ use LogicException;
 
 final class EloquentAdminDashboardRepository implements AdminDashboardRepository
 {
+    public function __construct(private readonly EmployerClosureTotals $closures) {}
+
     public function get(): AdminDashboard
     {
         $now = CarbonImmutable::now();
@@ -36,8 +38,9 @@ final class EloquentAdminDashboardRepository implements AdminDashboardRepository
         $yesterdayStart = $todayStart->subDay();
 
         $userStats = User::query()
-            ->selectRaw('SUM(CASE WHEN role = ? THEN 1 ELSE 0 END) as employers', [UserRole::Employer->value])
-            ->selectRaw('SUM(CASE WHEN role = ? THEN 1 ELSE 0 END) as jobseekers', [UserRole::Jobseeker->value])
+            ->selectRaw('SUM(CASE WHEN role = ? AND closed_at IS NULL THEN 1 ELSE 0 END) as employers', [UserRole::Employer->value])
+            ->selectRaw('SUM(CASE WHEN role = ? AND closed_at IS NOT NULL THEN 1 ELSE 0 END) as closed_employers', [UserRole::Employer->value])
+            ->selectRaw('SUM(CASE WHEN role = ? AND closed_at IS NULL THEN 1 ELSE 0 END) as jobseekers', [UserRole::Jobseeker->value])
             ->selectRaw('SUM(CASE WHEN role IN (?, ?) AND created_at >= ? AND created_at <= ? THEN 1 ELSE 0 END) as current_users', [
                 UserRole::Employer->value,
                 UserRole::Jobseeker->value,
@@ -144,6 +147,8 @@ final class EloquentAdminDashboardRepository implements AdminDashboardRepository
             employers: $employers,
             jobseekers: $jobseekers,
             growth: $this->growth($now),
+            closedEmployers: (int) ($userStats?->closed_employers ?? 0),
+            employerClosures: $this->closures->since($now->startOfMonth()->subMonths(5)->format('Y-m')),
             recentActivity: $this->recentActivity(),
             latestUsers: $this->latestUsers(),
             generatedAt: DateTimeImmutable::createFromInterface($now),

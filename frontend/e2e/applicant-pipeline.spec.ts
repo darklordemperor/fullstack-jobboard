@@ -28,7 +28,10 @@ test("the applicant pipeline preserves search across views and supports keyboard
   await signIn(page, "employer@jobboard.com", "/employer/jobs");
   await page.goto(`/employer/jobs/${listingId}/applicants`);
   const search = page.getByRole("searchbox", { name: "Search applicants by name, email, or cover letter" });
+  // The delayed search reloads the board, which would clear a stage chosen before it.
+  const searched = page.waitForResponse((response) => response.url().includes("/applications?search=Pipeline"));
   await search.fill(name);
+  await searched;
   await expect(page.getByText(name, { exact: true })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   // The page must fit the screen while the columns load, too.

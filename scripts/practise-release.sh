@@ -26,15 +26,18 @@ export STAGING_PROJECT=jobboard-practice STAGING_PORT="${STAGING_PORT:-3101}"
 export STAGING_URL="http://localhost:$STAGING_PORT"
 export STAGING_SETTINGS_FILE="$work/settings.env" STAGING_STATE_DIR="$work/state"
 
-compose() { docker compose -f docker-compose.staging-release.yml -p "$STAGING_PROJECT" "$@"; }
+# Compose wants both image names for every command, even when it starts nothing new.
+compose() {
+  STAGING_BACKEND_IMAGE=unused STAGING_FRONTEND_IMAGE=unused docker compose -f docker-compose.staging-release.yml -p "$STAGING_PROJECT" "$@"
+}
 
 remove() {
   # Compose needs these values even to remove a project.
   mkdir -p "$work" && touch "$STAGING_SETTINGS_FILE"
-  STAGING_BACKEND_IMAGE=unused STAGING_FRONTEND_IMAGE=unused compose down --volumes --remove-orphans >/dev/null 2>&1 || true
+  compose down --volumes --remove-orphans >/dev/null 2>&1 || true
   docker rm --force --volumes "$registry" >/dev/null 2>&1 || true
   docker images --format '{{.Repository}}:{{.Tag}}' | { grep "^$images/" || true; } | xargs -r docker rmi >/dev/null 2>&1 || true
-  rm -f "$STAGING_SETTINGS_FILE" "$STAGING_STATE_DIR/current" "$STAGING_STATE_DIR/previous" "$work/candidate"
+  rm -f "$STAGING_SETTINGS_FILE" "$STAGING_STATE_DIR/current" "$STAGING_STATE_DIR/previous" "$STAGING_STATE_DIR/backup.sh" "$work/candidate"
   rmdir "$STAGING_STATE_DIR" "$work" 2>/dev/null || true
 }
 if [[ "$mode" == --remove ]]; then
@@ -45,7 +48,7 @@ fi
 finish() {
   status=$?
   if [[ $status -ne 0 ]]; then
-    STAGING_BACKEND_IMAGE=unused STAGING_FRONTEND_IMAGE=unused compose logs --no-color --tail 40 laravel-api queue-worker scheduler frontend >&2 || true
+    compose logs --no-color --tail 40 laravel-api queue-worker scheduler frontend backup >&2 || true
   fi
   if [[ "$mode" != --keep || $status -ne 0 ]]; then remove; fi
 }
@@ -102,6 +105,24 @@ step "First release on an empty server"
 deploy "$first_backend" "$first_frontend"
 expect_running "$first_backend" "$first_frontend"
 
+step "Backup, data loss and restore"
+# Git Bash on Windows would rewrite a path that starts with one slash.
+backup() { compose exec -T backup bash //backup.sh "$@"; }
+# Runs SQL as the application's own user.
+sql() { compose exec -T mysql sh -ec 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -N -u "$MYSQL_USER" "$MYSQL_DATABASE" -e "$1"' sh "$1"; }
+for _ in $(seq 150); do
+  if backup health 2>/dev/null; then break; fi
+  sleep 2
+done
+backup health
+saved="$(backup list | tail -n 1 | tr -d '\r')"
+sql 'DELETE FROM users'
+[[ "$(sql 'SELECT COUNT(*) FROM users' | tr -d '\r')" == 0 ]]
+compose stop laravel-api queue-worker scheduler
+backup restore "$saved"
+compose start laravel-api queue-worker scheduler
+[[ "$(sql "SELECT COUNT(*) FROM users WHERE email = '$STAGING_CANDIDATE_EMAIL'" | tr -d '\r')" == 1 ]]
+
 step "Update"
 deploy "$update_backend" "$update_frontend"
 expect_running "$update_backend" "$update_frontend"
@@ -120,7 +141,7 @@ step "Manual rollback to the first release"
 deploy --rollback
 expect_running "$first_backend" "$first_frontend"
 
-printf '\nPassed: first release, update, automatic rollback and manual rollback.\n'
+printf '\nPassed: first release, backup and restore, update, automatic rollback and manual rollback.\n'
 if [[ "$mode" == --keep ]]; then
   printf '%s %s\n' "$STAGING_CANDIDATE_EMAIL" "$STAGING_CANDIDATE_PASSWORD" > "$work/candidate"
   echo "The application runs at $STAGING_URL. The sign-in details are in output/release-practice/candidate."

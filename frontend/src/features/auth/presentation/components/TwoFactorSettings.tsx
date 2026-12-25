@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import axios from "axios";
 import { apiClient } from "@/infrastructure/http/apiClient";
 import type { components, operations } from "@/infrastructure/http/generated/openapi";
+import { useAuthStore } from "@/features/auth/presentation/store/authStore";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 
 const endpoint = "/api/v1/auth/two-factor";
@@ -25,6 +26,8 @@ function firstError(error: unknown): string {
 
 export function TwoFactorSettings() {
   const t = useJobBoardText();
+  // The account may have been waiting for this, or may need it again.
+  const refreshUser = useAuthStore((state) => state.loadUser);
   const [status, setStatus] = useState<Status["data"] | null>(null);
   const [setup, setSetup] = useState<Setup["data"] | null>(null);
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
@@ -72,6 +75,7 @@ export function TwoFactorSettings() {
     await apiClient.delete(endpoint, { data: { currentPassword: password, code } });
     setRecoveryCodes(null);
     setStatus({ enabled: false, recoveryCodesLeft: 0 });
+    await refreshUser();
   };
 
   const passwordField = (
@@ -96,7 +100,7 @@ export function TwoFactorSettings() {
           <p className="font-bold">{t("Save these recovery codes now. They are shown only once.")}</p>
           <p>{t("Each code signs you in once if you lose your phone.")}</p>
           <ul className="grid grid-cols-2 gap-1 font-mono">{recoveryCodes.map((item) => <li key={item}>{item}</li>)}</ul>
-          <button type="button" className="font-semibold underline" onClick={() => setRecoveryCodes(null)}>{t("I saved the codes")}</button>
+          <button type="button" className="font-semibold underline" onClick={() => { setRecoveryCodes(null); void refreshUser(); }}>{t("I saved the codes")}</button>
         </div>
       ) : null}
 

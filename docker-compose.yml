@@ -125,6 +125,8 @@ services:
       DB_SQLITE_TRANSACTION_MODE: IMMEDIATE
       SESSION_DRIVER: database
       SESSION_COOKIE: job_board_session
+      # The browser tests sign in as an admin without an authenticator app.
+      REQUIRE_ADMIN_TWO_FACTOR: "false"
       SESSION_DOMAIN: null
       SESSION_SECURE_COOKIE: "false"
       SESSION_SAME_SITE: lax
@@ -176,7 +178,8 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    command: npm run dev -- --hostname 0.0.0.0
+    # The tests use the production build, because that is what people get.
+    command: ["sh", "-ec", "npm run build && exec npm run start -- --hostname 0.0.0.0"]
     ports:
       - "3001:3000"
     environment:
@@ -205,9 +208,10 @@ services:
       PLAYWRIGHT_BASE_URL: http://frontend-e2e:3000
       MAILPIT_URL: http://mailpit-e2e:8025
       CI: "true"
+    # The report holds the pictures, videos and traces of failed tests. Chromium cannot
+    # save downloads into a folder shared from Windows, so test-results stays inside.
     volumes:
       - ./frontend/playwright-report:/app/playwright-report
-      - ./frontend/test-results:/app/test-results
       - ./frontend/e2e/__screenshots__:/app/e2e/__screenshots__
     depends_on:
       frontend-e2e:
@@ -218,7 +222,7 @@ services:
   mailpit-e2e:
     profiles:
       - e2e
-    image: axllent/mailpit:v1.35.0
+    image: axllent/mailpit:v1.35.1
     networks:
       - job-board
 
@@ -242,7 +246,7 @@ services:
       - job-board
 
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     ports:
       - "6379:6379"
     volumes:
@@ -256,7 +260,7 @@ services:
       - job-board
 
   mailpit:
-    image: axllent/mailpit:v1.35.0
+    image: axllent/mailpit:v1.35.1
     ports:
       - "1025:1025"
       - "8025:8025"

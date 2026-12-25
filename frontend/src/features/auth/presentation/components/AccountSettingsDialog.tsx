@@ -1,6 +1,7 @@
 "use client";
 
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { isPointerOutsideDialogRect } from "@/components/ui/ConfirmActionDialog";
 import type { UpdateProfileData } from "@/features/auth/application/dto/AuthCredentials";
@@ -8,7 +9,7 @@ import { AuthRequestError } from "@/features/auth/application/errors/AuthRequest
 import {HistorySetting} from "./HistorySetting";
 import type { User } from "@/features/auth/domain/entities/User";
 import { TwoFactorSettings } from "@/features/auth/presentation/components/TwoFactorSettings";
-import { CandidateAccountClosure } from "@/features/auth/presentation/components/CandidateAccountClosure";
+import { AccountClosure } from "@/features/auth/presentation/components/AccountClosure";
 
 export interface AccountSettingsFormValues {
   name: string;
@@ -406,14 +407,20 @@ export function AccountSettingsDialog({
         onSubmit={handleSubmit}
         onClose={onClose}
       />
+      <div className="border-t border-slate-200 px-6 py-4">
+        <Link href="/dashboard/sessions" onClick={onClose} className="inline-flex min-h-11 items-center text-sm font-bold text-emerald-800 underline">
+          {t("Where you're signed in")}
+        </Link>
+      </div>
       {isOpen && user.role !== "jobseeker" && <TwoFactorSettings />}
+      {isOpen && user.role === "employer" && <div className="px-6 pb-4"><AccountClosure role="employer" /></div>}
       {user.role === "jobseeker" && (
         <div className="border-t border-slate-200 px-6 py-4">
           <a href="/api/v1/jobseeker/account-export" download className="inline-flex min-h-11 items-center text-sm font-bold text-emerald-800 underline">
             {t("Download my profile and application history")}
           </a>
           <p className="text-sm">{t("Your download includes private notes, priorities, recent views, dismissals and deferred notification history. Closing your account deletes these records. Anonymized application statuses remain.")}</p>
-          {isOpen && <CandidateAccountClosure />}
+          {isOpen && <AccountClosure role="jobseeker" />}
         </div>
       )}
     </dialog>

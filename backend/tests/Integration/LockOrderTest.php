@@ -84,6 +84,16 @@ test('account closure locks applications before the candidate', function () {
     expect(responseStatus($process))->toBe(200)->and($application->applicant->refresh()->closed_at)->not->toBeNull();
 });
 
+test('employer account closure locks applications before the listing and the employer', function (string $table) {
+    $application = JobApplication::factory()->status(JobApplicationStatus::Rejected)->create();
+    $listing = $application->jobListing;
+    $process = apiProcess('employer/account-closure', 'POST', $listing->employer, ['password' => 'password', 'confirmed' => true]);
+
+    expectLockedBefore($process, 'job_applications', $application->id, $table, $table === 'users' ? $listing->employer_id : $listing->id);
+
+    expect(responseStatus($process))->toBe(200)->and($listing->employer->refresh()->closed_at)->not->toBeNull();
+})->with(['job_listings', 'users']);
+
 test('a team member write locks the application before the workspace owner', function () {
     $application = JobApplication::factory()->status(JobApplicationStatus::Submitted)->create();
     $owner = $application->jobListing->employer;
@@ -140,4 +150,18 @@ test('a scheduled reassignment locks applications before the owner', function ()
     expectLockedBefore(new Process([PHP_BINARY, 'artisan', 'applications:run-reassignments'], base_path(), timeout: 25), 'job_applications', $application->id, 'users', $owner->id);
 
     expect(DB::table('reassignment_plans')->value('status'))->toBe('skipped');
+});
+
+test('employers closing at the same moment are all counted', function () {
+    $close = static fn (string $reason): Process => apiProcess('employer/account-closure', 'POST', User::factory()->create(['role' => 'employer']), ['password' => 'password', 'confirmed' => true, 'reason' => $reason]);
+
+    // The first round also races to create the row for the month.
+    foreach ([4, 8] as $expected) {
+        $processes = array_map($close, ['other', 'other', 'other', 'other']);
+        array_walk($processes, static fn (Process $process) => $process->start());
+        foreach ($processes as $process) {
+            expect($process->wait())->toBe(0, $process->getErrorOutput())->and(responseStatus($process))->toBe(200);
+        }
+        expect((int) DB::table('employer_closure_totals')->sole()->accounts)->toBe($expected);
+    }
 });

@@ -3,6 +3,7 @@
 use App\Domain\Admin\Enums\AdminActivityType;
 use App\Domain\Admin\Enums\AdminAuditAction;
 use App\Domain\Admin\Enums\AdminUserStatus;
+use App\Domain\Auth\Enums\EmployerClosureReason;
 use App\Domain\Auth\Enums\UserRole;
 use App\Domain\Interviews\Enums\InterviewStatus;
 use App\Domain\JobApplications\Enums\JobApplicationStatus;
@@ -84,7 +85,7 @@ test('the OpenAPI resource schemas and domain enums match the public API contrac
     $schemas = $document['components']['schemas'];
 
     expect(array_keys($schemas['User']['properties']))->toBe([
-        'id', 'name', 'email', 'role', 'emailVerified', 'locale', 'createdAt',
+        'id', 'name', 'email', 'role', 'emailVerified', 'twoFactorSetupRequired', 'locale', 'createdAt',
     ])->and(array_keys($schemas['JobListing']['properties']))->toBe([
         'id', 'employerId', 'employerName', 'company', 'title', 'description', 'location',
         'workMode', 'employmentType', 'category', 'salary', 'status', 'publishedAt', 'applicationDeadline', 'screeningQuestions', 'screeningVersion', 'createdAt', 'updatedAt',
@@ -97,6 +98,7 @@ test('the OpenAPI resource schemas and domain enums match the public API contrac
         'endsAt', 'durationMinutes', 'timezone', 'calendarSequence', 'previousSlot', 'location', 'notes', 'status',
         'confirmedAt', 'cancelledAt', 'completedAt', 'declinedAt', 'noShowAt', 'canCandidateRespond', 'canRecordOutcome', 'rescheduleProposal', 'createdAt', 'updatedAt',
     ])->and($schemas['UserRole']['enum'])->toBe(array_column(UserRole::cases(), 'value'))
+        ->and($schemas['EmployerClosureReason']['enum'])->toBe(array_column(EmployerClosureReason::cases(), 'value'))
         ->and($schemas['AdminActivityType']['enum'])->toBe(array_column(AdminActivityType::cases(), 'value'))
         ->and($schemas['AdminAuditAction']['enum'])->toBe(array_column(AdminAuditAction::cases(), 'value'))
         ->and($schemas['AdminUserStatus']['enum'])->toBe(array_column(AdminUserStatus::cases(), 'value'))

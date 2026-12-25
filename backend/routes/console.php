@@ -7,6 +7,7 @@ use App\Application\JobListings\UseCases\SendSavedJobSearchDigests;
 use App\Domain\Admin\Enums\MonitoredScheduledTask;
 use App\Domain\Admin\Repositories\OperationsRepository;
 use App\Infrastructure\Auth\TwoFactorAuthentication;
+use App\Infrastructure\Notifications\PushReminders;
 use App\Infrastructure\Persistence\Eloquent\AssignmentEscalation;
 use App\Infrastructure\Persistence\Eloquent\CandidateProgress;
 use App\Infrastructure\Persistence\Eloquent\DeadlineReminders;
@@ -130,6 +131,11 @@ Artisan::command('auth:reset-two-factor {email}', function (TwoFactorAuthenticat
 
     return 0;
 })->purpose('Turn off two-factor sign-in for someone who lost their phone and recovery codes');
+
+Artisan::command('push:key', function (): void {
+    $this->line('PUSH_PRIVATE_KEY='.PushReminders::newPrivateKey());
+    $this->comment('Add this line to the settings of the API and the queue worker. Changing it later turns notifications off on every device until its owner opens the site again.');
+})->purpose('Create the key for notifications on phones and computers');
 
 // A new staging database has no accounts, so the release check could not sign in.
 Artisan::command('staging:ensure-candidate', function (): int {

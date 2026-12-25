@@ -2,6 +2,18 @@
 
 Use this log for work in progress and completed tasks. [Next tasks](NEXT_TASKS.md) lists the proposals. The first two batches are retrospective entries reconstructed from local commits and test results. Dates use Bangkok time.
 
+## Batch O progress
+
+**Batch O · In progress · 24 December 2026** — Sign-in protection, backups, sharing and an installable app. See the [backlog](NEXT_TASKS.md#batch-o).
+
+## Batch N progress
+
+**Batch N · Merged in pull request 2 · 24 December 2026** — Supported runtimes, loading skeletons, release practice and two-factor sign-in. SonarCloud coverage (N05) still needs the owner's token. See the [backlog](NEXT_TASKS.md#batch-n).
+
+## Batch M progress
+
+**Batch M · Merged in pull request 1 · 23 December 2026** — See the [backlog](NEXT_TASKS.md#batch-m).
+
 ## Batch L progress
 
 **Batch L · 10 of 10 tasks completed locally · 17 December 2026** — [Language, themes and responsive layouts](BATCH_L_UI.md).
@@ -12,7 +24,7 @@ Use this log for work in progress and completed tasks. [Next tasks](NEXT_TASKS.m
 
 ## Batch J progress
 
-**Batch J · 10 of 10 tasks completed locally · 16 December 2026** — [Performance and scalability report](BATCH_J_PERFORMANCE.md). MySQL 8.0 remains the development database. The opt-in Redis path met all four median targets. A cold million-invitation recount still took 19–25 seconds.
+**Batch J · 10 of 10 tasks completed locally · 16 December 2026** — [Performance and scalability report](BATCH_J_PERFORMANCE.md). MySQL 8.0 was the development database at the time, and N06 later moved it to 8.4. The opt-in Redis path met all four median targets. A cold million-invitation recount still took 19–25 seconds.
 
 ## Batch I progress
 
@@ -2998,7 +3010,7 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 
 **Verification** — The whole practice passed on Windows with Docker Desktop, in about 12 minutes on a busy PC. Each release passed the API, worker, scheduler and browser sign-in checks. The broken version was refused and the previous one came back by itself. The images that really ran were compared with the expected ones after every step. The first database setup took 90 seconds there, so the health check now allows three minutes; that setting was changed after the practice.
 
-**Follow-up** — CI has not run this job yet. HTTPS and real email can only be tested on a server.
+**Follow-up** — CI passed the whole practice on Linux in both runs of pull request 2, including the longer health check. HTTPS and real email can only be tested on a server.
 
 ### 2026-12-24 · N12 · Two-factor sign-in
 
@@ -3018,3 +3030,213 @@ Work is on `jobboard/batch-n`, ordered from smallest to largest. Backend checks 
 **Verification** — Codes match the six published RFC 6238 test values. Backend suite: 313 passed, 1 skipped. Frontend: 1,007 passed. Browser: an employer turns it on, signs in with a code and turns it off with a recovery code. On MySQL 8.4, two sign-ins with the same recovery code at the same moment gave one success and one refusal.
 
 **Follow-up** — Setup shows a key to type or a link to open on a phone. A QR code to scan needs a small package, which is the owner's choice. Turning it on does not sign out other open sessions.
+
+## 2026-12-24 · Batch O · Sign-in protection, backups, sharing and an installable app
+
+### 2026-12-24 · O01 · Outdated log and backlog text
+
+**Status** — Completed
+
+**Goal** — Keep the task log and backlog true after two merged batches.
+
+**Changes** — Batches M and N now appear at the top of the log. The N11 entry records that CI passed the release practice. Old measurements keep the versions they were taken on.
+
+**Files** — TASK_LOG.md, NEXT_TASKS.md
+
+**Verification** — Checked against the merged pull requests and the CI results of pull request 2.
+
+**Follow-up** — The README pages are being rewritten separately, so this task leaves them alone.
+
+### 2026-12-24 · O02 · robots.txt
+
+**Status** — Completed
+
+**Goal** — Send search engines to public jobs and keep them out of private pages.
+
+**Changes** — `/robots.txt` allows the job pages, skips the account areas, password pages and API, and points to the sitemap. The address comes from `JOB_BOARD_SITE_URL` when the page is requested.
+
+**Files** — robots.ts, publicCatalog.test.tsx
+
+**Verification** — A unit test checks six public and five private addresses.
+
+**Follow-up** — Search engines choose to follow this file. Sign-in and permissions are what protect the pages.
+
+### 2026-12-25 · O03 · First dependency updates
+
+**Status** — Completed
+
+**Goal** — Bring in the updates that Dependabot proposed, without breaking the project.
+
+**Changes** — Next.js 16.5.3, React 19.3.1, Vitest 5, Playwright 1.66.1, form and chart packages, Laravel packages and GitHub actions are updated. Two proposals wait: MySQL 26.7, because a database upgrade cannot be undone, and Node 26. Dependabot no longer proposes major versions of these two images.
+
+- The development container crashed on start with the new Next.js, because it could not write `AGENTS.md`. The image no longer contains that file.
+- Browser tests on Windows could not save downloads with the new Chromium. The `test-results` folder now stays inside the container, and the report still holds every picture and video.
+- The new Chromium draws letters slightly differently, so six comparison pictures were refreshed. With the previous browser version the same site still matched the old pictures.
+- The accessibility check of the notification panel now looks at the panel only. It used to flag buttons that the panel covered.
+
+**Files** — package.json, composer.json, dependabot.yml, ci.yml, docker-compose.yml, .dockerignore, next.config.ts, Dockerfile.e2e, wcag-accessibility.spec.ts, role entry pictures
+
+**Verification** — Type check, lint, production build, `npm audit` and `composer audit` passed. The complete backend, frontend and browser runs are recorded with O10.
+
+**Follow-up** — `spatie/laravel-permission` appears to be unused. Removing it needs a decision by the owner.
+
+### 2026-12-25 · O04 · Share a job
+
+**Status** — Completed
+
+**Goal** — Let people send a job to a friend, with a picture in the chat.
+
+**Changes** — Job pages have a **Share this job** button. Phones open their own share menu, and other browsers copy the link. Chats show a picture with the job title and company, in English or Thai. The server draws it with fonts stored in the project, so nothing is fetched from other sites.
+
+**Files** — ShareJobButton.tsx, opengraph-image.tsx, sharePictureText.ts, build-preview-font.py, frontend/assets, both job pages
+
+**Verification** — Unit tests cover sharing, copying and Thai letters with stacked marks. A browser test copies the link, opens it as a guest and loads the picture.
+
+**Follow-up** — `JOB_BOARD_SITE_URL` must hold the public address, or chats cannot load the picture.
+
+### 2026-12-25 · O05 · Security headers
+
+**Status** — Completed
+
+**Goal** — Limit what an attacker can do with an injected script or a fake frame around the site.
+
+**Changes** — Every page has a content security policy with a new code on each load, so only the site's own scripts run. Pages cannot be placed in a frame on another site. The API sends its own strict headers.
+
+**Files** — securityHeaders.ts, proxy.ts, next.config.ts, SetSecurityHeaders.php, bootstrap/app.php
+
+**Verification** — Browser tests open guest, candidate, employer and admin pages without a blocked script and show that an injected script does not run. API tests check the headers on success and error answers.
+
+**Follow-up** — Styles may still be written inline, because charts and progress bars need it.
+
+### 2026-12-25 · O06 · Two-factor sign-in for admins
+
+**Status** — Completed
+
+**Goal** — Make sure a leaked password alone never opens the admin area.
+
+**Changes** — An admin without two-factor sign-in sees only the setup screen, and the API refuses everything else with 403. After setup the admin area opens at once. `REQUIRE_ADMIN_TWO_FACTOR=false` turns the rule off for development and tests.
+
+**Files** — EnsureAdminTwoFactor.php, TwoFactorAuthentication.php, UserResource.php, config/auth.php, DashboardRoleGuard.tsx, TwoFactorSettings.tsx
+
+**Verification** — API tests try every admin route before and after setup. A browser test shows the setup screen in place of the dashboard.
+
+**Follow-up** — The demo admin is asked to set it up too. Add `REQUIRE_ADMIN_TWO_FACTOR=false` to `backend/.env.docker` to avoid that on a development computer.
+
+### 2026-12-25 · O07 · Where you're signed in
+
+**Status** — Completed
+
+**Goal** — Let people find and end a sign-in they forgot or do not recognise.
+
+**Changes** — Account settings link to a page with each browser, system, address and last activity. People can sign out one device or all others. Changing the password or turning on two-factor sign-in now also signs out the other devices.
+
+**Files** — UserSessions.php, SessionController.php, sessions/page.tsx, AccountSettingsDialog.tsx, openapi.json
+
+**Verification** — API tests cover other accounts, expired sessions and the current device. A browser test signs out a second browser, which then has to sign in again.
+
+**Follow-up** — The page shows the network address without a place name, because a lookup would send it to another company.
+
+### 2026-12-25 · O09 · Employer account closure
+
+**Status** — Completed
+
+**Goal** — Let employers leave without abandoning applicants or keeping personal data.
+
+**Changes** — Employers can close their account in Account settings, after a summary, their password and a confirmation.
+
+- Closing waits until every applicant has an answer and every new hire has finished onboarding.
+- Published jobs close, the team loses access, and work in other teams is handed back.
+- Applicants keep their applications and messages. They see the company name, not the person's name.
+- Private notes, interview feedback, templates, the talent pool and the company profile are deleted.
+
+**Files** — EloquentEmployerAccountClosure.php, ClosedAccount.php, EmployerAccountClosureController.php, AccountClosure.tsx, openapi.json
+
+**Verification** — Five API tests cover the conditions, the deleted and kept data, and another team's work. The lock order test passed on MySQL. A browser test closes a new employer account and cannot sign in again.
+
+**Follow-up** — The list of what stays and what goes follows the existing rules for candidates. The owner should confirm it, with legal advice before real use.
+
+### 2026-12-25 · O11 · Statistics about closed employer accounts
+
+**Status** — Completed
+
+**Goal** — Learn why employers leave without keeping their personal data.
+
+**Changes** — Closing an employer account adds its numbers to a total for the month and the chosen reason.
+
+- The totals cover team size, interview scores, the talent pool, templates and drafts. They hold no name, email or account number.
+- Employers can say why they leave, or skip the question. The page tells them that totals are kept.
+- The admin dashboard and its CSV file show the last six months.
+- Closed accounts no longer count as employers, jobseekers or users on the dashboard. Closed employers have their own number.
+
+**Files** — EmployerClosureTotals.php, EmployerClosureReason.php, EloquentEmployerAccountClosure.php, EloquentAdminDashboardRepository.php, AdminEmployerClosures.tsx, AccountClosure.tsx, openapi.json
+
+**Verification** — API tests passed on SQLite (359), PostgreSQL (356) and MySQL (18 race tests). One of them lets four employers close at the same moment. All 1,050 website tests passed. The browser suite passed 87 of 88 on the first run. WebKit once sent a sign-in without its CSRF header, because the page could not read the new cookie yet. The same tests then passed in 16 of 16 WebKit runs, and that sign-in code did not change here.
+
+**Later fix** — SonarCloud flagged the keyboard focus on the scrolling table. Each month is now a list entry that fits every screen, so nothing scrolls sideways. The admin, picture and accessibility browser tests passed.
+
+**Follow-up** — In a month with one closure, an admin can still work out whose numbers they are, because the closed account keeps its company name and date. Accounts closed before this change are counted, but have no totals.
+
+### 2026-12-25 · O10 · Installable app with notifications
+
+**Status** — Completed
+
+**Goal** — Let people keep the site on their phone and hear about news when it is closed.
+
+**Changes** — Browsers offer to install the site, with its own icon and a page for when there is no connection. Under **Notifications**, each device can turn notifications on. They follow the existing preferences and quiet hours. The message itself carries no text, so the push services never see it. Signing out, ending a sign-in or changing the password turns them off for the account's devices. No new package was needed.
+
+**Files** — manifest.ts, sw.js, offline.html, OfflineSupport.tsx, DeviceNotifications.tsx, PushReminders.php, SendPushReminder.php, PushSubscriptionController.php, openapi.json
+
+**Verification** — API tests check the signature, the four allowed push services and removed devices. A browser test loads the offline page and shows a test push with the newest notification. A push through the real services of Google, Apple and Mozilla was not tried, because it needs a public HTTPS address.
+
+**Follow-up** — Notifications stay hidden until the server has `PUSH_PRIVATE_KEY`. `create-staging-settings.sh` now creates one. For an existing server, run `php artisan push:key`.
+
+### 2026-12-25 · O08 · Automatic daily backups
+
+**Status** — Completed
+
+**Goal** — Have a recent copy that is known to work, without anybody remembering to make it.
+
+**Changes** — A staging release now also starts a `backup` container. Every day it copies the database and the private files, restores the copy into a separate temporary database, and then deletes copies older than 14 days. A failed backup is tried again every hour, and the container turns unhealthy when the last good copy is over 26 hours old. A problem with backups warns during a release but does not stop it.
+
+The staging website now also knows its public address. Shared links and the sitemap pointed to `localhost` there. MySQL gets more time for its first start on a slow disk.
+
+**Files** — backup.sh, docker-compose.staging-release.yml, deploy-jobboard-staging.sh, practise-release.sh, ci.yml, SERVER_CHECKLIST.md, backend/README.md
+
+**Verification** — A test restored a deleted row with Thai text, refused a damaged copy and a wrong password, and kept other files in the folder. `practise-release.sh` deletes every account during a practice release and brings them back from a backup. The restore steps in the backend README were followed on that release, including a private file.
+
+**Follow-up** — Copies on the same server do not survive the loss of that server. The owner has to choose a second place for them.
+
+### 2026-12-25 · Batch O · Final checks
+
+**Status** — Completed
+
+| Check | Result |
+| --- | --- |
+| Backend on SQLite | 357 passed, 1 skipped |
+| Backend on PostgreSQL | 354 passed, 4 skipped |
+| Lock order and races on MySQL | 17 passed |
+| Frontend | 1,045 passed, 94.6% of lines covered |
+| Chromium | 79 passed, 1 skipped. The skipped test needs a staging site |
+| Firefox and WebKit | 4 passed in each |
+| Practice release | Passed, with backup, data loss, restore, update and both rollbacks |
+| Formatting, lint, types, workflow check, `npm audit` | Passed |
+
+### 2026-12-25 · Batch O · Failed checks on pull request 14
+
+**Status** — Completed
+
+**Goal** — Make the browser tests and the SonarCloud check pass on GitHub.
+
+**Changes** — The two tests of the installable app failed because GitHub tested the development site, which has no service worker. Earlier local runs used the production build. The browser tests now always use the production build, as visitors do.
+
+The interview test failed in one of two runs. It filled in the form within a quarter of a second after searching, and the delayed search then reloaded the list and emptied the form. The test now waits for the search. A person cannot type that fast, so the page did not change.
+
+SonarCloud reported an `http://` address in a test that checks such addresses are refused. The test now makes it from the accepted address.
+
+The faster production build then exposed one more problem. The admin charts draw themselves for about two seconds, and the picture was taken before they finished. The picture tests now ask for reduced motion, which makes the charts appear at once.
+
+The applicant pipeline test then failed in one of two runs for the same reason as the interview test. The search arrived after the test had chosen a stage and cleared the choice. That test and the admin user search now wait too. All other tests that type into a delayed search were checked and already wait, or use a page that clears old results at once.
+
+**Files** — docker-compose.yml, interview-scheduling.spec.ts, applicant-pipeline.spec.ts, admin-dashboard.spec.ts, PushRemindersTest.php, 00-role-entry.visual.spec.ts, 01-locale-theme.visual.spec.ts
+
+**Verification** — The full browser suite ran with the new website command: 79 passed on Chromium and 4 each on Firefox and WebKit. One test was skipped, because it needs a staging site. The 20 push notification tests, formatting, lint and types passed. After the chart fix, the role pictures matched in 30 of 30 runs and the three language and theme tests passed. A measurement showed the charts redrawing 115 times over 1.9 seconds before the fix and once after it. With the search arriving in the middle of the steps, the old interview test failed at two of six delays and the old pipeline test in three of three runs. The new ones passed every time. The full suite also passed against a site whose searches wait two seconds.

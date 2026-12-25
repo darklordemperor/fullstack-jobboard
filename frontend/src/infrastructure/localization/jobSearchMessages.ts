@@ -3,6 +3,9 @@ import accountSecurity from "./accountSecurity.th.json";
 import type { JobSearchLanguage } from "./jobSearchLanguage";
 
 const thaiMessages = {
+  "Share this job": "แชร์งานนี้",
+  "Link copied": "คัดลอกลิงก์แล้ว",
+  "Copy this link": "คัดลอกลิงก์นี้",
   "Pending confirm": "รอยืนยัน",
   "No unread messages.": "ไม่มีข้อความที่ยังไม่ได้อ่าน",
   "My job tools": "เครื่องมือของฉัน",

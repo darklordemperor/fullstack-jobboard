@@ -9,6 +9,7 @@ import {
   canAccessDashboardPath,
   getDefaultDashboardPath,
 } from "@/features/auth/domain/navigation/roleNavigation";
+import { TwoFactorSettings } from "@/features/auth/presentation/components/TwoFactorSettings";
 import { useAuth } from "@/features/auth/presentation/hooks/useAuth";
 
 export function resolveUnauthorizedDashboardRedirect(
@@ -99,6 +100,18 @@ export function DashboardRoleGuard({
       <p role="status" className="px-6 py-16 text-center text-slate-700">
         {isLoading ? t("Checking your session…") : t("Redirecting to sign in…")}
       </p>
+    );
+  }
+
+  if (user.twoFactorSetupRequired) {
+    return (
+      <main className="mx-auto w-full max-w-xl px-5 py-10 text-slate-950">
+        <h1 className="text-2xl font-bold">{t("Protect your admin account")}</h1>
+        <p className="mt-2 text-sm text-slate-700">{t("Admins need two-factor sign-in. Set it up once to open the admin area.")}</p>
+        <div className="mt-6 rounded-xl border border-slate-200 bg-white shadow-sm">
+          <TwoFactorSettings />
+        </div>
+      </main>
     );
   }
 

@@ -15,6 +15,13 @@ export function downloadAdminReport(dashboard: AdminDashboard, users: AdminUserP
       `users:${point.newUsers}|jobs:${point.newJobListings}|applications:${point.applications}`,
       "",
     ]),
+    ["Closed employer accounts", "All time", String(dashboard.employerClosures.total), ""],
+    ...dashboard.employerClosures.months.map((month) => [
+      "Closed employer accounts",
+      month.month,
+      `accounts:${month.accounts}|teamMembers:${month.teamMembers}|averageScore:${month.averageScore ?? ""}|scores:${month.feedbackCount}|talentPool:${month.talentPool}|templates:${month.templates}|draftJobs:${month.draftListings}`,
+      Object.entries(month.reasons).map(([reason, count]) => `${reason}:${count}`).join("|"),
+    ]),
     ...users.map((user) => [
       "User",
       user.email,

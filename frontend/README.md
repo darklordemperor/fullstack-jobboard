@@ -222,7 +222,7 @@ The root route redirects to `/jobs`, where visitors can search and share open ro
 
 Open the notification center to refresh recent updates. New hiring notifications open the related application, and protected email links return to that application after sign-in.
 - `/employer/interviews`: employer schedule with `.ics` invites, rescheduling, decisions on candidate proposals, cancellation, and completion or no-show after the scheduled end.
-- `/admin/dashboard`: admin analytics dashboard with platform stats, CSV report export, Recharts growth area chart, user distribution pie chart, searchable/paginated platform user directory (`GET /api/v1/admin/users`) with role mutation and account suspension/reactivation actions (`PATCH /api/v1/admin/users/{id}`) protected by `<ConfirmActionDialog>`, searchable/paginated immutable audit history (`GET /api/v1/admin/audit-entries`), and recent activity feed.
+- `/admin/dashboard`: admin analytics dashboard with platform stats, CSV report export, Recharts growth area chart, user distribution pie chart, monthly totals of closed employer accounts, searchable/paginated platform user directory (`GET /api/v1/admin/users`) with role mutation and account suspension/reactivation actions (`PATCH /api/v1/admin/users/{id}`) protected by `<ConfirmActionDialog>`, searchable/paginated immutable audit history (`GET /api/v1/admin/audit-entries`), and recent activity feed.
 
 All routes under `(dashboard)` share `src/app/(dashboard)/layout.tsx`, `DashboardSessionHeader`, and `DashboardRoleGuard`, which hydrate the authenticated user via Zustand (`useAuthStore` -> `GetCurrentUser`), enforce role-scoped route access, open the `<AccountSettingsDialog>` modal (`PATCH /api/v1/auth/profile`), host the `<NotificationCenterDropdown>` database notification center with unread count badge and mark-all-read action, render role-scoped workspace navigation links, and execute session sign-out via `LogoutUser`.
 
@@ -412,11 +412,11 @@ Run the isolated browser workflow from the repository root:
 bash scripts/test-e2e.sh
 ```
 
-The Playwright suite covers role entry and responsive layouts, candidate applications, applicant pipelines, interview scheduling, offers, onboarding, delegated recruiting, and moderation. The E2E stack runs Next.js, Laravel, and Mailpit with an isolated SQLite database. Results are written under `frontend/playwright-report/` and `frontend/test-results/`, with traces, screenshots, and video retained for failures.
+The Playwright suite covers role entry and responsive layouts, candidate applications, applicant pipelines, interview scheduling, offers, onboarding, delegated recruiting, and moderation. The E2E stack runs Next.js, Laravel, and Mailpit with an isolated SQLite database. The report is written to `frontend/playwright-report/`, with traces, screenshots, and video for failures.
 
 The applicant loading and offer tests verify that summary cards use placeholders until counts arrive and that a withdrawn offer refreshes on the candidate's application detail page after a stale response attempt. In the [direct-scheduling journey](e2e/continuous-hire.spec.ts), the candidate views the offer in English and Thai before accepting it. Both dashboards then show the candidate as hired.
 
-Playwright and its Docker image are pinned to `1.64.1`; keep those versions aligned when upgrading.
+Playwright and its Docker image are pinned to `1.66.1`; keep those versions aligned when upgrading.
 
 CI fails the production dependency audit on low or higher severity. A separate audit includes build and test dependencies and fails on high or critical findings. Lower-severity development findings appear in the audit output.
 

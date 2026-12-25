@@ -6,6 +6,7 @@ import { getAdminDashboard } from "@/features/admin/composition/adminDependencie
 import type { AdminDashboard } from "@/features/admin/domain/entities/AdminDashboard";
 import { AdminAuditLogPanel } from "@/features/admin/presentation/components/AdminAuditLogPanel";
 import { GrowthChart } from "@/features/admin/presentation/components/AdminDashboardCharts";
+import { AdminEmployerClosures } from "@/features/admin/presentation/components/AdminEmployerClosures";
 import { AdminMetricCard } from "@/features/admin/presentation/components/AdminMetricCard";
 import { AdminRecentActivity } from "@/features/admin/presentation/components/AdminRecentActivity";
 import { AdminUserActionDialog, AdminUserDirectory } from "@/features/admin/presentation/components/AdminUserDirectory";
@@ -144,6 +145,7 @@ export default function AdminDashboardPage() {
                 </section>
 
                 <AdminUserDirectory directory={directory} latestUsers={dashboard.latestUsers} />
+                <AdminEmployerClosures closures={dashboard.employerClosures} />
                 <AdminAuditLogPanel refreshVersion={requestVersion} />
               </div>
 

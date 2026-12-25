@@ -3628,6 +3628,44 @@
         }
       }
     },
+    "/notifications/push": {
+      "get": {
+        "tags": ["Notifications"],
+        "summary": "Read the key that a browser needs to receive notifications",
+        "operationId": "getPushSettings",
+        "security": [{ "sanctumSession": [] }],
+        "responses": {
+          "200": { "description": "The key, or null when the server has none", "content": { "application/json": { "schema": { "type": "object", "required": ["data"], "properties": { "data": { "type": "object", "required": ["publicKey"], "properties": { "publicKey": { "type": ["string", "null"] } } } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" }
+        }
+      },
+      "post": {
+        "tags": ["Notifications"],
+        "summary": "Send new notifications to this device",
+        "operationId": "turnOnPushNotifications",
+        "security": [{ "sanctumSession": [] }, { "xsrfToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["endpoint"], "properties": { "endpoint": { "type": "string", "format": "uri", "maxLength": 2048 } } } } } },
+        "responses": {
+          "200": { "$ref": "#/components/responses/EmptyOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "delete": {
+        "tags": ["Notifications"],
+        "summary": "Stop sending notifications to this device",
+        "operationId": "turnOffPushNotifications",
+        "security": [{ "sanctumSession": [] }, { "xsrfToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["endpoint"], "properties": { "endpoint": { "type": "string", "format": "uri", "maxLength": 2048 } } } } } },
+        "responses": {
+          "200": { "$ref": "#/components/responses/EmptyOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
     "/notifications/read-all": {
       "post": {
         "tags": ["Notifications"],
@@ -3679,6 +3717,93 @@
         "responses": {
           "200": { "$ref": "#/components/responses/UserOk" },
           "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/auth/sessions": {
+      "get": {
+        "tags": ["Authentication"],
+        "summary": "List where the account is signed in",
+        "operationId": "listSessions",
+        "security": [{ "sanctumSession": [] }],
+        "responses": {
+          "200": {
+            "description": "Active sign-ins, this one first",
+            "content": { "application/json": { "schema": {
+              "type": "object",
+              "required": ["success", "data", "message", "errors"],
+              "properties": {
+                "success": { "type": "boolean", "const": true },
+                "data": { "type": "object", "required": ["items"], "properties": { "items": { "type": "array", "items": {
+                  "type": "object",
+                  "required": ["id", "current", "browser", "system", "ipAddress", "lastActiveAt"],
+                  "properties": {
+                    "id": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+                    "current": { "type": "boolean" },
+                    "browser": { "type": ["string", "null"], "example": "Chrome" },
+                    "system": { "type": ["string", "null"], "example": "Windows" },
+                    "ipAddress": { "type": ["string", "null"] },
+                    "lastActiveAt": { "type": "string", "format": "date-time" }
+                  }
+                } } } },
+                "message": { "type": "string" },
+                "errors": { "type": "null" }
+              }
+            } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthenticated" }
+        }
+      },
+      "delete": {
+        "tags": ["Authentication"],
+        "summary": "Sign out everywhere else",
+        "operationId": "endOtherSessions",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "responses": {
+          "200": {
+            "description": "Other sign-ins ended",
+            "content": { "application/json": { "schema": {
+              "type": "object",
+              "required": ["success", "data", "message", "errors"],
+              "properties": {
+                "success": { "type": "boolean", "const": true },
+                "data": { "type": "object", "required": ["ended"], "properties": { "ended": { "type": "integer" } } },
+                "message": { "type": "string" },
+                "errors": { "type": "null" }
+              }
+            } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/auth/sessions/{session}": {
+      "delete": {
+        "tags": ["Authentication"],
+        "summary": "Sign out one other device",
+        "operationId": "endSession",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "name": "session", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }],
+        "responses": {
+          "200": {
+            "description": "That sign-in ended",
+            "content": { "application/json": { "schema": {
+              "type": "object",
+              "required": ["success", "data", "message", "errors"],
+              "properties": {
+                "success": { "type": "boolean", "const": true },
+                "data": { "type": "null" },
+                "message": { "type": "string" },
+                "errors": { "type": "null" }
+              }
+            } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
           "429": { "$ref": "#/components/responses/TooManyRequests" }
         }
       }
@@ -4610,6 +4735,21 @@
           "404": { "$ref": "#/components/responses/NotFound" },
           "419": { "$ref": "#/components/responses/CsrfMismatch" }
         }
+      }
+    },
+    "/employer/account-closure": {
+      "get": {
+        "tags": ["Job Applications"], "operationId": "previewEmployerAccountClosure",
+        "responses": { "200": { "description": "Outstanding work and what closing changes", "content": { "application/json": { "schema": {
+          "type": "object", "required": ["data"], "properties": { "data": { "type": "object", "required": ["openApplications", "incompleteOnboarding", "publishedListings", "teamMembers", "assignedElsewhere"], "properties": {
+            "openApplications": { "type": "integer" }, "incompleteOnboarding": { "type": "integer" }, "publishedListings": { "type": "integer" }, "teamMembers": { "type": "integer" }, "assignedElsewhere": { "type": "integer" }
+          } } }
+        } } } } }
+      },
+      "post": {
+        "tags": ["Job Applications"], "operationId": "closeEmployerAccount",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["password", "confirmed"], "properties": { "password": { "type": "string", "format": "password" }, "confirmed": { "type": "boolean" }, "reason": { "type": ["string", "null"], "enum": ["hiring_complete", "few_applicants", "not_hiring", "other_service", "hard_to_use", "other", null], "description": "Optional. Counted in monthly totals without a link to the account." } } } } } },
+        "responses": { "200": { "description": "Account closed" }, "409": { "description": "Outstanding applications or onboarding" }, "422": { "description": "Invalid confirmation or password" } }
       }
     },
     "/jobseeker/account-closure": {
@@ -6791,6 +6931,40 @@
           "jobseekers": { "type": "integer", "minimum": 0, "example": 1054 }
         }
       },
+      "EmployerClosureReason": {
+        "type": "string",
+        "enum": ["hiring_complete", "few_applicants", "not_hiring", "other_service", "hard_to_use", "other", "unspecified"]
+      },
+      "AdminEmployerClosures": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["total", "months"],
+        "properties": {
+          "total": { "type": "integer", "minimum": 0, "description": "Every employer account closed so far." },
+          "months": {
+            "type": "array",
+            "maxItems": 6,
+            "description": "Months with a closure, newest first. Sums only.",
+            "items": { "$ref": "#/components/schemas/AdminClosureMonth" }
+          }
+        }
+      },
+      "AdminClosureMonth": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["month", "accounts", "reasons", "teamMembers", "feedbackCount", "averageScore", "talentPool", "templates", "draftListings"],
+        "properties": {
+          "month": { "type": "string", "pattern": "^\\d{4}-\\d{2}$", "example": "2026-12" },
+          "reasons": { "type": "object", "description": "Accounts for each EmployerClosureReason.", "additionalProperties": { "type": "integer", "minimum": 1 } },
+          "averageScore": { "type": ["number", "null"], "minimum": 1, "maximum": 5 },
+          "accounts": { "type": "integer", "minimum": 0 },
+          "teamMembers": { "type": "integer", "minimum": 0 },
+          "feedbackCount": { "type": "integer", "minimum": 0 },
+          "talentPool": { "type": "integer", "minimum": 0 },
+          "templates": { "type": "integer", "minimum": 0 },
+          "draftListings": { "type": "integer", "minimum": 0 }
+        }
+      },
       "AdminGrowthPoint": {
         "type": "object",
         "additionalProperties": false,
@@ -6852,7 +7026,7 @@
       "AdminDashboard": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["stats", "userDistribution", "growth", "recentActivity", "latestUsers", "generatedAt"],
+        "required": ["stats", "userDistribution", "growth", "employerClosures", "recentActivity", "latestUsers", "generatedAt"],
         "properties": {
           "stats": { "$ref": "#/components/schemas/AdminDashboardStats" },
           "userDistribution": { "$ref": "#/components/schemas/AdminUserDistribution" },
@@ -6862,6 +7036,7 @@
             "maxItems": 6,
             "items": { "$ref": "#/components/schemas/AdminGrowthPoint" }
           },
+          "employerClosures": { "$ref": "#/components/schemas/AdminEmployerClosures" },
           "recentActivity": {
             "type": "array",
             "maxItems": 6,
@@ -6899,13 +7074,14 @@
       "User": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "email", "role", "emailVerified", "createdAt"],
+        "required": ["id", "name", "email", "role", "emailVerified", "twoFactorSetupRequired", "createdAt"],
         "properties": {
           "id": { "type": "integer", "example": 3 },
           "name": { "type": "string", "example": "Jane Candidate" },
           "email": { "type": "string", "format": "email", "example": "jane@example.com" },
           "role": { "$ref": "#/components/schemas/UserRole" },
           "emailVerified": { "type": "boolean" },
+          "twoFactorSetupRequired": { "type": "boolean", "description": "True for an admin who has to turn on two-factor sign-in first." },
           "locale": { "type": "string", "enum": ["en", "th"] },
           "createdAt": { "type": "string", "format": "date-time", "example": "2026-10-30T03:30:00.000000Z" }
         }

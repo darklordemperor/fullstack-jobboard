@@ -19,7 +19,9 @@ See the [phase index](docs/NEXT_TASKS.md#batch-l), [task log](docs/TASK_LOG.md#b
 
 After offer acceptance, the candidate and employer can track their assigned onboarding tasks from the application detail page. Employers can set the template for future hires in **Recruiting team** and download date-filtered hiring reports for their workspace or a single listing.
 
-Public job pages include canonical links and share metadata. The live `/sitemap.xml` reflects the listings currently accepting applications.
+In **Account settings**, everyone can see where they are signed in and end those sign-ins, and candidates and employers can close their account. Admins must set up two-factor sign-in. The site can be installed as an app, with notifications on phones and computers.
+
+Public job pages include canonical links and share metadata, and a **Share this job** button. The live `/sitemap.xml` reflects the listings currently accepting applications.
 
 ## Verification progress
 
@@ -274,7 +276,7 @@ One command practises a whole release on your computer. It needs Docker, Node, O
 bash scripts/practise-release.sh
 ```
 
-It builds the real release images, stores them in a small image store on your computer and runs the real deployment script four times: a first release on an empty server, an update, a deliberately broken update that must roll back by itself, and a manual rollback. Everything is removed afterwards. Add `--keep` to leave the application running at `http://localhost:3101`, and `--remove` to delete it later. CI runs the same command on every push, and a real release waits for it.
+It builds the real release images, stores them in a small image store on your computer and runs the real deployment script four times: a first release on an empty server, an update, a deliberately broken update that must roll back by itself, and a manual rollback. Between the first two it deletes all accounts and brings them back from a backup. Everything is removed afterwards. Add `--keep` to leave the application running at `http://localhost:3101`, and `--remove` to delete it later. CI runs the same command on every push, and a real release waits for it.
 
 For a real server, follow [the server checklist](docs/SERVER_CHECKLIST.md).
 

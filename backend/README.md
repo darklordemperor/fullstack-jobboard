@@ -225,9 +225,16 @@ Account registration and email changes enqueue a verification message. Request a
 | POST | `/api/v1/auth/two-factor` | Check the password and return a new setup key |
 | POST | `/api/v1/auth/two-factor/confirm` | Turn it on with a first code and return eight recovery codes once |
 | DELETE | `/api/v1/auth/two-factor` | Turn it off with the password and a code |
+| GET | `/api/v1/auth/sessions` | List where the account is signed in |
+| DELETE | `/api/v1/auth/sessions` | Sign out everywhere except here |
+| DELETE | `/api/v1/auth/sessions/{session}` | Sign out one other device |
 | GET | `/api/v1/me` | Backward-compatible alias using the same use case and resource |
 | GET | `/api/v1/jobseeker/account-closure` | Preview outstanding applications, onboarding tasks, and resume copies |
 | POST | `/api/v1/jobseeker/account-closure` | Close a candidate account after password confirmation |
+| GET | `/api/v1/employer/account-closure` | Preview open applications, onboarding tasks, published jobs, and team access |
+| POST | `/api/v1/employer/account-closure` | Close an employer account after password confirmation |
+| GET | `/api/v1/notifications/push` | Return the key a browser needs, or null when push is off |
+| POST, DELETE | `/api/v1/notifications/push` | Turn notifications on or off for this device |
 
 For browser-based SPA authentication, request the Sanctum CSRF cookie first:
 
@@ -250,13 +257,48 @@ Admins and employers can turn on two-factor sign-in in **Account settings** with
 php artisan auth:reset-two-factor person@example.com
 ```
 
+Admins must use it. Until an admin has set it up, every endpoint outside `/auth` and `/me` answers 403 and the website shows only the setup screen. Set `REQUIRE_ADMIN_TWO_FACTOR=false` to switch this off on a development computer.
+
+### Signed-in devices
+
+The list needs `SESSION_DRIVER=database`. It returns a hash in place of the real session ID. Changing the password or turning on two-factor sign-in also signs out every other device.
+
+### Closing an account
+
 Account closure requires a jobseeker session, the current password, and explicit confirmation. Finish or withdraw open applications and complete outstanding onboarding tasks first. On success, existing sessions and credentials lose access. The system removes candidate-authored application content and profile details and preserves hiring outcomes. The scheduler purges queued private resume files every five minutes after checking for remaining references.
+
+An employer account closes under the same conditions. No applicant may be waiting for an answer and no new hire may have open onboarding tasks.
+
+| On closing | What happens |
+| --- | --- |
+| Published jobs | Closed. Drafts without applicants are deleted |
+| Team | Members and invitations are removed. Work assigned to the employer in another team goes back to that team |
+| Applicants | Keep their application, its status, and the messages they received, under the company name |
+| Private notes, interview feedback, templates, talent pool | Deleted |
+| Statistics | Monthly totals stay, without a link to the account: reasons, team size, interview scores, talent pool, templates, and drafts |
+| Person | Name, email, sign-ins, two-factor setup, and company profile are removed. The email address can register again |
+
+The optional `reason` is one of `hiring_complete`, `few_applicants`, `not_hiring`, `other_service`, `hard_to_use`, or `other`. The admin dashboard shows the totals. In a month with a single closure, an admin can still work out whose numbers they are, because the closed account keeps its company name and closing date.
+
+### Notifications on phones and computers
+
+People can install the site as an app and turn on notifications for each device under **Notifications**. New in-app notifications then also appear there, with the same preferences and quiet hours.
+
+Create a key once and give it to the API and the queue worker. Without a key the option stays hidden.
+
+```bash
+php artisan push:key
+```
+
+- The push carries no text. The device reads the newest notification with its own sign-in, so Google, Apple, Mozilla, and Microsoft never see it.
+- The server only calls the push services of these four. A device that no longer exists is removed.
+- Browsers need HTTPS, except on `localhost`. On an iPhone or iPad the site must be on the Home Screen first.
 
 ## Administration Endpoints
 
 | Method | Endpoint | Auth | Description |
 | --- | --- | --- | --- |
-| GET | `/api/v1/admin/dashboard` | Admin | Return compact platform metrics, user distribution, six UTC growth buckets, recent activity, and latest users |
+| GET | `/api/v1/admin/dashboard` | Admin | Return compact platform metrics, user distribution, six UTC growth buckets, closed employer accounts by month, recent activity, and latest users |
 | GET | `/api/v1/admin/audit-entries` | Admin | Paginate/filter immutable admin action history by actor/target search and action type |
 | GET | `/api/v1/admin/users` | Admin | Paginate and filter the platform user directory by `search`, `role`, `status`, `page`, and `perPage` |
 | PATCH | `/api/v1/admin/users/{user}` | Admin | Change a user's role or suspension state and write the corresponding audit entry in the same database transaction |
@@ -577,7 +619,36 @@ docker compose exec laravel-api php artisan migrate:fresh --seed --no-interactio
 
 ### Back up and restore applications and resumes
 
-Take the MySQL dump and the private-file archive while writes are paused. Stop the API, queue worker, and scheduler on the source project before taking both snapshots. Keep the application key and environment configuration with the recovery instructions and protect the backup files as private candidate data.
+A staging server backs itself up. The `backup` container in `docker-compose.staging-release.yml` copies the database and the private files every day at 02:30 UTC. It restores each copy into a separate, temporary database to prove that it works, and only then deletes copies older than 14 days. `docker compose ps` shows the container as unhealthy when the last good copy is more than 26 hours old.
+
+| Setting | Purpose | Default |
+| --- | --- | --- |
+| `STAGING_BACKUP_DIR` | Folder for the copies | A Docker volume |
+| `STAGING_BACKUP_TIME` | Time of day, in UTC | `02:30` |
+| `STAGING_BACKUP_KEEP_DAYS` | Days to keep a copy | `14` |
+
+Copies on the same server do not survive the loss of that server. Set `STAGING_BACKUP_DIR` to a folder that is also copied elsewhere. Keep the settings file with them, because `APP_KEY` is needed to read encrypted data.
+
+Run these from a checkout on the server, with the paths of your own server:
+
+```bash
+export STAGING_SETTINGS_FILE=/srv/jobboard/settings.env STAGING_BACKUP_DIR=/srv/jobboard/backups
+read -r STAGING_BACKEND_IMAGE STAGING_FRONTEND_IMAGE < /srv/jobboard/state/current
+export STAGING_BACKEND_IMAGE STAGING_FRONTEND_IMAGE
+compose() { docker compose -f docker-compose.staging-release.yml -p jobboard-staging "$@"; }
+
+compose exec backup bash /backup.sh now
+compose exec backup bash /backup.sh list
+
+# Go back to a copy. Use a name from the list.
+name=20261225T023000Z
+compose stop laravel-api queue-worker scheduler
+compose exec backup bash /backup.sh restore "$name"
+compose exec -T backup cat "/backups/$name/private-files.tar.gz" | compose run --rm --no-deps --user root -T laravel-api tar -xzf - -C storage/app
+compose start laravel-api queue-worker scheduler
+```
+
+For any other setup, copy by hand. Take the MySQL dump and the private-file archive while writes are paused. Stop the API, queue worker, and scheduler on the source project before taking both snapshots. Keep the application key and environment configuration with the recovery instructions and protect the backup files as private candidate data.
 
 Run `bash scripts/test-jobboard-recovery.sh` from the repository root for an automated recovery drill with synthetic data. The drill creates isolated source and target Docker projects, restores the MySQL dump and private-file archive, compares the PDF checksum, and verifies that an unrelated authenticated account receives HTTP 403. It uses loopback ports 8112 and 8113 by default. Set `RECOVERY_SOURCE_PORT` or `RECOVERY_TARGET_PORT` to use different ports.
 

@@ -1,8 +1,27 @@
 # JobBoard backlog
 
+## Batch O
+
+Started 24 December 2026 · Sign-in protection, backups, sharing and an installable app. Ordered from smallest to largest. See the [task log](TASK_LOG.md) for progress.
+
+| Order | Task | Scope | Status |
+| --- | --- | --- | --- |
+| 1 | O01 | Correct the task log and backlog where they describe older versions | Complete |
+| 2 | O02 | Add `robots.txt` so search engines skip private pages | Complete |
+| 3 | O03 | Review and test the first Dependabot updates | Complete |
+| 4 | O04 | Share a job from its page, with a preview picture in chats | Complete |
+| 5 | O05 | Security headers on every page | Complete |
+| 6 | O06 | Require two-factor sign-in for admins | Complete |
+| 7 | O07 | A page that lists where you are signed in and ends other sessions | Complete |
+| 8 | O08 | Automatic daily backups with cleanup and a test restore | Complete |
+| 9 | O09 | Employer account closure | Complete |
+| 10 | O10 | Installable phone app with notifications | Complete |
+
+**On hold** — Deploy to a real server. This needs a server, a domain and email settings.
+
 ## Batch N
 
-Started 23 December 2026 · Release safety, current runtimes and interface polish. Ordered from smallest to largest. See the [task log](TASK_LOG.md) for progress.
+Merged 24 December 2026 in pull request 2 · Release safety, current runtimes and interface polish. Ordered from smallest to largest. See the [task log](TASK_LOG.md) for progress.
 
 | Order | Task | Scope | Status |
 | --- | --- | --- | --- |

@@ -3,6 +3,7 @@ import { expect, it, vi } from "vitest";
 import PublicJobs from "@/app/jobs/(search)/page";
 import PublicJob, { generateMetadata } from "@/app/jobs/[id]/page";
 import sitemap from "@/app/sitemap";
+import robots from "@/app/robots";
 import Company from "@/app/jobs/companies/[id]/page";
 import { searchPublicJobs, publicCompanyProfiles, getPublicJobListing, getPublicJobSitemapIds } from "@/features/jobs/composition/publicJobDependencies";
 import { contractResponse } from "./contractResponses";
@@ -66,6 +67,19 @@ it("adds the public listing feed to the sitemap", async () => {
     expect((await sitemap()).map(({ url }) => url)).toEqual([
       "https://jobs.example.test/jobs", "https://jobs.example.test/jobs/42", "https://jobs.example.test/jobs/43",
     ]);
+  } finally { vi.unstubAllEnvs(); }
+});
+
+it("points search engines to public jobs and away from private pages", () => {
+  vi.stubEnv("JOB_BOARD_SITE_URL", "https://jobs.example.test");
+  try {
+    const { rules, sitemap: address } = robots();
+    const { disallow } = rules as { disallow: string[] };
+    const blocked = (path: string) => disallow.some((prefix) => path.startsWith(prefix));
+    expect(address).toBe("https://jobs.example.test/sitemap.xml");
+    expect(["/", "/jobs", "/jobs/42", "/jobs/companies/3", "/login", "/register"].filter(blocked)).toEqual([]);
+    const pages = ["/admin/dashboard", "/employer/jobs", "/jobseeker/browse", "/dashboard/notifications", "/reset-password"];
+    expect(pages.filter((path) => !blocked(path))).toEqual([]);
   } finally { vi.unstubAllEnvs(); }
 });
 

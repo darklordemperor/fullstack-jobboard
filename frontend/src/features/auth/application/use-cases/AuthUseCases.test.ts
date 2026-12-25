@@ -96,6 +96,18 @@ describe("auth use cases", () => {
     expect(repository.logoutCount).toBe(1);
   });
 
+  it("stops notifications on this device before signing out, and signs out even when that fails", async () => {
+    const repository = new FakeAuthRepository();
+    const counts: number[] = [];
+    await new LogoutUser(repository, async () => {
+      counts.push(repository.logoutCount);
+      throw new Error("offline");
+    }).execute();
+
+    expect(counts).toEqual([0]);
+    expect(repository.logoutCount).toBe(1);
+  });
+
   it("updates account profile through the repository port", async () => {
     const repository = new FakeAuthRepository();
     const useCase = new UpdateProfile(repository);

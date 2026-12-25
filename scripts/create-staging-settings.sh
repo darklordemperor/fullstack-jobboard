@@ -52,5 +52,6 @@ MYSQL_DATABASE=jobboard
 MYSQL_USER=jobboard
 MYSQL_PASSWORD=$password
 MYSQL_ROOT_PASSWORD=$(openssl rand -hex 24)
+PUSH_PRIVATE_KEY=$(openssl ecparam -name prime256v1 -genkey -noout | openssl pkcs8 -topk8 -nocrypt -outform DER | openssl base64 -A)
 EOF
 echo "Created $file."

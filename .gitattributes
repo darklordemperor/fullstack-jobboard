@@ -1,1 +1,2 @@
 frontend/src/infrastructure/http/generated/openapi.ts text eol=lf
+scripts/backup.sh text eol=lf

@@ -134,7 +134,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.24.0
           cache: npm
@@ -246,9 +246,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-failure-artifacts
-          path: |
-            frontend/playwright-report/
-            frontend/test-results/
+          path: frontend/playwright-report/
           if-no-files-found: warn
           retention-days: 7
 
@@ -277,7 +275,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Run containers as the checkout owner
         run: echo "APP_UID=$(id -u)" >> "$GITHUB_ENV"
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.24.0
           cache: npm
@@ -365,7 +363,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.24.0
           cache: npm
@@ -426,6 +424,8 @@ jobs:
     env:
       STAGING_SETTINGS_FILE: ${{ vars.STAGING_SETTINGS_FILE }}
       STAGING_STATE_DIR: ${{ vars.STAGING_STATE_DIR }}
+      # Empty means a Docker volume.
+      STAGING_BACKUP_DIR: ${{ vars.STAGING_BACKUP_DIR }}
       STAGING_URL: ${{ vars.STAGING_URL }}
       STAGING_CANDIDATE_EMAIL: ${{ secrets.STAGING_CANDIDATE_EMAIL }}
       STAGING_CANDIDATE_PASSWORD: ${{ secrets.STAGING_CANDIDATE_PASSWORD }}
@@ -433,7 +433,7 @@ jobs:
       STAGING_FRONTEND_DIGEST: ${{ needs.staging-images.outputs.frontend }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.24.0
           cache: npm

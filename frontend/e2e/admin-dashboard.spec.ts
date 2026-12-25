@@ -95,7 +95,10 @@ test("admin reviews analytics and manages a disposable user responsively", async
   expect(download.suggestedFilename()).toMatch(/^jobboard-admin-report-\d{4}-\d{2}-\d{2}\.csv$/);
 
   const search = page.getByLabel("Search users by name or email");
+  // The delayed search reloads the table, so wait for it before using a row.
+  const searched = page.waitForResponse((response) => response.url().includes("/api/v1/admin/users?search="));
   await search.fill(disposableUser.email);
+  await searched;
   const userDirectoryRegion = page.getByRole("region", {
     name: "Registered platform users directory",
   });

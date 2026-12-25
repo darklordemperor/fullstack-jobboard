@@ -1150,6 +1150,25 @@ export interface paths {
         patch: operations["markNotificationAsRead"];
         trace?: never;
     };
+    "/notifications/push": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the key that a browser needs to receive notifications */
+        get: operations["getPushSettings"];
+        put?: never;
+        /** Send new notifications to this device */
+        post: operations["turnOnPushNotifications"];
+        /** Stop sending notifications to this device */
+        delete: operations["turnOffPushNotifications"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/notifications/read-all": {
         parameters: {
             query?: never;
@@ -1196,6 +1215,41 @@ export interface paths {
         /** Sign in and regenerate the session */
         post: operations["loginUser"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List where the account is signed in */
+        get: operations["listSessions"];
+        put?: never;
+        post?: never;
+        /** Sign out everywhere else */
+        delete: operations["endOtherSessions"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/sessions/{session}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Sign out one other device */
+        delete: operations["endSession"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2036,6 +2090,22 @@ export interface paths {
         post?: never;
         /** Remove a library resume */
         delete: operations["deleteSavedResume"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employer/account-closure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["previewEmployerAccountClosure"];
+        put?: never;
+        post: operations["closeEmployerAccount"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3500,6 +3570,29 @@ export interface components {
             /** @example 1054 */
             jobseekers: number;
         };
+        /** @enum {string} */
+        EmployerClosureReason: "hiring_complete" | "few_applicants" | "not_hiring" | "other_service" | "hard_to_use" | "other" | "unspecified";
+        AdminEmployerClosures: {
+            /** @description Every employer account closed so far. */
+            total: number;
+            /** @description Months with a closure, newest first. Sums only. */
+            months: components["schemas"]["AdminClosureMonth"][];
+        };
+        AdminClosureMonth: {
+            /** @example 2026-12 */
+            month: string;
+            /** @description Accounts for each EmployerClosureReason. */
+            reasons: {
+                [key: string]: number;
+            };
+            averageScore: number | null;
+            accounts: number;
+            teamMembers: number;
+            feedbackCount: number;
+            talentPool: number;
+            templates: number;
+            draftListings: number;
+        };
         AdminGrowthPoint: {
             /** @example 2026-10 */
             month: string;
@@ -3560,6 +3653,7 @@ export interface components {
             stats: components["schemas"]["AdminDashboardStats"];
             userDistribution: components["schemas"]["AdminUserDistribution"];
             growth: components["schemas"]["AdminGrowthPoint"][];
+            employerClosures: components["schemas"]["AdminEmployerClosures"];
             recentActivity: components["schemas"]["AdminActivity"][];
             latestUsers: components["schemas"]["AdminUserSummary"][];
             /** Format: date-time */
@@ -3597,6 +3691,8 @@ export interface components {
             email: string;
             role: components["schemas"]["UserRole"];
             emailVerified: boolean;
+            /** @description True for an admin who has to turn on two-factor sign-in first. */
+            twoFactorSetupRequired: boolean;
             /** @enum {string} */
             locale?: "en" | "th";
             /**
@@ -8543,6 +8639,75 @@ export interface operations {
             419: components["responses"]["CsrfMismatch"];
         };
     };
+    getPushSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The key, or null when the server has none */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            publicKey: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+        };
+    };
+    turnOnPushNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uri */
+                    endpoint: string;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["EmptyOk"];
+            401: components["responses"]["Unauthenticated"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    turnOffPushNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uri */
+                    endpoint: string;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["EmptyOk"];
+            401: components["responses"]["Unauthenticated"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
     markAllNotificationsAsRead: {
         parameters: {
             query?: never;
@@ -8590,6 +8755,108 @@ export interface operations {
         responses: {
             200: components["responses"]["UserOk"];
             422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active sign-ins, this one first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: {
+                            items: {
+                                id: string;
+                                current: boolean;
+                                /** @example Chrome */
+                                browser: string | null;
+                                /** @example Windows */
+                                system: string | null;
+                                ipAddress: string | null;
+                                /** Format: date-time */
+                                lastActiveAt: string;
+                            }[];
+                        };
+                        message: string;
+                        errors: null;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+        };
+    };
+    endOtherSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Other sign-ins ended */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: {
+                            ended: number;
+                        };
+                        message: string;
+                        errors: null;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            419: components["responses"]["CsrfMismatch"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    endSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description That sign-in ended */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: null;
+                        message: string;
+                        errors: null;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
             429: components["responses"]["TooManyRequests"];
         };
     };
@@ -10204,6 +10471,79 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             419: components["responses"]["CsrfMismatch"];
+        };
+    };
+    previewEmployerAccountClosure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Outstanding work and what closing changes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            openApplications: number;
+                            incompleteOnboarding: number;
+                            publishedListings: number;
+                            teamMembers: number;
+                            assignedElsewhere: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    closeEmployerAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: password */
+                    password: string;
+                    confirmed: boolean;
+                    /**
+                     * @description Optional. Counted in monthly totals without a link to the account.
+                     * @enum {string|null}
+                     */
+                    reason?: "hiring_complete" | "few_applicants" | "not_hiring" | "other_service" | "hard_to_use" | "other" | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Account closed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Outstanding applications or onboarding */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid confirmation or password */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     previewCandidateAccountClosure: {

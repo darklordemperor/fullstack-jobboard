@@ -5,6 +5,7 @@ type AxeResults = { violations: { id: string; impact: string | null; nodes: { ta
 
 // axe-core is installed by eslint-config-next.
 const AXE = "node_modules/axe-core/axe.min.js";
+const NOTIFICATIONS = '[role="dialog"][aria-label="Notification center"]';
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function signIn(page: Page, email: string, landing: string) {
@@ -24,20 +25,21 @@ async function api<T>(page: Page, path: string): Promise<T> {
   }, path);
 }
 
-async function scan(page: Page): Promise<Violation[]> {
+/** Pass the name of an open panel to leave out the page it covers, which has its own check. */
+async function scan(page: Page, panel?: string): Promise<Violation[]> {
   await page.addScriptTag({ path: AXE });
   const results = await page.evaluate(
-    (tags) => (window as unknown as { axe: { run: (root: Document, options: object) => Promise<AxeResults> } }).axe
-      .run(document, { runOnly: { type: "tag", values: tags }, resultTypes: ["violations"] }),
-    WCAG,
+    ({ tags, selector }) => (window as unknown as { axe: { run: (root: Element | Document, options: object) => Promise<AxeResults> } }).axe
+      .run(selector ? document.querySelector(selector)! : document, { runOnly: { type: "tag", values: tags }, resultTypes: ["violations"] }),
+    { tags: WCAG, selector: panel },
   );
   return results.violations.map(({ id, impact, nodes }) => ({
     rule: id, impact, targets: nodes.map((node) => `${node.target.join(" ")} ${node.failureSummary?.split("\n")[1]?.trim() ?? ""}`),
   }));
 }
 
-async function record(page: Page, name: string, found: Record<string, Violation[]>) {
-  const violations = await scan(page);
+async function record(page: Page, name: string, found: Record<string, Violation[]>, panel?: string) {
+  const violations = await scan(page, panel);
   if (violations.length) found[name] = violations;
 }
 
@@ -59,7 +61,7 @@ async function audit(page: Page, paths: string[], signedIn = true) {
     await page.locator("#notification-bell-btn").click();
     await expect(page.getByRole("dialog", { name: "Notification center" })).toBeVisible();
     await page.waitForLoadState("networkidle");
-    await record(page, `notification center ${colorScheme}`, found);
+    await record(page, `notification center ${colorScheme}`, found, NOTIFICATIONS);
     await page.locator("#notification-bell-btn").click();
     await page.getByRole("button", { name: "Account settings" }).click();
     await expect(page.getByRole("dialog").getByRole("heading").first()).toBeVisible();

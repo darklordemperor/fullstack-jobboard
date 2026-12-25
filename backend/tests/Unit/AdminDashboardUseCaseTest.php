@@ -27,6 +27,8 @@ test('admin dashboard use case returns the repository read model', function () {
         employers: 0,
         jobseekers: 0,
         growth: [],
+        closedEmployers: 0,
+        employerClosures: [],
         recentActivity: [],
         latestUsers: [],
         generatedAt: new DateTimeImmutable('2026-10-30T12:00:00+00:00'),

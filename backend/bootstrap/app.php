@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsureAdminTwoFactor;
 use App\Http\Middleware\EnsureNotSuspended;
+use App\Http\Middleware\SetSecurityHeaders;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -20,7 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(null);
         $middleware->statefulApi();
-        $middleware->appendToGroup('api', EnsureNotSuspended::class);
+        $middleware->append(SetSecurityHeaders::class);
+        $middleware->appendToGroup('api', [EnsureNotSuspended::class, EnsureAdminTwoFactor::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

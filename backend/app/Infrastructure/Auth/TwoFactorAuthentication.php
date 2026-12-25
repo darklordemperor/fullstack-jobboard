@@ -20,6 +20,12 @@ final class TwoFactorAuthentication implements TwoFactorVerifier
         return TwoFactorCredential::query()->whereKey($userId)->whereNotNull('confirmed_at')->exists();
     }
 
+    /** Whether this account has to turn on two-factor sign-in before it can be used. */
+    public function mustSetUp(int $userId, ?string $role): bool
+    {
+        return $role === 'admin' && config('auth.require_admin_two_factor') && ! $this->isEnabled($userId);
+    }
+
     public function recoveryCodesLeft(int $userId): int
     {
         return count(TwoFactorCredential::query()->find($userId)?->recovery_codes ?? []);

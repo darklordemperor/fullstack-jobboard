@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\ApplicationMessageController;
 use App\Http\Controllers\Api\Auth\AccountSecurityController;
 use App\Http\Controllers\Api\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Api\Auth\RegisteredUserController;
+use App\Http\Controllers\Api\Auth\SessionController;
 use App\Http\Controllers\Api\Auth\TwoFactorController;
 use App\Http\Controllers\Api\CandidateAccountClosureController;
 use App\Http\Controllers\Api\CandidateDataExportController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Api\CandidatePlanningController;
 use App\Http\Controllers\Api\CareerProfileController;
 use App\Http\Controllers\Api\CompanyProfileController;
 use App\Http\Controllers\Api\DiscoveryController;
+use App\Http\Controllers\Api\EmployerAccountClosureController;
 use App\Http\Controllers\Api\EmployerJobListingController;
 use App\Http\Controllers\Api\HiringReportController;
 use App\Http\Controllers\Api\InterviewController;
@@ -34,6 +36,7 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OnboardingTemplateController;
 use App\Http\Controllers\Api\OpenApiController;
 use App\Http\Controllers\Api\PlanningPreferencesController;
+use App\Http\Controllers\Api\PushSubscriptionController;
 use App\Http\Controllers\Api\RecruiterAvailabilityController;
 use App\Http\Controllers\Api\RecruiterFilterController;
 use App\Http\Controllers\Api\RecruiterFollowUpController;
@@ -84,6 +87,9 @@ Route::prefix('admin/job-listing-reports')->middleware('auth:sanctum')->group(fu
 
 Route::prefix('notifications')->middleware('auth:sanctum')->group(function (): void {
     Route::match(['get', 'put'], '/preferences', [NotificationController::class, 'preferences']);
+    Route::get('/push', [PushSubscriptionController::class, 'show']);
+    Route::post('/push', [PushSubscriptionController::class, 'store'])->middleware('throttle:30,1');
+    Route::delete('/push', [PushSubscriptionController::class, 'destroy'])->middleware('throttle:30,1');
     Route::get('/', [NotificationController::class, 'index']);
     Route::patch('/{notification}/read', [NotificationController::class, 'markAsRead']);
     Route::post('/read-all', [NotificationController::class, 'markAllAsRead']);
@@ -109,6 +115,10 @@ Route::prefix('auth')->group(function (): void {
         Route::patch('/profile', [AuthenticatedSessionController::class, 'update']);
         Route::patch('/language', [AuthenticatedSessionController::class, 'updateLanguage']);
         Route::post('/logout', [AuthenticatedSessionController::class, 'destroy']);
+        Route::get('/sessions', [SessionController::class, 'index']);
+        Route::delete('/sessions', [SessionController::class, 'destroyOthers'])->middleware('throttle:20,1');
+        Route::delete('/sessions/{session}', [SessionController::class, 'destroy'])
+            ->middleware('throttle:20,1')->where('session', '[a-f0-9]{64}');
         Route::get('/two-factor', [TwoFactorController::class, 'show']);
         Route::middleware('throttle:10,1')->group(function (): void {
             Route::post('/two-factor', [TwoFactorController::class, 'prepare']);
@@ -127,6 +137,10 @@ Route::get('/jobseeker/account-export', CandidateDataExportController::class)
 Route::get('/jobseeker/account-closure', [CandidateAccountClosureController::class, 'show'])
     ->middleware('auth:sanctum');
 Route::post('/jobseeker/account-closure', [CandidateAccountClosureController::class, 'store'])
+    ->middleware(['auth:sanctum', 'throttle:5,1']);
+Route::get('/employer/account-closure', [EmployerAccountClosureController::class, 'show'])
+    ->middleware('auth:sanctum');
+Route::post('/employer/account-closure', [EmployerAccountClosureController::class, 'store'])
     ->middleware(['auth:sanctum', 'throttle:5,1']);
 
 Route::get('/job-listings', [JobListingController::class, 'index']);

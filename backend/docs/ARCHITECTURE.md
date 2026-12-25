@@ -183,7 +183,7 @@ hashing, resume files, transactions, notifications, account closure and the inte
 operations described under [Modules](#modules). Notifier methods are named for what
 happened, for example `notifyEmployerOfWithdrawal`.
 
-`AppServiceProvider` makes all 42 bindings in one block: 30 domain contracts, 10 application
+`AppServiceProvider` makes all 43 bindings in one block: 30 domain contracts, 11 application
 contracts, the clock and the database notification channel.
 
 ### Notable use cases
