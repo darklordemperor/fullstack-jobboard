@@ -672,7 +672,33 @@ A staging server backs itself up. The `backup` container in `docker-compose.stag
 | `STAGING_BACKUP_TIME` | Time of day, in UTC | `02:30` |
 | `STAGING_BACKUP_KEEP_DAYS` | Days to keep a copy | `14` |
 
-Copies on the same server do not survive the loss of that server. Set `STAGING_BACKUP_DIR` to a folder that is also copied elsewhere. Keep the settings file with them, because `APP_KEY` is needed to read encrypted data.
+#### Copies at another place
+
+Backups on the same server do not survive the loss of that server. Add these lines to the staging settings file to send every backup to a storage service as well. Any service with the S3 protocol works, such as Cloudflare R2, Backblaze B2 or Amazon S3. Each backup is encrypted on the server before it leaves.
+
+| Setting | Value |
+| --- | --- |
+| `BACKUP_COPY_URL` | `https://storage-address/bucket` or `https://storage-address/bucket/folder` |
+| `BACKUP_COPY_KEY_ID`, `BACKUP_COPY_SECRET` | An access key for this bucket that can write, read and list. It needs no right to delete |
+| `BACKUP_COPY_PASSWORD` | Encrypts the copies. At least 20 characters, for example from `openssl rand -hex 24` |
+| `BACKUP_COPY_REGION` | Only for services that need one, such as Amazon S3. Default `auto` |
+
+- **Keep `BACKUP_COPY_PASSWORD` and the settings file somewhere other than the server.** Without the password nobody can open the copies, and without `APP_KEY` encrypted data in the database stays unreadable.
+- A copy that fails is tried again every hour and never delays the next backup. The `backup` container turns unhealthy when no copy arrived for 26 hours.
+- The server never deletes a copy, so somebody who breaks into the server cannot ask it to. Let the storage service delete old files with a lifecycle rule.
+- One backup can be at most 5 GB.
+
+`copies` lists what is at the other place. On a new server with the same settings, `fetch` downloads one copy, decrypts it and test-restores it. Then restore it like any other backup:
+
+```bash
+compose exec backup bash /backup.sh copies
+compose exec backup bash /backup.sh fetch 20261225T023000Z
+```
+
+`bash scripts/practise-release.sh` practises all of this on your own computer with a small stand-in storage service.
+
+#### Restore
+
 
 Run these from a checkout on the server, with the paths of your own server:
 

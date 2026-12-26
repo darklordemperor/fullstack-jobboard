@@ -34,5 +34,5 @@ The repository is public, and a runner on your server executes code from it. Bef
 
 1. Run the CI workflow from `main` with `release_staging` turned on.
 2. Open the site, sign in and check the job list.
-3. Backups start by themselves and are test-restored every day. Copy them to another place as well. See [the backup steps](../backend/README.md#back-up-and-restore-applications-and-resumes).
+3. Backups start by themselves and are test-restored every day. Have them copied to another place as well: open a storage account, add the `BACKUP_COPY_…` settings, and keep the password outside the server. See [the backup steps](../backend/README.md#back-up-and-restore-applications-and-resumes).
 4. Try `bash scripts/deploy-jobboard-staging.sh --rollback` once there have been two releases.
