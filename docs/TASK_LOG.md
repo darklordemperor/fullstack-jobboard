@@ -2,6 +2,10 @@
 
 Use this log for work in progress and completed tasks. [Next tasks](NEXT_TASKS.md) lists the proposals. The first two batches are retrospective entries reconstructed from local commits and test results. Dates use Bangkok time.
 
+## Batch R progress
+
+**Batch R · 3 of 3 tasks completed locally · 26 December 2026** — Profiles that jobseekers can share. See the [backlog](NEXT_TASKS.md#batch-r).
+
 ## Batch Q progress
 
 **Batch Q · 10 of 10 tasks completed locally · 26 December 2026** — Fresher jobs, easier search and safer backups. See the [backlog](NEXT_TASKS.md#batch-q).
@@ -3481,3 +3485,63 @@ Works on top of Batch P on the local branch `jobboard/batch-q`.
 The two reference pictures of the employer page were replaced. They differ from the old ones only in the new **Import jobs from a file** button.
 
 **Follow-up** — An existing installation needs `composer install` or a new backend image, `npm install`, and `php artisan migrate`.
+
+## 2026-12-26 · Batch R · Profiles that jobseekers can share
+
+Built on `jobboard/batch-q`, on top of Batch Q.
+
+### 2026-12-26 · R01 · Choose who can see a career profile
+
+**Status** — Completed
+
+**Goal** — Jobseekers could fill in a career profile, but nobody else could find it. They now decide whether others may.
+
+**Changes** — The career profile page has three choices: private, employers only and all users. A jobseeker can also pick one saved resume to share. The new **People** page lists the profiles shared with the signed-in account and searches names, skills and experience, in Thai too. Account settings link to the choice, and the data download includes it.
+
+**Privacy** — Every existing profile stays private. Shared profiles leave out the email address. Visitors and accounts without a verified email address see nothing, and a hidden profile looks the same as one that does not exist. A resume can be downloaded only after its virus scan. Closing or suspending an account hides the profile.
+
+**Decision** — "Employers only" covers every employer account with a verified email address, because the site does not check companies. The page says so, and warns about phone numbers and addresses inside a resume.
+
+**Files** — EloquentSharedProfileRepository.php, SharedProfileController.php, 2026_12_26_000005_share_career_profiles.php, ProfileSharingForm.tsx, PeopleDirectory.tsx, PersonProfile.tsx, SharedProfilesTest.php, people.test.tsx, shared-profiles.spec.ts
+
+### 2026-12-26 · R02 · Employers write to jobseekers
+
+**Status** — Completed
+
+**Changes** — An employer opens a shared profile, picks one of their open jobs and writes up to 500 characters. The jobseeker gets a notification that links to the job, and an email when they turned those on under **Job deadlines, followed companies, invitations, consent and follow-ups**.
+
+**Limits** — One message per person and job, 30 an hour per account, and none to someone who already applied for the job. Making the profile private also stops messages that still wait in the queue. Jobseekers cannot reply to the message or block a single employer yet.
+
+**Files** — EmployerMessage.php, WriteToPerson.tsx
+
+### 2026-12-26 · R03 · Dark sign-in page
+
+**Status** — Completed
+
+**Cause** — The sign-in and registration pages had a fixed light background (`#f6f7f4`), so it stayed almost white around the dark form. Their error boxes had fixed colors as well.
+
+**Changes** — Both pages use the same background and error colors as the rest of the site.
+
+**Files** — LoginForm.tsx, RegisterForm.tsx, AdminMetricCard.tsx
+
+### 2026-12-26 · Batch R · Final checks
+
+**Status** — Completed
+
+| Check | Result |
+| --- | --- |
+| Backend on SQLite | 447 passed, 1 skipped |
+| Backend on PostgreSQL | 444 passed, 4 skipped |
+| Lock order and races on MySQL | 18 passed |
+| Frontend | 1,122 passed |
+| Browser suite | 92 passed, 1 skipped. The skipped test needs a staging site |
+| WCAG A and AA, light and dark | Passed, with the empty People page. The page of one person is not in this check |
+| New migration, undone and repeated on SQLite | Passed |
+| Page size limits | Passed on 10 pages in both languages |
+| Formatting, lint, types, build | Passed |
+
+**Also fixed** — `KeepJobListingOpen` from Q04 read the system time directly instead of the shared clock. Its test failed after 10:00 Bangkok time and passed before.
+
+The desktop reference pictures of all three roles were replaced because of the new menu item.
+
+**Follow-up** — An existing installation needs `php artisan migrate`.

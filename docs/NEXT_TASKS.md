@@ -1,5 +1,17 @@
 # JobBoard backlog
 
+## Batch R
+
+Requested 26 December 2026 · Profiles that jobseekers can share. Completed locally on 26 December 2026. See the [task log](TASK_LOG.md).
+
+| Order | Task | Scope | Status |
+| --- | --- | --- | --- |
+| 1 | R01 | Let jobseekers show their career profile and one resume to nobody, employers only or all users | Complete |
+| 2 | R02 | Let employers write to those jobseekers about an open job | Complete |
+| 3 | R03 | Use the dark theme on the sign-in and registration pages | Complete |
+
+**Privacy limits** — Every profile stays private until its owner changes it. Shared profiles never include the email address, and visitors who are not signed in cannot open them. "Employers only" covers every employer account with a verified email address, because the site does not check companies.
+
 ## Batch Q
 
 Proposed 26 December 2026 · Fresher jobs, easier search and safer backups. Completed locally on 26 December 2026. See the [task log](TASK_LOG.md).
