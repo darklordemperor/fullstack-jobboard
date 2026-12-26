@@ -113,7 +113,7 @@ test("employer pages meet WCAG A and AA", async ({ page }) => {
   const { items } = await api<{ items: { id: number }[] }>(page, `/employer/job-listings/${job}/applications`);
   const application = items[0].id;
   await audit(page, [
-    "/employer/jobs", "/employer/jobs/new", "/employer/jobs/templates", "/employer/jobs/hiring-report",
+    "/employer/jobs", "/employer/jobs/new", "/employer/jobs/import", "/employer/jobs/templates", "/employer/jobs/hiring-report",
     `/employer/jobs/${job}/applicants`, `/employer/jobs/${job}/edit`, `/employer/jobs/${job}/hiring-report`, `/employer/jobs/${job}/preview`,
     `/employer/applications/${application}`, "/employer/messages",
     "/employer/analytics", "/employer/company-profile", "/employer/interviews", "/employer/moderation-appeals", "/employer/team", "/employer/workday",

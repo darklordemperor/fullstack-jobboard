@@ -2127,6 +2127,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employer/job-listings/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a CSV file of up to 100 jobs and optionally save them as drafts
+         * @description Without save, nothing changes. With save, either every row becomes a draft or none does. Columns: Title, Description, Location, Job type, Category, Minimum salary and Maximum salary, and optionally Work mode, Openings and Closing date.
+         */
+        post: operations["importJobListings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employer/job-listings/{jobListing}/keep-open": {
         parameters: {
             query?: never;
@@ -3950,6 +3970,32 @@ export interface components {
         };
         EmployerCompanyProfileEnvelope: components["schemas"]["SuccessEnvelope"] & {
             data: components["schemas"]["CompanyProfile"] | null;
+        };
+        JobImportEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                /** @example 0 */
+                saved: number;
+                rows: {
+                    /**
+                     * @description Row number as shown in a spreadsheet
+                     * @example 2
+                     */
+                    row: number;
+                    /** @description Fields that must be corrected */
+                    errors: ("title" | "description" | "location" | "employmentType" | "workMode" | "category" | "salaryMinimum" | "salaryMaximum" | "hiringTarget" | "applicationDeadline")[];
+                    /** @description Same title and location as an open job, a draft or an earlier row */
+                    duplicate: boolean;
+                    title: string | null;
+                    location: string | null;
+                    employmentType: string | null;
+                    workMode: string | null;
+                    category: string | null;
+                    salaryMinimum: string | null;
+                    salaryMaximum: string | null;
+                    hiringTarget: string | null;
+                    applicationDeadline: string | null;
+                }[];
+            };
         };
         SimilarJobsEnvelope: components["schemas"]["SuccessEnvelope"] & {
             data: {
@@ -10725,6 +10771,51 @@ export interface operations {
             404: components["responses"]["NotFound"];
             419: components["responses"]["CsrfMismatch"];
             422: components["responses"]["ValidationError"];
+        };
+    };
+    importJobListings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description CSV file of at most 2 MB
+                     */
+                    file: string;
+                    save?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Checked rows */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobImportEnvelope"];
+                };
+            };
+            /** @description Saved drafts */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobImportEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     keepJobListingOpen: {

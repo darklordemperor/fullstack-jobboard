@@ -4637,6 +4637,28 @@
         }
       }
     },
+    "/employer/job-listings/import": {
+      "post": {
+        "tags": ["Job Listings"],
+        "summary": "Check a CSV file of up to 100 jobs and optionally save them as drafts",
+        "description": "Without save, nothing changes. With save, either every row becomes a draft or none does. Columns: Title, Description, Location, Job type, Category, Minimum salary and Maximum salary, and optionally Work mode, Openings and Closing date.",
+        "operationId": "importJobListings",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "requestBody": { "required": true, "content": { "multipart/form-data": { "schema": {
+          "type": "object", "required": ["file"],
+          "properties": { "file": { "type": "string", "format": "binary", "description": "CSV file of at most 2 MB" }, "save": { "type": "boolean" } }
+        } } } },
+        "responses": {
+          "200": { "description": "Checked rows", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobImportEnvelope" } } } },
+          "201": { "description": "Saved drafts", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobImportEnvelope" } } } },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
     "/employer/job-listings/{jobListing}/keep-open": {
       "post": {
         "tags": ["Job Listings"],
@@ -7243,6 +7265,27 @@
       "EmployerCompanyProfileEnvelope": { "allOf": [
         { "$ref": "#/components/schemas/SuccessEnvelope" },
         { "required": ["data"], "properties": { "data": { "anyOf": [{ "$ref": "#/components/schemas/CompanyProfile" }, { "type": "null" }] } } }
+      ] },
+      "JobImportEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": {
+          "type": "object", "required": ["rows", "saved"],
+          "properties": {
+            "saved": { "type": "integer", "minimum": 0, "example": 0 },
+            "rows": { "type": "array", "maxItems": 100, "items": {
+              "type": "object",
+              "required": ["row", "errors", "duplicate", "title", "location", "employmentType", "workMode", "category", "salaryMinimum", "salaryMaximum", "hiringTarget", "applicationDeadline"],
+              "properties": {
+                "row": { "type": "integer", "description": "Row number as shown in a spreadsheet", "example": 2 },
+                "errors": { "type": "array", "description": "Fields that must be corrected", "items": { "type": "string", "enum": ["title", "description", "location", "employmentType", "workMode", "category", "salaryMinimum", "salaryMaximum", "hiringTarget", "applicationDeadline"] } },
+                "duplicate": { "type": "boolean", "description": "Same title and location as an open job, a draft or an earlier row" },
+                "title": { "type": ["string", "null"] }, "location": { "type": ["string", "null"] }, "employmentType": { "type": ["string", "null"] },
+                "workMode": { "type": ["string", "null"] }, "category": { "type": ["string", "null"] }, "salaryMinimum": { "type": ["string", "null"] },
+                "salaryMaximum": { "type": ["string", "null"] }, "hiringTarget": { "type": ["string", "null"] }, "applicationDeadline": { "type": ["string", "null"] }
+              }
+            } }
+          }
+        } } }
       ] },
       "SimilarJobsEnvelope": { "allOf": [
         { "$ref": "#/components/schemas/SuccessEnvelope" },

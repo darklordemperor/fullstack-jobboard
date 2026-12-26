@@ -24,6 +24,16 @@ final class FakeJobListingRepository implements JobListingRepository
         return new JobListingPage([], 1, $criteria->perPage, 1, 0);
     }
 
+    public function atomically(Closure $operation): mixed
+    {
+        return $operation();
+    }
+
+    public function openTitles(int $employerId): array
+    {
+        return [];
+    }
+
     public function similarTo(JobListing $jobListing, int $limit): array
     {
         return [];

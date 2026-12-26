@@ -210,6 +210,7 @@ The root route redirects to `/jobs`, where visitors can search and share open ro
 - `/jobseeker/resumes` and `/jobseeker/career-profile` manage reusable application material. Candidates choose what to share when reviewing an application draft.
 - `/jobseeker/interviews`: candidate schedule with timezone-aware dates, attendance actions, reschedule proposals, `.ics` invites, and recorded interview outcomes.
 - `/employer/jobs`: live owner-scoped listing dashboard with status counts, debounced keyword search (`search`), applicant, shortlisted, and hiring progress, a keyboard-scrollable table region with sticky headers, pagination, and publish/close actions guarded by `<ConfirmActionDialog>`.
+- `/employer/jobs/import`: checks a CSV file, shows every job with what to correct, and then saves all as drafts. The page has a template to download.
 - `/employer/jobs/new`: validated draft creation form with an optional hiring target.
 - `/employer/jobs/[id]/edit`: owner-scoped edit form for open listings. The listing closes when accepted offers reach its hiring target, including when a new target matches the number already hired.
 - `/employer/jobs/[id]/applicants`: owner-scoped applicant pipeline with search, status filters, private resume download, interview scheduling, and job offers for shortlisted candidates. Employers set response deadlines, withdraw pending offers, and review previous versions.

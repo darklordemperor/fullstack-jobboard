@@ -49,6 +49,19 @@ interface JobListingRepository
      */
     public function withLock(int $id, Closure $operation): mixed;
 
+    /**
+     * Saves everything the operation does, or nothing.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $operation
+     * @return TResult
+     */
+    public function atomically(Closure $operation): mixed;
+
+    /** @return list<string> "title|location" in lower case, of drafts and open jobs. */
+    public function openTitles(int $employerId): array;
+
     public function findPublishedById(int $id): ?JobListing;
 
     public function create(

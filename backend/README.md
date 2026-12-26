@@ -356,6 +356,7 @@ The analytics response excludes passwords, tokens, database internals, and full 
 | GET | `/api/v1/employer/job-listings` | Employer | List the signed-in employer's listings with keyword search (`search`), applicant/shortlisted counts, and status counts |
 | GET | `/api/v1/employer/job-listings/{id}` | Owner employer | Get one owned listing for editing |
 | POST | `/api/v1/employer/job-listings` | Employer | Create a draft listing |
+| POST | `/api/v1/employer/job-listings/import` | Employer | Check a CSV file, and with `save` store its jobs as drafts |
 | POST | `/api/v1/employer/job-listings/{id}/keep-open` | Owner employer | Confirm that a listing without a closing date is still open |
 | PUT | `/api/v1/employer/job-listings/{id}` | Owner employer | Update an open listing |
 | POST | `/api/v1/employer/job-listings/{id}/publish` | Owner employer | Publish a draft listing |
@@ -392,6 +393,10 @@ An employer is asked about a published listing without a closing date 30 days af
 #### Followed companies
 
 Followers get at most one message per company and Bangkok day, for jobs that are published for the first time. The channels follow the job deadline preferences.
+
+#### Import from CSV
+
+A file can hold 100 jobs and 2 MB. Required columns are `Title`, `Description`, `Location`, `Job type`, `Category`, `Minimum salary` and `Maximum salary`. `Work mode`, `Openings` and `Closing date` are optional. Commas and semicolons work as separators, the text can be UTF-8 or the Thai Windows encoding, and years can be in the Thai calendar. Each row follows the rules of the normal form. With `save`, either all rows become drafts or none does.
 
 The employer collection accepts optional `status` (`draft`, `published`, or `closed`), `search` (matches title, location, or category), `page`, and `perPage` query parameters. Its compact payload contains `items`, `pagination`, and unfiltered `counts` for the employer's total, draft, published, and closed listings.
 

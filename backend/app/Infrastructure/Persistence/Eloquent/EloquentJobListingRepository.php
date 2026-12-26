@@ -276,6 +276,17 @@ final class EloquentJobListingRepository implements JobListingRepository
         }, attempts: 3);
     }
 
+    public function atomically(Closure $operation): mixed
+    {
+        return DB::transaction($operation, attempts: 3);
+    }
+
+    public function openTitles(int $employerId): array
+    {
+        return array_values(JobListingModel::query()->where('employer_id', $employerId)->where('status', '!=', JobListingStatus::Closed->value)
+            ->toBase()->get(['title', 'location'])->map(static fn (object $job): string => mb_strtolower($job->title.'|'.$job->location))->all());
+    }
+
     public function findPublishedById(int $id): ?JobListingEntity
     {
         $model = JobListingModel::query()->acceptingApplications()

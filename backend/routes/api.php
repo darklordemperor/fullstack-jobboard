@@ -29,6 +29,7 @@ use App\Http\Controllers\Api\InterviewScorecardController;
 use App\Http\Controllers\Api\JobApplicationController;
 use App\Http\Controllers\Api\JobApplicationDraftController;
 use App\Http\Controllers\Api\JobListingController;
+use App\Http\Controllers\Api\JobListingImportController;
 use App\Http\Controllers\Api\JobListingReportController;
 use App\Http\Controllers\Api\JobListingTemplateController;
 use App\Http\Controllers\Api\JobOfferController;
@@ -330,6 +331,7 @@ Route::prefix('employer/job-listings')->middleware('auth:sanctum')->group(functi
     Route::get('/{jobListing}/applications', [JobApplicationController::class, 'index'])->middleware(RecruitingWorkspaceAccess::class.':applications')->whereNumber('jobListing');
     Route::get('/{jobListing}/comparison', [JobApplicationController::class, 'compare'])->middleware(RecruitingWorkspaceAccess::class.':applications')->whereNumber('jobListing');
     Route::get('/{jobListing}/hiring-report', [HiringReportController::class, 'hiringFunnel'])->middleware(RecruitingWorkspaceAccess::class.':applications')->whereNumber('jobListing');
+    Route::post('/import', JobListingImportController::class)->middleware([RecruitingWorkspaceAccess::class.':listings', 'throttle:20,1']);
     Route::post('/', [EmployerJobListingController::class, 'store'])->middleware(RecruitingWorkspaceAccess::class.':listings');
     Route::put('/{jobListing}', [EmployerJobListingController::class, 'update'])->middleware(RecruitingWorkspaceAccess::class.':listings')->whereNumber('jobListing');
     Route::post('/{jobListing}/duplicate', [EmployerJobListingController::class, 'duplicate'])->middleware(RecruitingWorkspaceAccess::class.':listings')->whereNumber('jobListing');

@@ -144,6 +144,12 @@ export default function EmployerJobsPage() {
             {t("Workspace hiring report")}
           </Link>}
           {canManageListings ? <Link
+            href="/employer/jobs/import"
+            className="rounded-md border border-slate-300 bg-white px-5 py-2.5 text-center text-sm font-bold text-emerald-800 hover:bg-emerald-50"
+          >
+            {t("Import jobs from a file")}
+          </Link> : null}
+          {canManageListings ? <Link
             href="/employer/jobs/new"
             className="rounded-md bg-slate-950 px-5 py-2.5 text-center text-sm font-bold text-white hover:bg-slate-800"
           >
