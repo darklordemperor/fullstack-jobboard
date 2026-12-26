@@ -22,7 +22,7 @@ function trendPresentation(changePercent: number | null): {
   }
   if (changePercent < 0) {
     return {
-      className: "bg-red-50 text-red-700",
+      className: "bg-rose-50 text-rose-700",
       label: `${changePercent}%`,
       direction: "down",
     };

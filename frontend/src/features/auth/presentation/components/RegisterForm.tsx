@@ -66,7 +66,7 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
   });
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f6f7f4] px-6 py-12 text-slate-950">
+    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12 text-slate-950">
       <section className="grid w-full max-w-5xl overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm md:grid-cols-[0.9fr_1.1fr]">
         <div className="hidden bg-brand-surface p-10 text-white md:flex md:flex-col md:justify-between">
           <div>
@@ -143,7 +143,7 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
             </div>
 
             {formError ? (
-              <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
                 {t(formError)}
               </div>
             ) : null}
@@ -175,7 +175,7 @@ function FormField({ children, error, label }: { children: ReactNode; error?: st
     <label className="grid gap-2 text-sm font-medium text-slate-800">
       {label}
       {children}
-      {error ? <span className="font-normal text-red-600">{t(error)}</span> : null}
+      {error ? <span className="font-normal text-rose-700">{t(error)}</span> : null}
     </label>
   );
 }

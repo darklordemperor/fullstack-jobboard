@@ -89,7 +89,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
   });
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f6f7f4] px-6 py-12 text-slate-950">
+    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12 text-slate-950">
       <section className="grid w-full max-w-5xl overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm md:grid-cols-[0.9fr_1.1fr]">
         <div className="hidden bg-brand-surface p-10 text-white md:flex md:flex-col md:justify-between">
           <div>
@@ -126,7 +126,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
                 {...register("email")}
               />
               {errors.email?.message ? (
-                <p className="text-sm text-red-600">{t(errors.email.message)}</p>
+                <p className="text-sm text-rose-700">{t(errors.email.message)}</p>
               ) : null}
             </div>
 
@@ -143,7 +143,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
                 {...register("password")}
               />
               {errors.password?.message ? (
-                <p className="text-sm text-red-600">{t(errors.password.message)}</p>
+                <p className="text-sm text-rose-700">{t(errors.password.message)}</p>
               ) : null}
             </div>
 
@@ -167,13 +167,13 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
                   {t("Enter the code from your authenticator app. If you lost your phone, use a recovery code.")}
                 </p>
                 {errors.twoFactorCode?.message ? (
-                  <p role="alert" className="text-sm text-red-600">{t(errors.twoFactorCode.message)}</p>
+                  <p role="alert" className="text-sm text-rose-700">{t(errors.twoFactorCode.message)}</p>
                 ) : null}
               </div>
             ) : null}
 
             {formError ? (
-              <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
                 {t(formError)}
               </div>
             ) : null}
