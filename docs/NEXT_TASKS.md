@@ -1,8 +1,25 @@
 # JobBoard backlog
 
+## Batch Q
+
+Proposed 26 December 2026 · Fresher jobs, easier search and safer backups. Completed locally on 26 December 2026. See the [task log](TASK_LOG.md).
+
+| Order | Task | Scope | Status |
+| --- | --- | --- | --- |
+| 1 | Q01 | Update zustand (Dependabot pull request 15) and remove the unused permission package | Complete |
+| 2 | Q02 | Remove README pictures that showed private browser tabs | Complete |
+| 3 | Q03 | Fix sign-in on Safari, which sometimes failed after a quick click | Complete |
+| 4 | Q04 | Ask employers whether old listings are still open | Complete |
+| 5 | Q05 | Encrypted copies of the backups at another place | Complete |
+| 6 | Q06 | Similar jobs under a job | Complete |
+| 7 | Q07 | Follow a company and hear about its new jobs | Complete |
+| 8 | Q08 | Import jobs from a CSV file | Complete |
+| 9 | Q09 | Salary information by category and location | Complete |
+| 10 | Q10 | Search that forgives typing mistakes and separates Thai words | Complete |
+
 ## Batch P
 
-Proposed 26 December 2026 · Smaller pages, measured speed and activity statistics. Completed locally on 26 December 2026. See the [report](BATCH_P_PERFORMANCE.md) and the [task log](TASK_LOG.md).
+Proposed 26 December 2026 · Smaller pages, measured speed and activity statistics. Pushed to `jobboard/batch-p` on 26 December 2026, not merged. See the [report](BATCH_P_PERFORMANCE.md) and the [task log](TASK_LOG.md).
 
 | Order | Task | Scope | Status |
 | --- | --- | --- | --- |

@@ -2,9 +2,13 @@
 
 Use this log for work in progress and completed tasks. [Next tasks](NEXT_TASKS.md) lists the proposals. The first two batches are retrospective entries reconstructed from local commits and test results. Dates use Bangkok time.
 
+## Batch Q progress
+
+**Batch Q · 10 of 10 tasks completed locally · 26 December 2026** — Fresher jobs, easier search and safer backups. See the [backlog](NEXT_TASKS.md#batch-q).
+
 ## Batch P progress
 
-**Batch P · 10 of 10 tasks completed locally · 26 December 2026** — Smaller pages, measured speed and activity statistics. See the [backlog](NEXT_TASKS.md#batch-p).
+**Batch P · Pushed to `jobboard/batch-p`, not merged · 26 December 2026** — Smaller pages, measured speed and activity statistics. See the [backlog](NEXT_TASKS.md#batch-p).
 
 ## Batch O progress
 
@@ -3355,3 +3359,125 @@ The numbers before and after are in the [Batch P report](BATCH_P_PERFORMANCE.md)
 The two reference pictures of the admin dashboard were replaced. They differ from the old ones only in the new **Activity** link of the menu.
 
 **Follow-up** — An existing installation needs a new backend image for GD, `php artisan migrate`, and then `php artisan logos:shrink` once.
+
+## 2026-12-26 · Batch Q · Fresher jobs, easier search and safer backups
+
+Works on top of Batch P on the local branch `jobboard/batch-q`.
+
+### 2026-12-26 · Q01 · Dependencies
+
+**Status** — Completed
+
+**Changes** — zustand is 5.1.1, as Dependabot proposed in pull request 15. `spatie/laravel-permission` is gone, because roles are a column on the account and nothing used the package. A migration drops its empty tables.
+
+**Files** — composer.json, package.json, 2026_12_26_000002_drop_permission_tables.php
+
+### 2026-12-26 · Q02 · README pictures
+
+**Status** — Completed
+
+**Changes** — The three old pictures showed private browser tabs and bookmarks. The README now shows the reference pictures of the browser tests, which hold demo data and stay current.
+
+**Limits** — The old pictures are still in the public Git history. Removing them there needs a rewrite of the history, which the owner has to decide.
+
+**Files** — frontend/README.md, frontend/public/UI
+
+### 2026-12-26 · Q03 · Sign-in on Safari
+
+**Status** — Completed
+
+**Goal** — Signing in on Safari sometimes answered with error 419 after a quick click.
+
+**Root cause** — A trace showed that Safari sent the new cookies with the sign-in, but not the `X-XSRF-TOKEN` header. Its scripts could not read the new cookie yet at that moment.
+
+**Changes** — After asking for a new token, the client waits until scripts can read it, for at most one second.
+
+**Files** — apiClient.ts, csrfCookie.test.ts
+
+### 2026-12-26 · Q04 · Is this job still open?
+
+**Status** — Completed
+
+**Changes** — After 30 days without a closing date, the employer is asked whether the job is still open. The answers are to keep it open for 30 more days, to set a closing date or to close it. After 14 days without an answer, only the employer list shows **May be out of date**. Nothing closes automatically.
+
+**Limits** — The question appears in the app by default. The email follows the job deadline preference, which is off by default.
+
+**Files** — JobListing.php, KeepJobListingOpen.php, DeadlineReminders.php, EmployerJobsTable.tsx, OpenListingCheckTest.php
+
+### 2026-12-26 · Q05 · Backups at another place
+
+**Status** — Completed
+
+**Goal** — Keep the data when the whole server is lost.
+
+**Changes** — The backup container can encrypt every backup and send it to a storage service with the S3 protocol. `copies` lists them and `fetch` brings one back after a test restore. The release practice deletes the accounts and the backups on the server and recovers both, with a stand-in storage service that checks every signature.
+
+**Limits** — Not tried with a real storage service yet. One backup can be at most 5 GB. Losing `BACKUP_COPY_PASSWORD` makes the copies useless.
+
+**Files** — backup.sh, practice-storage.php, practise-release.sh
+
+### 2026-12-26 · Q06 · Similar jobs
+
+**Status** — Completed
+
+**Changes** — Both job pages list up to four open jobs of the same category. The same location counts most, then a salary range that overlaps.
+
+**Files** — ListSimilarJobListings.php, SimilarJobs.tsx, SimilarJobsTest.php
+
+### 2026-12-26 · Q07 · Follow a company
+
+**Status** — Completed
+
+**Changes** — Jobseekers can follow a company on its page and hear about its new jobs, with at most one message per company and day. A guest who presses the button signs in and comes back to the company. The list is part of the data download and is deleted when the account closes.
+
+**Files** — CompanyFollowController.php, NotifyCompanyFollowers.php, FollowCompanyButton.tsx, CompanyFollowTest.php
+
+### 2026-12-26 · Q08 · Import jobs from a file
+
+**Status** — Completed
+
+**Changes** — An employer uploads a CSV file with up to 100 jobs and sees every row with what to correct. When all rows are right, they are saved together as drafts. Files from Excel in Thailand work, including the Thai Windows encoding, semicolons and Thai years. Rows with the title and location of an open job or draft get a warning.
+
+**Files** — JobListingCsv.php, JobListingImportController.php, JobListingImport.tsx, JobListingImportTest.php
+
+### 2026-12-26 · Q09 · Salary information
+
+**Status** — Completed
+
+**Changes** — A public page shows the median salary and the range that half of the jobs fall in, by category and location. A group needs 5 jobs from 3 companies, and no company may have more than half of them.
+
+**Decision** — The page shows the middle half instead of the lowest and highest salary, because those two would come from one job each.
+
+**Files** — SalaryInsights.php, jobs/salaries/page.tsx, SalaryInsightsTest.php
+
+### 2026-12-26 · Q10 · Forgiving search
+
+**Status** — Completed
+
+**Changes** — A keyword that finds nothing is tried once more with typing mistakes corrected, Thai words separated and the location included. The page says which spelling it used.
+
+**Decision** — Only a search without results gets a second look, so an ordinary search is as precise and as fast as before.
+
+**Verification** — With 10,000 jobs, a search with a keyword took 81 ms (77 ms in Batch P, within the variation between runs). With a typing mistake it took 123 ms.
+
+**Files** — JobKeywords.php, ThaiText.php, SearchJobListings.php, ForgivingSearchTest.php
+
+### 2026-12-26 · Batch Q · Final checks
+
+**Status** — Completed
+
+| Check | Result |
+| --- | --- |
+| Backend on SQLite | 431 passed, 1 skipped |
+| Backend on PostgreSQL | 428 passed, 4 skipped |
+| Lock order and races on MySQL | 18 passed |
+| Frontend | 1,103 passed, 94.6% of lines covered |
+| Chromium | 82 passed, 1 skipped. The skipped test needs a staging site |
+| Firefox and WebKit | 4 passed in each |
+| Release practice with an encrypted copy | Passed |
+| Page size limits | Passed on 10 pages in both languages |
+| Formatting, lint, types, build, workflow check, package audits | Passed |
+
+The two reference pictures of the employer page were replaced. They differ from the old ones only in the new **Import jobs from a file** button.
+
+**Follow-up** — An existing installation needs `composer install` or a new backend image, `npm install`, and `php artisan migrate`.
