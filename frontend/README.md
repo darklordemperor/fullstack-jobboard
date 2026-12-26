@@ -22,7 +22,7 @@ See [Batch L](../docs/BATCH_L_UI.md) for the browser checks and rollout limits.
 - Recharts for dashboard visualizations
 - Docker Compose for local full-stack development
 
-This repository uses Next.js 16.4.6. Protected dashboard routes check the session cookie in `src/proxy.ts` and apply role-based navigation in the dashboard layout.
+This repository uses Next.js 16.5.3. Protected dashboard routes check the session cookie in `src/proxy.ts` and apply role-based navigation in the dashboard layout.
 
 ## Backend
 
