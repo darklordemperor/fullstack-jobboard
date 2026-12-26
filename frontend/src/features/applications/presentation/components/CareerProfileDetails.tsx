@@ -1,30 +1,23 @@
-import { jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
-import type { JobSearchLanguage } from "@/infrastructure/localization/jobSearchLanguage";
 import type { CareerProfile } from "@/features/applications/domain/entities/CareerProfile";
+import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
+import { ResumeDetails } from "./resume/ResumeDetails";
 
-export function CareerProfileDetails({ language = "en", profile }: { language?: JobSearchLanguage; profile: CareerProfile }) {
+/** Applications from before the resume had sections show the plain skills and experience instead. */
+export function CareerProfileDetails({ profile }: { profile: CareerProfile }) {
+  const t = useJobBoardText();
+  const { skills, experience, portfolioUrl, resume = {} } = profile;
   return (
-    <dl className="space-y-3 text-sm">
-      {profile.skills.length > 0 ? (
-        <div>
-          <dt className="font-semibold">{jobSearchText(language, "Skills")}</dt>
-          <dd className="mt-1 break-words">{profile.skills.join(", ")}</dd>
-        </div>
-      ) : null}
-      {profile.experience ? (
-        <div>
-          <dt className="font-semibold">{jobSearchText(language, "Experience")}</dt>
-          <dd className="mt-1 whitespace-pre-wrap break-words">{profile.experience}</dd>
-        </div>
-      ) : null}
-      {profile.portfolioUrl ? (
-        <div>
-          <dt className="font-semibold">{jobSearchText(language, "Portfolio")}</dt>
-          <dd className="mt-1">
-            <a href={profile.portfolioUrl} rel="noopener noreferrer" className="break-all font-medium text-emerald-800 underline">{profile.portfolioUrl}</a>
-          </dd>
-        </div>
-      ) : null}
-    </dl>
+    <div className="space-y-4 text-sm">
+      {skills.length > 0 && !resume.skills && (
+        <section><h3 className="font-bold">{t("Skills")}</h3><p className="mt-1 break-words">{skills.join(", ")}</p></section>
+      )}
+      {experience && !resume.about && !resume.work && (
+        <section><h3 className="font-bold">{t("Experience")}</h3><p className="mt-1 whitespace-pre-wrap break-words">{experience}</p></section>
+      )}
+      <ResumeDetails resume={resume} heading="h3" />
+      {portfolioUrl && (
+        <section><h3 className="font-bold">{t("Portfolio")}</h3><a href={portfolioUrl} rel="noopener noreferrer" className="mt-1 inline-block break-all font-medium text-emerald-800 underline">{portfolioUrl}</a></section>
+      )}
+    </div>
   );
 }

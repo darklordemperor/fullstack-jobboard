@@ -2,6 +2,7 @@
 
 namespace App\Infrastructure\Persistence\Eloquent;
 
+use App\Domain\JobApplications\ValueObjects\ThaiProvinces;
 use App\Infrastructure\Queue\RefreshRecommendations;
 use App\Models\JobListing;
 use Illuminate\Database\Eloquent\Builder;
@@ -159,6 +160,17 @@ final readonly class JobRecommendations
     private function signals(int $user): array
     {
         $signals = ['terms' => $this->profiles->find($user)?->skills ?? [], 'category' => [], 'location' => [], 'employment' => [], 'mode' => [], 'salary' => []];
+        $desired = $this->profiles->resume($user)->desiredJob();
+        if ($desired !== null) {
+            $signals['category'][] = $desired['category'];
+            $signals['location'] = array_merge(...array_map(ThaiProvinces::spellings(...), $desired['locations']));
+            foreach ($desired['employmentTypes'] as $type) {
+                $signals[$type === 'remote' ? 'mode' : 'employment'][] = $type;
+            }
+            if ($desired['salaryMinimum'] !== null || $desired['salaryMaximum'] !== null) {
+                $signals['salary'][] = [$desired['salaryMinimum'] ?? 0, $desired['salaryMaximum'] ?? PHP_INT_MAX];
+            }
+        }
         foreach ($this->searches->listForUser($user) as $search) {
             $filters = $search->filters();
             $signals['terms'][] = $filters['keyword'];

@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\JobApplications\ValueObjects\OnlineResume;
 use App\Http\Controllers\Api\ActivityReportController;
 use App\Http\Controllers\Api\AdminAuditLogController;
 use App\Http\Controllers\Api\AdminDashboardController;
@@ -244,13 +245,22 @@ Route::prefix('jobseeker/applications')->middleware('auth:sanctum')->group(funct
 });
 
 Route::get('/jobseeker/career-profile', [CareerProfileController::class, 'show'])->middleware('auth:sanctum');
-Route::put('/jobseeker/career-profile', [CareerProfileController::class, 'update'])->middleware('auth:sanctum');
+Route::prefix('jobseeker/online-resume')->middleware('auth:sanctum')->controller(CareerProfileController::class)->group(function (): void {
+    Route::get('/', 'resume');
+    Route::get('/photo', 'photo')->name('online-resume.photo');
+    Route::post('/photo', 'savePhoto')->middleware('throttle:20,1,resume-photo');
+    Route::delete('/photo', 'removePhoto');
+    Route::put('/{section}', 'saveSection')->whereIn('section', OnlineResume::SECTIONS);
+    Route::put('/{section}/{entry}', 'saveEntry')->whereIn('section', OnlineResume::LISTS)->whereUuid('entry');
+    Route::delete('/{section}/{entry}', 'removeEntry')->whereIn('section', OnlineResume::LISTS)->whereUuid('entry');
+});
 Route::get('/jobseeker/profile-sharing', [SharedProfileController::class, 'sharing'])->middleware('auth:sanctum');
 Route::put('/jobseeker/profile-sharing', [SharedProfileController::class, 'share'])->middleware('auth:sanctum');
 // The limits have their own names, because unnamed ones share a single count per user.
 Route::middleware(['auth:sanctum', EnsureEmailIsVerified::class])->controller(SharedProfileController::class)->group(function (): void {
     Route::get('/people', 'index')->middleware('throttle:60,1,people');
     Route::get('/people/{person}', 'show')->middleware('throttle:60,1,people')->whereNumber('person');
+    Route::get('/people/{person}/photo', 'photo')->middleware('throttle:300,1,people-photo')->whereNumber('person')->name('people.photo');
     Route::get('/people/{person}/resume', 'sharedResume')->middleware('throttle:20,1,people-resume')->whereNumber('person');
     Route::middleware(RecruitingWorkspaceAccess::class.':applications')->group(function (): void {
         Route::get('/employer/people/{person}/messages', 'openJobs')->whereNumber('person');

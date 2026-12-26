@@ -33,7 +33,7 @@ export function ApplicationReviewStep({ fieldId, headingRef, review, resumeName,
       {review.careerProfile ? (
         <div className="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3">
           <h4 className="text-sm font-bold">{jobSearchText(language, "Career information to share")}</h4>
-          <CareerProfileDetails language={language} profile={review.careerProfile} />
+          <CareerProfileDetails profile={review.careerProfile} />
         </div>
       ) : null}
       {review.screeningAnswers && questions.length > 0 ? (

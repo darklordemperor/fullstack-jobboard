@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Domain\JobApplications\ValueObjects\OnlineResume;
 use App\Models\User;
 use App\Notifications\ApplicationMessageReceived;
 use Carbon\CarbonImmutable;
@@ -99,14 +100,41 @@ final class DemoSeeder extends Seeder
         for ($i = 0; $i < 800; $i++) {
             $id = self::FIRST_CANDIDATE + $i;
             $role = self::ROLES[intdiv($i, 2) % 8];
-            $this->profiles[$id] = json_encode([
+            $profile = [
                 'skills' => [$role[3], $i % 2 ? 'การสื่อสาร' : 'Communication'],
                 'experience' => $i % 2 ? 'ทำงานร่วมกับทีมในประเทศไทยมาสามปี '.$role[5] : 'Three years working with regional teams. '.$role[4],
                 'portfolioUrl' => "https://example.test/work/$id",
-            ], JSON_THROW_ON_ERROR);
-            $this->add('career_profiles', ['jobseeker_id' => $id, 'details' => $this->profiles[$id]]);
+            ];
+            $this->profiles[$id] = json_encode($profile, JSON_THROW_ON_ERROR);
+            $this->add('career_profiles', ['jobseeker_id' => $id, 'details' => $i === 0 ? $this->fullResume($profile, $role) : $this->profiles[$id]]);
         }
         $this->flush();
+    }
+
+    /** The first jobseeker, who has a sign-in of their own, shows a resume with every section filled in. */
+    private function fullResume(array $profile, array $role): string
+    {
+        $level = fn (string $name, string $level): array => compact('name', 'level');
+        $job = fn (int $number, array $fields): array => ['id' => "00000000-0000-4000-8000-00000000000$number"] + $fields;
+        $resume = OnlineResume::fromDetails(['sections' => [
+            'personal' => ['nameTh' => 'มาลี ตัวอย่าง', 'nameEn' => 'Malee Example', 'phone' => '080-000-0000', 'lineId' => 'demo.line', 'province' => 'Bangkok', 'portfolioUrl' => $profile['portfolioUrl']],
+            'about' => ['goals' => ['Become a specialist in my field'], 'text' => $profile['experience']],
+            'work' => [
+                $job(1, ['position' => $role[0], 'company' => 'Riverstone Digital', 'employmentType' => 'full_time', 'field' => $role[2], 'province' => 'Bangkok', 'start' => '2024-02', 'end' => null, 'duties' => $role[4], 'achievements' => 'Cut the monthly report from three days to one.']),
+                $job(2, ['position' => 'Intern', 'company' => 'Lotus Hill Retail', 'employmentType' => 'internship', 'field' => $role[2], 'province' => 'Chiang Mai', 'start' => '2023-06', 'end' => '2023-11', 'duties' => 'Helped the team with weekly reports.', 'achievements' => null]),
+            ],
+            'education' => [$job(3, ['degree' => 'bachelor', 'school' => 'Example University', 'faculty' => 'Science', 'major' => 'Statistics', 'grade' => '3.25', 'graduationYear' => 2023, 'activities' => null])],
+            'skills' => [$level($profile['skills'][0], 'advanced'), $level($profile['skills'][1], 'intermediate')],
+            'languages' => [
+                ['name' => 'Thai', 'listening' => 'excellent', 'speaking' => 'excellent', 'reading' => 'excellent', 'writing' => 'excellent'],
+                ['name' => 'English', 'listening' => 'good', 'speaking' => 'fair', 'reading' => 'good', 'writing' => 'fair'],
+            ],
+            'tests' => [['name' => 'TOEIC', 'score' => '745']],
+            'desiredJob' => ['category' => $role[2], 'locations' => ['Bangkok', 'Nonthaburi'], 'salaryMinimum' => 35000, 'salaryMaximum' => 50000, 'employmentTypes' => ['full_time'], 'available' => 'one_month'],
+            'extras' => [$job(4, ['type' => 'certificate', 'name' => 'Data analysis basics', 'organization' => 'Example Academy', 'role' => null, 'start' => '2024-08', 'end' => null, 'details' => null])],
+        ]]);
+
+        return json_encode($resume->details(), JSON_THROW_ON_ERROR);
     }
 
     private function catalog(): void

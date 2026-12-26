@@ -52,6 +52,10 @@ final class EloquentCandidateAccountClosure implements CandidateAccountClosure
                 'author_id' => null, 'author_name' => ClosedAccount::NAME, 'body' => 'Message removed',
             ]);
             DB::table('application_message_reads')->where('user_id', $candidate)->delete();
+            $photo = DB::table('career_profiles')->where('jobseeker_id', $candidate)->value('photo_path');
+            if ($photo !== null) {
+                DB::table('candidate_resume_purges')->insertOrIgnore(['path' => $photo]);
+            }
             DB::table('career_profiles')->where('jobseeker_id', $candidate)->delete();
             DB::table('saved_job_listings')->where('user_id', $candidate)->delete();
             DB::table('saved_job_searches')->where('user_id', $candidate)->delete();

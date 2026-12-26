@@ -29,7 +29,7 @@ flowchart TD
 
 The request must come from a jobseeker. Related job titles load alongside batches of 200 applications belonging to that user.
 
-[CandidateDataExportController.php · L33–39](../../backend/app/Http/Controllers/Api/CandidateDataExportController.php#L33-L39)
+[CandidateDataExportController.php · L35–41](../../backend/app/Http/Controllers/Api/CandidateDataExportController.php#L35-L41)
 
 ```php
         return response()->streamJson([

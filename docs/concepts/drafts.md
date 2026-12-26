@@ -15,7 +15,7 @@ flowchart TD
 
 ## Follow the implementation
 
-[JobApplicationForm.tsx · L259–264](../../frontend/src/features/applications/presentation/components/JobApplicationForm.tsx#L259-L264)
+[JobApplicationForm.tsx · L261–266](../../frontend/src/features/applications/presentation/components/JobApplicationForm.tsx#L261-L266)
 
 ```tsx
   useEffect(() => {

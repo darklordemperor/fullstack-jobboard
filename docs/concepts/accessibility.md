@@ -15,7 +15,7 @@ flowchart TD
 
 ## Follow the implementation
 
-[wcag-accessibility.spec.ts · L28–35](<../../frontend/e2e/wcag-accessibility.spec.ts#L28-L35>)
+[wcag-accessibility.spec.ts · L29–36](<../../frontend/e2e/wcag-accessibility.spec.ts#L29-L36>)
 
 ```ts
 /** Pass the name of an open panel to leave out the page it covers, which has its own check. */
@@ -30,7 +30,7 @@ async function scan(page: Page, panel?: string): Promise<Violation[]> {
 
 The test injects axe and selects configured WCAG tags. It collects violations for the rendered document, or for one open panel.
 
-[wcag-accessibility.spec.ts · L61–68](<../../frontend/e2e/wcag-accessibility.spec.ts#L61-L68>)
+[wcag-accessibility.spec.ts · L62–69](<../../frontend/e2e/wcag-accessibility.spec.ts#L62-L69>)
 
 ```ts
     await page.locator("#notification-bell-btn").click();

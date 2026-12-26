@@ -212,6 +212,8 @@ The root route redirects to `/jobs`, where visitors can search and share open ro
 - `/jobseeker/applications/[id]`: application timeline, next action, offer responses, and return to the filtered application list.
 - `/jobseeker/messages` and `/employer/messages` show application conversations. The application detail view hosts the conversation and supports read receipts.
 - `/jobseeker/resumes` and `/jobseeker/career-profile` manage reusable application material. Candidates choose what to share when reviewing an application draft. The career profile page also sets who can see the profile: nobody, employers only or all users.
+- `/jobseeker/career-profile` shows the online resume as cards. A pencil or **+ Add** opens a window for one section. Each window saves only its own section.
+- `/jobseeker/career-profile/preview` shows the resume with Thai or English headings. **Save as PDF** opens the print window of the browser. The print rules in `globals.css` leave out everything around a `.print-document`.
 - `/dashboard/people` lists the profiles shared with the signed-in account. Employers can write to a person about an open job from `/dashboard/people/[id]`.
 - `/jobseeker/interviews`: candidate schedule with timezone-aware dates, attendance actions, reschedule proposals, `.ics` invites, and recorded interview outcomes.
 - `/employer/jobs`: live owner-scoped listing dashboard with status counts, debounced keyword search (`search`), applicant, shortlisted, and hiring progress, a keyboard-scrollable table region with sticky headers, pagination, and publish/close actions guarded by `<ConfirmActionDialog>`.

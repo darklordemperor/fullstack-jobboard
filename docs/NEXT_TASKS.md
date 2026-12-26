@@ -1,5 +1,22 @@
 # JobBoard backlog
 
+## Batch S
+
+Requested 26 December 2026 · An online resume filled in through pop-up windows. Completed locally on 26 December 2026. See the [task log](TASK_LOG.md).
+
+| Order | Task | Scope | Status |
+| --- | --- | --- | --- |
+| 1 | S01 | Personal details and a profile picture | Complete |
+| 2 | S02 | Introduction with up to two career goals | Complete |
+| 3 | S03 | Work experience | Complete |
+| 4 | S04 | Education | Complete |
+| 5 | S05 | Skills with levels, languages and test scores | Complete |
+| 6 | S06 | Desired job, places and salary | Complete |
+| 7 | S07 | Certificates, activities, training and awards | Complete |
+| 8 | S08 | Preview, PDF, People, search and applications | Complete |
+
+**Left out on purpose** — Birth date, weight, height and nationality, personality tests and photo albums. Phone number, LINE ID and expected salary never appear on People.
+
 ## Batch R
 
 Requested 26 December 2026 · Profiles that jobseekers can share. Completed locally on 26 December 2026. See the [task log](TASK_LOG.md).

@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { AxiosError, AxiosHeaders } from "axios";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { manageSavedResumes } from "@/features/applications/composition/applicationDependencies";
-import { sharedProfiles, type SharedProfile } from "@/features/applications/infrastructure/http/LaravelSharedProfiles";
+import { sharedProfiles, type PersonDetails, type SharedProfile } from "@/features/applications/infrastructure/http/LaravelSharedProfiles";
 import { PeopleDirectory } from "@/features/applications/presentation/components/PeopleDirectory";
 import { PersonProfile } from "@/features/applications/presentation/components/PersonProfile";
 import { ProfileSharingForm } from "@/features/applications/presentation/components/ProfileSharingForm";
@@ -17,7 +17,8 @@ import { apiClient } from "@/infrastructure/http/apiClient";
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
-const mali: SharedProfile = { id: 7, name: "Mali Srisuk", skills: ["Baking"], experience: "Five years in a hotel.", portfolioUrl: "https://example.com/mali", hasResume: true };
+const mali: SharedProfile = { id: 7, name: "Mali Srisuk", skills: ["Baking"], experience: "Five years in a hotel.", portfolioUrl: "https://example.com/mali", headline: "Baker · Siam Foods", province: "Chiang Mai", photoUrl: null, hasResume: true };
+const details: PersonDetails = { ...mali, resume: { personal: { nameTh: "มะลิ ศรีสุข", nameEn: "Mali Srisuk" }, skills: [{ name: "Baking", level: "expert" }], about: { text: "Five years in a hotel." } } };
 const resume = { id: 3, originalName: "mali.pdf", size: 1000, createdAt: "2026-12-26T00:00:00Z" };
 const signIn = (role: User["role"], id = 1) => useAuthStore.setState({ user: { id, role } as User });
 function refusal(status: number) {
@@ -77,7 +78,7 @@ it.each([["", "Nobody shares a profile with you yet."], ["welder", "Nobody who s
 
 it("lets an employer write once per job", async () => {
   signIn("employer");
-  vi.spyOn(sharedProfiles, "find").mockResolvedValue(mali);
+  vi.spyOn(sharedProfiles, "find").mockResolvedValue(details);
   vi.spyOn(sharedProfiles, "jobs").mockResolvedValue([{ id: 5, title: "Baker", sent: false }, { id: 6, title: "Cook", sent: true }]);
   const write = vi.spyOn(sharedProfiles, "write").mockRejectedValueOnce(refusal(429)).mockRejectedValueOnce(new Error("Offline")).mockResolvedValue();
   render(<PersonProfile id={7} />);
@@ -97,7 +98,7 @@ it("lets an employer write once per job", async () => {
 
 it("shows the owner their own page without a message form", async () => {
   signIn("jobseeker", 7);
-  vi.spyOn(sharedProfiles, "find").mockResolvedValue({ ...mali, skills: [], experience: null, portfolioUrl: null, hasResume: false });
+  vi.spyOn(sharedProfiles, "find").mockResolvedValue({ ...details, resume: {}, skills: [], experience: null, portfolioUrl: null, hasResume: false });
   render(<PersonProfile id={7} />);
   expect((await screen.findByRole("link", { name: "Change who can see my profile" })).getAttribute("href")).toBe("/jobseeker/career-profile#sharing");
   expect(screen.queryByText("Write about a job")).toBeNull();
@@ -109,7 +110,7 @@ it("tells a private profile from a failed request", async () => {
   render(<PersonProfile id={7} />);
   await screen.findByRole("heading", { name: "This profile is not shared with you." });
   cleanup();
-  find.mockRejectedValueOnce(refusal(500)).mockResolvedValue(mali);
+  find.mockRejectedValueOnce(refusal(500)).mockResolvedValue(details);
   render(<PersonProfile id={7} />);
   await screen.findByRole("alert");
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));

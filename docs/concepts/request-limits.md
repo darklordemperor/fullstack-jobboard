@@ -15,7 +15,7 @@ flowchart TD
 
 ## Follow the implementation
 
-[api.php · L109–112](../../backend/routes/api.php#L109-L112)
+[api.php · L110–113](../../backend/routes/api.php#L110-L113)
 
 ```php
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])

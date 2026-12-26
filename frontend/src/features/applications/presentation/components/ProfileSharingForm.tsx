@@ -59,7 +59,7 @@ export function ProfileSharingForm({ userId }: { userId?: number }) {
   return (
     <section id="sharing" aria-labelledby="sharing-title" className="rounded-xl border border-slate-200 bg-white p-5 sm:p-8">
       <h2 id="sharing-title" className="text-xl font-bold">{t("Who can see my profile")}</h2>
-      <p className="mt-1 text-sm text-slate-700">{t("Others see your name, skills, experience and portfolio link. Your email address stays hidden.")}</p>
+      <p className="mt-1 text-sm text-slate-700">{t("Others see your picture and resume. Your email address, phone number, LINE ID and expected salary stay hidden.")}</p>
       {loadFailed && (
         <div className="mt-4 text-sm">
           <p role="alert">{t("Your sharing choice could not be loaded.")}</p>

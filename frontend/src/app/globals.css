@@ -102,3 +102,14 @@ dialog::backdrop {
 
 .recharts-cartesian-axis-tick-value { fill: light-dark(#475569, #cbd5e1); }
 .text-orange-600 { color: light-dark(#c2410c, #fdba74); }
+
+/* A page with a printed document prints only that document, in light colours. */
+@media print {
+  :root:has(.print-document) { color-scheme: light; background: white; }
+  body:has(.print-document) :not(:has(.print-document), .print-document, .print-document *) { display: none; }
+  body :has(.print-document) { margin: 0; padding: 0; max-width: none; }
+  .print-document { border: 0; padding: 0; print-color-adjust: exact; }
+  .print-document li { break-inside: avoid; }
+  .print-document :is(h2, h3, h4) { break-after: avoid; }
+  @page { margin: 16mm; }
+}

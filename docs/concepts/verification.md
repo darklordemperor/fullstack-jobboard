@@ -15,7 +15,7 @@ flowchart TD
 
 ## Follow the implementation
 
-[api.php · L117–121](../../backend/routes/api.php#L117-L121)
+[api.php · L118–122](../../backend/routes/api.php#L118-L122)
 
 ```php
     Route::post('/verify-email/{id}/{hash}', [AccountSecurityController::class, 'verify'])
@@ -27,7 +27,7 @@ flowchart TD
 
 The verification route restricts the ID and hash, checks a relative signature and applies a twelve-per-minute throttle.
 
-[api.php · L171–175](../../backend/routes/api.php#L171-L175)
+[api.php · L172–176](../../backend/routes/api.php#L172-L176)
 
 ```php
 Route::post('/job-listings/{jobListing}/applications', [JobApplicationController::class, 'store'])

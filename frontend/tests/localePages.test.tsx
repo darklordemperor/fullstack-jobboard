@@ -10,7 +10,7 @@ afterEach(cleanup);
 
 it.each([
   ["library", Library, "คลังเรซูเม่", "บันทึกในคลัง"],
-  ["profile", Profile, "ประวัติการทำงาน", "บันทึกประวัติการทำงาน"],
+  ["profile", Profile, "ประวัติการทำงาน", "แก้ไขทักษะ"],
 ] as const)("renders Thai page content and controls for %s", async (_name, Page, heading, submit) => {
   dashboardApi();
   render(<JobSearchLanguageProvider language="th"><Page /></JobSearchLanguageProvider>);

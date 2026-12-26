@@ -4,12 +4,13 @@ namespace App\Infrastructure\Persistence\Eloquent;
 
 use App\Domain\JobApplications\Enums\ProfileVisibility;
 use App\Domain\JobApplications\Repositories\SharedProfileRepository;
-use App\Domain\JobApplications\ValueObjects\CareerProfile;
+use App\Domain\JobApplications\ValueObjects\OnlineResume;
 use App\Models\JobListing;
 use App\Models\User;
 use App\Notifications\EmployerMessage;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use stdClass;
 
 final class EloquentSharedProfileRepository implements SharedProfileRepository
@@ -33,11 +34,11 @@ final class EloquentSharedProfileRepository implements SharedProfileRepository
                 return false;
             }
             $details = DB::table('career_profiles')->where('jobseeker_id', $jobseekerId)->lockForUpdate()->value('details');
-            $profile = CareerProfile::fromArray($details === null ? [] : json_decode($details, true, flags: JSON_THROW_ON_ERROR));
+            $resume = OnlineResume::fromDetails($details === null ? [] : json_decode($details, true, flags: JSON_THROW_ON_ERROR));
             DB::table('career_profiles')->upsert([
                 'jobseeker_id' => $jobseekerId,
-                'details' => json_encode($profile->toArray(), JSON_THROW_ON_ERROR),
-                'search_text' => $profile->searchText(),
+                'details' => json_encode($resume->details(), JSON_THROW_ON_ERROR),
+                'search_text' => $resume->searchText(),
                 'visibility' => $visibility->value,
                 'shared_resume_id' => $resumeId,
             ], ['jobseeker_id'], ['search_text', 'visibility', 'shared_resume_id']);
@@ -68,7 +69,14 @@ final class EloquentSharedProfileRepository implements SharedProfileRepository
     {
         $row = $this->one($viewerId, $viewerRole, $personId);
 
-        return $row === null ? null : $this->person($row);
+        return $row === null ? null : $this->person($row) + ['resume' => (object) $this->resume($row)->forPeople()];
+    }
+
+    public function photo(int $viewerId, string $viewerRole, int $personId): ?string
+    {
+        $path = $this->one($viewerId, $viewerRole, $personId)?->photo_path;
+
+        return $path === null ? null : Storage::disk('local')->get($path);
     }
 
     public function resumeId(int $viewerId, string $viewerRole, int $personId): ?int
@@ -135,17 +143,32 @@ final class EloquentSharedProfileRepository implements SharedProfileRepository
     /** @return list<mixed> Only a resume that passed the virus scan counts. */
     private function columns(): array
     {
-        return ['u.id', 'u.name', 'p.details', DB::raw("case when s.status is null or s.status = 'clean' then r.id end as resume_id")];
+        return ['u.id', 'u.name', 'p.details', 'p.photo_path', DB::raw("case when s.status is null or s.status = 'clean' then r.id end as resume_id")];
     }
 
     /** @return array<string, mixed> */
     private function person(stdClass $row): array
     {
+        $resume = $this->resume($row);
+        $career = $resume->careerProfile();
+
         return [
             'id' => (int) $row->id,
             'name' => $row->name,
-            ...CareerProfile::fromArray(json_decode($row->details, true, flags: JSON_THROW_ON_ERROR))->toArray(),
+            'skills' => $career->skills,
+            'experience' => $career->experience,
+            'portfolioUrl' => $career->portfolioUrl,
+            'headline' => $resume->headline(),
+            'province' => $resume->province(),
+            // Every upload gets a new file name, so the name tells browsers when the picture changed.
+            'photoUrl' => $row->photo_path === null ? null
+                : route('people.photo', ['person' => $row->id, 'v' => hash('xxh64', $row->photo_path)], absolute: false),
             'hasResume' => $row->resume_id !== null,
         ];
+    }
+
+    private function resume(stdClass $row): OnlineResume
+    {
+        return OnlineResume::fromDetails(json_decode($row->details, true, flags: JSON_THROW_ON_ERROR));
     }
 }

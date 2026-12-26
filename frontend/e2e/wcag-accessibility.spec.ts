@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openForm } from "./resume";
 
 type Violation = { rule: string; impact: string | null; targets: string[] };
 type AxeResults = { violations: { id: string; impact: string | null; nodes: { target: string[]; failureSummary?: string }[] }[] };
@@ -100,9 +101,28 @@ test("jobseeker pages meet WCAG A and AA", async ({ page, browserName }) => {
   const applications = await api<{ items: { id: number }[] }>(page, "/jobseeker/applications");
   await audit(page, [
     "/jobseeker/browse", `/jobseeker/browse/${listings.items[0].id}`, "/jobseeker/applications",
-    `/jobseeker/applications/${applications.items[0].id}`, "/jobseeker/career-profile", "/jobseeker/interviews",
+    `/jobseeker/applications/${applications.items[0].id}`, "/jobseeker/career-profile", "/jobseeker/career-profile/preview", "/jobseeker/interviews",
     "/jobseeker/messages", "/jobseeker/resumes", "/jobseeker/saved-searches", "/dashboard/notifications", "/dashboard/people",
   ]);
+});
+
+test("resume windows meet WCAG A and AA", async ({ page }) => {
+  test.setTimeout(120_000);
+  await signIn(page, "seeker@jobboard.com", "/jobseeker/browse");
+  const found: Record<string, Violation[]> = {};
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto("/jobseeker/career-profile");
+    for (const button of ["Change profile picture", "Edit personal details", "Edit about me", "+ Add work experience", "+ Add education", "Edit skills",
+      "Edit languages", "Edit test scores", "Edit desired job", "+ Add an entry"]) {
+      await openForm(page, button);
+      await record(page, `${button} ${colorScheme}`, found, "dialog[open]");
+      // In Firefox, Escape first closes the suggestions of a field.
+      await page.getByRole("button", { name: "Close window" }).click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    }
+  }
+  expect(found).toEqual({});
 });
 
 test("employer pages meet WCAG A and AA", async ({ page }) => {

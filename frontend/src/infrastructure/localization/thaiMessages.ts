@@ -1,5 +1,6 @@
 import dashboard from "./dashboard.th.json";
 import accountSecurity from "./accountSecurity.th.json";
+import careerResume from "./careerResume.th.json";
 
 export const thaiMessages = {
   "Share this job": "แชร์งานนี้",
@@ -37,14 +38,7 @@ export const thaiMessages = {
   "The resume could not be removed.": "นำเรซูเม่ออกไม่ได้",
   "Choose file": "เลือกไฟล์",
   "No file chosen": "ยังไม่ได้เลือกไฟล์",
-  "Loading career profile…": "กำลังโหลดประวัติการทำงาน…",
-  "Your career profile could not be loaded.": "โหลดประวัติการทำงานไม่ได้",
-  "Enter one skill per line, up to 15.": "กรอกหนึ่งทักษะต่อบรรทัด สูงสุด 15 ทักษะ",
-  "Experience summary": "สรุปประสบการณ์ทำงาน",
   "Portfolio link": "ลิงก์ผลงาน",
-  "Save career profile": "บันทึกประวัติการทำงาน",
-  "Career profile saved.": "บันทึกประวัติการทำงานแล้ว",
-  "Your career profile could not be saved. Try again.": "บันทึกประวัติการทำงานไม่ได้ โปรดลองอีกครั้ง",
   "Confirmed": "ยืนยันแล้ว",
   "Cancelled": "ยกเลิกแล้ว",
   "Completed": "เสร็จสิ้น",
@@ -177,6 +171,7 @@ export const thaiMessages = {
   "Remove this membership and all team notes?": "ลบสมาชิกและบันทึกของทีมทั้งหมดใช่ไหม",
   ...dashboard,
   ...accountSecurity,
+  ...careerResume,
   "Listed salary": "เงินเดือนตามประกาศ",
   "Work arrangement": "รูปแบบการทำงาน",
   "Benefits": "สวัสดิการ",
@@ -1249,7 +1244,6 @@ export const thaiMessages = {
   "All users": "ผู้ใช้ทุกคน",
   "Every signed-in account with a verified email address: jobseekers, employers and admins.": "ทุกบัญชีที่เข้าสู่ระบบและยืนยันอีเมลแล้ว ทั้งผู้หางาน นายจ้าง และผู้ดูแล",
   "Who can see my profile": "ใครเห็นโปรไฟล์ของฉันได้",
-  "Others see your name, skills, experience and portfolio link. Your email address stays hidden.": "คนอื่นจะเห็นชื่อ ทักษะ ประสบการณ์ และลิงก์ผลงานของคุณ แต่ไม่เห็นอีเมล",
   "Your sharing choice could not be loaded.": "โหลดการตั้งค่าการมองเห็นไม่สำเร็จ",
   "Resume to share": "เรซูเม่ที่จะแสดง",
   "Do not share a resume": "ไม่แสดงเรซูเม่",

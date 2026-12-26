@@ -2298,6 +2298,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/people/{person}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the picture on a shared profile */
+        get: operations["getPersonPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/people/{person}/resume": {
         parameters: {
             query?: never;
@@ -2343,12 +2360,88 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read the jobseeker's private reusable career profile */
+        /** Read what the jobseeker can include in an application */
         get: operations["getCareerProfile"];
-        /** Replace the jobseeker's private reusable career profile */
-        put: operations["saveCareerProfile"];
+        put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobseeker/online-resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the jobseeker's own online resume */
+        get: operations["getOnlineResume"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobseeker/online-resume/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the jobseeker's own profile picture */
+        get: operations["getResumePhoto"];
+        put?: never;
+        /**
+         * Replace the profile picture
+         * @description PNG, JPEG or WebP up to 2 MB and 2048 pixels a side. It is stored as a small WebP picture without hidden data such as a location.
+         */
+        post: operations["saveResumePhoto"];
+        /** Remove the profile picture */
+        delete: operations["removeResumePhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobseeker/online-resume/{section}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace one section of the online resume */
+        put: operations["saveResumeSection"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobseeker/online-resume/{section}/{entry}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Add or change one job, school or extra entry
+         * @description The browser chooses the ID of a new entry, so a repeated request adds it once. Each section holds up to 20 entries.
+         */
+        put: operations["saveResumeEntry"];
+        post?: never;
+        /** Remove one job, school or extra entry */
+        delete: operations["removeResumeEntry"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3694,6 +3787,8 @@ export interface components {
             experience?: string | null;
             /** Format: uri */
             portfolioUrl?: string | null;
+            /** @description Sections of the online resume to include. Their contents come from the saved resume. */
+            sections?: ("about" | "work" | "education" | "skills" | "languages" | "tests" | "extras" | "contact" | "desiredJob")[];
         };
         ProfileSharing: {
             /** @enum {string} */
@@ -3707,13 +3802,150 @@ export interface components {
             experience: string | null;
             /** Format: uri */
             portfolioUrl: string | null;
+            /** @description The newest job */
+            headline: string | null;
+            province: components["schemas"]["ThaiProvince"] | null;
+            photoUrl: string | null;
             hasResume: boolean;
+        };
+        /** @enum {string} */
+        ThaiProvince: "Bangkok" | "Amnat Charoen" | "Ang Thong" | "Bueng Kan" | "Buri Ram" | "Chachoengsao" | "Chai Nat" | "Chaiyaphum" | "Chanthaburi" | "Chiang Mai" | "Chiang Rai" | "Chon Buri" | "Chumphon" | "Kalasin" | "Kamphaeng Phet" | "Kanchanaburi" | "Khon Kaen" | "Krabi" | "Lampang" | "Lamphun" | "Loei" | "Lop Buri" | "Mae Hong Son" | "Maha Sarakham" | "Mukdahan" | "Nakhon Nayok" | "Nakhon Pathom" | "Nakhon Phanom" | "Nakhon Ratchasima" | "Nakhon Sawan" | "Nakhon Si Thammarat" | "Nan" | "Narathiwat" | "Nong Bua Lam Phu" | "Nong Khai" | "Nonthaburi" | "Pathum Thani" | "Pattani" | "Phang Nga" | "Phatthalung" | "Phayao" | "Phetchabun" | "Phetchaburi" | "Phichit" | "Phitsanulok" | "Phra Nakhon Si Ayutthaya" | "Phrae" | "Phuket" | "Prachin Buri" | "Prachuap Khiri Khan" | "Ranong" | "Ratchaburi" | "Rayong" | "Roi Et" | "Sa Kaeo" | "Sakon Nakhon" | "Samut Prakan" | "Samut Sakhon" | "Samut Songkhram" | "Saraburi" | "Satun" | "Si Sa Ket" | "Sing Buri" | "Songkhla" | "Sukhothai" | "Suphan Buri" | "Surat Thani" | "Surin" | "Tak" | "Trang" | "Trat" | "Ubon Ratchathani" | "Udon Thani" | "Uthai Thani" | "Uttaradit" | "Yala" | "Yasothon";
+        ResumePersonal: {
+            nameTh: string | null;
+            nameEn: string | null;
+            phone: string | null;
+            lineId: string | null;
+            province: components["schemas"]["ThaiProvince"] | null;
+            /** Format: uri */
+            portfolioUrl: string | null;
+        };
+        ResumeAbout: {
+            goals: string[];
+            text: string | null;
+        };
+        ResumeJobFields: {
+            position: string;
+            company: string;
+            employmentType: components["schemas"]["EmploymentType"] | null;
+            field: string | null;
+            province: components["schemas"]["ThaiProvince"] | null;
+            /** @example 2024-05 */
+            start: string;
+            /**
+             * @description Null while the jobseeker still works here.
+             * @example 2024-05
+             */
+            end: string | null;
+            duties: string | null;
+            achievements: string | null;
+        };
+        ResumeEducationFields: {
+            /** @enum {string} */
+            degree: "secondary" | "vocational" | "high_vocational" | "bachelor" | "master" | "doctorate" | "other";
+            school: string;
+            faculty: string | null;
+            major: string | null;
+            grade: string | null;
+            graduationYear: number | null;
+            activities: string | null;
+        };
+        ResumeExtraFields: {
+            /** @enum {string} */
+            type: "certificate" | "activity" | "training" | "award";
+            name: string;
+            organization: string | null;
+            role: string | null;
+            /** @example 2024-05 */
+            start: string | null;
+            /** @example 2024-05 */
+            end: string | null;
+            details: string | null;
+        };
+        ResumeJob: {
+            /** Format: uuid */
+            id: string;
+        } & components["schemas"]["ResumeJobFields"];
+        ResumeEducation: {
+            /** Format: uuid */
+            id: string;
+        } & components["schemas"]["ResumeEducationFields"];
+        ResumeExtra: {
+            /** Format: uuid */
+            id: string;
+        } & components["schemas"]["ResumeExtraFields"];
+        ResumeSkill: {
+            name: string;
+            /** @enum {string|null} */
+            level: "learning" | "basic" | "intermediate" | "advanced" | "expert" | null;
+        };
+        ResumeLanguage: {
+            name: string;
+            /** @enum {string} */
+            listening: "basic" | "fair" | "good" | "excellent";
+            /** @enum {string} */
+            speaking: "basic" | "fair" | "good" | "excellent";
+            /** @enum {string} */
+            reading: "basic" | "fair" | "good" | "excellent";
+            /** @enum {string} */
+            writing: "basic" | "fair" | "good" | "excellent";
+        };
+        ResumeTest: {
+            name: string;
+            score: string;
+        };
+        ResumeDesiredJob: {
+            category: string | null;
+            locations: components["schemas"]["ThaiProvince"][];
+            salaryMinimum?: number | null;
+            salaryMaximum?: number | null;
+            employmentTypes: components["schemas"]["EmploymentType"][];
+            /** @enum {string|null} */
+            available: "now" | "two_weeks" | "one_month" | "two_months" | "later" | null;
+        };
+        OnlineResume: {
+            personal: components["schemas"]["ResumePersonal"];
+            about: components["schemas"]["ResumeAbout"];
+            work: components["schemas"]["ResumeJob"][];
+            education: components["schemas"]["ResumeEducation"][];
+            skills: components["schemas"]["ResumeSkill"][];
+            languages: components["schemas"]["ResumeLanguage"][];
+            tests: components["schemas"]["ResumeTest"][];
+            extras: components["schemas"]["ResumeExtra"][];
+            desiredJob: components["schemas"]["ResumeDesiredJob"] | null;
+            photoUrl: string | null;
+        };
+        /** @description Parts of an online resume. Empty sections are left out. People never includes contact or the expected salary. */
+        ResumeSections: {
+            personal?: {
+                nameTh?: string;
+                nameEn?: string;
+                province?: components["schemas"]["ThaiProvince"];
+            };
+            about?: {
+                goals?: string[];
+                text?: string;
+            };
+            work?: components["schemas"]["ResumeJob"][];
+            education?: components["schemas"]["ResumeEducation"][];
+            skills?: components["schemas"]["ResumeSkill"][];
+            languages?: components["schemas"]["ResumeLanguage"][];
+            tests?: components["schemas"]["ResumeTest"][];
+            extras?: components["schemas"]["ResumeExtra"][];
+            contact?: {
+                phone?: string;
+                lineId?: string;
+            };
+            desiredJob?: components["schemas"]["ResumeDesiredJob"];
+        };
+        PersonDetails: components["schemas"]["SharedProfile"] & {
+            resume: components["schemas"]["ResumeSections"];
         };
         CareerProfile: {
             skills: string[];
             experience: string | null;
             /** Format: uri */
             portfolioUrl: string | null;
+            resume?: components["schemas"]["ResumeSections"];
         };
         CareerProfileEnvelope: components["schemas"]["SuccessEnvelope"] & {
             data: components["schemas"]["CareerProfile"] | null;
@@ -11267,13 +11499,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["SharedProfile"];
+                        data: components["schemas"]["PersonDetails"];
                     };
                 };
             };
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    getPersonPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebP picture */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": string;
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     downloadPersonResume: {
@@ -11402,7 +11660,54 @@ export interface operations {
             403: components["responses"]["Forbidden"];
         };
     };
-    saveCareerProfile: {
+    getOnlineResume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The whole resume */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OnlineResume"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getResumePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebP picture */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": string;
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    saveResumePhoto: {
         parameters: {
             query?: never;
             header?: never;
@@ -11411,22 +11716,156 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CareerProfileFields"];
+                "multipart/form-data": {
+                    /** Format: binary */
+                    photo: string;
+                };
             };
         };
         responses: {
-            /** @description The saved career profile */
+            /** @description The whole resume */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CareerProfileEnvelope"];
+                    "application/json": {
+                        data: components["schemas"]["OnlineResume"];
+                    };
                 };
             };
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
+            419: components["responses"]["CsrfMismatch"];
             422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    removeResumePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The whole resume */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OnlineResume"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            419: components["responses"]["CsrfMismatch"];
+        };
+    };
+    saveResumeSection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section: "personal" | "about" | "skills" | "languages" | "tests" | "desiredJob";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResumePersonal"] | components["schemas"]["ResumeAbout"] | {
+                    items: components["schemas"]["ResumeSkill"][];
+                } | {
+                    items: components["schemas"]["ResumeLanguage"][];
+                } | {
+                    items: components["schemas"]["ResumeTest"][];
+                } | components["schemas"]["ResumeDesiredJob"];
+            };
+        };
+        responses: {
+            /** @description The whole resume */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OnlineResume"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    saveResumeEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section: "work" | "education" | "extras";
+                entry: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResumeJobFields"] | components["schemas"]["ResumeEducationFields"] | components["schemas"]["ResumeExtraFields"];
+            };
+        };
+        responses: {
+            /** @description The whole resume */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OnlineResume"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    removeResumeEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section: "work" | "education" | "extras";
+                entry: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The whole resume */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OnlineResume"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
         };
     };
     listSavedResumes: {

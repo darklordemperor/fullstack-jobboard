@@ -30,6 +30,8 @@ final class CandidateDataExportController
             ],
         );
 
+        $photo = $careerProfiles->photo((int) $user->id);
+
         return response()->streamJson([
             'preferences' => $plans->preferences($user->id),
             'consents' => $consents->active($user->id),
@@ -39,7 +41,8 @@ final class CandidateDataExportController
             ],
             'profile' => [
                 'name' => $user->name, 'email' => $user->email, 'language' => $user->preferredLocale(), 'lastActiveOn' => $user->last_active_on,
-                'career' => $careerProfiles->find((int) $user->id)?->toArray(),
+                'career' => $careerProfiles->resume((int) $user->id)->toArray(),
+                'photo' => $photo === null ? null : 'data:image/webp;base64,'.base64_encode($photo),
                 'visibility' => $shared->sharing((int) $user->id)['visibility'],
             ],
             'applications' => $applications->getIterator(),

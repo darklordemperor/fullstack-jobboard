@@ -11,7 +11,7 @@ import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import type { SubmitJobApplicationInput } from "@/features/applications/application/dto/JobApplicationInput";
 import { JobApplicationRequestError } from "@/features/applications/application/errors/JobApplicationRequestError";
 import { careerProfiles, manageJobApplicationDraft, manageSavedResumes } from "@/features/applications/composition/applicationDependencies";
-import { emptyCareerProfile, hasCareerInformation } from "@/features/applications/domain/entities/CareerProfile";
+import { careerSelectionKey, emptyCareerProfile, hasCareerInformation, withCurrentSections } from "@/features/applications/domain/entities/CareerProfile";
 import type { JobApplicationDraft } from "@/features/applications/domain/entities/JobApplicationDraft";
 import type { SavedResume } from "@/features/applications/domain/entities/SavedResume";
 import { actionFocus } from "@/features/applications/presentation/actionFocus";
@@ -161,10 +161,10 @@ export function JobApplicationForm({
   const answers = screeningInput.screeningAnswers ?? [];
   const savedAnswers = draft?.screeningVersion === screeningVersion ? draft?.screeningAnswers ?? [] : [];
   const answersChanged = answers.some((answer, index) => answer !== (savedAnswers[index] ?? null));
-  const careerSnapshot = JSON.stringify(selectedCareer);
+  const careerSnapshot = careerSelectionKey(selectedCareer);
   const answerSnapshot = JSON.stringify(answers);
   const draftChanged = coverLetter !== (draft?.coverLetter ?? "").trim()
-    || careerSnapshot !== JSON.stringify(draft?.careerProfile ?? emptyCareerProfile)
+    || careerSnapshot !== careerSelectionKey(draft?.careerProfile ?? emptyCareerProfile)
     || answersChanged || Boolean(resume) || savedResumeId !== null || removeSavedResume;
   const draftStatus = draftAction === "autosaving" || draftAction === "saving"
     ? "Saving draft…"
@@ -234,6 +234,8 @@ export function JobApplicationForm({
         ...screeningInput,
       });
       setDraft(updated);
+      // The server leaves out sections that were emptied on another page.
+      setSelectedCareer((current) => (current === selectedCareer ? updated.careerProfile ?? emptyCareerProfile : current));
       clearSelectedResume();
       setSavedResumeId(null);
       setRemoveSavedResume(false);
@@ -304,7 +306,7 @@ export function JobApplicationForm({
       }
       setReview({
         ...values,
-        ...(hasCareerInformation(selectedCareer) ? { careerProfile: selectedCareer } : {}),
+        ...(hasCareerInformation(selectedCareer) ? { careerProfile: withCurrentSections(selectedCareer, careerProfile) } : {}),
         ...screeningInput,
       });
       return;

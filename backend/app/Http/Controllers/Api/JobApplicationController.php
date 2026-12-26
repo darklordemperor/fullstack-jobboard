@@ -111,7 +111,7 @@ class JobApplicationController extends Controller
         }
 
         return ApiResponse::success([
-            'items' => JobApplicationResource::collection($result->page->items)->resolve($request),
+            'items' => JobApplicationResource::forList($result->page->items, $request),
             'pagination' => [
                 'currentPage' => $result->page->currentPage,
                 'perPage' => $result->page->perPage,
@@ -144,7 +144,7 @@ class JobApplicationController extends Controller
         ));
 
         return ApiResponse::success([
-            'items' => JobApplicationResource::collection($result->page->items)->resolve($request),
+            'items' => JobApplicationResource::forList($result->page->items, $request),
             'pagination' => [
                 'currentPage' => $result->page->currentPage,
                 'perPage' => $result->page->perPage,

@@ -9,6 +9,7 @@ use App\Domain\JobApplications\Enums\ProfileVisibility;
 use App\Domain\JobApplications\Repositories\SharedProfileRepository;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\RecruitingWorkspaceAccess;
+use App\Http\Resources\ProfilePhoto;
 use App\Http\Resources\ResumeHttpFile;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -54,6 +55,11 @@ final class SharedProfileController extends Controller
         abort_if($profile === null, 404);
 
         return $this->private($profile);
+    }
+
+    public function photo(Request $request, int $person): Response
+    {
+        return ProfilePhoto::response($request, $this->profiles->photo($this->id($request), $request->user()->role, $person));
     }
 
     public function sharedResume(Request $request, int $person, ManageSavedResumes $resumes): Response

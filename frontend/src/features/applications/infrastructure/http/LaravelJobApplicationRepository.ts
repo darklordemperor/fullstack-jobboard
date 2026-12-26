@@ -1,3 +1,4 @@
+import { sectionNames } from "@/features/applications/domain/entities/CareerProfile";
 import axios from "axios";
 import type {
   JobApplicationFilters,
@@ -48,6 +49,7 @@ function appendCareerProfile(payload: FormData, profile: SubmitJobApplicationInp
   profile.skills.forEach((skill) => payload.append("careerProfile[skills][]", skill));
   if (profile.experience) payload.append("careerProfile[experience]", profile.experience);
   if (profile.portfolioUrl) payload.append("careerProfile[portfolioUrl]", profile.portfolioUrl);
+  sectionNames(profile).forEach((section) => payload.append("careerProfile[sections][]", section));
 }
 
 function appendScreening(payload: FormData, input: Pick<SubmitJobApplicationInput, "screeningVersion" | "screeningAnswers">) {

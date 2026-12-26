@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests\Api\JobApplications;
 
+use App\Domain\JobApplications\Repositories\CareerProfileRepository;
 use App\Domain\JobApplications\ValueObjects\CareerProfile;
+use App\Domain\JobApplications\ValueObjects\OnlineResume;
 use App\Domain\JobListings\ValueObjects\ScreeningSubmission;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
 
 class StoreJobApplicationRequest extends FormRequest
@@ -29,18 +32,30 @@ class StoreJobApplicationRequest extends FormRequest
         ] + self::careerProfileRules() + self::screeningRules();
     }
 
+    /** The browser names the resume sections to include, and their contents come from the saved resume. */
     public function careerProfile(): ?CareerProfile
     {
-        $fields = $this->validated('careerProfile');
+        $fields = $this->validated('careerProfile') ?? [];
+        $sections = $fields['sections'] ?? [];
+        if ($sections !== []) {
+            $fields['resume'] = app(CareerProfileRepository::class)->resume((int) $this->user()->getAuthIdentifier())->share($sections);
+        }
 
-        return $fields === null || $fields === [] ? null : CareerProfile::fromArray($fields);
+        return $fields === [] ? null : CareerProfile::fromArray($fields);
     }
 
-    /** @return array<string, list<string>> */
+    /** @return array<string, list<mixed>> */
     protected static function careerProfileRules(): array
     {
-        return ['careerProfile' => ['nullable', 'array:skills,experience,portfolioUrl']]
-            + SaveCareerProfileRequest::fieldRules('careerProfile.');
+        return [
+            'careerProfile' => ['nullable', 'array:skills,experience,portfolioUrl,sections'],
+            'careerProfile.skills' => ['nullable', 'array', 'list', 'max:15'],
+            'careerProfile.skills.*' => ['required', 'string', 'max:60', 'distinct:ignore_case'],
+            'careerProfile.experience' => ['nullable', 'string', 'max:2500'],
+            'careerProfile.portfolioUrl' => ['nullable', 'string', 'url:http,https', 'max:500'],
+            'careerProfile.sections' => ['nullable', 'array', 'list'],
+            'careerProfile.sections.*' => ['required', 'string', 'distinct', Rule::in(OnlineResume::SHAREABLE)],
+        ];
     }
 
     public function screening(): ?ScreeningSubmission

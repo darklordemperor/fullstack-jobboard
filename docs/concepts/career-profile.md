@@ -15,20 +15,25 @@ flowchart TD
 
 ## Follow the implementation
 
-[EloquentCareerProfileRepository.php · L18–25](<../../backend/app/Infrastructure/Persistence/Eloquent/EloquentCareerProfileRepository.php#L18-L25>)
+[EloquentCareerProfileRepository.php · L29–39](<../../backend/app/Infrastructure/Persistence/Eloquent/EloquentCareerProfileRepository.php#L29-L39>)
 
 ```php
-    public function save(int $jobseekerId, CareerProfile $profile): void
+    public function change(int $jobseekerId, Closure $change): OnlineResume
     {
-        DB::table('career_profiles')->upsert([
-            'jobseeker_id' => $jobseekerId,
-            'details' => json_encode($profile->toArray(), JSON_THROW_ON_ERROR),
-            'search_text' => $profile->searchText(),
-        ], ['jobseeker_id'], ['details', 'search_text']);
+        return DB::transaction(function () use ($jobseekerId, $change): OnlineResume {
+            // The profile may not exist yet, so its owner's row keeps two changes apart.
+            DB::table('users')->where('id', $jobseekerId)->lockForUpdate()->first(['id']);
+            $resume = $change($this->resume($jobseekerId));
+            $this->write($jobseekerId, $resume);
+
+            return $resume;
+        }, 3);
     }
 ```
 
-An upsert inserts or updates JSON details keyed by jobseeker, together with the text that the People search reads. This operation changes her reusable profile.
+Each pop-up window on the resume page saves one section. The change runs inside a transaction that locks the owner's row, so two windows cannot overwrite each other's section. This operation changes her reusable profile.
+
+When Mali applies, the browser sends only the names of the sections she ticked. [StoreJobApplicationRequest.php](../../backend/app/Http/Requests/Api/JobApplications/StoreJobApplicationRequest.php) reads their contents from her saved resume. Her phone number, LINE ID and expected salary are sent only when she ticks them.
 
 [EloquentJobApplicationRepository.php · L58–64](<../../backend/app/Infrastructure/Persistence/Eloquent/EloquentJobApplicationRepository.php#L58-L64>)
 
@@ -42,7 +47,7 @@ An upsert inserts or updates JSON details keyed by jobseeker, together with the 
                 'screening_responses' => $screeningResponses,
 ```
 
-Creation stores the selected career information and screening responses on the application itself. Missing career information can remain null.
+Creation stores a copy of the selected career information and screening responses on the application itself. Missing career information can remain null.
 
 ## Failure and recovery
 

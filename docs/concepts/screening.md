@@ -15,12 +15,12 @@ flowchart TD
 
 ## Follow the implementation
 
-[JobApplicationForm.tsx · L305–311](../../frontend/src/features/applications/presentation/components/JobApplicationForm.tsx#L305-L311)
+[JobApplicationForm.tsx · L307–313](../../frontend/src/features/applications/presentation/components/JobApplicationForm.tsx#L307-L313)
 
 ```tsx
       setReview({
         ...values,
-        ...(hasCareerInformation(selectedCareer) ? { careerProfile: selectedCareer } : {}),
+        ...(hasCareerInformation(selectedCareer) ? { careerProfile: withCurrentSections(selectedCareer, careerProfile) } : {}),
         ...screeningInput,
       });
       return;

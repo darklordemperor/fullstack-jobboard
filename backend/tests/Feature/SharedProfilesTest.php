@@ -20,9 +20,10 @@ beforeEach(function () {
     $this->person = PEOPLE.'/'.$this->mali->id;
     $this->messages = "/api/v1/employer/people/{$this->mali->id}/messages";
     Sanctum::actingAs($this->mali);
-    $this->putJson('/api/v1/jobseeker/career-profile', [
+    // A profile saved before the resume had sections.
+    DB::table('career_profiles')->insert(['jobseeker_id' => $this->mali->id, 'details' => json_encode([
         'skills' => ['Bread baking', 'ทำขนมปัง'], 'experience' => 'Five years in a hotel kitchen.', 'portfolioUrl' => 'https://example.com/mali',
-    ])->assertOk();
+    ])]);
 });
 
 function shareAs(User $jobseeker, string $visibility, ?int $resume = null): void
@@ -57,7 +58,12 @@ test('a shared profile leaves out the email address and is closed to visitors an
     Sanctum::actingAs($this->employer);
     $this->getJson($this->person)->assertOk()->assertExactJson(['data' => [
         'id' => $this->mali->id, 'name' => 'Mali Srisuk', 'skills' => ['Bread baking', 'ทำขนมปัง'],
-        'experience' => 'Five years in a hotel kitchen.', 'portfolioUrl' => 'https://example.com/mali', 'hasResume' => false,
+        'experience' => 'Five years in a hotel kitchen.', 'portfolioUrl' => 'https://example.com/mali',
+        'headline' => null, 'province' => null, 'photoUrl' => null, 'hasResume' => false,
+        'resume' => [
+            'about' => ['text' => 'Five years in a hotel kitchen.'],
+            'skills' => [['name' => 'Bread baking', 'level' => null], ['name' => 'ทำขนมปัง', 'level' => null]],
+        ],
     ]] + $this->getJson($this->person)->json());
     $this->getJson(PEOPLE)->assertDontSee($this->mali->email);
 
@@ -88,7 +94,7 @@ test('people are found by name, skill and experience in any letter case, in Thai
 
 test('search follows later changes of the career profile', function () {
     shareAs($this->mali, 'everyone');
-    $this->putJson('/api/v1/jobseeker/career-profile', ['skills' => ['Welding']])->assertOk();
+    $this->putJson('/api/v1/jobseeker/online-resume/skills', ['items' => [['name' => 'Welding']]])->assertOk();
     $this->getJson(SHARING)->assertJsonPath('data.visibility', 'everyone');
     Sanctum::actingAs($this->employer);
     $this->getJson(PEOPLE.'?search=welding')->assertJsonPath('data.total', 1);

@@ -24,7 +24,7 @@ flowchart TD
 
 Each pass takes up to twenty due pending or unavailable rows. An unavailable scanner moves the next attempt five minutes ahead.
 
-[JobApplicationResource.php · L38–42](../../backend/app/Http/Resources/JobApplicationResource.php#L38-L42)
+[JobApplicationResource.php · L51–55](../../backend/app/Http/Resources/JobApplicationResource.php#L51-L55)
 
 ```php
             'resume' => [

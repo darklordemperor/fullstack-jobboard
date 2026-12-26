@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { sharedProfiles, type PeoplePage } from "@/features/applications/infrastructure/http/LaravelSharedProfiles";
-import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
+import { ProfilePicture } from "@/features/applications/presentation/components/resume/ProfilePicture";
+import { provinceName } from "@/features/applications/presentation/components/resume/resumeLabels";
+import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 
 function peopleHref(search: string, page = 1): string {
   const query = new URLSearchParams({ ...(search && { search }), ...(page > 1 && { page: String(page) }) }).toString();
@@ -15,6 +17,7 @@ function peopleHref(search: string, page = 1): string {
 /** The page gives this a new key for each search, so it starts empty every time. */
 export function PeopleDirectory({ search, page }: { search: string; page: number }) {
   const t = useJobBoardText();
+  const language = useJobSearchLanguage();
   const router = useRouter();
   const [result, setResult] = useState<PeoplePage | null>(null);
   const [failed, setFailed] = useState(false);
@@ -60,13 +63,18 @@ export function PeopleDirectory({ search, page }: { search: string; page: number
           )}
           <ul className="space-y-3">
             {result.items.map((person) => (
-              <li key={person.id} className="rounded-xl border border-slate-200 bg-white p-5">
-                <h2 className="text-lg font-bold [overflow-wrap:anywhere]">
-                  <Link href={`/dashboard/people/${person.id}`} className="text-emerald-800 underline">{person.name}</Link>
-                </h2>
-                {person.skills.length > 0 && <p className="mt-1 text-sm font-semibold text-slate-800 [overflow-wrap:anywhere]">{person.skills.join(" · ")}</p>}
-                {person.experience && <p className="mt-2 line-clamp-2 text-sm text-slate-700 [overflow-wrap:anywhere]">{person.experience}</p>}
-                {person.hasResume && <p className="mt-2 text-sm text-slate-600">{t("Resume available")}</p>}
+              <li key={person.id} className="flex gap-4 rounded-xl border border-slate-200 bg-white p-5">
+                <ProfilePicture url={person.photoUrl} name={person.name} />
+                <div className="min-w-0">
+                  <h2 className="text-lg font-bold [overflow-wrap:anywhere]">
+                    <Link href={`/dashboard/people/${person.id}`} className="text-emerald-800 underline">{person.name}</Link>
+                  </h2>
+                  {(person.headline || person.province) && <p className="text-sm text-slate-700 [overflow-wrap:anywhere]">{[person.headline, person.province && provinceName(language, person.province)].filter(Boolean).join(" · ")}</p>}
+                  {person.skills.length > 0 && <p className="mt-1 text-sm font-semibold text-slate-800 [overflow-wrap:anywhere]">{person.skills.join(" · ")}</p>}
+                  {/* The text repeats the job that the line above already names. */}
+                  {!person.headline && person.experience && <p className="mt-2 line-clamp-2 text-sm text-slate-700 [overflow-wrap:anywhere]">{person.experience}</p>}
+                  {person.hasResume && <p className="mt-2 text-sm text-slate-600">{t("Resume available")}</p>}
+                </div>
               </li>
             ))}
           </ul>

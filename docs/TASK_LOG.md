@@ -2,6 +2,10 @@
 
 Use this log for work in progress and completed tasks. [Next tasks](NEXT_TASKS.md) lists the proposals. The first two batches are retrospective entries reconstructed from local commits and test results. Dates use Bangkok time.
 
+## Batch S progress
+
+**Batch S · 8 of 8 tasks completed locally · 26 December 2026** — An online resume filled in through pop-up windows. See the [backlog](NEXT_TASKS.md#batch-s).
+
 ## Batch R progress
 
 **Batch R · 3 of 3 tasks completed locally · 26 December 2026** — Profiles that jobseekers can share. See the [backlog](NEXT_TASKS.md#batch-r).
@@ -3576,5 +3580,67 @@ Built on `jobboard/batch-q`, on top of Batch Q.
 **After the push** — The browser suite failed once in CI. `finding-jobs.spec.ts` could not find the company description when an earlier test had already filled it. The local run had split these tests into separate parts. The test now looks for the text box by its role, and passes after the tests that fill the same field.
 
 The desktop reference pictures of all three roles were replaced because of the new menu item.
+
+**Follow-up** — An existing installation needs `php artisan migrate`.
+
+## 2026-12-26 · Batch S · Online resume
+
+Built on `jobboard/batch-q`, on top of Batch R.
+
+### 2026-12-26 · S01 to S07 · One window for each part of the resume
+
+**Status** — Completed
+
+**Goal** — The career profile was one form with three fields. Jobseekers now build a full resume on the same page, one part at a time.
+
+**Changes** — The page shows a card for each part. A pencil opens the saved content, and **+ Add** opens an empty form. Long forms are split into what must be filled in, what is recommended and what is optional. The title and the buttons stay in place while the fields scroll. Only an existing entry can be deleted.
+
+| Task | Content |
+| --- | --- |
+| S01 | Thai and English name, phone number, LINE ID, province, portfolio link, and a picture in its own window |
+| S02 | Up to two career goals, ready-made or written by the jobseeker, and an introduction |
+| S03 | Position, company, months, "I still work here", type, field, province, duties and achievements |
+| S04 | Qualification, school, faculty, major, year, grade and activities |
+| S05 | 15 skills with five optional levels, 8 languages with four abilities, and 10 test scores |
+| S06 | Field, up to five provinces, a salary range or "negotiable", job types and start |
+| S07 | Certificates, activities, training and awards. The type comes first and decides the fields |
+
+**Storage** — One JSON column still holds the profile. Old profiles open in the new page: their text becomes the introduction, and their skills have no level. Each window saves only its own part, and a lock on the owner's row keeps two windows from overwriting each other.
+
+**Picture** — The browser cuts out the middle square and shrinks it before the upload. The server stores a WebP file of up to 320 pixels, which drops hidden data such as the place where the photo was taken. The picture is private like the profile, and closing the account deletes it.
+
+**Left out on purpose** — Birth date, weight, height and nationality.
+
+**Files** — OnlineResume.php, ThaiProvinces.php, SaveOnlineResumeRequest.php, CareerProfileController.php, EloquentCareerProfileRepository.php, 2026_12_27_000001_add_photo_to_career_profiles.php, ResumeEditor.tsx, SectionForms.tsx, EntryForms.tsx, PhotoForm.tsx, OnlineResumeTest.php, onlineResume.test.tsx, career-profiles.spec.ts
+
+### 2026-12-26 · S08 · Preview, PDF and connections
+
+**Status** — Completed
+
+**Changes** — The preview has Thai or English headings, and the owner decides whether contact details and the desired job are on it. **People** shows the picture, latest job, province and the whole resume, and its search reads all shown parts. An application offers each part separately. The desired job adds to the recommendations and matches provinces in both languages. The data download has the whole resume and the picture.
+
+**Privacy** — Phone number, LINE ID and expected salary never appear on People. An application has them only when the jobseeker ticks them. The browser sends the names of the ticked parts, and the server copies their content.
+
+**Limit** — The PDF comes from the print window of the browser, where the jobseeker chooses "Save as PDF". The server does not make PDF files. The jobseeker's own words are not translated.
+
+**API** — `PUT /jobseeker/career-profile` is gone. `/jobseeker/online-resume` replaces it.
+
+**Files** — ResumePreview.tsx, ResumeDetails.tsx, PersonProfile.tsx, PeopleDirectory.tsx, CareerProfileSelection.tsx, StoreJobApplicationRequest.php, JobRecommendations.php, globals.css
+
+### 2026-12-26 · Batch S · Final checks
+
+**Status** — Completed
+
+| Check | Result |
+| --- | --- |
+| Backend on SQLite | 468 passed, 1 skipped |
+| Backend on PostgreSQL | 465 passed, 4 skipped |
+| Lock order and races on MySQL | 18 passed |
+| Frontend | 1,163 passed |
+| Browser suite | Chromium 86 passed, Firefox 75 passed, WebKit 75 passed. Not run: the staging site test, and the two installable app tests in Firefox and WebKit |
+| Page size limits | Passed on 10 pages in both languages. The resume pages are not in this check |
+| Formatting, lint, types, build | Passed |
+
+**Found by the browser test** — The picture was first sent as JSON, so the server never received it. The unit tests had passed. The request now says that it is a file upload.
 
 **Follow-up** — An existing installation needs `php artisan migrate`.

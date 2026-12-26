@@ -55,7 +55,7 @@ When a login loops, check the [cookie route](docs/concepts/session.md) and origi
 | Role | Workflows |
 | --- | --- |
 | Visitor | Browse published jobs and company profiles. Sign in or register and return to the selected listing. |
-| Jobseeker | Bookmark jobs, save searches, manage resumes and a career profile, choose who can see that profile, review and submit an application, message recruiters, reserve or respond to interviews, and accept or decline offers. |
+| Jobseeker | Bookmark jobs, save searches, manage resumes, build an online resume and save it as a PDF, choose who can see that profile, review and submit an application, message recruiters, reserve or respond to interviews, and accept or decline offers. |
 | Employer and recruiter | Manage listings and recruiting workspaces, review and compare applicants, assign recruiters, schedule interviews and score candidates, approve offers, and track hiring stages. |
 | Admin | Review platform analytics and audit history, manage user accounts, monitor background jobs, and handle listing moderation and appeals. |
 

@@ -15,7 +15,7 @@ flowchart TD
 
 ## Follow the implementation
 
-[JobRecommendations.php · L28–30](../../backend/app/Infrastructure/Persistence/Eloquent/JobRecommendations.php#L28-L30)
+[JobRecommendations.php · L29–31](../../backend/app/Infrastructure/Persistence/Eloquent/JobRecommendations.php#L29-L31)
 
 ```php
         $applied = DB::table('job_applications')->where('applicant_id', $user)->select('job_listing_id');
@@ -25,7 +25,7 @@ flowchart TD
 
 The candidate-specific exclusions reduce the pool before ranking.
 
-[JobRecommendations.php · L58–61](../../backend/app/Infrastructure/Persistence/Eloquent/JobRecommendations.php#L58-L61)
+[JobRecommendations.php · L59–62](../../backend/app/Infrastructure/Persistence/Eloquent/JobRecommendations.php#L59-L62)
 
 ```php
         $best = [];

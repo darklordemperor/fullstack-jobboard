@@ -11,6 +11,19 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class JobApplicationResource extends JsonResource
 {
     /**
+     * @param  iterable<JobApplication>  $applications
+     * @return list<array<string, mixed>> Without the resume sections, which only the page of one application shows.
+     */
+    public static function forList(iterable $applications, Request $request): array
+    {
+        return array_map(static function (array $item): array {
+            unset($item['careerProfile']['resume']);
+
+            return $item;
+        }, self::collection($applications)->resolve($request));
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array

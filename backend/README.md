@@ -353,8 +353,13 @@ The analytics response excludes passwords, tokens, database internals, and full 
 | GET | `/api/v1/salary-insights` | Public | Typical advertised salaries by category, and by location with `category` |
 | GET | `/api/v1/jobseeker/followed-companies` | Jobseeker | List the companies the jobseeker follows |
 | PUT, DELETE | `/api/v1/jobseeker/followed-companies/{company}` | Jobseeker | Follow or unfollow a company |
+| GET | `/api/v1/jobseeker/online-resume` | Jobseeker | Read the whole online resume |
+| PUT | `/api/v1/jobseeker/online-resume/{section}` | Jobseeker | Save `personal`, `about`, `skills`, `languages`, `tests` or `desiredJob` |
+| PUT, DELETE | `/api/v1/jobseeker/online-resume/{list}/{uuid}` | Jobseeker | Save or remove one entry of `work`, `education` or `extras`, up to 20 in each. The browser picks the ID, so a repeated request does not add a second entry |
+| GET, POST, DELETE | `/api/v1/jobseeker/online-resume/photo` | Jobseeker | Read, replace or remove the profile picture. PNG, JPEG or WebP up to 2 MB, stored as a small WebP file without hidden data |
 | GET, PUT | `/api/v1/jobseeker/profile-sharing` | Jobseeker | Choose who can see the career profile (`private`, `employers`, `everyone`) and which saved resume to share |
 | GET | `/api/v1/people`, `/api/v1/people/{person}` | Verified email | Search and read the profiles shared with this account |
+| GET | `/api/v1/people/{person}/photo` | Verified email | Show the picture of a shared profile |
 | GET | `/api/v1/people/{person}/resume` | Verified email | Download the shared resume after its virus scan |
 | GET, POST | `/api/v1/employer/people/{person}/messages` | Employer, verified email | List open jobs, or write once per job to a jobseeker |
 | GET | `/api/v1/jobseeker/saved-jobs` | Jobseeker | List the signed-in candidate's saved job listing IDs |

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { fillSkills } from "./resume";
 
 async function signIn(page: Page, email: string, landing: string) {
   await page.goto("/login");
@@ -21,9 +22,7 @@ test("a jobseeker shares a profile, an employer writes, and the message arrives"
   const [seeker, employer, other] = await Promise.all([0, 1, 2].map(async () => (await browser.newContext({ baseURL })).newPage()));
   await signIn(seeker, "career-profile@jobboard.test", "/jobseeker/browse");
   await seeker.goto("/jobseeker/career-profile");
-  await seeker.getByRole("textbox", { name: "Skills" }).fill("Glass blowing");
-  await seeker.getByRole("button", { name: "Save career profile" }).click();
-  await expect(seeker.getByText("Career profile saved.")).toBeVisible();
+  await fillSkills(seeker, ["Glass blowing"]);
   // A repeated run starts with the choice of the previous one.
   await seeker.getByRole("radio", { name: "Private" }).check();
   await seeker.getByRole("button", { name: "Save who can see it" }).click();

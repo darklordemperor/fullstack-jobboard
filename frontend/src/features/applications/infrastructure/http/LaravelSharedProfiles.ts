@@ -3,6 +3,7 @@ import type { components, operations } from "@/infrastructure/http/generated/ope
 
 export type ProfileSharing = components["schemas"]["ProfileSharing"];
 export type SharedProfile = components["schemas"]["SharedProfile"];
+export type PersonDetails = components["schemas"]["PersonDetails"];
 export type PeoplePage = operations["listPeople"]["responses"][200]["content"]["application/json"]["data"];
 export type PersonJob = operations["listPersonJobs"]["responses"][200]["content"]["application/json"]["data"]["jobs"][number];
 
@@ -21,7 +22,7 @@ export const sharedProfiles = {
     return (await apiClient.put<{ data: ProfileSharing }>(sharing, choice)).data.data;
   },
   list: (search: string, page: number) => read<PeoplePage>(people, { search, page }),
-  find: (person: number) => read<SharedProfile>(`${people}/${person}`),
+  find: (person: number) => read<PersonDetails>(`${people}/${person}`),
   resumeUrl: (person: number) => `${people}/${person}/resume`,
   jobs: async (person: number) => (await read<{ jobs: PersonJob[] }>(messages(person))).jobs,
   async write(person: number, listing: number, message: string): Promise<void> {

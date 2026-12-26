@@ -19,6 +19,9 @@ interface SharedProfileRepository
     /** @return array<string, mixed>|null Null when the viewer may not see this person. */
     public function find(int $viewerId, string $viewerRole, int $personId): ?array;
 
+    /** The contents of the picture that this viewer may see. */
+    public function photo(int $viewerId, string $viewerRole, int $personId): ?string;
+
     /** The resume that this viewer may download. */
     public function resumeId(int $viewerId, string $viewerRole, int $personId): ?int;
 
