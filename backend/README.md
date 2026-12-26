@@ -348,6 +348,8 @@ The analytics response excludes passwords, tokens, database internals, and full 
 | GET | `/api/v1/job-listings` | Public | Search published listings (supports `savedOnly=true` for authenticated jobseekers) |
 | GET | `/api/v1/job-listings/{id}` | Public | Get one published listing |
 | GET | `/api/v1/job-listings/{id}/similar` | Public | Up to four open jobs of the same category. The same location counts most, then a salary range that overlaps |
+| GET | `/api/v1/jobseeker/followed-companies` | Jobseeker | List the companies the jobseeker follows |
+| PUT, DELETE | `/api/v1/jobseeker/followed-companies/{company}` | Jobseeker | Follow or unfollow a company |
 | GET | `/api/v1/jobseeker/saved-jobs` | Jobseeker | List the signed-in candidate's saved job listing IDs |
 | POST | `/api/v1/jobseeker/saved-jobs/{id}` | Jobseeker | Bookmark a published job listing |
 | DELETE | `/api/v1/jobseeker/saved-jobs/{id}` | Jobseeker | Remove a bookmarked job listing |
@@ -386,6 +388,10 @@ Search query parameters are `keyword`, `location`, `employmentTypes[]`, `salaryC
 #### Jobs that stay open
 
 An employer is asked about a published listing without a closing date 30 days after it was published or last confirmed. The answers are to keep it open for 30 more days, to set a closing date or to close it. After 14 days without an answer, the employer list marks it as **May be out of date**. It is never closed automatically. The email follows the job deadline preference, which is off by default.
+
+#### Followed companies
+
+Followers get at most one message per company and Bangkok day, for jobs that are published for the first time. The channels follow the job deadline preferences.
 
 The employer collection accepts optional `status` (`draft`, `published`, or `closed`), `search` (matches title, location, or category), `page`, and `perPage` query parameters. Its compact payload contains `items`, `pagination`, and unfiltered `counts` for the employer's total, draft, published, and closed listings.
 

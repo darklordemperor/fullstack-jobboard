@@ -197,6 +197,7 @@ The root route redirects to `/jobs`, where visitors can search and share open ro
 - `/forgot-password`, `/reset-password`, and `/verify-email`: account recovery and email verification. After confirming in the email tab, use **Check status** on the dashboard to resume the current task.
 - `/jobs`: public catalog with URL-based keyword, location, employment type, category, salary ceiling, sorting, and pagination.
 - `/jobs/[id]`: shareable public listing detail. The apply flow returns jobseekers to the selected vacancy after sign-in or registration.
+- Both job pages list similar open jobs. A company page has **Follow this company**, and **Saved searches** lists the followed companies.
 - `/login`: Sanctum login form with role-aware post-login redirect.
 - `/register`: validated employer/jobseeker registration using the clean auth flow.
 - `/jobseeker/browse`: live Laravel-backed job browsing with debounced keyword search, filters, sorting, server-backed `Saved only` toggle (`savedOnly=true`), loading/error/empty states, bookmarks, and pagination.

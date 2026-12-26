@@ -4139,6 +4139,49 @@
         }
       }
     },
+    "/jobseeker/followed-companies": {
+      "get": {
+        "tags": ["Job Listings"],
+        "summary": "List the companies a jobseeker follows",
+        "operationId": "listFollowedCompanies",
+        "security": [{ "sanctumSession": [] }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/FollowedCompaniesOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/jobseeker/followed-companies/{company}": {
+      "put": {
+        "tags": ["Job Listings"],
+        "summary": "Follow a company",
+        "description": "Followers get at most one message per company and day about newly published jobs.",
+        "operationId": "followCompany",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/CompanyId" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/FollowedCompaniesOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" }
+        }
+      },
+      "delete": {
+        "tags": ["Job Listings"],
+        "summary": "Stop following a company",
+        "operationId": "unfollowCompany",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/CompanyId" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/FollowedCompaniesOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" }
+        }
+      }
+    },
     "/companies/{company}/logo": {
       "get": {
         "tags": ["Job Listings"],
@@ -4828,7 +4871,7 @@
               "properties": {
                 "preferences": {"type":"object","required":["version","weights","calendar"],"properties":{"version":{"type":"integer"},"weights":{"type":["array","null"],"items":{"type":"integer"}},"calendar":{"type":["object","null"],"required":["monthly","kinds"],"properties":{"monthly":{"type":"boolean"},"kinds":{"type":"array","items":{"type":"string"}}}}}},
                 "consents": {"type":"array","items":{"type":"object","required":["id","employer","since","expires","days"],"properties":{"id":{"type":"integer"},"employer":{"type":"string"},"since":{"type":"string"},"expires":{"type":"string"},"days":{"type":"integer"}}}},
-                "organizer": {"type":"object","required":["tracking","bookmarks","recent","dismissed","deferrals"],"properties":{"tracking":{"type":"boolean"},"bookmarks":{"type":"array","items":{"type":"object","required":["job_listing_id","note","priority"],"properties":{"job_listing_id":{"type":"integer"},"note":{"oneOf":[{"type":"string"},{"type":"null"}]},"priority":{"type":"string"}}}},"recent":{"type":"array","items":{"type":"object","required":["job_listing_id","seen_at"],"properties":{"job_listing_id":{"type":"integer"},"seen_at":{"type":"string"}}}},"dismissed":{"type":"array","items":{"type":"object","required":["job_listing_id"],"properties":{"job_listing_id":{"type":"integer"}}}},"deferrals":{"type":"array","items":{"type":"object","required":["notice","channel","resume_at","processed_at","outcome"],"properties":{"notice":{"type":"string"},"channel":{"type":"string"},"resume_at":{"type":"string"},"outcome":{"type":"string","enum":["pending","processed","suppressed","failed"]},"processed_at":{"oneOf":[{"type":"string"},{"type":"null"}]}}}}}},
+                "organizer": {"type":"object","required":["tracking","bookmarks","recent","dismissed","followedCompanies","deferrals"],"properties":{"followedCompanies":{"type":"array","items":{"type":"object","required":["employer_id","created_at"],"properties":{"employer_id":{"type":"integer"},"created_at":{"type":"string"}}}},"tracking":{"type":"boolean"},"bookmarks":{"type":"array","items":{"type":"object","required":["job_listing_id","note","priority"],"properties":{"job_listing_id":{"type":"integer"},"note":{"oneOf":[{"type":"string"},{"type":"null"}]},"priority":{"type":"string"}}}},"recent":{"type":"array","items":{"type":"object","required":["job_listing_id","seen_at"],"properties":{"job_listing_id":{"type":"integer"},"seen_at":{"type":"string"}}}},"dismissed":{"type":"array","items":{"type":"object","required":["job_listing_id"],"properties":{"job_listing_id":{"type":"integer"}}}},"deferrals":{"type":"array","items":{"type":"object","required":["notice","channel","resume_at","processed_at","outcome"],"properties":{"notice":{"type":"string"},"channel":{"type":"string"},"resume_at":{"type":"string"},"outcome":{"type":"string","enum":["pending","processed","suppressed","failed"]},"processed_at":{"oneOf":[{"type":"string"},{"type":"null"}]}}}}}},
                 "profile": { "type": "object", "required": ["name", "email", "language", "career"], "properties": {
                   "name": { "type": "string" }, "email": { "type": "string", "format": "email" }, "language": { "type": "string" },
                   "career": { "oneOf": [{ "$ref": "#/components/schemas/CareerProfile" }, { "type": "null" }] }
@@ -6118,6 +6161,7 @@
       }
     },
     "responses": {
+      "FollowedCompaniesOk": { "description": "Followed companies that have a public page", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FollowedCompaniesEnvelope" } } } },
       "RecruitingTeamMutation": {
         "description": "Recruiting team updated",
         "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SuccessEnvelope" } } }
@@ -7205,6 +7249,16 @@
         { "required": ["data"], "properties": { "data": {
           "type": "object", "required": ["items"],
           "properties": { "items": { "type": "array", "maxItems": 4, "items": { "$ref": "#/components/schemas/JobListingSummary" } } }
+        } } }
+      ] },
+      "FollowedCompaniesEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": {
+          "type": "object", "required": ["companies"],
+          "properties": { "companies": { "type": "array", "items": {
+            "type": "object", "required": ["id", "name"],
+            "properties": { "id": { "type": "integer", "example": 7 }, "name": { "type": "string", "example": "Example Company" } }
+          } } }
         } } }
       ] },
       "PublicCompanyProfileEnvelope": { "allOf": [

@@ -9,6 +9,7 @@ import { searchPublicJobs, publicCompanyProfiles, getPublicJobListing, getPublic
 import { contractResponse } from "./contractResponses";
 
 vi.mock("next/headers", () => ({ cookies: async () => new Map() }));
+vi.mock("next/navigation", async (original) => ({ ...await original<typeof import("next/navigation")>(), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/features/jobs/composition/publicJobDependencies", () => ({
   searchPublicJobs: { execute: vi.fn() }, publicCompanyProfiles: { getPublic: vi.fn() }, getPublicJobListing: vi.fn(), getPublicJobSitemapIds: vi.fn(),
 }));

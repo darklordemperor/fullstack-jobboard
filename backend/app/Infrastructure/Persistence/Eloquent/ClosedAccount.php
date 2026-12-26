@@ -16,6 +16,7 @@ final class ClosedAccount
         foreach (['deadline_deliveries', 'notification_deferrals', 'planning_preferences', 'push_subscriptions', 'two_factor_credentials'] as $table) {
             DB::table($table)->where('user_id', $user->id)->delete();
         }
+        DB::table('company_follows')->where('user_id', $user->id)->orWhere('employer_id', $user->id)->delete();
         $user->notifications()->delete();
         $user->tokens()->delete();
         DB::table('password_reset_tokens')->where('email', $user->email)->delete();

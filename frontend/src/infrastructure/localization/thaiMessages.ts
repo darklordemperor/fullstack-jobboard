@@ -86,7 +86,7 @@ export const thaiMessages = {
   "Show completed follow-ups": "แสดงงานติดตามที่เสร็จแล้ว",
   "Check the due time and try again.": "ตรวจสอบกำหนดเวลาแล้วลองใหม่",
   "No follow-ups": "ไม่มีงานติดตาม",
-  "Job deadlines, invitations, consent and follow-ups": "กำหนดเวลางาน คำเชิญ ความยินยอม และงานติดตาม",
+  "Job deadlines, followed companies, invitations, consent and follow-ups": "กำหนดเวลางาน บริษัทที่ติดตาม คำเชิญ ความยินยอม และงานติดตาม",
   "Version": "เวอร์ชัน",
   "Earlier version": "เวอร์ชันก่อนหน้า",
   "Comparison version": "เวอร์ชันเปรียบเทียบ",
@@ -1188,6 +1188,16 @@ export const thaiMessages = {
   "Open job checks": "ตรวจสอบงานที่เปิดอยู่",
   "The job listing could not be kept open.": "ไม่สามารถเปิดประกาศงานต่อได้",
   "Similar jobs": "งานที่คล้ายกัน",
+  "Follow this company": "ติดตามบริษัทนี้",
+  "Following this company": "กำลังติดตามบริษัทนี้",
+  "Only jobseekers can follow companies.": "เฉพาะผู้หางานเท่านั้นที่ติดตามบริษัทได้",
+  "This change could not be saved. Please try again.": "บันทึกการเปลี่ยนแปลงไม่สำเร็จ โปรดลองอีกครั้ง",
+  "Companies you follow": "บริษัทที่คุณติดตาม",
+  "The companies you follow could not be loaded.": "โหลดรายชื่อบริษัทที่คุณติดตามไม่สำเร็จ",
+  "You get at most one message a day per company when it publishes new jobs. Emails follow your notification settings.": "เมื่อบริษัทลงประกาศงานใหม่ คุณจะได้รับข้อความไม่เกินวันละหนึ่งครั้งต่อบริษัท ส่วนอีเมลเป็นไปตามการตั้งค่าการแจ้งเตือนของคุณ",
+  "You follow no companies yet. Open a company page and choose “Follow this company”.": "คุณยังไม่ได้ติดตามบริษัทใด เปิดหน้าบริษัทแล้วเลือก “ติดตามบริษัทนี้”",
+  "Unfollow": "เลิกติดตาม",
+  "New jobs at followed companies": "งานใหม่จากบริษัทที่ติดตาม",
 } as const;
 
 export type ThaiMessages = typeof thaiMessages;

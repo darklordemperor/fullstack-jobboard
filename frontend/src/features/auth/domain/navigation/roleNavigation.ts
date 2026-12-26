@@ -155,6 +155,9 @@ export function isNavItemActive(
   );
 }
 
+/** Following a company asks a guest to sign in and then returns to its public page. */
+const publicCompanyPath = /^\/jobs\/companies\/\d+$/;
+
 export function resolvePostAuthRedirect(
   role: UserRole,
   nextParam?: string | null,
@@ -168,7 +171,7 @@ export function resolvePostAuthRedirect(
   ) {
     const origin = "https://jobboard.invalid";
     const target = URL.canParse(nextParam, origin) ? new URL(nextParam, origin) : null;
-    if (target?.origin === origin && canAccessDashboardPath(role, target.pathname)) {
+    if (target?.origin === origin && (canAccessDashboardPath(role, target.pathname) || publicCompanyPath.test(target.pathname))) {
       return target.pathname + target.search + target.hash;
     }
   }

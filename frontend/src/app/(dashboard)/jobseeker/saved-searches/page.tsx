@@ -4,6 +4,7 @@ import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import { useJobBoardText } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import { FollowedCompanies } from "@/features/jobs/presentation/components/FollowedCompanies";
 import {DigestSchedule,nextDigest} from "@/features/jobs/presentation/components/DigestSchedule";
 import {notificationPreferences} from "@/features/notifications/composition/notificationDependencies";
 import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
@@ -222,6 +223,7 @@ export default function SavedSearchesPage() {
             ))}
           </div>
         )}
+        <FollowedCompanies />
       </div>
       <ConfirmActionDialog
         isOpen={toRemove !== null}

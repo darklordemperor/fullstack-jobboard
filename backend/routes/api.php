@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\CandidateAccountClosureController;
 use App\Http\Controllers\Api\CandidateDataExportController;
 use App\Http\Controllers\Api\CandidatePlanningController;
 use App\Http\Controllers\Api\CareerProfileController;
+use App\Http\Controllers\Api\CompanyFollowController;
 use App\Http\Controllers\Api\CompanyProfileController;
 use App\Http\Controllers\Api\DiscoveryController;
 use App\Http\Controllers\Api\EmployerAccountClosureController;
@@ -264,6 +265,12 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/jobseeker/activity/{jobApplication}', [DiscoveryController::class, 'activity'])->whereNumber('jobApplication');
     Route::get('/jobseeker/recommendations', [DiscoveryController::class, 'index']);
     Route::delete('/jobseeker/recommendations/{jobListing}', [DiscoveryController::class, 'dismiss'])->whereNumber('jobListing');
+});
+
+Route::prefix('jobseeker/followed-companies')->middleware('auth:sanctum')->group(function (): void {
+    Route::get('/', [CompanyFollowController::class, 'index']);
+    Route::put('/{company}', [CompanyFollowController::class, 'store'])->whereNumber('company');
+    Route::delete('/{company}', [CompanyFollowController::class, 'destroy'])->whereNumber('company');
 });
 
 Route::prefix('jobseeker/saved-jobs')->middleware('auth:sanctum')->group(function (): void {

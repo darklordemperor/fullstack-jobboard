@@ -71,6 +71,7 @@ final readonly class CandidatePlans
             'bookmarks' => $rows('saved_job_listings', ['job_listing_id', 'note', 'priority']),
             'recent' => $rows('recent_views', ['job_listing_id', 'seen_at']),
             'dismissed' => $rows('dismissed_recommendations', ['job_listing_id']),
+            'followedCompanies' => $rows('company_follows', ['employer_id', 'created_at'], 'id'),
             'deferrals' => $rows('notification_deferrals', ['notice', 'channel', 'resume_at', 'processed_at', 'outcome'], 'id'),
         ];
     }

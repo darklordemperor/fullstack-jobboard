@@ -17,6 +17,7 @@ use App\Domain\JobListings\Enums\JobListingStatus;
 use Symfony\Component\Clock\MockClock;
 use Tests\Fakes\FakeJobListingRepository;
 use Tests\Fakes\FakeSavedJobListingRepository;
+use Tests\Fakes\SilentNewJobAnnouncer;
 
 function jobListingData(): JobListingData
 {
@@ -46,7 +47,7 @@ test('publish job listing changes the aggregate state', function () {
     $repository = new FakeJobListingRepository;
     $draft = (new CreateJobListing($repository))->execute(7, jobListingData());
 
-    $published = (new PublishJobListing($repository, new MockClock))->execute($draft->id, 7);
+    $published = (new PublishJobListing($repository, new MockClock, new SilentNewJobAnnouncer))->execute($draft->id, 7);
 
     expect($published->status)->toBe(JobListingStatus::Published)
         ->and($published->publishedAt)->not->toBeNull();
@@ -56,7 +57,7 @@ test('publish job listing rejects a different employer', function () {
     $repository = new FakeJobListingRepository;
     $draft = (new CreateJobListing($repository))->execute(7, jobListingData());
 
-    expect(fn () => (new PublishJobListing($repository, new MockClock))->execute($draft->id, 99))
+    expect(fn () => (new PublishJobListing($repository, new MockClock, new SilentNewJobAnnouncer))->execute($draft->id, 99))
         ->toThrow(JobListingAccessDenied::class);
 });
 
@@ -64,7 +65,7 @@ test('list employer job listings scopes results and returns lifecycle counts', f
     $repository = new FakeJobListingRepository;
     $owned = (new CreateJobListing($repository))->execute(7, jobListingData());
     (new CreateJobListing($repository))->execute(99, jobListingData());
-    (new PublishJobListing($repository, new MockClock))->execute($owned->id, 7);
+    (new PublishJobListing($repository, new MockClock, new SilentNewJobAnnouncer))->execute($owned->id, 7);
 
     $result = (new ListEmployerJobListings($repository))->execute(new ListEmployerJobListingsData(
         employerId: 7,
@@ -95,7 +96,7 @@ test('jobseeker can save list and remove published job listings', function () {
     $savedJobListings = new FakeSavedJobListingRepository;
 
     $draft = (new CreateJobListing($jobListings))->execute(7, jobListingData());
-    $published = (new PublishJobListing($jobListings, new MockClock))->execute($draft->id, 7);
+    $published = (new PublishJobListing($jobListings, new MockClock, new SilentNewJobAnnouncer))->execute($draft->id, 7);
 
     $idsAfterSave = (new SaveJobListing($jobListings, $savedJobListings))->execute(42, $published->id);
     $listedIds = (new ListSavedJobListingIds($savedJobListings))->execute(42);

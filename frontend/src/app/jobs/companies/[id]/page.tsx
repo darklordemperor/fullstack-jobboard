@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { publicCompanyProfiles } from "@/features/jobs/composition/publicJobDependencies";
+import { FollowCompanyButton } from "@/features/jobs/presentation/components/FollowCompanyButton";
 import { JobListingCard } from "@/features/jobs/presentation/components/JobListingCard";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +37,7 @@ export default async function PublicCompanyPage({ params, searchParams }: PagePr
         {profile.website ? (
           <a href={profile.website} rel="noopener noreferrer" className="mt-4 inline-flex font-semibold text-emerald-800 underline underline-offset-4">{jobSearchText(language, "Visit company website")}</a>
         ) : null}
+        <FollowCompanyButton companyId={companyId} />
       </header>
       <section aria-labelledby="company-jobs" className="mt-8 space-y-4">
         <h2 id="company-jobs" className="text-xl font-bold">{jobSearchText(language, "Open jobs")}</h2>

@@ -1598,6 +1598,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobseeker/followed-companies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the companies a jobseeker follows */
+        get: operations["listFollowedCompanies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobseeker/followed-companies/{company}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Follow a company
+         * @description Followers get at most one message per company and day about newly published jobs.
+         */
+        put: operations["followCompany"];
+        post?: never;
+        /** Stop following a company */
+        delete: operations["unfollowCompany"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/companies/{company}/logo": {
         parameters: {
             query?: never;
@@ -3918,6 +3956,16 @@ export interface components {
                 items: components["schemas"]["JobListingSummary"][];
             };
         };
+        FollowedCompaniesEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                companies: {
+                    /** @example 7 */
+                    id: number;
+                    /** @example Example Company */
+                    name: string;
+                }[];
+            };
+        };
         PublicCompanyProfileEnvelope: components["schemas"]["SuccessEnvelope"] & {
             data: {
                 profile: components["schemas"]["CompanyProfile"];
@@ -4446,6 +4494,15 @@ export interface components {
         };
     };
     responses: {
+        /** @description Followed companies that have a public page */
+        FollowedCompaniesOk: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["FollowedCompaniesEnvelope"];
+            };
+        };
         /** @description Recruiting team updated */
         RecruitingTeamMutation: {
             headers: {
@@ -9636,6 +9693,55 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    listFollowedCompanies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["FollowedCompaniesOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    followCompany: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company: components["parameters"]["CompanyId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["FollowedCompaniesOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+        };
+    };
+    unfollowCompany: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company: components["parameters"]["CompanyId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["FollowedCompaniesOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            419: components["responses"]["CsrfMismatch"];
+        };
+    };
     getPublicCompanyLogo: {
         parameters: {
             query?: never;
@@ -11093,6 +11199,10 @@ export interface operations {
                             days: number;
                         }[];
                         organizer: {
+                            followedCompanies: {
+                                employer_id: number;
+                                created_at: string;
+                            }[];
                             tracking: boolean;
                             bookmarks: {
                                 job_listing_id: number;
