@@ -230,19 +230,19 @@ The admin dashboard chart components are loaded client-side with `next/dynamic({
 
 ## UI Preview
 
-Reference dashboard screenshots are stored in `public/UI/`. The employer screenshot predates the live job-management workflow; the running page is the source of truth until screenshots are refreshed.
+These are the reference pictures of the browser tests, taken with demo data. CI fails when a page no longer looks like its picture, so they stay current. The grey column hides dates, which change every day.
 
 ### Jobseeker Browse
 
-![Jobseeker browse dashboard](./public/UI/JobSeeker.png)
+![Jobseeker browse dashboard](./e2e/__screenshots__/00-role-entry.visual.spec.ts/jobseeker-desktop.png)
 
 ### Employer Jobs
 
-![Employer jobs dashboard](./public/UI/Employer.png)
+![Employer jobs dashboard](./e2e/__screenshots__/00-role-entry.visual.spec.ts/employer-desktop.png)
 
 ### Admin Dashboard
 
-![Admin analytics dashboard](./public/UI/Admin.png)
+![Admin analytics dashboard](./e2e/__screenshots__/00-role-entry.visual.spec.ts/admin-desktop.png)
 
 ## Docker Development
 

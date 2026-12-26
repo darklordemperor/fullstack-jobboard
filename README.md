@@ -107,7 +107,6 @@ fullstack-jobboard/
 │   └── README.md
 ├── frontend/
 │   ├── public/
-│   │   └── UI/
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── (auth)/
