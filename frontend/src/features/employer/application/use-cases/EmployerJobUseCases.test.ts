@@ -47,6 +47,7 @@ const page: EmployerJobListingPage = {
       ...details,
       applicationsCount: 4,
       shortlistedCount: 2,
+      openCheck: null,
     },
   ],
   pagination: { currentPage: 1, perPage: 10, lastPage: 1, total: 1 },
@@ -61,6 +62,7 @@ const methods = {
   update: vi.fn(),
   publish: vi.fn(),
   close: vi.fn(),
+  keepOpen: vi.fn(),
 };
 const repository: EmployerJobRepository = methods;
 

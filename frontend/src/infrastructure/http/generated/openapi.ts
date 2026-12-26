@@ -2069,6 +2069,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employer/job-listings/{jobListing}/keep-open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm that a published listing without a closing date still accepts applications */
+        post: operations["keepJobListingOpen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/job-listings/{jobListing}/reports": {
         parameters: {
             query?: never;
@@ -3835,6 +3852,11 @@ export interface components {
             publishedAt: string | null;
         };
         EmployerJobListingSummary: {
+            /**
+             * @description A published listing without a closing date is asked about every 30 days. Unanswered means 14 days without a reply.
+             * @enum {string|null}
+             */
+            openCheck: "waiting" | "unanswered" | null;
             /** @example 42 */
             id: number;
             /** @example Senior Backend Engineer */
@@ -10531,6 +10553,26 @@ export interface operations {
         };
     };
     closeJobListing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 42 */
+                jobListing: components["parameters"]["JobListingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["JobListingOk"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    keepJobListingOpen: {
         parameters: {
             query?: never;
             header?: never;

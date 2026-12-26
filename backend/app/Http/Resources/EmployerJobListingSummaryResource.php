@@ -37,6 +37,7 @@ class EmployerJobListingSummaryResource extends JsonResource
             'hiringTarget' => $jobListing->hiringTarget,
             'hiredCount' => $jobListing->hiredCount,
             'moderationHidden' => $jobListing->moderationHidden,
+            'openCheck' => $jobListing->openCheck(now()->toDateTimeImmutable())?->value,
             'publishedAt' => $jobListing->publishedAt?->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z'),
             'updatedAt' => $jobListing->updatedAt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z'),
         ];

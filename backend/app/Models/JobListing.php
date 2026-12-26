@@ -33,6 +33,8 @@ use Illuminate\Support\Facades\Date;
     'hiring_target',
     'application_deadline',
     'screening_questions',
+    'kept_open_at',
+    'open_check_sent_at',
 ])]
 class JobListing extends Model
 {
@@ -85,6 +87,8 @@ class JobListing extends Model
             'employment_type' => EmploymentType::class,
             'status' => JobListingStatus::class,
             'published_at' => 'immutable_datetime',
+            'kept_open_at' => 'immutable_datetime',
+            'open_check_sent_at' => 'immutable_datetime',
             'salary_minimum' => 'integer',
             'salary_maximum' => 'integer',
             'hiring_target' => 'integer',

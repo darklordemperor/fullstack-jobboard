@@ -1181,6 +1181,12 @@ export const thaiMessages = {
   "Average days until a reply": "จำนวนวันเฉลี่ยก่อนได้รับการตอบกลับ",
   "Counts what happened to applications you sent in this period. Only you can see this.": "นับผลของใบสมัครที่คุณส่งในช่วงเวลานี้ มีเพียงคุณที่เห็นข้อมูลนี้",
   "per week": "ต่อสัปดาห์",
+  "Still accepting applications?": "ยังเปิดรับสมัครอยู่ไหม",
+  "May be out of date": "อาจไม่อัปเดต",
+  "Keep open 30 days": "เปิดต่ออีก 30 วัน",
+  "Set closing date": "กำหนดวันปิดรับ",
+  "Open job checks": "ตรวจสอบงานที่เปิดอยู่",
+  "The job listing could not be kept open.": "ไม่สามารถเปิดประกาศงานต่อได้",
 } as const;
 
 export type ThaiMessages = typeof thaiMessages;

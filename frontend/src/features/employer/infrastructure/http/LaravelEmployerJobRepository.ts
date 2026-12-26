@@ -101,6 +101,13 @@ export class LaravelEmployerJobRepository implements EmployerJobRepository {
     });
   }
 
+  async keepOpen(id: number): Promise<EmployerJobListingDetails> {
+    return this.mutate(async () => {
+      const response = await apiClient.post<JobListingEnvelope>(`/api/v1/employer/job-listings/${id}/keep-open`);
+      return this.toDetails(response.data.data);
+    });
+  }
+
   private async mutate<T>(operation: () => Promise<T>): Promise<T> {
     return this.execute(async () => {
       await apiClient.get("/sanctum/csrf-cookie");
@@ -123,6 +130,7 @@ export class LaravelEmployerJobRepository implements EmployerJobRepository {
       hiringTarget: listing.hiringTarget,
       hiredCount: listing.hiredCount,
       moderationHidden: listing.moderationHidden,
+      openCheck: listing.openCheck,
       publishedAt: listing.publishedAt,
       updatedAt: listing.updatedAt,
     };

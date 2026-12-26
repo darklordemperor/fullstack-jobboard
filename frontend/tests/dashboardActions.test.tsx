@@ -46,6 +46,7 @@ const actions: Action[] = [
   { route: detail, button: "Mark conversation as read", endpoint: /messages\/read$/, error: /could not be marked as read/ },
   { route: "feedback", button: "Save revision", fields: [["Score","4"],["Feedback","Strong communication"]], endpoint: /\/feedback$/, success: /Interview feedback saved/, error: /Feedback could not be saved/ },
   { route: "employer/jobs", button: "Publish", endpoint: /\/publish$/, error: /could not be published/ },
+  { route: "employer/jobs", button: "Keep open 30 days", endpoint: /\/keep-open$/, error: /could not be kept open/ },
   { route: "employer/jobs", button: "Close", confirm: true, endpoint: /\/close$/, error: /could not be closed/ },
   { route: "admin/dashboard", button: "Suspend", confirm: true, endpoint: /admin\/users\/\d+$/, error: /Change rejected/ },
   { route: "admin/operations", button: "Retry failed digests", confirm: true, endpoint: /digest-runs\/\d+\/retry$/, success: /requested. Track its progress/, error: /Change rejected/ },

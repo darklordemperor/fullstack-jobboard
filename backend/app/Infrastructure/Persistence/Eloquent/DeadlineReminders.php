@@ -2,6 +2,7 @@
 
 namespace App\Infrastructure\Persistence\Eloquent;
 
+use App\Domain\JobListings\Entities\JobListing as JobListingEntity;
 use App\Domain\JobListings\Repositories\RecruitingTeamRepository;
 use App\Domain\JobListings\ValueObjects\JobListingDeadline;
 use App\Models\JobListing;
@@ -69,6 +70,32 @@ final class DeadlineReminders
         return $sent;
     }
 
+    private static function openWithoutClosingDate()
+    {
+        return JobListing::query()->acceptingApplications()->whereNull('application_deadline');
+    }
+
+    /** Asks once per period. The time is kept even without a delivery, because the listing page shows it too. */
+    private function askWhetherStillOpen(CarbonImmutable $now): int
+    {
+        $before = $now->subDays(JobListingEntity::OPEN_CHECK_AFTER_DAYS);
+        $sent = 0;
+        $due = self::openWithoutClosingDate()->whereNull('open_check_sent_at')
+            ->whereRaw('COALESCE(kept_open_at, published_at) <= ?', [$before->format('Y-m-d H:i:s')])
+            ->select('id', 'employer_id', 'title');
+        foreach ($due->lazyById(100) as $listing) {
+            // The query builder leaves updated_at alone, because the employer changed nothing.
+            if (DB::table('job_listings')->where('id', $listing->id)->whereNull('open_check_sent_at')
+                ->update(['open_check_sent_at' => $now->format('Y-m-d H:i:s')]) === 1) {
+                $sent += $this->deliver((int) $listing->employer_id, new DeadlineNotification(
+                    "open:{$listing->id}:{$now->timestamp}", 'Is this job still accepting applications?', $listing->title, '/employer/jobs',
+                ));
+            }
+        }
+
+        return $sent;
+    }
+
     public function current(string $event, int $user): bool
     {
         [$kind,$id,$value] = explode(':', $event);
@@ -77,6 +104,10 @@ final class DeadlineReminders
                 ->where('owner_id', $value)->whereNull('completed_at')->where('due_at', '<=', now('UTC'))->first();
 
             return $task && ((int) $value === $user || ($this->teams->permissions((int) $value, $user, false)?->allows('applications') ?? false));
+        }
+        if ($kind === 'open') {
+            return self::openWithoutClosingDate()->where('employer_id', $user)->whereKey($id)
+                ->first(['open_check_sent_at'])?->open_check_sent_at?->getTimestamp() === (int) $value;
         }
         if ($kind === 'invitation') {
             return self::dueInvitations(CarbonImmutable::now('UTC'))
@@ -125,7 +156,7 @@ final class DeadlineReminders
 
     public function send(CarbonImmutable $now): int
     {
-        $sent = $this->sendInvitationReminders($now);
+        $sent = $this->sendInvitationReminders($now) + $this->askWhetherStillOpen($now);
         $tasks = DB::table('recruiter_follow_ups')->whereNull('completed_at')->where('due_at', '<=', $now)->select('id', 'recruiter_id', 'owner_id', 'application_id');
         foreach ($tasks->lazyById(100) as $task) {
             $sent += $this->deliver($task->recruiter_id, new DeadlineNotification("followup:{$task->id}:{$task->owner_id}", 'Recruiter follow-up due', 'Open your private follow-ups in the recruiting workspace.', $task->owner_id === $task->recruiter_id ? "/employer/applications/{$task->application_id}#follow-ups" : "/employer/messages/{$task->owner_id}/{$task->application_id}?view=follow-ups"));

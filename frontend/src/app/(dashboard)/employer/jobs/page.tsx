@@ -8,6 +8,7 @@ import { ConfirmActionDialog } from "@/components/ui/ConfirmActionDialog";
 import { useAuthStore } from "@/features/auth/presentation/store/authStore";
 import {
   closeEmployerJob,
+  keepEmployerJobOpen,
   listEmployerJobs,
   publishEmployerJob,
 } from "@/features/employer/composition/employerDependencies";
@@ -18,6 +19,12 @@ import type {
 } from "@/features/employer/domain/entities/EmployerJobListing";
 import { EmployerJobsTable, statusLabels } from "@/features/employer/presentation/components/EmployerJobsTable";
 import { useRecruitingWorkspace } from "@/features/employer/presentation/hooks/useRecruitingWorkspace";
+
+const jobActions = {
+  publish: { run: (id: number) => publishEmployerJob.execute(id), error: "The job listing could not be published." },
+  keepOpen: { run: (id: number) => keepEmployerJobOpen.execute(id), error: "The job listing could not be kept open." },
+  close: { run: (id: number) => closeEmployerJob.execute(id), error: "The job listing could not be closed." },
+};
 
 function LoadingRows() {
   const t = useJobBoardText();
@@ -102,19 +109,15 @@ export default function EmployerJobsPage() {
     setReloadToken((token) => token + 1);
   };
 
-  const runAction = async (jobId: number, action: "publish" | "close"): Promise<void> => {
+  const runAction = async (jobId: number, action: keyof typeof jobActions): Promise<void> => {
     setActionJobId(jobId);
     setError(null);
 
     try {
-      if (action === "publish") {
-        await publishEmployerJob.execute(jobId);
-      } else {
-        await closeEmployerJob.execute(jobId);
-      }
+      await jobActions[action].run(jobId);
       reload();
     } catch {
-      setError(`The job listing could not be ${action === "publish" ? "published" : "closed"}.`);
+      setError(jobActions[action].error);
     } finally {
       setActionJobId(null);
     }
@@ -252,6 +255,7 @@ export default function EmployerJobsPage() {
               requiresEmailVerification={requiresEmailVerification}
               actionJobId={actionJobId}
               onPublish={(jobId) => void runAction(jobId, "publish")}
+              onKeepOpen={(jobId) => void runAction(jobId, "keepOpen")}
               onClose={setPendingCloseJob}
             />
           ) : null}

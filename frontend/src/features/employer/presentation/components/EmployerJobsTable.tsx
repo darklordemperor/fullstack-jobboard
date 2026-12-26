@@ -35,14 +35,15 @@ interface EmployerJobsTableProps {
   canManageListings: boolean;
   canManageApplications: boolean;
   requiresEmailVerification: boolean;
-  /** The job being published or closed. */
+  /** The job being changed. */
   actionJobId: number | null;
   onPublish: (jobId: number) => void;
+  onKeepOpen: (jobId: number) => void;
   onClose: (job: EmployerJobListingSummary) => void;
 }
 
 export function EmployerJobsTable({
-  jobs, canManageListings, canManageApplications, requiresEmailVerification, actionJobId, onPublish, onClose,
+  jobs, canManageListings, canManageApplications, requiresEmailVerification, actionJobId, onPublish, onKeepOpen, onClose,
 }: EmployerJobsTableProps) {
   const t = useJobBoardText();
 
@@ -104,6 +105,11 @@ export function EmployerJobsTable({
                 {job.moderationHidden ? (
                   <p className="mt-1 text-xs font-semibold text-amber-800">{t("Hidden by moderation")}</p>
                 ) : null}
+                {job.openCheck ? (
+                  <p className="mt-1 text-xs font-semibold text-amber-800">
+                    {t(job.openCheck === "unanswered" ? "May be out of date" : "Still accepting applications?")}
+                  </p>
+                ) : null}
               </td>
               <td className="px-5 py-4">
                 <div className="flex flex-wrap items-center gap-2">
@@ -137,7 +143,7 @@ export function EmployerJobsTable({
                       href={`/employer/jobs/${job.id}/edit`}
                       className="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:text-emerald-700"
                     >
-                      {t("Edit")}
+                      {t(job.openCheck ? "Set closing date" : "Edit")}
                     </Link>
                   ) : null}
                   {canManageApplications ? <Link
@@ -154,6 +160,16 @@ export function EmployerJobsTable({
                       className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
                     >
                       {requiresEmailVerification ? t("Verify email to publish") : t("Publish")}
+                    </button>
+                  ) : null}
+                  {canManageListings && job.openCheck ? (
+                    <button
+                      type="button"
+                      disabled={actionJobId === job.id}
+                      onClick={() => onKeepOpen(job.id)}
+                      className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                    >
+                      {t("Keep open 30 days")}
                     </button>
                   ) : null}
                   {canManageListings && job.status !== "closed" ? (

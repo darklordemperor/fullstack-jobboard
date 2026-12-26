@@ -4580,6 +4580,23 @@
         }
       }
     },
+    "/employer/job-listings/{jobListing}/keep-open": {
+      "post": {
+        "tags": ["Job Listings"],
+        "summary": "Confirm that a published listing without a closing date still accepts applications",
+        "operationId": "keepJobListingOpen",
+        "security": [{ "sanctumSession": [], "xsrfToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/JobListingId" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/JobListingOk" },
+          "401": { "$ref": "#/components/responses/Unauthenticated" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
     "/job-listings/{jobListing}/reports": {
       "post": {
         "tags": ["Job Listings"], "summary": "Report a published job listing as a candidate", "operationId": "reportJobListing",
@@ -7134,8 +7151,9 @@
       "EmployerJobListingSummary": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "title", "location", "employmentType", "category", "salary", "status", "applicationsCount", "shortlistedCount", "hiringTarget", "hiredCount", "moderationHidden", "publishedAt", "updatedAt"],
+        "required": ["id", "title", "location", "employmentType", "category", "salary", "status", "applicationsCount", "shortlistedCount", "hiringTarget", "hiredCount", "moderationHidden", "openCheck", "publishedAt", "updatedAt"],
         "properties": {
+          "openCheck": { "type": ["string", "null"], "enum": ["waiting", "unanswered", null], "description": "A published listing without a closing date is asked about every 30 days. Unanswered means 14 days without a reply." },
           "id": { "type": "integer", "example": 42 },
           "title": { "type": "string", "example": "Senior Backend Engineer" },
           "location": { "type": "string", "example": "Remote" },

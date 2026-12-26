@@ -29,6 +29,7 @@ const types = {
   interview_reschedule_proposal: "Interview reschedule requests",
   interview_reminder: "Interview reminders",
   saved_deadline: "Saved job deadlines",
+  job_still_open: "Open job checks",
   job_offer: "Job offers",
   saved_job_search_digest: "Saved search digests",
 };

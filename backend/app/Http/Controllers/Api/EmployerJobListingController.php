@@ -10,6 +10,7 @@ use App\Application\JobListings\UseCases\CloseJobListing;
 use App\Application\JobListings\UseCases\CreateJobListing;
 use App\Application\JobListings\UseCases\DuplicateJobListing;
 use App\Application\JobListings\UseCases\GetEmployerJobListing;
+use App\Application\JobListings\UseCases\KeepJobListingOpen;
 use App\Application\JobListings\UseCases\ListEmployerJobListings;
 use App\Application\JobListings\UseCases\PublishJobListing;
 use App\Application\JobListings\UseCases\StartRecruitingRound;
@@ -136,6 +137,16 @@ class EmployerJobListingController extends Controller
         return $this->managedResponse(
             fn (): JobListing => $closeJobListing->execute($jobListing, RecruitingWorkspaceAccess::employerId($request)),
             'Job listing closed.',
+        );
+    }
+
+    public function keepOpen(Request $request, int $jobListing, KeepJobListingOpen $keepOpen): JsonResponse
+    {
+        $this->ensureEmployer($request);
+
+        return $this->managedResponse(
+            fn (): JobListing => $keepOpen->execute($jobListing, RecruitingWorkspaceAccess::employerId($request)),
+            'Job listing kept open.',
         );
     }
 

@@ -329,6 +329,7 @@ Route::prefix('employer/job-listings')->middleware('auth:sanctum')->group(functi
     Route::post('/{jobListing}/rounds', [EmployerJobListingController::class, 'startRound'])->middleware(RecruitingWorkspaceAccess::class.':listings')->whereNumber('jobListing');
     Route::post('/{jobListing}/publish', [EmployerJobListingController::class, 'publish'])
         ->middleware([EnsureEmailIsVerified::class, RecruitingWorkspaceAccess::class.':listings'])->whereNumber('jobListing');
+    Route::post('/{jobListing}/keep-open', [EmployerJobListingController::class, 'keepOpen'])->middleware(RecruitingWorkspaceAccess::class.':listings')->whereNumber('jobListing');
     Route::post('/{jobListing}/close', [EmployerJobListingController::class, 'close'])->middleware(RecruitingWorkspaceAccess::class.':listings')->whereNumber('jobListing');
 });
 

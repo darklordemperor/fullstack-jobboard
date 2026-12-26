@@ -353,6 +353,7 @@ The analytics response excludes passwords, tokens, database internals, and full 
 | GET | `/api/v1/employer/job-listings` | Employer | List the signed-in employer's listings with keyword search (`search`), applicant/shortlisted counts, and status counts |
 | GET | `/api/v1/employer/job-listings/{id}` | Owner employer | Get one owned listing for editing |
 | POST | `/api/v1/employer/job-listings` | Employer | Create a draft listing |
+| POST | `/api/v1/employer/job-listings/{id}/keep-open` | Owner employer | Confirm that a listing without a closing date is still open |
 | PUT | `/api/v1/employer/job-listings/{id}` | Owner employer | Update an open listing |
 | POST | `/api/v1/employer/job-listings/{id}/publish` | Owner employer | Publish a draft listing |
 | POST | `/api/v1/employer/job-listings/{id}/close` | Owner employer | Close a listing |
@@ -380,6 +381,10 @@ The analytics response excludes passwords, tokens, database internals, and full 
 | PATCH | `/api/v1/employer/interviews/{id}/reschedule-requests/{requestId}` | Owner employer | Accept or reject the current proposal |
 
 Search query parameters are `keyword`, `location`, `employmentTypes[]`, `salaryCap`, `category`, `sort`, `page`, and `perPage`. `sort` accepts `newest` or `salary_desc`; `perPage` is capped at 50.
+
+#### Jobs that stay open
+
+An employer is asked about a published listing without a closing date 30 days after it was published or last confirmed. The answers are to keep it open for 30 more days, to set a closing date or to close it. After 14 days without an answer, the employer list marks it as **May be out of date**. It is never closed automatically. The email follows the job deadline preference, which is off by default.
 
 The employer collection accepts optional `status` (`draft`, `published`, or `closed`), `search` (matches title, location, or category), `page`, and `perPage` query parameters. Its compact payload contains `items`, `pagination`, and unfiltered `counts` for the employer's total, draft, published, and closed listings.
 

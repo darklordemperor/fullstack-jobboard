@@ -16,4 +16,5 @@ export interface EmployerJobRepository {
   update(id: number, data: UpdateEmployerJobInput): Promise<EmployerJobListingDetails>;
   publish(id: number): Promise<EmployerJobListingDetails>;
   close(id: number): Promise<EmployerJobListingDetails>;
+  keepOpen(id: number): Promise<EmployerJobListingDetails>;
 }

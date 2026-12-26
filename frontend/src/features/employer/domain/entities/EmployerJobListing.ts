@@ -27,6 +27,8 @@ export interface EmployerJobListingSummary {
   hiringTarget: number | null;
   hiredCount: number;
   moderationHidden: boolean;
+  /** Set when the employer should say whether a job without a closing date is still open. */
+  openCheck: "waiting" | "unanswered" | null;
   publishedAt: string | null;
   updatedAt: string;
 }
@@ -34,7 +36,7 @@ export interface EmployerJobListingSummary {
 export interface EmployerJobListingDetails
   extends Omit<
     EmployerJobListingSummary,
-    "applicationsCount" | "shortlistedCount"
+    "applicationsCount" | "shortlistedCount" | "openCheck"
   > {
   employerId: number;
   employerName: string;

@@ -41,7 +41,7 @@ const summary = {
   salary: details.salary,
   status: details.status,
   applicationsCount: 3,
-  shortlistedCount: 1,
+  shortlistedCount: 1, openCheck: null,
   hiringTarget: 3,
   hiredCount: 1,
   moderationHidden: false,
@@ -99,15 +99,17 @@ describe("LaravelEmployerJobRepository", () => {
     expect(client.get.mock.invocationCallOrder[0]).toBeLessThan(client.post.mock.invocationCallOrder[0]);
   });
 
-  it("maps publish and close commands to their lifecycle endpoints", async () => {
+  it("maps publish, close and keep-open commands to their lifecycle endpoints", async () => {
     client.get.mockResolvedValue({});
     client.post.mockResolvedValue(envelope(details));
     const repository = new LaravelEmployerJobRepository();
 
     await repository.publish(4);
     await repository.close(4);
+    await repository.keepOpen(4);
 
     expect(client.post).toHaveBeenNthCalledWith(1, "/api/v1/employer/job-listings/4/publish");
     expect(client.post).toHaveBeenNthCalledWith(2, "/api/v1/employer/job-listings/4/close");
+    expect(client.post).toHaveBeenNthCalledWith(3, "/api/v1/employer/job-listings/4/keep-open");
   });
 });

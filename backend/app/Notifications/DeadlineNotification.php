@@ -21,6 +21,7 @@ final class DeadlineNotification extends ApplicationNotification
             'followup' => 'recruiter_follow_up',
             'consent' => 'talent_consent',
             'saved' => 'saved_deadline',
+            'open' => 'job_still_open',
             default => 'job_offer',
         };
     }

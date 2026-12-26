@@ -38,7 +38,7 @@ test('consent reminder respects preferences, expiry, renewal and duplicate deliv
     $u->forceFill(['in_app_deadlines' => false, 'email_deadlines' => false])->save();
     $this->travel(83)->days();
     $this->artisan('jobs:deadline-reminders');
-    Notification::assertNothingSent();
+    Notification::assertNothingSentTo($u);
     $u->forceFill(['in_app_deadlines' => true])->save();
     $this->artisan('jobs:deadline-reminders');
     $this->artisan('jobs:deadline-reminders');

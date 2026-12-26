@@ -85,11 +85,11 @@ test('pending invitations notify once within 48 hours and recheck eligibility at
     DB::table('talent_invitations')->insert(['membership_id' => $member, 'listing_id' => $job->id, 'status' => 'pending', 'invited_at' => now()]);
     $this->travel(12 * 86400 - 1)->seconds();
     $this->artisan('jobs:deadline-reminders');
-    Notification::assertNothingSent();
+    Notification::assertNothingSentTo($candidate);
     $this->travel(1)->second();
     $candidate->forceFill(['email_deadlines' => false, 'in_app_deadlines' => false])->save();
     $this->artisan('jobs:deadline-reminders');
-    Notification::assertNothingSent();
+    Notification::assertNothingSentTo($candidate);
     $candidate->forceFill(['email_deadlines' => true, 'in_app_deadlines' => true])->save();
     $this->artisan('jobs:deadline-reminders');
     $this->artisan('jobs:deadline-reminders');

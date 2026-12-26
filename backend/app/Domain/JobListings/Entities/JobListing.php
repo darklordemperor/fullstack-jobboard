@@ -4,6 +4,7 @@ namespace App\Domain\JobListings\Entities;
 
 use App\Domain\JobListings\Enums\EmploymentType;
 use App\Domain\JobListings\Enums\JobListingStatus;
+use App\Domain\JobListings\Enums\OpenCheckStatus;
 use App\Domain\JobListings\ValueObjects\JobListingDeadline;
 use App\Domain\JobListings\ValueObjects\SalaryRange;
 use App\Domain\JobListings\ValueObjects\ScreeningQuestionnaire;
@@ -12,6 +13,11 @@ use DomainException;
 
 final readonly class JobListing
 {
+    /** A listing without a closing date is asked about after this many days, and again after each answer. */
+    public const int OPEN_CHECK_AFTER_DAYS = 30;
+
+    public const int OPEN_CHECK_ANSWER_DAYS = 14;
+
     public function __construct(
         public int $id,
         public int $employerId,
@@ -36,6 +42,8 @@ final readonly class JobListing
         public array $screeningQuestions = [],
         public bool $hasCompanyLogo = false,
         public ?string $workMode = null,
+        public ?DateTimeImmutable $keptOpenAt = null,
+        public ?DateTimeImmutable $openCheckSentAt = null,
     ) {}
 
     public function screening(): ScreeningQuestionnaire
@@ -86,31 +94,22 @@ final readonly class JobListing
             $status = JobListingStatus::Closed;
         }
 
-        return new self(
-            id: $this->id,
-            employerId: $this->employerId,
-            employerName: $this->employerName,
-            title: $title,
-            description: $description,
-            location: $location,
-            employmentType: $employmentType,
-            category: $category,
-            salary: $salary,
-            currency: $this->currency,
-            status: $status,
-            publishedAt: $this->publishedAt,
-            createdAt: $this->createdAt,
-            updatedAt: $updatedAt,
-            applicationsCount: $this->applicationsCount,
-            shortlistedCount: $this->shortlistedCount,
-            hiringTarget: $hiringTarget,
-            hiredCount: $this->hiredCount,
-            moderationHidden: $this->moderationHidden,
-            applicationDeadline: $applicationDeadline,
-            screeningQuestions: $screeningQuestions ?? $this->screeningQuestions,
-            hasCompanyLogo: $this->hasCompanyLogo,
-            workMode: $workMode,
-        );
+        return $this->with([
+            'title' => $title,
+            'description' => $description,
+            'location' => $location,
+            'employmentType' => $employmentType,
+            'category' => $category,
+            'salary' => $salary,
+            'status' => $status,
+            'updatedAt' => $updatedAt,
+            'hiringTarget' => $hiringTarget,
+            'applicationDeadline' => $applicationDeadline,
+            'screeningQuestions' => $screeningQuestions ?? $this->screeningQuestions,
+            'workMode' => $workMode,
+            // A closing date answers the question, so an earlier reminder no longer counts.
+            'openCheckSentAt' => $applicationDeadline === null ? $this->openCheckSentAt : null,
+        ]);
     }
 
     public function publish(DateTimeImmutable $publishedAt): self
@@ -123,59 +122,42 @@ final readonly class JobListing
         }
         $this->ensureHiringOpening();
 
-        return new self(
-            id: $this->id,
-            employerId: $this->employerId,
-            employerName: $this->employerName,
-            title: $this->title,
-            description: $this->description,
-            location: $this->location,
-            employmentType: $this->employmentType,
-            category: $this->category,
-            salary: $this->salary,
-            currency: $this->currency,
-            status: JobListingStatus::Published,
-            publishedAt: $this->publishedAt ?? $publishedAt,
-            createdAt: $this->createdAt,
-            updatedAt: $publishedAt,
-            applicationsCount: $this->applicationsCount,
-            shortlistedCount: $this->shortlistedCount,
-            hiringTarget: $this->hiringTarget,
-            hiredCount: $this->hiredCount,
-            moderationHidden: $this->moderationHidden,
-            applicationDeadline: $this->applicationDeadline,
-            screeningQuestions: $this->screeningQuestions,
-            hasCompanyLogo: $this->hasCompanyLogo,
-            workMode: $this->workMode,
-        );
+        return $this->with([
+            'status' => JobListingStatus::Published,
+            'publishedAt' => $this->publishedAt ?? $publishedAt,
+            'updatedAt' => $publishedAt,
+        ]);
     }
 
     public function close(DateTimeImmutable $closedAt): self
     {
-        return new self(
-            id: $this->id,
-            employerId: $this->employerId,
-            employerName: $this->employerName,
-            title: $this->title,
-            description: $this->description,
-            location: $this->location,
-            employmentType: $this->employmentType,
-            category: $this->category,
-            salary: $this->salary,
-            currency: $this->currency,
-            status: JobListingStatus::Closed,
-            publishedAt: $this->publishedAt,
-            createdAt: $this->createdAt,
-            updatedAt: $closedAt,
-            applicationsCount: $this->applicationsCount,
-            shortlistedCount: $this->shortlistedCount,
-            hiringTarget: $this->hiringTarget,
-            hiredCount: $this->hiredCount,
-            moderationHidden: $this->moderationHidden,
-            applicationDeadline: $this->applicationDeadline,
-            screeningQuestions: $this->screeningQuestions,
-            hasCompanyLogo: $this->hasCompanyLogo,
-            workMode: $this->workMode,
-        );
+        return $this->with(['status' => JobListingStatus::Closed, 'updatedAt' => $closedAt]);
+    }
+
+    public function keepOpen(DateTimeImmutable $answeredAt): self
+    {
+        if ($this->status !== JobListingStatus::Published || $this->applicationDeadline !== null) {
+            throw new DomainException('Only an open job listing without a closing date can be kept open.');
+        }
+
+        return $this->with(['keptOpenAt' => $answeredAt, 'openCheckSentAt' => null, 'updatedAt' => $answeredAt]);
+    }
+
+    /** Null when nothing needs an answer. The listing itself always stays open. */
+    public function openCheck(DateTimeImmutable $now): ?OpenCheckStatus
+    {
+        if ($this->status !== JobListingStatus::Published || $this->applicationDeadline !== null || $this->openCheckSentAt === null) {
+            return null;
+        }
+
+        return $this->openCheckSentAt->modify('+'.self::OPEN_CHECK_ANSWER_DAYS.' days') <= $now
+            ? OpenCheckStatus::Unanswered
+            : OpenCheckStatus::Waiting;
+    }
+
+    /** @param  array<string, mixed>  $changes */
+    private function with(array $changes): self
+    {
+        return new self(...array_merge(get_object_vars($this), $changes));
     }
 }

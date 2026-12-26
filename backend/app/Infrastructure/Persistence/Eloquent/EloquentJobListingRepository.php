@@ -183,6 +183,8 @@ final class EloquentJobListingRepository implements JobListingRepository
                         ->orWhereRaw("lower(category) LIKE lower(?) ESCAPE '!'", [$pattern]);
                 });
             })
+            // Jobs that wait for the employer's answer come first.
+            ->orderByRaw("CASE WHEN status = 'published' AND application_deadline IS NULL AND open_check_sent_at IS NOT NULL THEN 0 ELSE 1 END")
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
             ->paginate(
@@ -313,6 +315,8 @@ final class EloquentJobListingRepository implements JobListingRepository
             'hiring_target' => $jobListing->hiringTarget,
             'application_deadline' => $jobListing->applicationDeadline,
             'screening_questions' => $jobListing->screeningQuestions,
+            'kept_open_at' => $jobListing->keptOpenAt,
+            'open_check_sent_at' => $jobListing->openCheckSentAt,
         ]);
 
         return $this->toEntity($model->refresh()->load('employer:id,name')->loadCount('hiredApplications'));
@@ -352,6 +356,8 @@ final class EloquentJobListingRepository implements JobListingRepository
             applicationDeadline: $model->application_deadline,
             screeningQuestions: $model->screening_questions ?? [],
             hasCompanyLogo: (bool) ($model->has_company_logo ?? false),
+            keptOpenAt: $model->kept_open_at,
+            openCheckSentAt: $model->open_check_sent_at,
         );
     }
 }
