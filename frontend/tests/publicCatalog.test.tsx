@@ -108,3 +108,10 @@ it("retains custom facets and warns about inverted salary bounds",async()=>{
  expect(result).toContain("Arts");
  expect(result).toContain("Minimum salary cannot exceed");
 });
+
+it("says which spelling found the jobs", async () => {
+  vi.mocked(searchPublicJobs.execute).mockResolvedValue({
+    items: [job], pagination: paginate(1), facets: { locations: [], categories: [], employmentTypes: [] }, correctedKeyword: "engineer",
+  });
+  expect(html(await PublicJobs(params("", { keyword: "enginer" })))).toContain("No jobs match “enginer”. Showing results for “engineer”.");
+});

@@ -1,4 +1,4 @@
-import { jobPageNumber, jobResultCount, jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
+import { correctedKeywordNote, jobPageNumber, jobResultCount, jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
 import { readJobSearchLanguageCookie } from "@/infrastructure/localization/readJobSearchLanguageCookie";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -130,6 +130,7 @@ export default async function PublicJobsPage({ searchParams }: PageProps<"/jobs"
 
         <section hidden={invalidSalary} aria-labelledby="public-job-results" className="min-w-0 space-y-4">
           <h2 id="public-job-results" className="text-lg font-bold">{jobResultCount(language, pagination.total)}</h2>
+          {result.correctedKeyword && <p className="text-sm text-slate-700">{correctedKeywordNote(language, filters.keyword ?? "", result.correctedKeyword)}</p>}
           {items.map((job) => <JobListingCard language={language} key={job.id} job={job} href={`/jobs/${job.id}?source=search`} />)}
           {items.length === 0 && (
             <p className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-slate-600">

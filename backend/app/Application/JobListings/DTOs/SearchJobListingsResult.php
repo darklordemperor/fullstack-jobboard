@@ -10,5 +10,6 @@ final readonly class SearchJobListingsResult
     public function __construct(
         public JobListingPage $page,
         public JobListingFacets $facets,
+        public ?string $correctedKeyword = null,
     ) {}
 }

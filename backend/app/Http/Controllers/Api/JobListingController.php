@@ -71,6 +71,7 @@ class JobListingController extends Controller
                 'lastPage' => $result->page->lastPage,
                 'total' => $result->page->total,
             ],
+            'correctedKeyword' => $result->correctedKeyword,
             'facets' => [
                 'locations' => $result->facets->locations,
                 'employmentTypes' => array_map(fn (EmploymentType $type): string => $type->value, $result->facets->employmentTypes),

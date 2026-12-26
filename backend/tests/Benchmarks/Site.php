@@ -49,7 +49,7 @@ function seedSite(): void
     foreach (array_chunk(range(0, LISTINGS - 1), 500) as $numbers) {
         DB::table('job_listings')->insert(array_map(static fn (int $n): array => [
             'employer_id' => $first + $n % EMPLOYERS,
-            'title' => ['Laravel Developer', 'Accountant', 'Product Designer', 'Sales Lead', 'Nurse'][$n % 5]." $n",
+            'title' => ['Laravel Developer', 'Accountant', 'Product Designer', 'พนักงานฝ่ายขาย', 'Nurse'][$n % 5]." $n",
             'description' => $text.$n,
             'location' => ['Bangkok', 'Chiang Mai', 'Nonthaburi', 'Remote'][$n % 4],
             'employment_type' => ['full_time', 'part_time', 'contract', 'remote'][$n % 4],

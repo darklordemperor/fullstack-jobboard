@@ -52,4 +52,6 @@ export interface JobSearchResult {
   items: JobListing[];
   pagination: JobListingPagination;
   facets: JobListingFacets;
+  /** Set when the keyword as typed found nothing and another spelling did. */
+  correctedKeyword?: string;
 }

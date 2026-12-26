@@ -387,6 +387,10 @@ The analytics response excludes passwords, tokens, database internals, and full 
 
 Search query parameters are `keyword`, `location`, `employmentTypes[]`, `salaryCap`, `category`, `sort`, `page`, and `perPage`. `sort` accepts `newest` or `salary_desc`; `perPage` is capped at 50.
 
+#### Keywords with typing mistakes
+
+A keyword is searched in the title, category and employer name. When that finds nothing, the search runs once more with three changes: words that no open job contains are replaced by the closest word that one does, Thai words written together are separated, and the location is searched as well. One mistake is allowed in a word of four to seven letters and two in a longer one. Numbers are never changed. `correctedKeyword` holds the new spelling, so the page can say what it searched for. A search that finds jobs as typed is not changed and costs nothing extra. Saved-search messages use the keyword as typed.
+
 #### Jobs that stay open
 
 An employer is asked about a published listing without a closing date 30 days after it was published or last confirmed. The answers are to keep it open for 30 more days, to set a closing date or to close it. After 14 days without an answer, the employer list marks it as **May be out of date**. It is never closed automatically. The email follows the job deadline preference, which is off by default.
@@ -543,7 +547,19 @@ The sitemap uses `GET /job-listings/sitemap`, which selects visible IDs in one q
 
 ### Time the busiest requests
 
-`bash scripts/measure-latency.sh` from the repository root starts a separate MySQL, Redis and API with 10,000 synthetic jobs, times ten requests with four users for 30 seconds, and removes everything again. It prints the response sizes and P50, P95 and P99. Compare runs only when they were made on the same idle computer. The [Batch P report](../docs/BATCH_P_PERFORMANCE.md) has the latest results.
+`bash scripts/measure-latency.sh` from the repository root starts a separate MySQL, Redis and API with 10,000 synthetic jobs, times fifteen requests with four users for 30 seconds, and removes everything again. It prints the response sizes and P50, P95 and P99. Compare runs only when they were made on the same idle computer. The [Batch P report](../docs/BATCH_P_PERFORMANCE.md) compares the times before and after the faster search. After Batch Q, one run on 26 December 2026 gave:
+
+| Request | P50 ms | P95 ms |
+| --- | ---: | ---: |
+| Job search | 41 | 68 |
+| Job search with a keyword | 81 | 116 |
+| Job search with a typing mistake | 123 | 171 |
+| Job search in Thai without spaces | 79 | 134 |
+| Job search without results | 47 | 68 |
+| Similar jobs | 32 | 43 |
+| Salary information, from the cache | 9 | 12 |
+
+In Batch P the first two took 39 and 77 ms. A typing mistake needs two searches, where it used to find nothing.
 
 ## OpenAPI Contract
 
@@ -857,4 +873,4 @@ Each alert gets one attempt of up to three seconds. If Slack does not accept it,
 
 ## Current Limitations
 
-This backend currently implements authentication, account profile and password updates, admin dashboard analytics, paginated admin user directory search and management (role changes and account suspension), immutable admin audit history, in-app notifications, the job-listing lifecycle, jobseeker saved jobs, candidate application history with keyword search, optional private PDF resumes, controlled withdrawals, employer listing and applicant review with keyword search, interview scheduling with status summaries, and queued lifecycle notifications. Destructive account deletion and external OAuth providers are not implemented yet.
+This backend currently implements authentication, account profile and password updates, admin dashboard analytics, paginated admin user directory search and management (role changes and account suspension), immutable admin audit history, in-app notifications, the job-listing lifecycle, jobseeker saved jobs, candidate application history with keyword search, optional private PDF resumes, controlled withdrawals, employer listing and applicant review with keyword search, interview scheduling with status summaries, and queued lifecycle notifications. Signing in with another service, such as Google, is not implemented yet.

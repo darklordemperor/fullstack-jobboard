@@ -15,6 +15,7 @@ use App\Domain\JobListings\ValueObjects\SalaryRange;
 use App\Models\JobListing as JobListingModel;
 use App\Models\User;
 use App\Support\LikeQuery;
+use App\Support\ThaiText;
 use Closure;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -99,11 +100,12 @@ final class EloquentJobListingRepository implements JobListingRepository
             ->when($criteria->employerId !== null, fn (Builder $query) => $query->where('employer_id', $criteria->employerId))
             ->when($criteria->keyword !== null && $criteria->keyword !== '', function (Builder $query) use ($criteria): void {
                 foreach ($this->keywordTerms($criteria->keyword) as $term) {
-                    $pattern = LikeQuery::pattern($term);
-                    $query->where(function (Builder $query) use ($pattern): void {
+                    $pattern = self::wordsInOrder($term);
+                    $query->where(function (Builder $query) use ($pattern, $criteria): void {
                         $query->whereRaw("lower(title) LIKE lower(?) ESCAPE '!'", [$pattern])
                             ->orWhereRaw("lower(category) LIKE lower(?) ESCAPE '!'", [$pattern])
-                            ->orWhereIn('employer_id', User::query()->select('id')->whereRaw("lower(name) LIKE lower(?) ESCAPE '!'", [$pattern]));
+                            ->orWhereIn('employer_id', User::query()->select('id')->whereRaw("lower(name) LIKE lower(?) ESCAPE '!'", [$pattern]))
+                            ->when($criteria->keywordMayBeLocation, fn (Builder $query) => $query->orWhereRaw("lower(location) LIKE lower(?) ESCAPE '!'", [$pattern]));
                     });
                 }
             })
@@ -166,11 +168,17 @@ final class EloquentJobListingRepository implements JobListingRepository
                     WHEN lower(job_listings.title) LIKE lower(?) ESCAPE '!' THEN 2
                     WHEN {$titleTokens} THEN 3
                     WHEN lower(job_listings.category) LIKE lower(?) ESCAPE '!' THEN 4 ELSE 5 END",
-                [$term, $term.'%', $contains, ...array_map(LikeQuery::pattern(...), $terms), $contains],
+                [$term, $term.'%', $contains, ...array_map(self::wordsInOrder(...), $terms), $contains],
             );
         }
 
         $query->orderByDesc('job_listings.published_at')->orderByDesc('job_listings.id');
+    }
+
+    /** Thai has no spaces between words, so "พนักงานขาย" also finds "พนักงานฝ่ายขาย". */
+    private static function wordsInOrder(string $term): string
+    {
+        return '%'.implode('%', array_map(LikeQuery::escape(...), ThaiText::words($term))).'%';
     }
 
     /** @return list<string> */

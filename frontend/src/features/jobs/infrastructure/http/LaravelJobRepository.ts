@@ -63,6 +63,7 @@ export class LaravelJobRepository implements JobRepository {
     return {
       items: response.data.data.items.map(toPublishedJobListing),
       pagination: { ...response.data.data.pagination },
+      ...(response.data.data.correctedKeyword && { correctedKeyword: response.data.data.correctedKeyword }),
       facets: {
         locations: [...response.data.data.facets.locations],
         employmentTypes: [...response.data.data.facets.employmentTypes],

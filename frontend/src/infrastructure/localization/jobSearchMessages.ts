@@ -33,6 +33,12 @@ export function jobResultCount(language: JobSearchLanguage, count: number, saved
   return `${formatted} ${saved ? "saved" : "matching"} ${noun}`;
 }
 
+export function correctedKeywordNote(language: JobSearchLanguage, typed: string, corrected: string): string {
+  return language === "th"
+    ? `ไม่พบงานสำหรับ “${typed}” จึงแสดงผลของ “${corrected}”`
+    : `No jobs match “${typed}”. Showing results for “${corrected}”.`;
+}
+
 export function jobPageNumber(language: JobSearchLanguage, page: number, lastPage: number): string {
   return language === "th" ? `หน้า ${page} จาก ${lastPage}` : `Page ${page} of ${lastPage}`;
 }

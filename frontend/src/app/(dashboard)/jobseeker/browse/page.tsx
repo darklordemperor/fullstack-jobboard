@@ -1,7 +1,7 @@
 "use client";
 
 import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
-import { jobResultCount, jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
+import { correctedKeywordNote, jobResultCount, jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
 import { useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -303,6 +303,7 @@ function BrowseJobs({ initial, showSaveForm }: { initial: JobSearchFilters; show
             {showSavedOnly && <SavedJobsComparison ids={comparedSavedJobs} onRemove={id => setComparedJobs(previous => previous.filter(value => value !== id))} />}
             {!invalidSalary && !isLoading && !error && (
               <div className="space-y-4">
+                {result?.correctedKeyword && <p className="text-sm text-slate-700">{correctedKeywordNote(language, keyword.trim(), result.correctedKeyword)}</p>}
                 {visibleItems.map((job) => {
                   const isBookmarked = savedJobIds.includes(job.id);
                   const isBookmarkPending = pendingJobIds.includes(job.id);

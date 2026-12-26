@@ -1,6 +1,9 @@
 [
   {"name": "Job search", "path": "/api/v1/job-listings"},
   {"name": "Job search with a keyword", "path": "/api/v1/job-listings?keyword=laravel&sort=relevance"},
+  {"name": "Job search with a typing mistake", "path": "/api/v1/job-listings?keyword=larvel%20develper&sort=relevance"},
+  {"name": "Job search in Thai without spaces", "path": "/api/v1/job-listings?keyword=%E0%B8%9E%E0%B8%99%E0%B8%B1%E0%B8%81%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%82%E0%B8%B2%E0%B8%A2&sort=relevance"},
+  {"name": "Job search without results", "path": "/api/v1/job-listings?keyword=zoologist"},
   {"name": "Job page", "path": "/api/v1/job-listings/{job}"},
   {"name": "Similar jobs", "path": "/api/v1/job-listings/{job}/similar"},
   {"name": "Salary information", "path": "/api/v1/salary-insights?category=IT"},

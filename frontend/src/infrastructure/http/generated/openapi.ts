@@ -1533,7 +1533,7 @@ export interface paths {
         };
         /**
          * Search published job listings
-         * @description Shows published listings whose employer account is active.
+         * @description Shows published listings whose employer account is active. A keyword is searched in the title, category and employer name. When it finds nothing, the search is repeated once with typing mistakes corrected, Thai words separated and the location included.
          */
         get: operations["searchJobListings"];
         put?: never;
@@ -4462,6 +4462,11 @@ export interface components {
             data: {
                 items: components["schemas"]["JobListingSummary"][];
                 pagination: components["schemas"]["Pagination"];
+                /**
+                 * @description The spelling that was used, when the keyword as typed found nothing
+                 * @example null
+                 */
+                correctedKeyword: string | null;
                 facets: components["schemas"]["JobListingFacets"];
             };
         };
