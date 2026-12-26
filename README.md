@@ -1,12 +1,54 @@
 # JobBoard Full Stack
 
-Full-stack job board project with a Laravel API backend and a Next.js frontend in one repository.
+JobBoard lets candidates find work and employers manage a hiring round from publication to onboarding. A candidate can see an offer and its deadline while a recruiter keeps private notes and an administrator reviews reported listings.
+
+[Follow Mali’s application](docs/concepts.md) · [Learning guides](#learning-guides) · [Docker setup](#local-docker-setup) · [API](backend/README.md) · [Frontend](frontend/README.md) · [Verification](docs/TASK_LOG.md#documentation-review)
+
+[![From choosing a listing to an interview and a new job](docs/architecture/hiring-journey.png)](docs/architecture/hiring-journey.png)
 
 ## Current work
 
-**Batch L · 10 of 10 tasks completed locally · 17 December 2026** — [Language, themes and responsive layouts](docs/BATCH_L_UI.md).
+This branch holds the work up to [Batch R](docs/NEXT_TASKS.md#batch-r). The learning guides describe the features up to Batch N, and their code excerpts match this branch. See the [backlog](docs/NEXT_TASKS.md#batch-n) for the owner setup still needed for SonarCloud coverage and the [server checklist](docs/SERVER_CHECKLIST.md) for staging prerequisites. [Batch L](docs/BATCH_L_UI.md) and the [database comparison](docs/BATCH_K_DATABASES.md) record earlier measurements.
 
-See the [phase index](docs/NEXT_TASKS.md#batch-l), [task log](docs/TASK_LOG.md#batch-l-progress) and [database comparison](docs/BATCH_K_DATABASES.md). MySQL remains the development default.
+## How hiring works
+
+- **Can I apply twice?** A [unique listing and candidate pair](docs/concepts/submission.md) protects the application even when two requests race.
+- **Who sees a recruiter’s notes?** [Workspace permissions](docs/concepts/workspace.md) and the separation between [notes](docs/concepts/notes.md) and [messages](docs/concepts/messages.md) matter.
+- **Who gets the last place?** [Offer acceptance](docs/concepts/hiring.md) checks capacity under a lock before creating tasks.
+
+[![Development request paths from Next.js through Laravel to storage, mail and file scanning](docs/architecture/system-overview.svg)](docs/architecture/system-overview.svg)
+
+The [Next.js 16 frontend](frontend/README.md#clean-architecture-flow) uses React 19 and TypeScript. A feature connects its screens to use cases and HTTP adapters. The [Laravel 13 backend](backend/docs/ARCHITECTURE.md) runs on PHP 8.4 as one application with five business modules. The [OpenAPI 3.1 contract](backend/resources/openapi.json) describes 229 operations on 180 paths. The [database diagram](docs/architecture/database-erd.svg) and [acceptance sequence](docs/architecture/offer-decision.svg) show how those boundaries affect a hire.
+
+## Learning guides
+
+[Read the business walkthrough](docs/concepts.md) for the decisions in order. These 84 guides include exact source links, diagrams and focused checks.
+
+| Area | Guides |
+| --- | --- |
+| Access and architecture | [Registration](docs/concepts/registration.md) · [Email verification](docs/concepts/verification.md) · [Session cookies and CSRF](docs/concepts/session.md) · [Two-factor sign-in](docs/concepts/two-factor.md) · [Password recovery](docs/concepts/recovery.md) · [Login request limits](docs/concepts/request-limits.md) · [Sign-in form feedback](docs/concepts/form-errors.md) · [Frontend dependencies](docs/concepts/frontend-composition.md) · [Backend dependency direction](docs/concepts/clean-architecture.md) · [Backend dependency injection](docs/concepts/injection.md) · [Recruiting workspace permissions](docs/concepts/workspace.md) |
+| Discovery and presentation | [Dashboard access](docs/concepts/route-guards.md) · [Accessible loading states](docs/concepts/loading.md) · [Language and dates](docs/concepts/localization.md) · [Theme persistence](docs/concepts/appearance.md) · [Company profiles](docs/concepts/company-profiles.md) · [Reusable listing templates](docs/concepts/listing-templates.md) · [Listing visibility](docs/concepts/publication.md) · [Application deadline days](docs/concepts/deadlines.md) · [New recruiting rounds](docs/concepts/recruiting-rounds.md) · [Filtered search and pages](docs/concepts/search.md) · [Search timing and stale responses](docs/concepts/search-timing.md) · [Server-rendered job pages](docs/concepts/public-rendering.md) · [Public job links](docs/concepts/sitemap.md) · [Personalized suggestions](docs/concepts/recommendations.md) · [Saved jobs](docs/concepts/bookmarks.md) · [Saved search digests](docs/concepts/digests.md) · [Weekly goals](docs/concepts/weekly-goals.md) |
+| Applications and private data | [Career profile snapshots](docs/concepts/career-profile.md) · [Draft autosave](docs/concepts/drafts.md) · [Review and screening questions](docs/concepts/screening.md) · [Submitting once](docs/concepts/submission.md) · [Resume ownership and cleanup](docs/concepts/resume-storage.md) · [PDF quarantine](docs/concepts/file-scanning.md) · [Application timeline](docs/concepts/timeline.md) · [Personal data export](docs/concepts/data-export.md) · [Candidate account closure](docs/concepts/closure.md) · [Future recruiting consent](docs/concepts/talent-consent.md) |
+| Recruiting decisions | [Application stages](docs/concepts/stages.md) · [Withdrawing an application](docs/concepts/withdrawal.md) · [Duplicate recruiter notes](docs/concepts/notes.md) · [Conversation read position](docs/concepts/messages.md) · [Recruiter filter presets](docs/concepts/filter-presets.md) · [Private recruiter tasks](docs/concepts/follow-ups.md) · [Workload redistribution](docs/concepts/workload.md) · [Scheduled reassignment](docs/concepts/scheduled-plans.md) · [Recruiting deadlines](docs/concepts/stage-reminders.md) · [Interview scheduling](docs/concepts/interviews.md) · [Interview reservations](docs/concepts/slot-booking.md) · [Reschedule proposals](docs/concepts/rescheduling.md) · [Calendar invitations](docs/concepts/calendar.md) · [Interview scorecards](docs/concepts/scorecards.md) · [Internal offer approval](docs/concepts/offer-review.md) · [Offer deadlines](docs/concepts/offer-expiry.md) · [Offer extensions](docs/concepts/extensions.md) · [Offer acceptance and capacity](docs/concepts/hiring.md) · [Onboarding checklists](docs/concepts/onboarding.md) · [Hiring conversion cohorts](docs/concepts/hiring-funnel.md) · [Hiring time reports](docs/concepts/stage-reports.md) |
+| Administration and data | [Account changes and audit history](docs/concepts/audit.md) · [Moderation appeals](docs/concepts/appeals.md) · [Bounded list queries](docs/concepts/eager-loading.md) · [Invitation pagination](docs/concepts/invitation-cursors.md) · [Invitation totals in Redis](docs/concepts/invitation-cache.md) · [Concurrent cache misses](docs/concepts/cache-rebuild.md) · [Evolving offer storage](docs/concepts/schema-history.md) |
+| Delivery and operations | [Queued notifications](docs/concepts/queue.md) · [Mail delivery receipts](docs/concepts/mail-receipts.md) · [Quiet hours](docs/concepts/quiet-hours.md) · [Notification history](docs/concepts/notification-history.md) · [Scheduled work and retention](docs/concepts/scheduler.md) · [Server and database diagnostics](docs/concepts/monitoring.md) · [Optional Slack alerts](docs/concepts/alerts.md) · [HTTP routing and Docker DNS](docs/concepts/networking.md) · [Nginx and PHP](docs/concepts/web-entry.md) |
+| Verification and releases | [OpenAPI compatibility](docs/concepts/contracts.md) · [Database test isolation](docs/concepts/isolated-tests.md) · [Testing simultaneous acceptances](docs/concepts/concurrent-hiring.md) · [Browser test boundaries](docs/concepts/browser-tests.md) · [Automated accessibility checks](docs/concepts/accessibility.md) · [Coverage and dependency checks](docs/concepts/quality-gates.md) · [CI and staging gates](docs/concepts/pipeline.md) · [Staging rollback](docs/concepts/rollback.md) · [Restoring private documents](docs/concepts/restore.md) |
+
+## Configuration and support
+
+Use Docker Compose v2 with profile support and a running Docker engine. For host development use Composer with PHP 8.4 and Node 24 with npm. See [local setup](#local-docker-setup) before starting services. The [isolated demo](backend/README.md#bilingual-local-demo) uses a separate SQLite volume.
+
+| Setting | Local behavior and overrides |
+| --- | --- |
+| `NEXT_INTERNAL_API_URL`, `NEXT_PUBLIC_API_URL` | Next checks them in that order, then falls back to `http://localhost:8000`. Compose supplies the internal Laravel address. |
+| `APP_KEY`, `DB_USERNAME`, `DB_PASSWORD` | Keep values private. The API, scheduler and worker need consistent settings. Preserve the existing key when restoring encrypted data. |
+| `DB_CONNECTION`, `SESSION_DRIVER` | [Backend example](backend/.env.example) selects MySQL and database sessions. The test suite forces SQLite in memory. |
+| `SESSION_LIFETIME`, `SESSION_SAME_SITE`, `SESSION_SECURE_COOKIE` | Local example uses 120 minutes, lax and HTTP development cookies. Review HTTPS settings separately for staging. |
+| `CACHE_STORE`, `QUEUE_CONNECTION` | Local example uses Redis for both. Browser tests use array cache and synchronous queues. `INVITATION_STATISTICS` is opt-in. |
+| `PRIVATE_FILE_SCAN_RESUMES` | Enabled by default outside testing. [Scanner configuration](backend/config/private-files.php) targets ClamAV on port 3310. |
+| `MONITORING_STACK` | Optional channel override. See [monitoring](backend/README.md#production-monitoring) for alert delivery and log sensitivity. |
+
+When a login loops, check the [cookie route](docs/concepts/session.md) and origin first. For late mail or scans use `docker compose ps` and the [symptom table](docs/concepts.md#6-an-administrator-investigates). For recovery, pair the [database and private files](backend/README.md#back-up-and-restore-applications-and-resumes). The drill checks a sample download and access control. It establishes no production recovery-time guarantee.
 
 ## Current capabilities
 
@@ -25,9 +67,7 @@ Public job pages include canonical links and share metadata, and a **Share this 
 
 ## Verification progress
 
-Batch I has passed focused checks through `f5a1f52`. The I04 run passed 39 Pest tests and 15 Vitest tests. Reminder tests used simulated notifications. External email delivery and the full Batch I release checks remain unverified.
-
-The [Batch I release report](docs/BATCH_I_RELEASE.md) records test coverage, the SonarQube gate, browser results and performance measurements. Hosted CI and staging remain unverified.
+See the [24 December review](docs/TASK_LOG.md#documentation-review) for current local results and limitations. The [Batch I release report](docs/BATCH_I_RELEASE.md) covers a prior revision.
 
 ### Historical baseline · 9 December 2026
 
@@ -132,6 +172,10 @@ fullstack-jobboard/
 │   ├── next.config.ts
 │   ├── package.json
 │   └── README.md
+├── docs/
+│   ├── concepts.md
+│   ├── concepts/
+│   └── architecture/
 ├── scripts/
 │   └── test-e2e.sh
 ├── docker-compose.yml
@@ -140,36 +184,24 @@ fullstack-jobboard/
 └── README.md
 ```
 
+The application form crosses both stacks. The arrows show the runtime calls for a submission. The backend service provider supplies the repository implementation.
+
 ```mermaid
-flowchart LR
-    subgraph Repo["JobBoard Full Stack Repository"]
-        subgraph Frontend["frontend/ - Next.js"]
-            Pages["App Router Pages"]
-            AuthUi["Login and Register UI"]
-            ApiClient["Axios API Client"]
-        end
-
-        subgraph Backend["backend/ - Laravel API"]
-            Routes["API Routes /api/v1"]
-            Sanctum["Sanctum Session Auth"]
-            Controllers["API Controllers"]
-            UseCases["Application Use Cases"]
-            Database["Eloquent Repositories, Migrations, Models"]
-        end
-
-        Compose["docker-compose.yml"]
+flowchart TD
+    subgraph Frontend["Next.js · application feature"]
+        Form["JobApplicationForm"] --> Submit["SubmitJobApplication · TypeScript"]
+        Submit --> Adapter["LaravelJobApplicationRepository"]
+        Adapter --> Client["Axios and Next.js rewrite"]
     end
-
-    Browser["Browser http://localhost:3000"] --> Pages
-    Pages --> ApiClient
-    ApiClient -->|"credentials + CSRF"| Routes
-    Routes --> Sanctum
-    Routes --> Controllers
-    Controllers --> UseCases
-    UseCases --> Database
-    Compose --> Frontend
-    Compose --> Backend
-    Compose --> Services["MySQL, Redis, Mailpit, Queue worker, Scheduler"]
+    Client -->|"POST with session and CSRF"| Route
+    subgraph Backend["Laravel · JobApplications"]
+        Route["Sanctum and email verification"] --> Controller["JobApplicationController"]
+        Controller --> Action["SubmitJobApplication · PHP"]
+        Action --> Repo["JobApplicationRepository"]
+        Repo --> Storage["EloquentJobApplicationRepository"]
+    end
+    Storage --> DB[("MySQL")]
+    Action -->|"After the write"| Notice["Employer notification"]
 ```
 
 ## Local Docker Setup
@@ -196,7 +228,7 @@ Services:
 | Frontend | `http://localhost:3000` |
 | Laravel API | `http://localhost:8000` |
 | Queue worker | Background process; no host port |
-| Scheduler | Background process for daily saved-search digests |
+| Scheduler | Runs digests, reminders, scans, reassignment and maintenance |
 | MySQL | `localhost:3306` |
 | Redis | `localhost:6379` |
 | Mailpit UI | `http://localhost:8025` |
@@ -247,7 +279,7 @@ Run backend tests without exposing the development MySQL database to `RefreshDat
 docker compose --profile test run --rm backend-test
 ```
 
-The frontend container talks to the backend through Docker as `http://laravel-api:80`. Browser requests use the public API at `http://localhost:8000`.
+The frontend container talks to the backend through Docker as `http://laravel-api:80`. Browser calls use relative paths on the Next.js origin. Direct API clients can use `http://localhost:8000`.
 
 Run the Playwright suite against the isolated E2E stack:
 
@@ -289,7 +321,9 @@ Dispatch CI from the default branch with `release_staging` enabled. The workflow
 
 To rehearse switching releases, stop the frontend, API, worker, and scheduler, point `REHEARSAL_SOURCE_ROOT` at an extracted release checkout with its backend dependencies installed, and rebuild and start those services under the same Compose project. This preserves the rehearsal database and private file volume. Verify the public catalog and hiring workflow after switching, and switch back before applying migrations from the newer checkout. [Database and private file recovery](backend/README.md#back-up-and-restore-applications-and-resumes) uses a separate destination project.
 
-Run the MySQL 8.4 concurrency suite with the same Compose configuration as CI. It uses a dedicated project and volume.
+### MySQL concurrency checks
+
+Run the MySQL 8.4 suite with the same Compose configuration as CI. Use a fresh project name throughout if the example name already exists. The final command deletes that project’s volumes. See [the last opening test](docs/concepts/concurrent-hiring.md).
 
 ```bash
 docker compose -p jobboard-mysql-concurrency -f docker-compose.yml -f docker-compose.mysql-test.yml --profile test run --rm --build --no-deps backend-test composer install --no-interaction --prefer-dist --no-progress
@@ -301,7 +335,7 @@ Two PHP processes use the Laravel API routes simultaneously. MySQL confirms both
 
 ## Continuous Integration
 
-`.github/workflows/ci.yml` defines five jobs:
+The [CI workflow](.github/workflows/ci.yml) defines 12 jobs, including conditional coverage and staging jobs. The main checks include
 
 - workflow validation with actionlint;
 - Laravel formatting, clean-architecture boundaries, and the complete Pest suite;
@@ -309,6 +343,8 @@ Two PHP processes use the Laravel API routes simultaneously. MySQL confirms both
 - a separate MySQL 8.4 job for concurrent writes in the hiring flow.
 - a PostgreSQL job that rolls every migration back and forward, then runs the backend suite.
 - the isolated Docker/Playwright suite after its prerequisite jobs pass.
+
+Staging rehearsal, recovery and release practice gate the [manual staging path](docs/concepts/pipeline.md). [Dependabot](.github/dependabot.yml) schedules dependency updates separately.
 
 Failed browser runs retain their Playwright report, trace, screenshot, and video artifacts for seven days. The same commands can be exercised locally with the backend test profile, the frontend npm scripts, and `bash scripts/test-e2e.sh`.
 
@@ -332,11 +368,11 @@ From a clean checkout, set `SONAR_HOST_URL` to a SonarQube URL reachable from Do
 
 The command generates fresh PHP Clover and frontend LCOV reports for the same Git revision, imports them, and waits for the configured quality gate. It records the revision, coverage reports, and scan log under `output/sonar/`. The database used for PHP coverage is isolated in memory.
 
-The draft PR also receives a SonarQube Cloud check. Check its results on the PR, since it compares the PR with its target branch. The cloud scan excludes the generated OpenAPI TypeScript file. The frontend CI job still regenerates the file and checks it for drift.
+When enabled, the PR can also receive a SonarQube Cloud check. Check its results on the PR, since it compares the PR with its target branch. The cloud scan excludes the generated OpenAPI TypeScript file. The frontend CI job still regenerates the file and checks it for drift.
 
 ### Test coverage in SonarCloud
 
-SonarCloud's automatic analysis cannot read coverage, so it shows 0%. A CI job can send it instead. It stays off until the repository owner does these steps:
+The repository supplies coverage through an optional CI job. It stays off until the repository owner does these steps:
 
 1. In SonarCloud, open **My Account → Security** and create a token.
 2. In GitHub, open **Settings → Secrets and variables → Actions** and save the token as the secret `SONAR_TOKEN`.
@@ -353,7 +389,6 @@ composer install
 cp .env.example .env
 php artisan key:generate
 php artisan migrate --no-interaction
-php artisan test --compact
 ```
 
 API routes are prefixed with:
@@ -362,7 +397,7 @@ API routes are prefixed with:
 /api/v1
 ```
 
-See `backend/README.md` for the backend API details.
+See the [backend API guide](backend/README.md). Run tests from the repository root with `docker compose --profile test run --rm backend-test`.
 
 The backend uses strict inward dependencies for authentication, job listings, applications, interviews, admin analytics, and immutable admin audit history: HTTP controllers call application use cases, use cases depend on contracts and domain entities, and Laravel/Eloquent, transaction, private-file, and queued-notification implementations are injected by the service container.
 
@@ -376,6 +411,6 @@ npm install
 npm run dev
 ```
 
-See `frontend/README.md` for frontend-specific notes.
+See the [frontend guide](frontend/README.md).
 
 The frontend mirrors that structure per feature with `domain`, `application`, `infrastructure`, `composition`, and `presentation` layers. Authentication, public job browsing, employer job management, candidate application history/withdrawal, applicant review, interview scheduling, admin analytics/user management/audit history, and in-app notifications all use generated-contract-aware Laravel adapters.

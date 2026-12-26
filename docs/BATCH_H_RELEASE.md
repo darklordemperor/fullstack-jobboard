@@ -80,7 +80,7 @@ The pool plan switched from scanning users to the pool page index. Invitation co
 - [backend/tests/Feature/PlanningPreferencesTest.php](../backend/tests/Feature/PlanningPreferencesTest.php)
 - [backend/tests/Feature/RecruitingBacklogApiTest.php](../backend/tests/Feature/RecruitingBacklogApiTest.php)
 - [backend/tests/Feature/RubricLibraryTest.php](../backend/tests/Feature/RubricLibraryTest.php)
-- [backend/tests/Feature/ScannerTransportTest.php](../backend/tests/Feature/ScannerTransportTest.php)
+- [backend/tests/Unit/ScannerTransportTest.php](../backend/tests/Unit/ScannerTransportTest.php)
 - [backend/tests/Feature/SlaTrendsTest.php](../backend/tests/Feature/SlaTrendsTest.php)
 - [backend/tests/Feature/TalentConsentTest.php](../backend/tests/Feature/TalentConsentTest.php)
 - [docs/BATCH_H_RELEASE.md](../docs/BATCH_H_RELEASE.md)

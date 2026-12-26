@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 799" width="1000" height="799" role="img" aria-labelledby="title desc">
+<title id="title">Accepting the final opening</title><desc id="desc">Follow a new acceptance from top to bottom. Rows 2–4 run inside the database transaction.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#13776e"/></marker></defs>
+<rect width="100%" height="100%" rx="22" fill="#faf7ef"/>
+<g font-family="Segoe UI, Arial, sans-serif" fill="#102e43">
+<text x="38" y="40" font-size="16" letter-spacing="3" font-weight="700" fill="#08675f">JOBBOARD    /    03   ·   DECISION FLOW</text>
+<text x="36" y="86" font-size="35" font-weight="700">Accepting the final opening</text>
+<text x="38" y="119" font-size="19">Follow a new acceptance from top to bottom. Rows 2–4 run inside the database transaction.</text>
+<g transform="translate(0 145)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">01   Candidate</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">Confirm the current offer</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">PATCH</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">JobOfferController</text>
+<text x="635" y="71" font-size="17">Validate decision and identity</text></g>
+<g transform="translate(0 263)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">02   Transaction</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">Lock application then listing</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">check</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">RespondToJobOffer</text>
+<text x="635" y="71" font-size="17">Ownership, pending offer, capacity</text></g>
+<g transform="translate(0 381)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">03   Accepted decision</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">Save the hired application</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">initialize</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">Onboarding checklist</text>
+<text x="635" y="71" font-size="17">Copy tasks and compute local dates</text></g>
+<g transform="translate(0 499)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">04   Final opening</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">Close listing, cancel active slots</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">commit</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">MySQL</text>
+<text x="635" y="71" font-size="17">Application and checklist saved</text></g>
+<g transform="translate(0 617)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">05   After transaction</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">Employer notification requested</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">queue</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">Delivery channels</text>
+<text x="635" y="71" font-size="17">Subject to recipient preferences</text></g>
+<text x="38" y="770" font-size="18" font-weight="600">A stale or expired offer can fail before any hire is saved. An identical decision returns early.</text></g></svg>

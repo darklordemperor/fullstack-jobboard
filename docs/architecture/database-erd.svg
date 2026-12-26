@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 917" width="1000" height="917" role="img" aria-labelledby="title desc">
+<title id="title">One application connects both sides</title><desc id="desc">Read each row from parent to child. A parent may have zero or many related rows.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#13776e"/></marker></defs>
+<rect width="100%" height="100%" rx="22" fill="#faf7ef"/>
+<g font-family="Segoe UI, Arial, sans-serif" fill="#102e43">
+<text x="38" y="40" font-size="16" letter-spacing="3" font-weight="700" fill="#08675f">JOBBOARD    /    02   ·   DATA MODEL</text>
+<text x="36" y="86" font-size="35" font-weight="700">One application connects both sides</text>
+<text x="38" y="119" font-size="19">Read each row from parent to child. A parent may have zero or many related rows.</text>
+<g transform="translate(0 145)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">users</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">Employer account · id</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">owns 0..many</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">job_listings</text>
+<text x="635" y="71" font-size="17">employer_id</text></g>
+<g transform="translate(0 263)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">users</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">Candidate account · id</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">submits 0..many</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">job_applications</text>
+<text x="635" y="71" font-size="17">applicant_id</text></g>
+<g transform="translate(0 381)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">job_listings</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">One hiring round · id</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">receives 0..many</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">job_applications</text>
+<text x="635" y="71" font-size="17">job_listing_id</text></g>
+<g transform="translate(0 499)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">job_applications</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">Application · id</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">schedules 0..many</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">interviews</text>
+<text x="635" y="71" font-size="17">job_application_id</text></g>
+<g transform="translate(0 617)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">job_applications</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">Application · id</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">records 0..many</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">job_offers</text>
+<text x="635" y="71" font-size="17">job_application_id · unique offer_key</text></g>
+<g transform="translate(0 735)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">job_applications</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">Application · id</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">tracks 0..many</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">onboarding_tasks</text>
+<text x="635" y="71" font-size="17">job_application_id · offer_key</text></g>
+<text x="38" y="888" font-size="18" font-weight="600">Unique pair on job_applications (job_listing_id, applicant_id) prevents repeat submissions.</text></g></svg>

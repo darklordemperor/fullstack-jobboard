@@ -26,6 +26,37 @@ Use this log for work in progress and completed tasks. [Next tasks](NEXT_TASKS.m
 
 **Batch M · Merged in pull request 1 · 23 December 2026** — See the [backlog](NEXT_TASKS.md#batch-m).
 
+## Documentation review
+
+### 2026-12-24 · DOC01 · JobBoard learning guide
+
+**Status** — Completed locally. Production dependency audit finding remains open.
+
+**Goal** — Follow a candidate from search to onboarding and show where each decision is made.
+
+**Changes** — Reviewed the 43 reference groups against this checkout. Added 84 guides in seven groups, with a fictional hiring walkthrough, a linked illustration and three SVG diagrams. Updated current runtimes, request routing, CI conditions and closure behavior. Preserved dated benchmarks and repaired five historical links. The reference inventory is a discovery checklist. Wallet accounting, Kafka, Debezium, Angular, Spring and a Prometheus stack have no matching implementation here.
+
+**Files** — [README](../README.md), [walkthrough](concepts.md), [guide directory](concepts), [images](architecture), [API guide](../backend/README.md), [frontend guide](../frontend/README.md), [Batch H links](BATCH_H_RELEASE.md) and this log. Documentation and images only.
+
+**Verification** — Local checks on Windows with Docker Desktop and Node 24.18.0. CI pins Node 24.24.0. Counts from separate suites overlap.
+
+| Check | Result and scope |
+| --- | --- |
+| Documentation | Checked 2,145 local references in 103 Markdown files, excluding bundled skill manuals. Both indexes and the reciprocal chain cover all 84 guides. Compared 168 excerpts with source and rendered 86 Mermaid blocks in Edge. Parsed and visually reviewed three SVGs and inspected the generated PNG. |
+| Browser | `bash scripts/test-e2e.sh` passed 76 checks in 21.1 minutes on isolated SQLite and Mailpit. Chromium passed 68, Firefox and WebKit passed four selected cases each. One staging-only test skipped. Chromium included visual comparisons and automated accessibility scans. |
+| SQLite | `docker compose --profile test run --rm backend-test` passed 313 Pest tests with 5,872 assertions. One opt-in recommendation benchmark skipped. Includes OpenAPI and architecture rules. A focused AccountSecurityApiTest rerun passed six tests. |
+| MySQL 8.4 | The dedicated concurrency overlay passed 15 tests and 329 assertions, including competing acceptances and single-use recovery codes. |
+| PostgreSQL 16 | The isolated database check migrated, reset and reapplied migrations. 310 tests passed with 5,833 assertions. Four skips cover the opt-in benchmark, SQLite demo and two SQLite schema replay cases. |
+| Frontend | `npm run test:coverage` passed 1,007 tests in 79 files. Lines 94.40%, branches 89.95%. ESLint, typecheck and production build passed. OpenAPI types generated separately matched the tracked file after line-ending normalization. |
+| Configuration | Pint passed 628 files. Actionlint 1.7.12 and eight release-report fixture cases passed. Compose validated development, test, E2E, demo and database overlays. |
+| Dependency audit | `npm audit --omit=dev --audit-level=low` failed on one moderate Axios advisory [GHSA-26pv-57r2-4g6r](https://github.com/advisories/GHSA-26pv-57r2-4g6r). The inclusive audit passed its high threshold with the same finding. No dependency changes. |
+
+**Follow-up** — Review the Axios advisory and test a compatible upgrade separately. The local checks do not establish deployed behavior, hosted CI or Sonar results, live Slack or external SMTP delivery, production recovery or fresh performance measurements. The scanner and alert tests use controlled fixtures.
+
+**Git** — Reviewed `jobboard/batch-n` at `7ad8aa1`. Commit `476df00`.
+
+**Update 26 December 2026** — Merged into `jobboard/batch-q`. 40 of 164 multi-line code excerpts had moved or changed since Batch N and were corrected. The guides do not cover the features of Batches O to R yet.
+
 ## Batch L progress
 
 **Batch L · 10 of 10 tasks completed locally · 17 December 2026** — [Language, themes and responsive layouts](BATCH_L_UI.md).
@@ -135,7 +166,7 @@ Completed locally on `jobboard/indexed-backlog` from `61d6300` through `57b1258`
 - [`backend/resources/openapi.json`](<../backend/resources/openapi.json>)
 - [`frontend/src/app/(dashboard)/jobseeker/browse/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/browse/page.tsx>)
 - [`frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx>)
-- [`frontend/src/app/jobs/page.tsx`](<../frontend/src/app/jobs/page.tsx>)
+- [`frontend/src/app/jobs/(search)/page.tsx`](<../frontend/src/app/jobs/(search)/page.tsx>)
 - [`frontend/src/features/jobs/application/use-cases/SearchJobs.ts`](<../frontend/src/features/jobs/application/use-cases/SearchJobs.ts>)
 - [`frontend/src/features/jobs/domain/entities/JobListing.ts`](<../frontend/src/features/jobs/domain/entities/JobListing.ts>)
 - [`frontend/src/features/jobs/infrastructure/http/LaravelJobRepository.ts`](<../frontend/src/features/jobs/infrastructure/http/LaravelJobRepository.ts>)
@@ -315,7 +346,7 @@ Completed locally on `jobboard/indexed-backlog` from `61d6300` through `57b1258`
 - [`frontend/src/app/(dashboard)/employer/jobs/[id]/edit/page.tsx`](<../frontend/src/app/(dashboard)/employer/jobs/[id]/edit/page.tsx>)
 - [`frontend/src/app/(dashboard)/jobseeker/browse/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/browse/page.tsx>)
 - [`frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx>)
-- [`frontend/src/app/jobs/page.tsx`](<../frontend/src/app/jobs/page.tsx>)
+- [`frontend/src/app/jobs/(search)/page.tsx`](<../frontend/src/app/jobs/(search)/page.tsx>)
 - [`frontend/src/features/employer/application/dto/EmployerJobInput.ts`](<../frontend/src/features/employer/application/dto/EmployerJobInput.ts>)
 - [`frontend/src/features/employer/domain/entities/EmployerJobListing.ts`](<../frontend/src/features/employer/domain/entities/EmployerJobListing.ts>)
 - [`frontend/src/features/employer/infrastructure/http/LaravelEmployerJobRepository.ts`](<../frontend/src/features/employer/infrastructure/http/LaravelEmployerJobRepository.ts>)
@@ -388,7 +419,7 @@ Completed locally from `57b1258` through `31c9191`. The batch changed 60 files. 
 - [`backend/tests/Feature/NextBoardTest.php`](<../backend/tests/Feature/NextBoardTest.php>)
 - [`frontend/src/app/(dashboard)/jobseeker/browse/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/browse/page.tsx>)
 - [`frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx`](<../frontend/src/app/(dashboard)/jobseeker/saved-searches/page.tsx>)
-- [`frontend/src/app/jobs/page.tsx`](<../frontend/src/app/jobs/page.tsx>)
+- [`frontend/src/app/jobs/(search)/page.tsx`](<../frontend/src/app/jobs/(search)/page.tsx>)
 - [`frontend/src/infrastructure/http/generated/openapi.ts`](<../frontend/src/infrastructure/http/generated/openapi.ts>)
 - [`frontend/src/infrastructure/localization/jobSearchMessages.ts`](<../frontend/src/infrastructure/localization/jobSearchMessages.ts>)
 
@@ -1977,7 +2008,7 @@ Batch G baseline is fbf5280.
 
 **Changes** — Aligned 13 PHP files with Pint and added scanner transport, pool withdrawal, reporting, settings, notification and recruiter journey tests. Corrected SLA button types. Raised local coverage requirements and supported a trusted dependency archive and private scanner network.
 
-**Files** — [Complete file manifest](BATCH_H_RELEASE.md#changed-files), [test-release-report.ps1](../scripts/test-release-report.ps1), [TalentConsentTest.php](../backend/tests/Feature/TalentConsentTest.php), [SlaAnalytics.tsx](../frontend/src/features/employer/presentation/SlaAnalytics.tsx), [accountJourneys.test.tsx](../frontend/tests/accountJourneys.test.tsx), [dashboardJourneys.test.tsx](../frontend/tests/dashboardJourneys.test.tsx), [moderationJourneys.test.tsx](../frontend/tests/moderationJourneys.test.tsx), [notificationCenter.test.tsx](../frontend/tests/notificationCenter.test.tsx), [pipelineJourneys.test.tsx](../frontend/tests/pipelineJourneys.test.tsx), [release-report.ps1](../scripts/release-report.ps1), [sonar-quality.ps1](../scripts/sonar-quality.ps1), [verify-release.ps1](../scripts/verify-release.ps1), [ScannerTransportTest.php](../backend/tests/Feature/ScannerTransportTest.php), [releaseJourneys.test.tsx](../frontend/tests/releaseJourneys.test.tsx)
+**Files** — [Complete file manifest](BATCH_H_RELEASE.md#changed-files), [test-release-report.ps1](../scripts/test-release-report.ps1), [TalentConsentTest.php](../backend/tests/Feature/TalentConsentTest.php), [SlaAnalytics.tsx](../frontend/src/features/employer/presentation/SlaAnalytics.tsx), [accountJourneys.test.tsx](../frontend/tests/accountJourneys.test.tsx), [dashboardJourneys.test.tsx](../frontend/tests/dashboardJourneys.test.tsx), [moderationJourneys.test.tsx](../frontend/tests/moderationJourneys.test.tsx), [notificationCenter.test.tsx](../frontend/tests/notificationCenter.test.tsx), [pipelineJourneys.test.tsx](../frontend/tests/pipelineJourneys.test.tsx), [release-report.ps1](../scripts/release-report.ps1), [sonar-quality.ps1](../scripts/sonar-quality.ps1), [verify-release.ps1](../scripts/verify-release.ps1), [ScannerTransportTest.php](../backend/tests/Unit/ScannerTransportTest.php), [releaseJourneys.test.tsx](../frontend/tests/releaseJourneys.test.tsx)
 
 **Verification** — The complete local release workflow passed on `3ee4c57`. See the [Batch H verification report](BATCH_H_RELEASE.md).
 

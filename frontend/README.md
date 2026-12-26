@@ -2,6 +2,8 @@
 
 Next.js frontend for a Job Board application backed by a Laravel 13 REST API. The app uses Laravel Sanctum SPA authentication with cookie-based sessions, not JWT tokens.
 
+[Hiring walkthrough](../docs/concepts.md) · [Frontend dependencies](../docs/concepts/frontend-composition.md) · [Session guards](../docs/concepts/route-guards.md) · [Browser tests](../docs/concepts/browser-tests.md)
+
 ## Language and appearance
 
 The EN or TH button shows the active language. Press it to switch between English and Thai. Signed-in users keep their language preference across sessions. The adjacent monitor, sun or moon opens the theme selector. System follows the device setting. The browser stores the selection for one year in the `board-theme` cookie.
@@ -38,7 +40,7 @@ Default host API URL:
 http://localhost:8000
 ```
 
-Browser requests are sent through Next.js rewrites, so frontend code calls relative URLs such as `/api/v1/auth/login` and `/sanctum/csrf-cookie`. In Docker, Next.js proxies those requests to `http://laravel-api:80`. Outside Docker, it falls back to `http://localhost:8000`.
+Browser requests are sent through Next.js rewrites, so frontend code calls relative URLs such as `/api/v1/auth/login` and `/sanctum/csrf-cookie`. In Docker, Next.js proxies those requests to `http://laravel-api:80`. On the host, [URL resolution](src/infrastructure/http/laravelApiUrl.ts) uses `NEXT_INTERNAL_API_URL`, then `NEXT_PUBLIC_API_URL`, then `http://localhost:8000`.
 
 Required Laravel endpoints:
 
@@ -138,7 +140,7 @@ CI regenerates the file and fails when it differs from the committed output, pre
 Create a local env file from the example:
 
 ```powershell
-copy .env.example .env.local
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
 ```
 
 Current example values:
@@ -202,7 +204,7 @@ The root route redirects to `/jobs`, where visitors can search and share open ro
 - When a keyword finds nothing and another spelling does, the results say which spelling was used.
 - `/login`: Sanctum login form with role-aware post-login redirect.
 - `/register`: validated employer/jobseeker registration using the clean auth flow.
-- `/jobseeker/browse`: live Laravel-backed job browsing with debounced keyword search, filters, sorting, server-backed `Saved only` toggle (`savedOnly=true`), loading/error/empty states, bookmarks, and pagination.
+- `/jobseeker/browse`: live Laravel-backed job browsing with [debounced keyword search](../docs/concepts/search-timing.md), filters, sorting, server-backed `Saved only` toggle (`savedOnly=true`), loading/error/empty states, bookmarks, and pagination.
 - **Save this search** from public Jobs or candidate Browse keeps the filters under a name. The candidate's **Saved searches** page reopens those filters, removes searches, and turns each daily in-app digest on or off.
 - `/jobseeker/browse/[id]`: published job detail, candidate application guard (`Application on file` status banner when already applied), and validated cover-letter/optional PDF resume application flow.
 - Candidates can open **Report this listing** on the job detail page to send a confidential report. Admins open **Listing reports** to review the original listing text, dismiss reports, hide or restore listings, and read the decision history. Employers see **Hidden by moderation** on affected listings.
@@ -425,7 +427,7 @@ Playwright and its Docker image are pinned to `1.66.1`; keep those versions alig
 
 CI fails the production dependency audit on low or higher severity. A separate audit includes build and test dependencies and fails on high or critical findings. Lower-severity development findings appear in the audit output.
 
-Before pushing changes:
+Run these checks from `frontend/` before pushing changes.
 
 ```powershell
 npm run lint
@@ -437,13 +439,13 @@ cd ..
 docker compose config --quiet
 ```
 
-`npm run test:coverage` uses V8 to measure production TypeScript in `src/`. Test files, declaration files, and generated OpenAPI types are excluded. Vitest discovers tests under `src/` and `tests/`. Journey tests use the repository's `backend/resources/openapi.json` to build representative API responses. CI uses Node.js 20.20.2 and fails if line coverage falls below 90% or branch coverage falls below 85%. Vitest defaults to four workers.
+`npm run test:coverage` uses V8 to measure production TypeScript in `src/`. Test files, declaration files, and generated OpenAPI types are excluded. Vitest discovers tests under `src/` and `tests/`. Journey tests use the repository's `backend/resources/openapi.json` to build representative API responses. CI uses Node.js 24.24.0 and fails if line coverage falls below 90% or branch coverage falls below 85%. Vitest defaults to four workers.
 
 `npm run weigh` starts the finished build with a small stand-in API and prints how many compressed kilobytes a first visit to each page downloads. Add `-- --check` to fail when a page passes its limit in `scripts/page-weight-limits.json`, as CI does. Raise a limit only when the extra size is worth it, and say why in the pull request.
 
 Thai texts live in `src/infrastructure/localization/thaiMessages.ts`. Browsers download that file only for Thai pages. English pages must not import it directly.
 
-The coverage run writes `coverage/coverage-summary.json`, `coverage/lcov.info`, and `coverage/lcov-report/index.html`. See the [latest recorded verification](../README.md#verification-progress) for the Vitest, SonarQube, and browser results.
+The coverage run writes `coverage/coverage-summary.json`, `coverage/lcov.info`, and `coverage/lcov-report/index.html`. See the [current local review](../docs/TASK_LOG.md#documentation-review) and [historical SonarQube results](../README.md#verification-progress).
 
 ## AI Disclosure
 
