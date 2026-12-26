@@ -24,6 +24,7 @@ const job = (id) => ({
 const pagination = { currentPage: 1, perPage: 12, lastPage: 1, total: 12 };
 const jobs = Array.from({ length: 12 }, (_, index) => job(index + 1));
 const responses = [
+  [/\/similar/, { items: jobs.slice(0, 4) }],
   [/\/companies\/\d+/, { profile: { id: 1, name: "Company 1", description: "A company.", website: null, logoUrl: null }, jobs, pagination }],
   [/\/job-listings\/\d+/, { ...job(1), description: "Build services.", status: "published", screeningQuestions: [] }],
   [/\/job-listings/, { items: jobs, pagination, facets: { locations: ["Bangkok"], employmentTypes: ["full_time"], categories: ["IT"] } }],

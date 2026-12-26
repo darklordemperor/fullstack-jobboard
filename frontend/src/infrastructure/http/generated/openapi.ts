@@ -1578,6 +1578,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/job-listings/{jobListing}/similar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List up to four open jobs of the same category
+         * @description The same location counts most, then a salary range that overlaps, then the publication date.
+         */
+        get: operations["listSimilarJobListings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/companies/{company}/logo": {
         parameters: {
             query?: never;
@@ -3892,6 +3912,11 @@ export interface components {
         };
         EmployerCompanyProfileEnvelope: components["schemas"]["SuccessEnvelope"] & {
             data: components["schemas"]["CompanyProfile"] | null;
+        };
+        SimilarJobsEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                items: components["schemas"]["JobListingSummary"][];
+            };
         };
         PublicCompanyProfileEnvelope: components["schemas"]["SuccessEnvelope"] & {
             data: {
@@ -9582,6 +9607,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicCompanyProfileEnvelope"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listSimilarJobListings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example 42 */
+                jobListing: components["parameters"]["JobListingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Similar jobs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimilarJobsEnvelope"];
                 };
             };
             404: components["responses"]["NotFound"];

@@ -20,6 +20,7 @@ const repository: JobRepository = {
     return result;
   },
   getPublishedById: async () => Promise.reject(new Error("Not used in search tests")),
+  listSimilar: async () => [],
   listSavedJobIds: async () => [],
   saveJob: async () => [],
   removeSavedJob: async () => [],
@@ -61,6 +62,7 @@ describe("SearchJobs", () => {
     const failing = new SearchJobs({
       search: async () => Promise.reject(new Error("API unavailable")),
       getPublishedById: async () => Promise.reject(new Error("Not used in search tests")),
+      listSimilar: async () => [],
       listSavedJobIds: async () => [],
       saveJob: async () => [],
       removeSavedJob: async () => [],

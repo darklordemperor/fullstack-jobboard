@@ -1187,6 +1187,7 @@ export const thaiMessages = {
   "Set closing date": "กำหนดวันปิดรับ",
   "Open job checks": "ตรวจสอบงานที่เปิดอยู่",
   "The job listing could not be kept open.": "ไม่สามารถเปิดประกาศงานต่อได้",
+  "Similar jobs": "งานที่คล้ายกัน",
 } as const;
 
 export type ThaiMessages = typeof thaiMessages;

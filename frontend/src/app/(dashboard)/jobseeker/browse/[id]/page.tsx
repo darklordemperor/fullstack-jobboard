@@ -22,9 +22,10 @@ import { JobApplicationForm } from "@/features/applications/presentation/compone
 import { useJobseekerApplicationsStore } from "@/features/applications/presentation/store/jobseekerApplicationsStore";
 import { useAuthStore } from "@/features/auth/presentation/store/authStore";
 import {recordView} from "@/features/jobs/presentation/components/RecentViews";
-import { getJobListing } from "@/features/jobs/composition/jobDependencies";
-import type { JobListingDetails } from "@/features/jobs/domain/entities/JobListing";
+import { getJobListing, listSimilarJobs } from "@/features/jobs/composition/jobDependencies";
+import type { JobListing, JobListingDetails } from "@/features/jobs/domain/entities/JobListing";
 import { JobListingDetailsPanel } from "@/features/jobs/presentation/components/JobListingDetailsPanel";
+import { SimilarJobs } from "@/features/jobs/presentation/components/SimilarJobs";
 import { ShareJobButton } from "@/features/jobs/presentation/components/ShareJobButton";
 import { ReportJobListingForm } from "@/features/jobs/presentation/components/ReportJobListingForm";
 import { useSavedJobsStore } from "@/features/jobs/presentation/store/savedJobsStore";
@@ -52,6 +53,7 @@ function JobListingDetails() {
     : APPLICATION_HISTORY_PATH;
   const jobListingId = Number(params.id);
   const [jobListing, setJobListing] = useState<JobListingDetails | null>(null);
+  const [similarJobs, setSimilarJobs] = useState<JobListing[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [hasSubmittedApplication, setHasSubmittedApplication] = useState(false);
@@ -92,6 +94,9 @@ function JobListingDetails() {
         if (isCurrentRequest) {
           setJobListing(response);
           void recordView(response.id);
+          void listSimilarJobs.execute(response.id).then((jobs) => {
+            if (isCurrentRequest) setSimilarJobs(jobs);
+          });
         }
       })
       .catch(() => {
@@ -135,6 +140,7 @@ function JobListingDetails() {
             </Link>
           </section>
         ) : (
+          <>
           <JobListingDetailsPanel
             language={language}
             jobListing={jobListing}
@@ -228,6 +234,8 @@ function JobListingDetails() {
               </>
             )}
           </JobListingDetailsPanel>
+          <SimilarJobs jobs={similarJobs} path="/jobseeker/browse" language={language} />
+          </>
         )}
       </div>
     </main>

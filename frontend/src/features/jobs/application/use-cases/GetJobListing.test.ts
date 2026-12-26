@@ -21,6 +21,7 @@ const details: JobListingDetails = {
 const repository: JobRepository = {
   search: async () => Promise.reject(new Error("Not used in detail tests")),
   getPublishedById: async () => details,
+  listSimilar: async () => [],
   listSavedJobIds: async () => [],
   saveJob: async () => [],
   removeSavedJob: async () => [],

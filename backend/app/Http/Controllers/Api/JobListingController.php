@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Application\JobListings\DTOs\SearchJobListingsData;
 use App\Application\JobListings\Exceptions\JobListingNotFound;
 use App\Application\JobListings\UseCases\GetPublishedJobListing;
+use App\Application\JobListings\UseCases\ListSimilarJobListings;
 use App\Application\JobListings\UseCases\SearchJobListings;
 use App\Domain\JobListings\Enums\EmploymentType;
 use App\Domain\JobListings\Repositories\CompanyProfileRepository;
@@ -76,6 +77,17 @@ class JobListingController extends Controller
                 'categories' => $result->facets->categories,
             ],
         ]);
+    }
+
+    public function similar(Request $request, int $jobListing, ListSimilarJobListings $similar): JsonResponse
+    {
+        try {
+            $listings = $similar->execute($jobListing);
+        } catch (JobListingNotFound $exception) {
+            throw new NotFoundHttpException($exception->getMessage(), $exception);
+        }
+
+        return ApiResponse::success(['items' => JobListingSummaryResource::collection($listings)->resolve($request)]);
     }
 
     public function show(Request $request, int $jobListing, GetPublishedJobListing $getPublishedJobListing, CompanyProfileRepository $companies): JsonResponse

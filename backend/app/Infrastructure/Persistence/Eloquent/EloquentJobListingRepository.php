@@ -37,14 +37,7 @@ final class EloquentJobListingRepository implements JobListingRepository
 
     public function searchPublished(JobListingSearchCriteria $criteria): JobListingPage
     {
-        $query = $this->matchingPublished($criteria)
-            ->select(self::SUMMARY_COLUMNS)
-            ->selectRaw("'' as description")
-            ->addSelect(['has_company_logo' => DB::table('company_profiles')
-                ->selectRaw('1')
-                ->whereColumn('company_profiles.employer_id', 'job_listings.employer_id')
-                ->whereNotNull('company_profiles.logo_path')])
-            ->with('employer:id,name');
+        $query = $this->withSummary($this->matchingPublished($criteria));
 
         $this->orderPublished($query, $criteria);
 
@@ -62,6 +55,35 @@ final class EloquentJobListingRepository implements JobListingRepository
             lastPage: $paginator->lastPage(),
             total: $paginator->total(),
         );
+    }
+
+    /**
+     * @param  Builder<JobListingModel>  $query
+     * @return Builder<JobListingModel>
+     */
+    private function withSummary(Builder $query): Builder
+    {
+        return $query->select(self::SUMMARY_COLUMNS)
+            ->selectRaw("'' as description")
+            ->addSelect(['has_company_logo' => DB::table('company_profiles')
+                ->selectRaw('1')
+                ->whereColumn('company_profiles.employer_id', 'job_listings.employer_id')
+                ->whereNotNull('company_profiles.logo_path')])
+            ->with('employer:id,name');
+    }
+
+    public function similarTo(JobListingEntity $jobListing, int $limit): array
+    {
+        $jobs = $this->withSummary(JobListingModel::query()->acceptingApplications())
+            ->where('category', $jobListing->category)
+            ->whereKeyNot($jobListing->id)
+            ->orderByRaw(
+                '(CASE WHEN location = ? THEN 2 ELSE 0 END) + (CASE WHEN salary_maximum >= ? AND salary_minimum <= ? THEN 1 ELSE 0 END) DESC',
+                [$jobListing->location, $jobListing->salary->minimum, $jobListing->salary->maximum],
+            )
+            ->orderByDesc('published_at')->orderByDesc('id')->limit($limit)->get();
+
+        return array_values($jobs->map($this->toEntity(...))->all());
     }
 
     public function publishedIds(int $limit): array

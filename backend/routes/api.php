@@ -155,6 +155,7 @@ Route::get('/companies/{company}', [CompanyProfileController::class, 'show'])->w
 Route::get('/companies/{company}/logo', [CompanyProfileController::class, 'logo'])
     ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
     ->whereNumber('company')->name('companies.logo');
+Route::get('/job-listings/{jobListing}/similar', [JobListingController::class, 'similar'])->whereNumber('jobListing');
 Route::get('/job-listings/{jobListing}', [JobListingController::class, 'show'])
     ->whereNumber('jobListing');
 Route::post('/job-listings/{jobListing}/campaign-events', RecruitingCampaignEventController::class)

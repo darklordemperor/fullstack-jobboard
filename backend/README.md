@@ -347,6 +347,7 @@ The analytics response excludes passwords, tokens, database internals, and full 
 | --- | --- | --- | --- |
 | GET | `/api/v1/job-listings` | Public | Search published listings (supports `savedOnly=true` for authenticated jobseekers) |
 | GET | `/api/v1/job-listings/{id}` | Public | Get one published listing |
+| GET | `/api/v1/job-listings/{id}/similar` | Public | Up to four open jobs of the same category. The same location counts most, then a salary range that overlaps |
 | GET | `/api/v1/jobseeker/saved-jobs` | Jobseeker | List the signed-in candidate's saved job listing IDs |
 | POST | `/api/v1/jobseeker/saved-jobs/{id}` | Jobseeker | Bookmark a published job listing |
 | DELETE | `/api/v1/jobseeker/saved-jobs/{id}` | Jobseeker | Remove a bookmarked job listing |

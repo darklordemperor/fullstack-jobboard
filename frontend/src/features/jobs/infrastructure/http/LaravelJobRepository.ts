@@ -79,6 +79,11 @@ export class LaravelJobRepository implements JobRepository {
     return this.toDetails(response.data.data);
   }
 
+  async listSimilar(id: number): Promise<JobListing[]> {
+    const response = await this.client.get<components["schemas"]["SimilarJobsEnvelope"]>(`/api/v1/job-listings/${id}/similar`);
+    return response.data.data.items.map(toPublishedJobListing);
+  }
+
   async listSavedJobIds(): Promise<number[]> {
     const response = await this.client.get<SavedJobListingsEnvelope>(
       "/api/v1/jobseeker/saved-jobs",

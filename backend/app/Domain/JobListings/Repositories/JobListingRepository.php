@@ -17,6 +17,13 @@ interface JobListingRepository
 {
     public function searchPublished(JobListingSearchCriteria $criteria): JobListingPage;
 
+    /**
+     * Open jobs of the same category. The same location counts most, then a salary range that overlaps, then the date.
+     *
+     * @return list<JobListing>
+     */
+    public function similarTo(JobListing $jobListing, int $limit): array;
+
     /** @return list<int> */
     public function publishedIds(int $limit): array;
 

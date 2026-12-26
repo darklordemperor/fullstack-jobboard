@@ -1,6 +1,7 @@
 import "server-only";
 import axios from "axios";
 import { GetJobListing } from "@/features/jobs/application/use-cases/GetJobListing";
+import { ListSimilarJobs } from "@/features/jobs/application/use-cases/ListSimilarJobs";
 import { SearchJobs } from "@/features/jobs/application/use-cases/SearchJobs";
 import { LaravelJobRepository } from "@/features/jobs/infrastructure/http/LaravelJobRepository";
 import { LaravelCompanyProfileRepository } from "@/features/jobs/infrastructure/http/LaravelCompanyProfileRepository";
@@ -16,6 +17,7 @@ const repository = new LaravelJobRepository(client);
 export const publicCompanyProfiles = new LaravelCompanyProfileRepository(client);
 
 const getJobListing = new GetJobListing(repository);
+export const listSimilarPublicJobs = new ListSimilarJobs(repository);
 export const searchPublicJobs = new SearchJobs(repository);
 
 export async function getPublicJobSitemapIds() {

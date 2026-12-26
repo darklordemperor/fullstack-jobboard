@@ -1,6 +1,8 @@
 import { jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
 import { readJobSearchLanguageCookie } from "@/infrastructure/localization/readJobSearchLanguageCookie";
+import type { JobSearchLanguage } from "@/infrastructure/localization/jobSearchLanguage";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { JobListingDetailsPanel } from "@/features/jobs/presentation/components/JobListingDetailsPanel";
 import { jobPosting } from "@/features/jobs/presentation/jobPosting";
@@ -8,6 +10,8 @@ import { publicJobUrl } from "@/features/jobs/presentation/publicJobUrl";
 import { readApplicationCampaign } from "@/features/jobs/presentation/applicationCampaign";
 import { CampaignEvent } from "@/features/jobs/presentation/components/CampaignEvent";
 import { GuestJobView } from "@/features/jobs/presentation/components/GuestJobView";
+import { SimilarJobs } from "@/features/jobs/presentation/components/SimilarJobs";
+import { listSimilarPublicJobs } from "@/features/jobs/composition/publicJobDependencies";
 import { ShareJobButton } from "@/features/jobs/presentation/components/ShareJobButton";
 import { getListing } from "./getListing";
 
@@ -21,6 +25,10 @@ export async function generateMetadata({ params }: PageProps<"/jobs/[id]">): Pro
   const canonical = publicJobUrl(`/jobs/${listing.id}`);
 
   return { metadataBase: new URL(publicJobUrl("/")), title, description: summary, alternates: { canonical }, openGraph: { title, description: summary, url: canonical } };
+}
+
+async function SimilarPublicJobs({ listing, language }: Readonly<{ listing: number; language: JobSearchLanguage }>) {
+  return <SimilarJobs jobs={await listSimilarPublicJobs.execute(listing)} path="/jobs" language={language} />;
 }
 
 export default async function PublicJobDetailsPage({ params, searchParams }: PageProps<"/jobs/[id]">) {
@@ -47,6 +55,9 @@ export default async function PublicJobDetailsPage({ params, searchParams }: Pag
           {jobSearchText(language, "Create a jobseeker account")}
         </Link>
       </JobListingDetailsPanel>
+      <Suspense>
+        <SimilarPublicJobs listing={listing.id} language={language} />
+      </Suspense>
     </main>
   );
 }

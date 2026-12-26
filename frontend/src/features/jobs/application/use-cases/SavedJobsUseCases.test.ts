@@ -17,6 +17,7 @@ function createJobRepositoryStub(): {
     repository: {
       search: vi.fn(),
       getPublishedById: vi.fn(),
+      listSimilar: vi.fn(),
       listSavedJobIds,
       saveJob,
       removeSavedJob,
