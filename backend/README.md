@@ -351,6 +351,10 @@ The analytics response excludes passwords, tokens, database internals, and full 
 | GET | `/api/v1/salary-insights` | Public | Typical advertised salaries by category, and by location with `category` |
 | GET | `/api/v1/jobseeker/followed-companies` | Jobseeker | List the companies the jobseeker follows |
 | PUT, DELETE | `/api/v1/jobseeker/followed-companies/{company}` | Jobseeker | Follow or unfollow a company |
+| GET, PUT | `/api/v1/jobseeker/profile-sharing` | Jobseeker | Choose who can see the career profile (`private`, `employers`, `everyone`) and which saved resume to share |
+| GET | `/api/v1/people`, `/api/v1/people/{person}` | Verified email | Search and read the profiles shared with this account |
+| GET | `/api/v1/people/{person}/resume` | Verified email | Download the shared resume after its virus scan |
+| GET, POST | `/api/v1/employer/people/{person}/messages` | Employer, verified email | List open jobs, or write once per job to a jobseeker |
 | GET | `/api/v1/jobseeker/saved-jobs` | Jobseeker | List the signed-in candidate's saved job listing IDs |
 | POST | `/api/v1/jobseeker/saved-jobs/{id}` | Jobseeker | Bookmark a published job listing |
 | DELETE | `/api/v1/jobseeker/saved-jobs/{id}` | Jobseeker | Remove a bookmarked job listing |

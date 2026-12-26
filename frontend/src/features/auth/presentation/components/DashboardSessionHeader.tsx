@@ -41,6 +41,7 @@ const navigationIcons: Partial<Record<string, JobBoardIconName>> = {
   "/jobseeker/applications": "application",
   "/jobseeker/resumes": "resume",
   "/jobseeker/career-profile": "profile",
+  "/dashboard/people": "team",
   "/jobseeker/interviews": "calendar",
 };
 

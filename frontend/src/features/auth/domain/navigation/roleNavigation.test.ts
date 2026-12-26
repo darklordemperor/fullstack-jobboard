@@ -27,6 +27,7 @@ describe("roleNavigation domain rules", () => {
       "/admin/listing-reports",
       "/admin/operations",
       "/admin/audit-log",
+      "/dashboard/people",
       "/admin/moderation-appeals",
     ]);
     expect(getRoleNavigationItems("employer").map((item) => item.href)).toEqual([
@@ -34,6 +35,7 @@ describe("roleNavigation domain rules", () => {
       "/employer/interviews",
       "/employer/team",
       "/employer/company-profile",
+      "/dashboard/people",
       "/employer/messages",
       "/employer/moderation-appeals",
     ]);
@@ -44,6 +46,7 @@ describe("roleNavigation domain rules", () => {
       "/jobseeker/resumes",
       "/jobseeker/career-profile",
       "/jobseeker/interviews",
+      "/dashboard/people",
       "/jobseeker/messages",
     ]);
   });

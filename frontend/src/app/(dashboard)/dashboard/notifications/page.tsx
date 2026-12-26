@@ -30,6 +30,7 @@ const types = {
   interview_reminder: "Interview reminders",
   saved_deadline: "Saved job deadlines",
   followed_company_job: "New jobs at followed companies",
+  employer_message: "Messages from employers",
   job_still_open: "Open job checks",
   job_offer: "Job offers",
   saved_job_search_digest: "Saved search digests",

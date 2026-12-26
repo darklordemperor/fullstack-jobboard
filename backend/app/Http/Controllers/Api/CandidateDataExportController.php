@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Domain\JobApplications\Repositories\CareerProfileRepository;
+use App\Domain\JobApplications\Repositories\SharedProfileRepository;
 use App\Infrastructure\Persistence\Eloquent\CandidatePlans;
 use App\Infrastructure\Persistence\Eloquent\TalentConsents;
 use App\Models\JobApplication;
@@ -11,7 +12,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class CandidateDataExportController
 {
-    public function __invoke(Request $request, CareerProfileRepository $careerProfiles, TalentConsents $consents, CandidatePlans $plans): StreamedResponse
+    public function __invoke(Request $request, CareerProfileRepository $careerProfiles, TalentConsents $consents, CandidatePlans $plans, SharedProfileRepository $shared): StreamedResponse
     {
         $user = $request->user();
         abort_unless($user->role === 'jobseeker', 403);
@@ -39,6 +40,7 @@ final class CandidateDataExportController
             'profile' => [
                 'name' => $user->name, 'email' => $user->email, 'language' => $user->preferredLocale(), 'lastActiveOn' => $user->last_active_on,
                 'career' => $careerProfiles->find((int) $user->id)?->toArray(),
+                'visibility' => $shared->sharing((int) $user->id)['visibility'],
             ],
             'applications' => $applications->getIterator(),
         ], 200, [

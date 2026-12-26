@@ -47,6 +47,7 @@ const ROLE_NAVIGATION_ITEMS: Record<UserRole, readonly DashboardNavItem[]> = {
       href: "/admin/audit-log",
       matchPrefixes: ["/admin/audit-log"],
     },
+    { label: "People", href: "/dashboard/people", matchPrefixes: ["/dashboard/people"] },
     { label: "Moderation appeals", href: "/admin/moderation-appeals", matchPrefixes: ["/admin/moderation-appeals"] },
   ],
   employer: [
@@ -70,6 +71,7 @@ const ROLE_NAVIGATION_ITEMS: Record<UserRole, readonly DashboardNavItem[]> = {
       href: "/employer/company-profile",
       matchPrefixes: ["/employer/company-profile"],
     },
+    { label: "People", href: "/dashboard/people", matchPrefixes: ["/dashboard/people"] },
     { label: "Messages", href: "/employer/messages", matchPrefixes: ["/employer/messages"] },
     { label: "Moderation appeals", href: "/employer/moderation-appeals", matchPrefixes: ["/employer/moderation-appeals"] },
   ],
@@ -104,6 +106,7 @@ const ROLE_NAVIGATION_ITEMS: Record<UserRole, readonly DashboardNavItem[]> = {
       href: "/jobseeker/interviews",
       matchPrefixes: ["/jobseeker/interviews"],
     },
+    { label: "People", href: "/dashboard/people", matchPrefixes: ["/dashboard/people"] },
     { label: "Messages", href: "/jobseeker/messages", matchPrefixes: ["/jobseeker/messages"] },
   ],
 };
@@ -139,7 +142,7 @@ export function canAccessDashboardPath(
   role: UserRole,
   pathname: string,
 ): boolean {
-  if (pathname === "/dashboard/notifications" || pathname === "/dashboard/sessions") return true;
+  if (pathname === "/dashboard/notifications" || pathname === "/dashboard/sessions" || /^\/dashboard\/people(\/\d+)?$/.test(pathname)) return true;
   const allowedPrefix = ROLE_ALLOWED_PREFIXES[role];
   return (
     pathname === allowedPrefix || pathname.startsWith(`${allowedPrefix}/`)

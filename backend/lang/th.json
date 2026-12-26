@@ -84,6 +84,8 @@
   "Application withdrawn": "ผู้สมัครถอนใบสมัคร",
   "Application withdrawn for :job": "มีการถอนใบสมัครสำหรับตำแหน่ง :job",
   ":candidate withdrew their application for :job.": ":candidate ถอนใบสมัครสำหรับตำแหน่ง :job",
+  ":company wrote to you about a job": ":company ส่งข้อความถึงคุณเกี่ยวกับงาน",
+  "You get this message because your career profile is visible to employers. You can make it private at any time.": "คุณได้รับข้อความนี้เพราะเปิดให้นายจ้างเห็นโปรไฟล์อาชีพของคุณ คุณเปลี่ยนเป็นส่วนตัวได้ทุกเมื่อ",
   "Candidate update": "ความคืบหน้าของผู้สมัคร",
   "Application status updated: :status": "อัปเดตสถานะใบสมัคร: :status",
   "Application update for :job": "ความคืบหน้าใบสมัครสำหรับตำแหน่ง :job",

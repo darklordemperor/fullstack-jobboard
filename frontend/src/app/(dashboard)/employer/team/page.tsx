@@ -23,7 +23,7 @@ const activityLabels: Record<string, string> = {
   "team.permissionsChanged": "Changed recruiter permissions", "team.revoked": "Revoked recruiter access",
   "listings.store": "Created a listing", "listings.update": "Updated a listing",
   "listings.duplicate": "Duplicated a listing", "listings.publish": "Published a listing", "listings.close": "Closed a listing",
-  "applications.updateStatus": "Changed an application stage", "applications.sendOffer": "Sent a job offer",
+  "applications.updateStatus": "Changed an application stage", "applications.sendOffer": "Sent a job offer", "applications.contactPerson": "Wrote to a jobseeker",
   "applications.revokeOffer": "Withdrew a job offer", "applications.store": "Scheduled an interview",
   "applications.assignRecruiter": "Changed the assigned recruiter", "applications.approveOffer": "Approved a job offer",
   "applications.returnOffer": "Returned a draft job offer", "applications.resolveOffer": "Reviewed a draft job offer",

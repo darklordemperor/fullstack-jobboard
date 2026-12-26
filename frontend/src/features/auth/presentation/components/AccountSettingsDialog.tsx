@@ -411,6 +411,11 @@ export function AccountSettingsDialog({
         <Link href="/dashboard/sessions" onClick={onClose} className="inline-flex min-h-11 items-center text-sm font-bold text-emerald-800 underline">
           {t("Where you're signed in")}
         </Link>
+        {user.role === "jobseeker" && (
+          <Link href="/jobseeker/career-profile#sharing" onClick={onClose} className="ml-6 inline-flex min-h-11 items-center text-sm font-bold text-emerald-800 underline">
+            {t("Who can see my profile")}
+          </Link>
+        )}
       </div>
       {isOpen && user.role !== "jobseeker" && <TwoFactorSettings />}
       {isOpen && user.role === "employer" && <div className="px-6 pb-4"><AccountClosure role="employer" /></div>}

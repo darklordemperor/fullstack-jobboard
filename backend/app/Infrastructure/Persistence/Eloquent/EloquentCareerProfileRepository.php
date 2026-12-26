@@ -20,6 +20,7 @@ final class EloquentCareerProfileRepository implements CareerProfileRepository
         DB::table('career_profiles')->upsert([
             'jobseeker_id' => $jobseekerId,
             'details' => json_encode($profile->toArray(), JSON_THROW_ON_ERROR),
-        ], ['jobseeker_id'], ['details']);
+            'search_text' => $profile->searchText(),
+        ], ['jobseeker_id'], ['details', 'search_text']);
     }
 }

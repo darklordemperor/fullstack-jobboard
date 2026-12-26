@@ -5,6 +5,8 @@ import { jobSearchText } from "@/infrastructure/localization/jobSearchMessages";
 import { useJobBoardText, useJobSearchLanguage } from "@/infrastructure/localization/JobSearchLanguageProvider";
 
 import axios from "axios";
+import { ProfileSharingForm } from "@/features/applications/presentation/components/ProfileSharingForm";
+import { useAuthStore } from "@/features/auth/presentation/store/authStore";
 import { useEffect, useState, type FormEvent } from "react";
 import { careerProfiles } from "@/features/applications/composition/applicationDependencies";
 import { emptyCareerProfile, type CareerProfile } from "@/features/applications/domain/entities/CareerProfile";
@@ -16,6 +18,7 @@ const buttonClass = "rounded-md bg-emerald-700 px-4 py-2.5 text-sm font-bold tex
 export default function CareerProfilePage() {
   const t = useJobBoardText();
   const language = useJobSearchLanguage();
+  const userId = useAuthStore((state) => state.user?.id);
   const [state, setState] = useState<PageState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -57,7 +60,7 @@ export default function CareerProfilePage() {
       <div className="mx-auto max-w-3xl space-y-5">
         <header>
           <h1 className="text-3xl font-bold">{t("Career profile")}</h1>
-          <p className="mt-2 text-slate-700">{t("Save your career information privately. You decide what to share with each application.")}</p>
+          <p className="mt-2 text-slate-700">{t("Your career information is private until you choose who can see it. You also decide what to share with each application.")}</p>
         </header>
         {state.status === "loading" ? <LoadingSkeleton label={t("Loading career profile…")} shape="form" count={5} /> : null}
         {state.status === "failed" ? (
@@ -85,6 +88,7 @@ export default function CareerProfilePage() {
             <button type="submit" disabled={saving} className={buttonClass}>{saving ? t("Saving…") : t("Save career profile")}</button>
           </form>
         ) : null}
+        <ProfileSharingForm userId={userId} />
       </div>
     </main>
   );

@@ -55,6 +55,7 @@ use App\Http\Controllers\Api\SalaryInsightController;
 use App\Http\Controllers\Api\SavedJobListingController;
 use App\Http\Controllers\Api\SavedJobSearchController;
 use App\Http\Controllers\Api\SavedResumeController;
+use App\Http\Controllers\Api\SharedProfileController;
 use App\Http\Controllers\Api\TalentPoolController;
 use App\Http\Controllers\Api\TalentResponsesController;
 use App\Http\Middleware\EnsureEmailIsVerified;
@@ -244,6 +245,18 @@ Route::prefix('jobseeker/applications')->middleware('auth:sanctum')->group(funct
 
 Route::get('/jobseeker/career-profile', [CareerProfileController::class, 'show'])->middleware('auth:sanctum');
 Route::put('/jobseeker/career-profile', [CareerProfileController::class, 'update'])->middleware('auth:sanctum');
+Route::get('/jobseeker/profile-sharing', [SharedProfileController::class, 'sharing'])->middleware('auth:sanctum');
+Route::put('/jobseeker/profile-sharing', [SharedProfileController::class, 'share'])->middleware('auth:sanctum');
+// The limits have their own names, because unnamed ones share a single count per user.
+Route::middleware(['auth:sanctum', EnsureEmailIsVerified::class])->controller(SharedProfileController::class)->group(function (): void {
+    Route::get('/people', 'index')->middleware('throttle:60,1,people');
+    Route::get('/people/{person}', 'show')->middleware('throttle:60,1,people')->whereNumber('person');
+    Route::get('/people/{person}/resume', 'sharedResume')->middleware('throttle:20,1,people-resume')->whereNumber('person');
+    Route::middleware(RecruitingWorkspaceAccess::class.':applications')->group(function (): void {
+        Route::get('/employer/people/{person}/messages', 'openJobs')->whereNumber('person');
+        Route::post('/employer/people/{person}/messages', 'contactPerson')->middleware('throttle:30,60,people-contact')->whereNumber('person');
+    });
+});
 
 Route::prefix('jobseeker/resumes')->middleware('auth:sanctum')->group(function (): void {
     Route::get('/', [SavedResumeController::class, 'index']);

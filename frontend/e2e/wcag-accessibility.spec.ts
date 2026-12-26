@@ -101,7 +101,7 @@ test("jobseeker pages meet WCAG A and AA", async ({ page, browserName }) => {
   await audit(page, [
     "/jobseeker/browse", `/jobseeker/browse/${listings.items[0].id}`, "/jobseeker/applications",
     `/jobseeker/applications/${applications.items[0].id}`, "/jobseeker/career-profile", "/jobseeker/interviews",
-    "/jobseeker/messages", "/jobseeker/resumes", "/jobseeker/saved-searches", "/dashboard/notifications",
+    "/jobseeker/messages", "/jobseeker/resumes", "/jobseeker/saved-searches", "/dashboard/notifications", "/dashboard/people",
   ]);
 });
 

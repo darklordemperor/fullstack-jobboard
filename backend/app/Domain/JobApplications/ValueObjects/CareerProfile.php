@@ -18,4 +18,9 @@ final readonly class CareerProfile
     {
         return ['skills' => $this->skills, 'experience' => $this->experience, 'portfolioUrl' => $this->portfolioUrl];
     }
+
+    public function searchText(): string
+    {
+        return mb_strtolower(implode("\n", [...$this->skills, $this->experience ?? '']));
+    }
 }

@@ -13,7 +13,7 @@ See the [phase index](docs/NEXT_TASKS.md#batch-l), [task log](docs/TASK_LOG.md#b
 | Role | Workflows |
 | --- | --- |
 | Visitor | Browse published jobs and company profiles. Sign in or register and return to the selected listing. |
-| Jobseeker | Bookmark jobs, save searches, manage resumes and a career profile, review and submit an application, message recruiters, reserve or respond to interviews, and accept or decline offers. |
+| Jobseeker | Bookmark jobs, save searches, manage resumes and a career profile, choose who can see that profile, review and submit an application, message recruiters, reserve or respond to interviews, and accept or decline offers. |
 | Employer and recruiter | Manage listings and recruiting workspaces, review and compare applicants, assign recruiters, schedule interviews and score candidates, approve offers, and track hiring stages. |
 | Admin | Review platform analytics and audit history, manage user accounts, monitor background jobs, and handle listing moderation and appeals. |
 

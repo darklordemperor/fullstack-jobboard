@@ -209,7 +209,8 @@ The root route redirects to `/jobs`, where visitors can search and share open ro
 - `/jobseeker/applications`: filterable application history, lifecycle counts, private resume download, withdrawal, and offer review with response deadlines, accept or decline confirmation, and version history. The URL keeps search, status, and page when returning from a job detail. Failed list requests can be retried in place.
 - `/jobseeker/applications/[id]`: application timeline, next action, offer responses, and return to the filtered application list.
 - `/jobseeker/messages` and `/employer/messages` show application conversations. The application detail view hosts the conversation and supports read receipts.
-- `/jobseeker/resumes` and `/jobseeker/career-profile` manage reusable application material. Candidates choose what to share when reviewing an application draft.
+- `/jobseeker/resumes` and `/jobseeker/career-profile` manage reusable application material. Candidates choose what to share when reviewing an application draft. The career profile page also sets who can see the profile: nobody, employers only or all users.
+- `/dashboard/people` lists the profiles shared with the signed-in account. Employers can write to a person about an open job from `/dashboard/people/[id]`.
 - `/jobseeker/interviews`: candidate schedule with timezone-aware dates, attendance actions, reschedule proposals, `.ics` invites, and recorded interview outcomes.
 - `/employer/jobs`: live owner-scoped listing dashboard with status counts, debounced keyword search (`search`), applicant, shortlisted, and hiring progress, a keyboard-scrollable table region with sticky headers, pagination, and publish/close actions guarded by `<ConfirmActionDialog>`.
 - `/employer/jobs/import`: checks a CSV file, shows every job with what to correct, and then saves all as drafts. The page has a template to download.
