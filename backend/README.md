@@ -2,6 +2,8 @@
 
 Laravel backend API for a job board application. This directory contains the API, authentication, database migrations, seeders, Docker setup, and tests. The Next.js frontend now lives in the project-level `frontend/` directory.
 
+[Hiring walkthrough](../docs/concepts.md) · [Architecture](docs/ARCHITECTURE.md) · [Application data model](../docs/architecture/database-erd.svg)
+
 ## Bilingual local demo
 
 From the repository root with backend Composer dependencies installed, run the dedicated project below. Use Docker Compose with support for `!override` and `!reset`.
@@ -10,7 +12,7 @@ From the repository root with backend Composer dependencies installed, run the d
 docker compose -p jobboard-demo -f docker-compose.yml -f docker-compose.demo.yml --profile e2e up -d --build --wait frontend-e2e
 ```
 
-Visit [the demo](http://127.0.0.1:3002/login) using the numeric address to keep cookies separate from localhost. The local password is `password` for all fictional accounts. Use `seeker.th@jobboard.com` or `employer.th@jobboard.com` for Thai, `seeker@jobboard.com` or `employer@jobboard.com` for English, and `admin@jobboard.com` for administration. Language changes affect the interface. Submitted content keeps its original language.
+Visit [the demo](http://127.0.0.1:3002/login) using the numeric address to keep cookies separate from localhost. Use the fictional account definitions in [DemoSeeder](database/seeders/DemoSeeder.php) for this isolated demo. Language changes affect the interface. Submitted content keeps its original language.
 
 DemoSeeder populates an empty local/testing SQLite database once. Its 27,400 core records include 1,000 users, 100 companies, 500 listings, 5,000 applications, 1,000 interviews, 2,000 bookmarks, 500 searches, 800 profiles, 1,200 saved PDFs, 10,000 messages, 300 offers and 5,000 notifications. Supporting records bring the starting total to 42,793 excluding framework metadata and sessions. The two reusable sample PDFs are fictional. Of 500 listings, 350 are published, 100 drafts and 50 closed. Dates are relative to the first seed.
 
@@ -59,7 +61,7 @@ Frontend routes such as `src/app/(dashboard)/admin/dashboard/page.tsx`, `src/app
 | Roles | `users.role` is the current source of truth |
 | Tests | Pest 4 |
 | Formatting | Laravel Pint |
-| Database | MySQL 8 |
+| Database | MySQL 8.4 in development, SQLite and PostgreSQL 16 in isolated checks |
 | Cache/Queue | Redis |
 | Local mail | Mailpit |
 | Containers | Docker Compose |
@@ -479,31 +481,9 @@ API exceptions are normalized to:
 
 ## Auth Payloads
 
-Register:
+Registration requires `name`, `email`, `password` and `password_confirmation`. Allowed public roles are `employer` and `jobseeker`. See the [registration request](app/Http/Requests/Api/Auth/RegisterRequest.php) for optional fields.
 
-```json
-{
-  "name": "Jane Candidate",
-  "email": "jane@example.com",
-  "password": "password",
-  "password_confirmation": "password",
-  "role": "jobseeker"
-}
-```
-
-Allowed registration roles are:
-
-- `employer`
-- `jobseeker`
-
-Login:
-
-```json
-{
-  "email": "admin@jobboard.com",
-  "password": "password"
-}
-```
+Login uses `email` and `password`, with `twoFactorCode` when challenged. Credentials are omitted from these examples. See [two-factor sign-in](#two-factor-sign-in).
 
 User API resources return:
 
@@ -511,7 +491,7 @@ User API resources return:
 {
   "id": 1,
   "name": "Admin User",
-  "email": "admin@jobboard.com",
+  "email": "admin@example.invalid",
   "role": "admin",
   "createdAt": "2026-05-20T00:00:00.000000Z"
 }
@@ -519,17 +499,7 @@ User API resources return:
 
 ## Demo Accounts
 
-After intentionally running `php artisan db:seed --no-interaction` on a local database, the seeder creates:
-
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | `admin@jobboard.com` | `password` |
-| Employer | `employer@jobboard.com` | `password` |
-| Jobseeker | `seeker@jobboard.com` | `password` |
-
-The seeder also creates 12 published job listings owned by the employer demo account.
-
-The old `test@example.com` and `jane@example.com` seed users are not part of the current seeder.
+For the standard local seed, see [DatabaseSeeder](database/seeders/DatabaseSeeder.php) for the synthetic admin, employer and jobseeker accounts and sample listings. Credentials are omitted here. Use only a disposable local database. The [bilingual demo](#bilingual-local-demo) has its own seed and database.
 
 ## Local Setup
 
@@ -612,7 +582,7 @@ Run the test suite:
 php artisan test --compact
 ```
 
-Run the backend suite in an isolated Docker test container:
+Run the backend suite from the repository root in an isolated Docker test container.
 
 ```bash
 docker compose --profile test run --rm backend-test
@@ -620,10 +590,10 @@ docker compose --profile test run --rm backend-test
 
 The `backend-test` profile loads `backend/.env.testing` before Laravel boots and uses in-memory SQLite. Do not run `php artisan test` inside the long-running `laravel-api` service because its development MySQL environment is already inherited by that process.
 
-Run a focused auth test:
+Run a focused auth test from the repository root.
 
 ```bash
-php artisan test --compact --filter=AuthEndpointsTest
+docker compose --profile test run --rm backend-test vendor/bin/pest --compact --filter=AuthEndpointsTest
 ```
 
 Current tests cover:
@@ -656,23 +626,7 @@ docker compose -p "$project" exec -T -e APP_ENV=testing -e JOBBOARD_REDIS_MAIL_S
 
 The Next.js app should call this API with credentials enabled.
 
-Expected role redirects in the frontend login page:
-
-```ts
-nextUrl ?? (
-  user.role === "admin" ? "/admin/dashboard" :
-  user.role === "employer" ? "/employer/jobs" :
-  "/jobseeker/browse"
-)
-```
-
-Suggested frontend page locations:
-
-```text
-..\frontend\src\app\(dashboard)\admin\dashboard\page.tsx
-..\frontend\src\app\(dashboard)\employer\jobs\page.tsx
-..\frontend\src\app\(dashboard)\jobseeker\browse\page.tsx
-```
+The [redirect policy](../frontend/src/features/auth/domain/navigation/roleNavigation.ts) accepts the team invitation route or an allowed same-origin dashboard destination. Otherwise the defaults are [admin dashboard](<../frontend/src/app/(dashboard)/admin/dashboard/page.tsx>), [employer listings](<../frontend/src/app/(dashboard)/employer/jobs/page.tsx>) and [jobseeker browse](<../frontend/src/app/(dashboard)/jobseeker/browse/page.tsx>). The API independently checks access.
 
 ## Production Monitoring
 
@@ -698,4 +652,4 @@ Each alert gets one attempt of up to three seconds. If Slack does not accept it,
 
 ## Current Limitations
 
-This backend currently implements authentication, account profile and password updates, admin dashboard analytics, paginated admin user directory search and management (role changes and account suspension), immutable admin audit history, in-app notifications, the job-listing lifecycle, jobseeker saved jobs, candidate application history with keyword search, optional private PDF resumes, controlled withdrawals, employer listing and applicant review with keyword search, interview scheduling with status summaries, and queued lifecycle notifications. Destructive account deletion and external OAuth providers are not implemented yet.
+Candidate closure retires the account, scrubs application content and queues resume cleanup. Historical application records remain. See [closure and retention](../docs/concepts/closure.md). External OAuth sign-in is outside the current authentication flow.

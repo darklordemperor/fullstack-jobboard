@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 917" width="1000" height="917" role="img" aria-labelledby="title desc">
+<title id="title">How a request reaches the hiring team</title><desc id="desc">Each row shows one direction of communication in the local Compose network.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#13776e"/></marker></defs>
+<rect width="100%" height="100%" rx="22" fill="#faf7ef"/>
+<g font-family="Segoe UI, Arial, sans-serif" fill="#102e43">
+<text x="38" y="40" font-size="16" letter-spacing="3" font-weight="700" fill="#08675f">JOBBOARD    /    01   ·   DEVELOPMENT</text>
+<text x="36" y="86" font-size="35" font-weight="700">How a request reaches the hiring team</text>
+<text x="38" y="119" font-size="19">Each row shows one direction of communication in the local Compose network.</text>
+<g transform="translate(0 145)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">Browser</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">localhost · port 3000</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">relative paths</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">nextjs-app</text>
+<text x="635" y="71" font-size="17">Next.js · /api and /sanctum</text></g>
+<g transform="translate(0 263)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">nextjs-app</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">Server-side rewrites</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">HTTP · port 80</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">laravel-api</text>
+<text x="635" y="71" font-size="17">Nginx → PHP-FPM → Laravel</text></g>
+<g transform="translate(0 381)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">Laravel API</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">Eligibility and hiring decisions</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">reads and writes</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">MySQL 8.4</text>
+<text x="635" y="71" font-size="17">Accounts, sessions and applications</text></g>
+<g transform="translate(0 499)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">Laravel API</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">Queued lifecycle notices</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">dispatches to</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">Redis 7</text>
+<text x="635" y="71" font-size="17">Queue and configured cache</text></g>
+<g transform="translate(0 617)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">queue-worker</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">Consumes Redis jobs</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">SMTP</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">Mailpit</text>
+<text x="635" y="71" font-size="17">Development inbox · port 8025</text></g>
+<g transform="translate(0 735)">
+<rect x="36" width="348" height="96" rx="12" fill="#123248"/>
+<rect x="616" width="348" height="96" rx="12" fill="#dcf0e9"/>
+<text x="55" y="38" font-size="23" font-weight="600" fill="white">scheduler</text>
+<text x="55" y="71" font-size="17" fill="#dcf0e9">Periodic private file checks</text>
+<text x="500" y="39" text-anchor="middle" font-size="17" font-weight="600" fill="#945018">sends PDF bytes</text>
+<path d="M395 55H602" stroke="#13776e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="635" y="38" font-size="23" font-weight="600">ClamAV</text>
+<text x="635" y="71" font-size="17">Scan result gates tracked files</text></g>
+<text x="38" y="888" font-size="18" font-weight="600">Direct API access uses localhost:8000. A successful write can precede mail delivery.</text></g></svg>
