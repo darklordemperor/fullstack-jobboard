@@ -3573,6 +3573,8 @@ Built on `jobboard/batch-q`, on top of Batch Q.
 
 **Also fixed** — `KeepJobListingOpen` from Q04 read the system time directly instead of the shared clock. Its test failed after 10:00 Bangkok time and passed before.
 
+**After the push** — The browser suite failed once in CI. `finding-jobs.spec.ts` could not find the company description when an earlier test had already filled it. The local run had split these tests into separate parts. The test now looks for the text box by its role, and passes after the tests that fill the same field.
+
 The desktop reference pictures of all three roles were replaced because of the new menu item.
 
 **Follow-up** — An existing installation needs `php artisan migrate`.

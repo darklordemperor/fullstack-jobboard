@@ -33,7 +33,7 @@ test("imported jobs reach followers and are found in spite of a typing mistake",
   const company = `/jobs/companies/${user.id}`;
   await page.goto("/employer/company-profile");
   await page.getByLabel("Company name", { exact: true }).fill("Bangkok Platform Company");
-  await page.getByLabel("About the company", { exact: true }).fill("We build accessible tools for teams and support hybrid work in Bangkok.");
+  await page.getByRole("textbox", { name: "About the company" }).fill("We build accessible tools for teams and support hybrid work in Bangkok.");
   await page.getByRole("button", { name: "Save and publish" }).click();
   await expect(page.getByText("Company profile published.", { exact: true })).toBeVisible();
 
