@@ -24,6 +24,7 @@ const job = (id) => ({
 const pagination = { currentPage: 1, perPage: 12, lastPage: 1, total: 12 };
 const jobs = Array.from({ length: 12 }, (_, index) => job(index + 1));
 const responses = [
+  [/\/salary-insights/, { categories: ["IT"], groups: [{ category: "IT", location: null, jobs: 12, low: 25000, median: 32000, high: 45000 }] }],
   [/\/similar/, { items: jobs.slice(0, 4) }],
   [/\/companies\/\d+/, { profile: { id: 1, name: "Company 1", description: "A company.", website: null, logoUrl: null }, jobs, pagination }],
   [/\/job-listings\/\d+/, { ...job(1), description: "Build services.", status: "published", screeningQuestions: [] }],

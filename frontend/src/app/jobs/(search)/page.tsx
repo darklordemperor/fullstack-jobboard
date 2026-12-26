@@ -49,6 +49,7 @@ export default async function PublicJobsPage({ searchParams }: PageProps<"/jobs"
       <header className="mb-7">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{jobSearchText(language, "Browse jobs")}</h1>
         <p className="mt-2 text-slate-600">{jobSearchText(language, "Explore open roles and share the ones you find.")}</p>
+        <Link href="/jobs/salaries" className="mt-2 inline-block text-sm font-semibold text-emerald-700 hover:underline">{jobSearchText(language, "Salary information")}</Link>
       </header>
       <div className="grid items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
         <JobSearchFilterPanel language={language} filters={filters}>

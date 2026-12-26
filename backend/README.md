@@ -348,6 +348,7 @@ The analytics response excludes passwords, tokens, database internals, and full 
 | GET | `/api/v1/job-listings` | Public | Search published listings (supports `savedOnly=true` for authenticated jobseekers) |
 | GET | `/api/v1/job-listings/{id}` | Public | Get one published listing |
 | GET | `/api/v1/job-listings/{id}/similar` | Public | Up to four open jobs of the same category. The same location counts most, then a salary range that overlaps |
+| GET | `/api/v1/salary-insights` | Public | Typical advertised salaries by category, and by location with `category` |
 | GET | `/api/v1/jobseeker/followed-companies` | Jobseeker | List the companies the jobseeker follows |
 | PUT, DELETE | `/api/v1/jobseeker/followed-companies/{company}` | Jobseeker | Follow or unfollow a company |
 | GET | `/api/v1/jobseeker/saved-jobs` | Jobseeker | List the signed-in candidate's saved job listing IDs |
@@ -397,6 +398,10 @@ Followers get at most one message per company and Bangkok day, for jobs that are
 #### Import from CSV
 
 A file can hold 100 jobs and 2 MB. Required columns are `Title`, `Description`, `Location`, `Job type`, `Category`, `Minimum salary` and `Maximum salary`. `Work mode`, `Openings` and `Closing date` are optional. Commas and semicolons work as separators, the text can be UTF-8 or the Thai Windows encoding, and years can be in the Thai calendar. Each row follows the rules of the normal form. With `save`, either all rows become drafts or none does.
+
+#### Salary information
+
+Every full job published in the last 12 months counts with the middle of its advertised range. The answer has the median and the range that half of the jobs fall in, rounded to THB 500. A group is shown only with at least 5 jobs from 3 companies, and only when no company has more than half of them. Part-time jobs and internships are left out. The numbers are renewed once an hour.
 
 The employer collection accepts optional `status` (`draft`, `published`, or `closed`), `search` (matches title, location, or category), `page`, and `perPage` query parameters. Its compact payload contains `items`, `pagination`, and unfiltered `counts` for the employer's total, draft, published, and closed listings.
 

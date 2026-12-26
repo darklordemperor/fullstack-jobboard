@@ -1231,6 +1231,17 @@ export const thaiMessages = {
   "The file has no jobs.": "ไม่มีงานในไฟล์",
   "The file has more than 100 jobs.": "ไฟล์มีงานเกิน 100 งาน",
   "The text in this file could not be read. Save it as \"CSV UTF-8\" and try again.": "อ่านข้อความในไฟล์นี้ไม่ได้ บันทึกเป็น \"CSV UTF-8\" แล้วลองอีกครั้ง",
+  "Salary information": "ข้อมูลเงินเดือน",
+  "Monthly salaries that companies put in their job posts during the last 12 months.": "เงินเดือนต่อเดือนที่บริษัทระบุในประกาศงานช่วง 12 เดือนที่ผ่านมา",
+  "Salary information is unavailable. Please try again in a moment.": "ยังดูข้อมูลเงินเดือนไม่ได้ โปรดลองอีกครั้งในอีกสักครู่",
+  "Show salaries": "ดูเงินเดือน",
+  "There are not enough jobs to show salaries here yet.": "ยังมีงานไม่พอที่จะแสดงเงินเดือน",
+  "Median": "ค่ากลาง",
+  "Half of the jobs pay": "ครึ่งหนึ่งของงานจ่าย",
+  "Jobs": "จำนวนงาน",
+  "See open jobs in this category": "ดูงานที่เปิดรับในหมวดหมู่นี้",
+  "Compare salaries in this category": "เทียบเงินเดือนในหมวดหมู่นี้",
+  "Each job counts with the middle of its advertised range. Part-time jobs and internships are left out. A group appears only with at least 5 jobs from 3 companies, and no company may have more than half of them.": "แต่ละงานนับด้วยค่ากลางของช่วงเงินเดือนที่ประกาศ ไม่รวมงานพาร์ตไทม์และฝึกงาน กลุ่มจะแสดงเมื่อมีอย่างน้อย 5 งานจาก 3 บริษัท และไม่มีบริษัทใดมีงานเกินครึ่งของกลุ่ม",
 } as const;
 
 export type ThaiMessages = typeof thaiMessages;

@@ -70,6 +70,9 @@ export function JobListingDetailsPanel({ language = "en", jobListing, bookmark, 
           {formatSalary(jobListing.salary.minimum, jobListing.salary.currency, language)} -{" "}
           {formatSalary(jobListing.salary.maximum, jobListing.salary.currency, language)}
         </p>
+        <Link href={{ pathname: "/jobs/salaries", query: { category: jobListing.category } }} className="mt-1 inline-block text-sm font-semibold text-emerald-700 hover:underline">
+          {jobSearchText(language, "Compare salaries in this category")}
+        </Link>
 
         {bookmark}
         {share}

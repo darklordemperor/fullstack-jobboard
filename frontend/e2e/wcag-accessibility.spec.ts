@@ -89,7 +89,7 @@ test("signed-out pages meet WCAG A and AA", async ({ page, browser, baseURL }) =
   const { items } = await api<{ items: { id: number }[] }>(page, "/job-listings");
   await audit(page, [
     "/login", "/register", "/forgot-password", "/reset-password", "/verify-email", "/team-invitation",
-    "/jobs", `/jobs/${items[0].id}`, company!,
+    "/jobs", "/jobs/salaries", `/jobs/${items[0].id}`, company!,
   ], false);
 });
 

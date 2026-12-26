@@ -25,6 +25,14 @@ export async function getPublicJobSitemapIds() {
   return data.data;
 }
 
+export async function readSalaryInsights(category?: string) {
+  try {
+    return (await client.get<components["schemas"]["SalaryInsightsEnvelope"]>("/api/v1/salary-insights", { params: { category } })).data.data;
+  } catch {
+    return null;
+  }
+}
+
 export async function getPublicJobListing(id: number) {
   try {
     return await getJobListing.execute(id);

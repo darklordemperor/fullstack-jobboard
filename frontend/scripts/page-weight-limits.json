@@ -2,6 +2,7 @@
   "/login": { "en": 350, "th": 385 },
   "/jobs": { "en": 315, "th": 350 },
   "/jobs/1": { "en": 300, "th": 335 },
+  "/jobs/salaries": { "en": 300, "th": 335 },
   "/jobs/companies/1": { "en": 305, "th": 340 },
   "/jobseeker/browse": { "en": 335, "th": 370 },
   "/employer/jobs": { "en": 320, "th": 355 },

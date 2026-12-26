@@ -1578,6 +1578,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/salary-insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read typical advertised salaries by category and location
+         * @description Counts full jobs published in the last 12 months. A group needs 5 jobs from 3 companies, and no company may have more than half of them. Amounts are monthly, in THB, rounded to 500.
+         */
+        get: operations["readSalaryInsights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/job-listings/{jobListing}/similar": {
         parameters: {
             query?: never;
@@ -3994,6 +4014,40 @@ export interface components {
                     salaryMaximum: string | null;
                     hiringTarget: string | null;
                     applicationDeadline: string | null;
+                }[];
+            };
+        };
+        SalaryInsightsEnvelope: components["schemas"]["SuccessEnvelope"] & {
+            data: {
+                /** @example 12 */
+                months: number;
+                /** @example 5 */
+                minimumJobs: number;
+                /** @example 3 */
+                minimumCompanies: number;
+                categories: string[];
+                groups: {
+                    /** @example IT */
+                    category: string;
+                    /**
+                     * @description Empty for all locations together
+                     * @example Bangkok
+                     */
+                    location: string | null;
+                    /** @example 12 */
+                    jobs: number;
+                    /**
+                     * @description A quarter of the jobs pay less
+                     * @example 25000
+                     */
+                    low: number;
+                    /** @example 32000 */
+                    median: number;
+                    /**
+                     * @description A quarter of the jobs pay more
+                     * @example 45000
+                     */
+                    high: number;
                 }[];
             };
         };
@@ -9713,6 +9767,30 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+        };
+    };
+    readSalaryInsights: {
+        parameters: {
+            query?: {
+                /** @description Adds the locations of this category */
+                category?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Salary groups */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalaryInsightsEnvelope"];
+                };
+            };
+            422: components["responses"]["ValidationError"];
         };
     };
     listSimilarJobListings: {

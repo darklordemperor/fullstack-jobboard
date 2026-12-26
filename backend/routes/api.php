@@ -51,6 +51,7 @@ use App\Http\Controllers\Api\RecruitingCampaignEventController;
 use App\Http\Controllers\Api\RecruitingMessageTemplateController;
 use App\Http\Controllers\Api\RecruitingTeamController;
 use App\Http\Controllers\Api\RubricLibraryController;
+use App\Http\Controllers\Api\SalaryInsightController;
 use App\Http\Controllers\Api\SavedJobListingController;
 use App\Http\Controllers\Api\SavedJobSearchController;
 use App\Http\Controllers\Api\SavedResumeController;
@@ -153,6 +154,7 @@ Route::post('/employer/account-closure', [EmployerAccountClosureController::clas
 
 Route::get('/job-listings', [JobListingController::class, 'index']);
 Route::get('/job-listings/sitemap', [JobListingController::class, 'sitemap']);
+Route::get('/salary-insights', SalaryInsightController::class);
 Route::get('/companies/{company}', [CompanyProfileController::class, 'show'])->whereNumber('company');
 Route::get('/companies/{company}/logo', [CompanyProfileController::class, 'logo'])
     ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)

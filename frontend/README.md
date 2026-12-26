@@ -198,6 +198,7 @@ The root route redirects to `/jobs`, where visitors can search and share open ro
 - `/jobs`: public catalog with URL-based keyword, location, employment type, category, salary ceiling, sorting, and pagination.
 - `/jobs/[id]`: shareable public listing detail. The apply flow returns jobseekers to the selected vacancy after sign-in or registration.
 - Both job pages list similar open jobs. A company page has **Follow this company**, and **Saved searches** lists the followed companies.
+- `/jobs/salaries`: typical salaries by category, and by location for one category.
 - `/login`: Sanctum login form with role-aware post-login redirect.
 - `/register`: validated employer/jobseeker registration using the clean auth flow.
 - `/jobseeker/browse`: live Laravel-backed job browsing with debounced keyword search, filters, sorting, server-backed `Saved only` toggle (`savedOnly=true`), loading/error/empty states, bookmarks, and pagination.

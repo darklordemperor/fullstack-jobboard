@@ -3,6 +3,7 @@
   {"name": "Job search with a keyword", "path": "/api/v1/job-listings?keyword=laravel&sort=relevance"},
   {"name": "Job page", "path": "/api/v1/job-listings/{job}"},
   {"name": "Similar jobs", "path": "/api/v1/job-listings/{job}/similar"},
+  {"name": "Salary information", "path": "/api/v1/salary-insights?category=IT"},
   {"name": "Company page", "path": "/api/v1/companies/{company}"},
   {"name": "Company logo", "path": "/api/v1/companies/{company}/logo"},
   {"name": "Admin dashboard", "path": "/api/v1/admin/dashboard", "as": "admin"},

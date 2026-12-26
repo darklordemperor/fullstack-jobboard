@@ -4125,6 +4125,20 @@
         }
       }
     },
+    "/salary-insights": {
+      "get": {
+        "tags": ["Job Listings"],
+        "summary": "Read typical advertised salaries by category and location",
+        "description": "Counts full jobs published in the last 12 months. A group needs 5 jobs from 3 companies, and no company may have more than half of them. Amounts are monthly, in THB, rounded to 500.",
+        "operationId": "readSalaryInsights",
+        "security": [],
+        "parameters": [{ "name": "category", "in": "query", "description": "Adds the locations of this category", "schema": { "type": "string", "maxLength": 100 } }],
+        "responses": {
+          "200": { "description": "Salary groups", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SalaryInsightsEnvelope" } } } },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
     "/job-listings/{jobListing}/similar": {
       "get": {
         "tags": ["Job Listings"],
@@ -7282,6 +7296,29 @@
                 "title": { "type": ["string", "null"] }, "location": { "type": ["string", "null"] }, "employmentType": { "type": ["string", "null"] },
                 "workMode": { "type": ["string", "null"] }, "category": { "type": ["string", "null"] }, "salaryMinimum": { "type": ["string", "null"] },
                 "salaryMaximum": { "type": ["string", "null"] }, "hiringTarget": { "type": ["string", "null"] }, "applicationDeadline": { "type": ["string", "null"] }
+              }
+            } }
+          }
+        } } }
+      ] },
+      "SalaryInsightsEnvelope": { "allOf": [
+        { "$ref": "#/components/schemas/SuccessEnvelope" },
+        { "required": ["data"], "properties": { "data": {
+          "type": "object", "required": ["months", "minimumJobs", "minimumCompanies", "categories", "groups"],
+          "properties": {
+            "months": { "type": "integer", "example": 12 },
+            "minimumJobs": { "type": "integer", "example": 5 },
+            "minimumCompanies": { "type": "integer", "example": 3 },
+            "categories": { "type": "array", "items": { "type": "string", "example": "IT" } },
+            "groups": { "type": "array", "maxItems": 100, "items": {
+              "type": "object", "required": ["category", "location", "jobs", "low", "median", "high"],
+              "properties": {
+                "category": { "type": "string", "example": "IT" },
+                "location": { "type": ["string", "null"], "description": "Empty for all locations together", "example": "Bangkok" },
+                "jobs": { "type": "integer", "minimum": 5, "example": 12 },
+                "low": { "type": "integer", "description": "A quarter of the jobs pay less", "example": 25000 },
+                "median": { "type": "integer", "example": 32000 },
+                "high": { "type": "integer", "description": "A quarter of the jobs pay more", "example": 45000 }
               }
             } }
           }
