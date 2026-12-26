@@ -68,7 +68,11 @@ function sample(schema: Schema, key: string, mode: Sample): unknown {
 
 export function contractResponse(method: string, url: string, mode: Sample) {
   const path = url.split("?")[0].replace(/^\/api\/v1/, "");
-  if (path === "/sanctum/csrf-cookie") return {};
+  if (path === "/sanctum/csrf-cookie") {
+    // Laravel sends a new token with every answer.
+    if (typeof document !== "undefined") document.cookie = `XSRF-TOKEN=${crypto.randomUUID()}`;
+    return {};
+  }
   const segments = path.split("/");
   const entry = routes.find(([template, methods]) => {
     if (!methods[method]) return false;
