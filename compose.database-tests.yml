@@ -1,7 +1,7 @@
 # Overlay on docker-compose.yml. Run in a fresh project with the test profile.
 services:
   test-postgres:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     profiles: [test]
     environment:
       POSTGRES_DB: board_test
